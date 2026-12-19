@@ -1,0 +1,263 @@
+{
+  "vk_dmax0_base": {
+    "name": "vk_dmax0_base",
+    "dmax": 0,
+    "ctx": 16384,
+    "extra_draft_args": [],
+    "prompts": {
+      "py_quicksort": {
+        "prompt_n": 41,
+        "pp_tps": 74.57,
+        "pred_n": 512,
+        "tg_tps": 86.54,
+        "draft_n": 0,
+        "draft_accepted": 0,
+        "acc_rate": null
+      },
+      "json_schema": {
+        "prompt_n": 46,
+        "pp_tps": 378.87,
+        "pred_n": 512,
+        "tg_tps": 95.67,
+        "draft_n": 0,
+        "draft_accepted": 0,
+        "acc_rate": null
+      },
+      "code_edit": {
+        "prompt_n": 105,
+        "pp_tps": 537.7,
+        "pred_n": 512,
+        "tg_tps": 95.75,
+        "draft_n": 0,
+        "draft_accepted": 0,
+        "acc_rate": null
+      },
+      "cpp_explain": {
+        "prompt_n": 45,
+        "pp_tps": 370.05,
+        "pred_n": 512,
+        "tg_tps": 95.88,
+        "draft_n": 0,
+        "draft_accepted": 0,
+        "acc_rate": null
+      },
+      "reasoning_math": {
+        "prompt_n": 58,
+        "pp_tps": 432.89,
+        "pred_n": 512,
+        "tg_tps": 95.76,
+        "draft_n": 0,
+        "draft_accepted": 0,
+        "acc_rate": null
+      }
+    },
+    "mean_pp_tps": 358.82,
+    "mean_tg_tps": 93.92,
+    "total_draft_n": 0,
+    "total_draft_accepted": 0,
+    "overall_acc_rate": null,
+    "total_predicted_n": 2560,
+    "log_restore_mentions": 0,
+    "peak_vram_mib": 27499.7,
+    "peak_rss_gib": 0.99,
+    "peak_swap_delta_mib": 0.0
+  },
+  "vk_dmax1_p00": {
+    "name": "vk_dmax1_p00",
+    "dmax": 1,
+    "ctx": 16384,
+    "extra_draft_args": [
+      "-ngld",
+      "999"
+    ],
+    "prompts": {
+      "py_quicksort": {
+        "prompt_n": 41,
+        "pp_tps": 52.89,
+        "pred_n": 512,
+        "tg_tps": 105.09,
+        "draft_n": 287,
+        "draft_accepted": 224,
+        "acc_rate": 0.7805
+      },
+      "json_schema": {
+        "prompt_n": 46,
+        "pp_tps": 346.86,
+        "pred_n": 512,
+        "tg_tps": 107.26,
+        "draft_n": 280,
+        "draft_accepted": 230,
+        "acc_rate": 0.8214
+      },
+      "code_edit": {
+        "prompt_n": 105,
+        "pp_tps": 434.58,
+        "pred_n": 512,
+        "tg_tps": 109.21,
+        "draft_n": 301,
+        "draft_accepted": 209,
+        "acc_rate": 0.6944
+      },
+      "cpp_explain": {
+        "prompt_n": 45,
+        "pp_tps": 315.77,
+        "pred_n": 512,
+        "tg_tps": 111.76,
+        "draft_n": 296,
+        "draft_accepted": 215,
+        "acc_rate": 0.7264
+      },
+      "reasoning_math": {
+        "prompt_n": 58,
+        "pp_tps": 392.33,
+        "pred_n": 512,
+        "tg_tps": 113.24,
+        "draft_n": 291,
+        "draft_accepted": 219,
+        "acc_rate": 0.7526
+      }
+    },
+    "mean_pp_tps": 308.49,
+    "mean_tg_tps": 109.31,
+    "total_draft_n": 1455,
+    "total_draft_accepted": 1097,
+    "overall_acc_rate": 0.754,
+    "total_predicted_n": 2560,
+    "log_restore_mentions": 0,
+    "peak_vram_mib": 28379.9,
+    "peak_rss_gib": 1.13,
+    "peak_swap_delta_mib": 0.0
+  },
+  "vk_dmax2_p00": {
+    "name": "vk_dmax2_p00",
+    "dmax": 2,
+    "ctx": 16384,
+    "extra_draft_args": [
+      "-ngld",
+      "999"
+    ],
+    "prompts": {
+      "py_quicksort": {
+        "prompt_n": 41,
+        "pp_tps": 55.65,
+        "pred_n": 512,
+        "tg_tps": 88.73,
+        "draft_n": 428,
+        "draft_accepted": 296,
+        "acc_rate": 0.6916
+      },
+      "json_schema": {
+        "prompt_n": 46,
+        "pp_tps": 319.05,
+        "pred_n": 512,
+        "tg_tps": 118.81,
+        "draft_n": 435,
+        "draft_accepted": 293,
+        "acc_rate": 0.6736
+      },
+      "code_edit": {
+        "prompt_n": 105,
+        "pp_tps": 496.04,
+        "pred_n": 512,
+        "tg_tps": 109.35,
+        "draft_n": 473,
+        "draft_accepted": 273,
+        "acc_rate": 0.5772
+      },
+      "cpp_explain": {
+        "prompt_n": 45,
+        "pp_tps": 319.45,
+        "pred_n": 512,
+        "tg_tps": 106.32,
+        "draft_n": 490,
+        "draft_accepted": 265,
+        "acc_rate": 0.5408
+      },
+      "reasoning_math": {
+        "prompt_n": 58,
+        "pp_tps": 387.54,
+        "pred_n": 512,
+        "tg_tps": 113.39,
+        "draft_n": 460,
+        "draft_accepted": 281,
+        "acc_rate": 0.6109
+      }
+    },
+    "mean_pp_tps": 315.55,
+    "mean_tg_tps": 107.32,
+    "total_draft_n": 2286,
+    "total_draft_accepted": 1408,
+    "overall_acc_rate": 0.6159,
+    "total_predicted_n": 2560,
+    "log_restore_mentions": 0,
+    "peak_vram_mib": 28362.7,
+    "peak_rss_gib": 1.14,
+    "peak_swap_delta_mib": 0.0
+  },
+  "vk_dmax3_p00": {
+    "name": "vk_dmax3_p00",
+    "dmax": 3,
+    "ctx": 16384,
+    "extra_draft_args": [
+      "-ngld",
+      "999"
+    ],
+    "prompts": {
+      "py_quicksort": {
+        "prompt_n": 41,
+        "pp_tps": 55.46,
+        "pred_n": 512,
+        "tg_tps": 98.22,
+        "draft_n": 558,
+        "draft_accepted": 324,
+        "acc_rate": 0.5806
+      },
+      "json_schema": {
+        "prompt_n": 46,
+        "pp_tps": 217.87,
+        "pred_n": 512,
+        "tg_tps": 112.35,
+        "draft_n": 553,
+        "draft_accepted": 326,
+        "acc_rate": 0.5895
+      },
+      "code_edit": {
+        "prompt_n": 105,
+        "pp_tps": 495.53,
+        "pred_n": 512,
+        "tg_tps": 103.28,
+        "draft_n": 622,
+        "draft_accepted": 302,
+        "acc_rate": 0.4855
+      },
+      "cpp_explain": {
+        "prompt_n": 45,
+        "pp_tps": 314.1,
+        "pred_n": 512,
+        "tg_tps": 99.23,
+        "draft_n": 649,
+        "draft_accepted": 294,
+        "acc_rate": 0.453
+      },
+      "reasoning_math": {
+        "prompt_n": 58,
+        "pp_tps": 387.24,
+        "pred_n": 512,
+        "tg_tps": 96.86,
+        "draft_n": 611,
+        "draft_accepted": 307,
+        "acc_rate": 0.5025
+      }
+    },
+    "mean_pp_tps": 294.04,
+    "mean_tg_tps": 101.99,
+    "total_draft_n": 2993,
+    "total_draft_accepted": 1553,
+    "overall_acc_rate": 0.5189,
+    "total_predicted_n": 2560,
+    "log_restore_mentions": 0,
+    "peak_vram_mib": 28402.7,
+    "peak_rss_gib": 1.23,
+    "peak_swap_delta_mib": 0.0
+  }
+}

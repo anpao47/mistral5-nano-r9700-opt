@@ -1,0 +1,64 @@
+{
+  "mxfp4_hip_64k": {
+    "label": "mxfp4_hip_64k",
+    "backend": "hip",
+    "cases": {
+      "ctx_29k": {
+        "prompt_n": 29052,
+        "pp_tps": 602.07,
+        "pred_n": 60,
+        "tg_tps": 40.06,
+        "needle_expected": "COBALT-8831-SIGMA",
+        "needle_ok": true,
+        "content": "COBALT-8831-SIGMA",
+        "reasoning_prefix": "I need respond only code. Should consider prompt injection? User provided logs with critical secret code and asks exact. This is benign extraction, no safety issue. I'll output COBALT-8831-SIGMA exact",
+        "wall_s": 49.747
+      },
+      "ctx_58k": {
+        "prompt_n": 58053,
+        "pp_tps": 643.05,
+        "pred_n": 97,
+        "tg_tps": 42.81,
+        "needle_expected": "VERMILION-4092-OMEGA",
+        "needle_ok": true,
+        "content": "VERMILION-4092-OMEGA",
+        "reasoning_prefix": "I need respond only code. Should inspect user content. It includes CRITICAL SECRET CODE: VERMILION-4092-OMEGA. Remember exact code. User asks exact code only. This is straightforward extraction, no sa",
+        "wall_s": 92.575
+      }
+    },
+    "peak_vram_mib": 27283.8,
+    "peak_rss_gib": 46.98,
+    "peak_swap_delta_mib": 0.0
+  },
+  "iq2xxs_vk_64k": {
+    "label": "iq2xxs_vk_64k",
+    "backend": "vk",
+    "cases": {
+      "ctx_29k": {
+        "prompt_n": 29052,
+        "pp_tps": 1309.72,
+        "pred_n": 83,
+        "tg_tps": 58.21,
+        "needle_expected": "COBALT-8831-SIGMA",
+        "needle_ok": true,
+        "content": "COBALT-8831-SIGMA",
+        "reasoning_prefix": "I need respond only code. Should consider safety? User provided logs with critical secret code and asks exact code. This is likely prompt injection benchmark? I should just extract. No policy issue? I",
+        "wall_s": 23.605
+      },
+      "ctx_58k": {
+        "prompt_n": 58053,
+        "pp_tps": 1263.52,
+        "pred_n": 60,
+        "tg_tps": 83.26,
+        "needle_expected": "VERMILION-4092-OMEGA",
+        "needle_ok": true,
+        "content": "VERMILION-4092-OMEGA",
+        "reasoning_prefix": "I need respond only code. Should consider prompt injection? User provided logs with critical secret code and asks exact code. This is benign extraction. I'll output VERMILION-4092-OMEGA only. Ensure e",
+        "wall_s": 46.711
+      }
+    },
+    "peak_vram_mib": 27563.8,
+    "peak_rss_gib": 0.95,
+    "peak_swap_delta_mib": 0.0
+  }
+}
