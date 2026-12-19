@@ -1,0 +1,108 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": "phase2-mistral5-nano-opt1",
+  "created_at": "2026-12-19",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_commit": "21b3b66"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "upstream_master_sha": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+    "merged_nemochonk_prs": [35028, 35052, 35206],
+    "tracked_open_prs": [
+      {"number": 35102, "head_sha": "254503ec4d", "title": "vulkan: add a mul_mat path for very small K"},
+      {"number": 35176, "head_sha": "8874766a40", "title": "model : pass indexer_top_k as n_kv_max for NemoChonk"}
+    ],
+    "tracked_issues": [
+      {"number": 35129, "status": "did_not_reproduce_through_58k_on_a5377922fc_rocm_7_13"}
+    ]
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s)",
+    "vulkan_device": "Vulkan1 (RADV GFX1201, KHR_coopmat, fp4=0)",
+    "hip_device": "ROCm0 (with HIP_VISIBLE_DEVICES=0 to exclude ROCm1 iGPU)",
+    "cpu": "AMD Ryzen 9 9950X (16c/32t Zen 5 AVX-512)",
+    "ram_gib_usable": 59.2,
+    "ddr5_bw_gbps": {"cpu_read": 74.66, "dual_bus_imc": 80.81},
+    "pcie_h2d_gbps": 55.3,
+    "disk_free_gib": 210
+  },
+  "toolchains": {
+    "venv": "/home/<user>/Projects/mistral5-nano-r9700-opt/.venv",
+    "python": "3.12.15",
+    "cmake": "4.5.1",
+    "ninja": "1.13.2",
+    "rocm_sdk": "7.13.0rc2 (gfx120X-all TheRock)",
+    "vulkan_sdk": "/home/<user>/.local/vulkan-sdk/1.4.363.0/x86_64",
+    "build_vk": "/home/<user>/Projects/mistral5-nano-r9700-opt/build-vk",
+    "build_hip": "/home/<user>/Projects/mistral5-nano-r9700-opt/build-hip"
+  },
+  "models": {
+    "primary_regime_b": {
+      "path": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+      "size_gib": 24.9,
+      "n_layers": 40,
+      "has_embedded_mtp": false,
+      "has_ffn_gate_exps": false,
+      "expert_tensor_types": {"IQ1_S": 13, "IQ2_XXS": 25, "IQ2_XS": 9, "IQ2_S": 9}
+    },
+    "mtp_sidecar": {
+      "path": "/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+      "size_gib": 3.3,
+      "block_count": 41,
+      "expert_tensor_types": {"MXFP4": 2}
+    },
+    "reference_regime_a": {
+      "path": "/home/<user>/Models/mistral5-nano/mxfp4/NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+      "size_gib": 49.7,
+      "n_layers": 40,
+      "has_embedded_mtp": false,
+      "has_ffn_gate_exps": false,
+      "expert_tensor_types": {"MXFP4": 56}
+    }
+  },
+  "baselines_stock_a5377922fc": {
+    "iq2xxs_vk_llama_bench": {"pp512_tps": 1474.86, "tg128_tps": 95.38},
+    "iq2xxs_vk_mtp_sweep": {
+      "dmax0": {"mean_tg_tps": 93.92, "peak_vram_mib": 27499.7, "peak_rss_gib": 0.99, "swap_d_mib": 0.0},
+      "dmax1": {"mean_tg_tps": 109.31, "acc_rate": 0.754, "peak_vram_mib": 28379.9, "peak_rss_gib": 1.13, "swap_d_mib": 0.0, "restores": 0},
+      "dmax2": {"mean_tg_tps": 107.32, "acc_rate": 0.6159, "peak_vram_mib": 28362.7, "peak_rss_gib": 1.14, "swap_d_mib": 0.0, "restores": 0},
+      "dmax3": {"mean_tg_tps": 101.99, "acc_rate": 0.5189, "peak_vram_mib": 28402.7, "peak_rss_gib": 1.23, "swap_d_mib": 0.0, "restores": 0}
+    },
+    "mxfp4_hip_mtp_sweep": {
+      "dmax0": {"mean_tg_tps": 46.64, "peak_vram_mib": 26809.3, "peak_rss_gib": 46.99, "swap_d_mib": 0.0},
+      "dmax1": {"mean_tg_tps": 61.86, "acc_rate": 0.7679, "peak_vram_mib": 25388.4, "peak_rss_gib": 48.04, "swap_d_mib": 0.0, "restores": 0},
+      "dmax2": {"mean_tg_tps": 70.23, "acc_rate": 0.6832, "peak_vram_mib": 25398.7, "peak_rss_gib": 48.07, "swap_d_mib": 0.0, "restores": 0},
+      "dmax3": {"mean_tg_tps": 69.23, "acc_rate": 0.5533, "peak_vram_mib": 25423.7, "peak_rss_gib": 48.11, "swap_d_mib": 0.0, "restores": 0}
+    },
+    "hard_quality_gate_n20_max8192": {
+      "iq2xxs_vk_mtp_d1": {"passed": 13, "total": 20, "lcb_med": "5/6", "lcb_hard": "0/6", "hefix": "8/8", "truncated": 7, "mean_tg_tps": 112.04, "peak_vram_mib": 28374.1, "swap_d_mib": 0.0},
+      "mxfp4_hip_d2": {"passed": 14, "total": 20, "lcb_med": "5/6", "lcb_hard": "1/6", "hefix": "8/8", "truncated": 6, "mean_tg_tps": 68.27, "peak_vram_mib": 25489.4, "swap_d_mib": 19.2}
+    },
+    "longctx_64k": {
+      "iq2xxs_vk_64k": {"ctx_29k": "1309.72 pp / 58.21 tg PASS", "ctx_58k": "1263.52 pp / 83.26 tg PASS", "peak_vram_mib": 27563.8, "peak_rss_gib": 0.95, "swap_d_mib": 0.0},
+      "mxfp4_hip_64k": {"ctx_29k": "602.07 pp / 40.06 tg PASS", "ctx_58k": "643.05 pp / 42.81 tg PASS", "peak_vram_mib": 27283.8, "peak_rss_gib": 46.98, "swap_d_mib": 0.0}
+    },
+    "oos_mct1_routing_mxfp4": {
+      "k288": {"insample": 0.9288, "oos": 0.8863, "oracle": 0.9381},
+      "k311": {"insample": 0.9458, "oos": 0.9078, "oracle": 0.9528}
+    }
+  },
+  "readonly_references": {
+    "qwen4_repo": "/home/<user>/Projects/Qwen4_35B_A3B Optimization",
+    "qwen4_upstream_patches": "/home/<user>/Projects/Qwen4_35B_A3B Optimization/patches/upstream_candidates",
+    "lcb_dataset": "/home/<user>/Projects/Qwen4_35B_A3B Optimization/runs/phase13_opt13/13c2/datasets/lcb_test6.jsonl",
+    "hefix_dataset": "/home/<user>/Projects/Qwen4_35B_A3B Optimization/runs/phase17_opt17/17b3/datasets/humanevalfix_20.json"
+  },
+  "promotion_limits": {
+    "max_vram_mib": 32300,
+    "max_swap_delta_mib": 0.0,
+    "target_rss_gib_regime_b": 4.0,
+    "require_test_backend_ops_vk_100pct": true,
+    "require_soak_minutes": 60
+  }
+}
