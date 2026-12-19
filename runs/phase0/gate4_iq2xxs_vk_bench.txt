@@ -1,0 +1,6 @@
+| model                          |       size |     params | backend    | ngl |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | ------------ | --------------: | -------------------: |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |   1 | Vulkan1      |           pp512 |       1474.86 ± 3.12 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |   1 | Vulkan1      |           tg128 |         95.38 ± 4.92 |
+
+build: a537792 (1)

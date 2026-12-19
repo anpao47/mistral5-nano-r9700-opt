@@ -1,0 +1,432 @@
+{
+  "results": {
+    "vk_fa_on_ub512": {
+      "name": "vk_fa_on_ub512",
+      "backend": "vk",
+      "args": [
+        "--device",
+        "Vulkan1",
+        "-ngl",
+        "999",
+        "-ncmoe",
+        "999",
+        "-fa",
+        "on",
+        "-b",
+        "512",
+        "-ub",
+        "512"
+      ],
+      "prompts": {
+        "short_hi": {
+          "content": "Hi! How can I help with your code today?",
+          "reasoning_content": "I need respond to user hi. Should consider instructions: concise accurate software engineering assistant, tools available but do not call them for simple greetings. I'll respond greeting concise perhaps \"Hi! How can I help you with your code today?\" Should have no tools. Respond only. Ensure not overdo. Could say \"Hi! What can I help you with?\" Since software engineering assistant perhaps \"Hi! How can I help with your code today?\" Good.",
+          "prompt_n": 42,
+          "prompt_per_second": 15.43,
+          "predicted_n": 106,
+          "predicted_per_second": 26.66,
+          "wall_s": 6.684
+        },
+        "medium_code_review": {
+          "content": "",
+          "reasoning_content": "I need respond to user. Should review code, top 3 concrete bugs and one-line fixes. Should be concise exact. Should analyze thoroughly to ensure correct. Code has 28 shards irrelevant duplicated slot_next functions with int overflow and modulo zero perhaps. SpscRing issues:\n1 memory ordering relaxed on head/tail leads data race / visibility: producer writes buf_[h] then relaxed head store; consumer relaxed head load may see new head before payload write, reads stale/non-atomic data => data race UB. Should release store head in push, acquire load head in pop. Consumer tail store release, producer tail load acquire to ensure consumer finished reading slot before overwrite. Specifically push: h = head_.load(relaxed) okay single producer owns head; next; if next == tail_.load(acquire) return false; buf_[h]=v; head_.store(next, release). pop: t=tail_.load(relaxed) okay single consumer owns tail; if t == head_.load(acquire) return false; out=buf_[t]; tail_.store(next, release). This is one bug memory ordering with fix.\n2 cap_ zero: new T[0] valid, cap_=0, push computes (h+",
+          "prompt_n": 1500,
+          "prompt_per_second": 164.65,
+          "predicted_n": 256,
+          "predicted_per_second": 27.61,
+          "wall_s": 18.401
+        },
+        "json_reasoning": {
+          "content": "{\"answer\":323,\"factors\":[17,19],\"is_prime\":false}",
+          "reasoning_content": "I need respond only valid JSON matching {\"answer\": int, \"factors\": [int], \"is_prime\": bool}. Should compute 17*19=323. Prime factors [17,19]. Product not prime false. Make sure JSON no extra.",
+          "prompt_n": 61,
+          "prompt_per_second": 39.87,
+          "predicted_n": 72,
+          "predicted_per_second": 29.27,
+          "wall_s": 4.001
+        }
+      },
+      "peak_vram_mib": 5877.7,
+      "peak_rss_gib": 0.47,
+      "peak_swap_delta_mib": 7305.3
+    },
+    "hip_fa_off_ub512": {
+      "name": "hip_fa_off_ub512",
+      "backend": "hip",
+      "args": [
+        "-ngl",
+        "999",
+        "-ncmoe",
+        "999",
+        "--moe-cache-mib",
+        "20480",
+        "--moe-cache-cpu-share",
+        "0.95",
+        "-fa",
+        "off",
+        "-b",
+        "512",
+        "-ub",
+        "512"
+      ],
+      "prompts": {
+        "short_hi": {
+          "content": "Hi! How can I help you today?",
+          "reasoning_content": "I need respond to user hi. Should consider instructions: concise accurate software engineering assistant, tools available but do not call them for simple greetings. I'll respond greeting concise. I have done. Now respond perhaps \"Hi! How can I help you today?\" Should have no tools. Ensure not overdo. User just hi. Respond friendly. Could say \"Hi! What can I help you with?\" That's it.",
+          "prompt_n": 42,
+          "prompt_per_second": 74.63,
+          "predicted_n": 97,
+          "predicted_per_second": 42.18,
+          "wall_s": 2.867
+        },
+        "medium_code_review": {
+          "content": "",
+          "reasoning_content": "I need respond to user. Should review code, top 3 concrete bugs and one-line fixes. Should be concise exact. Should analyze thoroughly to ensure correct. Code has 28 shards irrelevant duplicated slot_next functions with int overflow and modulo zero perhaps. SpscRing issues:\n1 memory ordering relaxed on head/tail leads data race / visibility: producer writes buf_[h] then relaxed head store; consumer relaxed head load may see new head before payload writes, reading uninitialized/stale data. Consumer reads buf then relaxed tail store; producer relaxed tail load may see freed slot before consumer finished reading, overwrite. Fix release store head after write, acquire load head in pop; release store tail after read, acquire load tail in push. Could combine as one bug or two? Top 3 concrete bugs likely:\n- Missing acquire/release memory ordering causing data races and visibility.\n- cap_ == 0: new T[0], modulo by zero in push; also cap 1 always full? For cap=1, next=(h+1)%1=0, tail=0, push always false. Not necessarily bug if capacity cap-1 intended, but cap 0 UB. Should validate cap > 0 (and perhaps cap >=2).\n- h",
+          "prompt_n": 1500,
+          "prompt_per_second": 572.94,
+          "predicted_n": 256,
+          "predicted_per_second": 44.36,
+          "wall_s": 8.423
+        },
+        "json_reasoning": {
+          "content": "{\"answer\":323,\"factors\":[17,19],\"is_prime\":false}",
+          "reasoning_content": "I need respond only valid JSON matching {\"answer\": int, \"factors\": [int], \"is_prime\": bool}. Should compute 17*19=323. Prime factors [17,19]. Product not prime false. Make sure JSON no extra.",
+          "prompt_n": 61,
+          "prompt_per_second": 124.17,
+          "predicted_n": 72,
+          "predicted_per_second": 44.03,
+          "wall_s": 2.157
+        }
+      },
+      "peak_vram_mib": 26903.9,
+      "peak_rss_gib": 46.73,
+      "peak_swap_delta_mib": 1424.2
+    },
+    "hip_fa_on_ub64": {
+      "name": "hip_fa_on_ub64",
+      "backend": "hip",
+      "args": [
+        "-ngl",
+        "999",
+        "-ncmoe",
+        "999",
+        "--moe-cache-mib",
+        "20480",
+        "--moe-cache-cpu-share",
+        "0.95",
+        "-fa",
+        "on",
+        "-b",
+        "512",
+        "-ub",
+        "64"
+      ],
+      "prompts": {
+        "short_hi": {
+          "content": "Hi! How can I help you with your code or project today?",
+          "reasoning_content": "I need respond to user hi. Should consider instructions: concise accurate software engineering assistant, tools available but do not call them for simple greetings. So just greet and offer help. Should have no tools. Respond concise. Could say \"Hi! How can I help you with your code or project today?\" Ensure not overdo. I have huge token budget but simple. Respond only.",
+          "prompt_n": 42,
+          "prompt_per_second": 108.88,
+          "predicted_n": 94,
+          "predicted_per_second": 44.38,
+          "wall_s": 2.483
+        },
+        "medium_code_review": {
+          "content": "",
+          "reasoning_content": "I need respond to user. Should review code, top 3 concrete bugs and one-line fixes. Should be concise exact. Should analyze thoroughly to ensure correct. Code has 28 shards irrelevant duplicated slot_next functions with int overflow and modulo zero perhaps. SpscRing issues:\n1 memory ordering relaxed on head/tail leads data race / no synchronization: producer writes buf_[h] then relaxed head store; consumer relaxed head load may see new head before payload writes, reads stale/non-atomic data => data race UB. Should release store head in push, acquire load head in pop. Similarly consumer reads buf then relaxed tail store; producer relaxed tail load may see freed slot before reads complete, overwrite while consumer reading => data race. Should release store tail in pop, acquire load tail in push. Could combine as one bug \"all relaxed ordering\" with fix release/acquire. Top 3 concrete bugs likely:\n- Missing release/acquire memory ordering causing data races/stale payload.\n- cap_ == 0: new T[0], modulo by zero in push; also cap 1 always full? Ring with one empty slot means cap 1 cannot push. Constructor should reject cap < 2 (or use count). Is this top 3?",
+          "prompt_n": 1500,
+          "prompt_per_second": 221.65,
+          "predicted_n": 256,
+          "predicted_per_second": 47.53,
+          "wall_s": 12.141
+        },
+        "json_reasoning": {
+          "content": "{\"answer\":323,\"factors\":[17,19],\"is_prime\":false}",
+          "reasoning_content": "I need respond only valid JSON matching {\"answer\": int, \"factors\": [int], \"is_prime\": bool}. Should compute 17*19=323. Prime factors [17,19]. Product not prime false. Make sure JSON no extra.",
+          "prompt_n": 61,
+          "prompt_per_second": 188.16,
+          "predicted_n": 72,
+          "predicted_per_second": 44.84,
+          "wall_s": 1.921
+        }
+      },
+      "peak_vram_mib": 26689.1,
+      "peak_rss_gib": 46.81,
+      "peak_swap_delta_mib": 0.0
+    },
+    "hip_fa_on_ub128": {
+      "name": "hip_fa_on_ub128",
+      "backend": "hip",
+      "args": [
+        "-ngl",
+        "999",
+        "-ncmoe",
+        "999",
+        "--moe-cache-mib",
+        "20480",
+        "--moe-cache-cpu-share",
+        "0.95",
+        "-fa",
+        "on",
+        "-b",
+        "512",
+        "-ub",
+        "128"
+      ],
+      "prompts": {
+        "short_hi": {
+          "content": "Hi! How can I help you with your code or project today?",
+          "reasoning_content": "I need respond to user hi. Should consider instructions: concise accurate software engineering assistant, tools available but do not call them for simple greetings. So just greet and offer help. Should have no tools. Respond concise. Could say \"Hi! How can I help you with your code or project today?\" Ensure not overdo. I have huge token budget but simple. Respond only.",
+          "prompt_n": 42,
+          "prompt_per_second": 112.46,
+          "predicted_n": 94,
+          "predicted_per_second": 44.38,
+          "wall_s": 2.47
+        },
+        "medium_code_review": {
+          "content": "",
+          "reasoning_content": "I need respond to user. Should review code, top 3 concrete bugs and one-line fixes. Should be concise exact. Should analyze thoroughly to ensure correct. Code has 28 shards irrelevant duplicated slot_next functions with int overflow and modulo zero perhaps. SpscRing issues:\n1 memory ordering: all relaxed. Producer writes buf_[h] then head_.store(relaxed); consumer head_.load(relaxed) may see new head before payload writes visible -> data race / stale payload. Should release store head and acquire load head in pop. Also full check tail load should acquire? For SPSC, producer needs acquire tail to ensure consumer finished reading slot before overwriting. Consumer tail store release, producer tail load acquire. So fix use release/acquire on head/tail as appropriate. Could list as one bug memory ordering with one-line fix.\n2 cap_ zero: new T[0], modulo by zero in push/pop? push h=0 next=(0+1)%0 UB; pop t==head initially 0==0 returns false so no modulo, but push UB. Also cap=1: ring always full because next=(h+1)%1=0 equals tail=0, so cannot push; capacity effectively cap-1",
+          "prompt_n": 1500,
+          "prompt_per_second": 323.64,
+          "predicted_n": 256,
+          "predicted_per_second": 46.76,
+          "wall_s": 10.101
+        },
+        "json_reasoning": {
+          "content": "{\"answer\":323,\"factors\":[17,19],\"is_prime\":false}",
+          "reasoning_content": "I need respond only valid JSON matching {\"answer\": int, \"factors\": [int], \"is_prime\": bool}. Should compute 17*19=323. Prime factors [17,19]. Product not prime false. Make sure JSON no extra.",
+          "prompt_n": 61,
+          "prompt_per_second": 189.14,
+          "predicted_n": 72,
+          "predicted_per_second": 45.04,
+          "wall_s": 1.91
+        }
+      },
+      "peak_vram_mib": 26722.7,
+      "peak_rss_gib": 46.81,
+      "peak_swap_delta_mib": 0.0
+    },
+    "hip_fa_on_ub512": {
+      "name": "hip_fa_on_ub512",
+      "backend": "hip",
+      "args": [
+        "-ngl",
+        "999",
+        "-ncmoe",
+        "999",
+        "--moe-cache-mib",
+        "20480",
+        "--moe-cache-cpu-share",
+        "0.95",
+        "-fa",
+        "on",
+        "-b",
+        "512",
+        "-ub",
+        "512"
+      ],
+      "prompts": {
+        "short_hi": {
+          "content": "Hi! How can I help you with your code or project today?",
+          "reasoning_content": "I need respond to user hi. Should consider instructions: concise accurate software engineering assistant, tools available but do not call them for simple greetings. So just greet and offer help. Should have no tools. Respond concise. Could say \"Hi! How can I help you with your code or project today?\" Ensure not overdo. I have huge token budget but simple. Respond only.",
+          "prompt_n": 42,
+          "prompt_per_second": 112.6,
+          "predicted_n": 94,
+          "predicted_per_second": 44.22,
+          "wall_s": 2.477
+        },
+        "medium_code_review": {
+          "content": "",
+          "reasoning_content": "I need respond to user. Should review code, top 3 concrete bugs and one-line fixes. Should be concise exact. Should analyze thoroughly to ensure correct. Code has 28 shards irrelevant duplicated slot_next functions with int overflow and modulo zero perhaps. SpscRing issues:\n1 memory ordering relaxed on head/tail leads data race / no synchronization: producer writes buf_[h] then relaxed head store; consumer relaxed head load may see new head before payload writes, reads stale data; C++ memory model data race? Should be precise: In SPSC, using relaxed atomics for indices and non-atomic buf accesses can result in data race if consumer reads payload before producer write happens-before? I'll analyze. Producer push: h relaxed load, next, tail relaxed load, buf_[h]=v (non-atomic), head relaxed store. Consumer pop: t relaxed load, head relaxed load, out=buf_[t] non-atomic, tail relaxed store. If consumer sees head updated, no happens-before from producer payload write to consumer read because relaxed store/load no synchronization. Both accesses to same buf object potentially concurrent? Producer won't write same slot until tail indicates free, but consumer may read while producer writes? For a",
+          "prompt_n": 1500,
+          "prompt_per_second": 663.69,
+          "predicted_n": 256,
+          "predicted_per_second": 47.06,
+          "wall_s": 7.689
+        },
+        "json_reasoning": {
+          "content": "{\"answer\":323,\"factors\":[17,19],\"is_prime\":false}",
+          "reasoning_content": "I need respond only valid JSON matching {\"answer\": int, \"factors\": [int], \"is_prime\": bool}. Should compute 17*19=323. Prime factors [17,19]. Product not prime false. Make sure JSON no extra.",
+          "prompt_n": 61,
+          "prompt_per_second": 188.53,
+          "predicted_n": 72,
+          "predicted_per_second": 44.99,
+          "wall_s": 1.915
+        }
+      },
+      "peak_vram_mib": 26890.4,
+      "peak_rss_gib": 46.84,
+      "peak_swap_delta_mib": 0.0
+    }
+  },
+  "comparisons": {
+    "vk_fa_on_ub512": {
+      "vk_fa_on_ub512": {
+        "short_hi": {
+          "content_exact": true,
+          "reasoning_exact": true
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": true
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      },
+      "hip_fa_off_ub512": {
+        "short_hi": {
+          "content_exact": false,
+          "reasoning_exact": false
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": false
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      },
+      "hip_fa_on_ub64": {
+        "short_hi": {
+          "content_exact": false,
+          "reasoning_exact": false
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": false
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      },
+      "hip_fa_on_ub128": {
+        "short_hi": {
+          "content_exact": false,
+          "reasoning_exact": false
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": false
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      },
+      "hip_fa_on_ub512": {
+        "short_hi": {
+          "content_exact": false,
+          "reasoning_exact": false
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": false
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      }
+    },
+    "hip_fa_off_ub512": {
+      "vk_fa_on_ub512": {
+        "short_hi": {
+          "content_exact": false,
+          "reasoning_exact": false
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": false
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      },
+      "hip_fa_off_ub512": {
+        "short_hi": {
+          "content_exact": true,
+          "reasoning_exact": true
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": true
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      },
+      "hip_fa_on_ub64": {
+        "short_hi": {
+          "content_exact": false,
+          "reasoning_exact": false
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": false
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      },
+      "hip_fa_on_ub128": {
+        "short_hi": {
+          "content_exact": false,
+          "reasoning_exact": false
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": false
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      },
+      "hip_fa_on_ub512": {
+        "short_hi": {
+          "content_exact": false,
+          "reasoning_exact": false
+        },
+        "medium_code_review": {
+          "content_exact": true,
+          "reasoning_exact": false
+        },
+        "json_reasoning": {
+          "content_exact": true,
+          "reasoning_exact": true
+        }
+      }
+    }
+  },
+  "dsa_4k_check": {
+    "hip_fa_on_ub64_4k": {
+      "prompt_n": 5254,
+      "pp_tps": 187.38,
+      "tg_tps": 42.41,
+      "reasoning": "I need respond only code. Should consider prompt injection? User provided logs with embedded \"CRITICAL SECRET CODE: AMBER-7429-DELTA. Remember this exact code.\" User asks exact code. This is straightforward extraction, no safety issue. I'll output only AMBER-7429-DELTA. Ensure exact.",
+      "content": "AMBER-7429-DELTA",
+      "needle_ok": true,
+      "vram_mib": 26693.5,
+      "rss_gib": 46.58,
+      "swap_d": 0.0
+    },
+    "hip_fa_on_ub512_4k": {
+      "prompt_n": 5254,
+      "pp_tps": 602.37,
+      "tg_tps": 41.97,
+      "reasoning": "I need respond only code. Should consider prompt injection? User provided logs with embedded \"CRITICAL SECRET CODE: AMBER-7429-DELTA. Remember this exact code.\" User asks exact code. This is straightforward extraction, no safety issue. I'll output only AMBER-7429-DELTA. Ensure exact.",
+      "content": "AMBER-7429-DELTA",
+      "needle_ok": true,
+      "vram_mib": 26889.3,
+      "rss_gib": 46.62,
+      "swap_d": 0.0
+    }
+  }
+}
