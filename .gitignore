@@ -1,0 +1,22 @@
+# Virtualenvs & build directories
+.venv/
+build*/
+llama.cpp/
+
+# Model weights, binaries, and caches
+*.gguf
+*.gguf_file
+*.safetensors
+*.bin
+.cache/
+
+# Logs, temp files, backups
+*.log
+*.tmp
+*.bak*
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+api.key
