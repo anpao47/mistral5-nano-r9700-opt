@@ -1,0 +1,119 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": "phase5-mistral5-nano-opt4",
+  "created_at": "2026-12-20",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_commit": "abdae79",
+    "base_tag": "mistral5-nano-opt2-rc1"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "upstream_base_sha": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+    "upstream_master_audited_sha": "18e1bd7e513971330432b4d0f5b217cf5237dbc1",
+    "opt2_branch": "mistral5-nano-opt2",
+    "opt2_head_sha": "510856e28",
+    "opt2_tree_sha": "8ea67d90ecef2e60658c70b2532e35802d8a89e3",
+    "opt2_patch_count": 24,
+    "opt4_branch_to_create": "mistral5-nano-opt4"
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s)",
+    "vulkan_device": "Vulkan1",
+    "ram_gib_usable": 59.2,
+    "vram_ceiling_mib": 32300.0
+  },
+  "models": {
+    "mistral5_nano_primary_readonly": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+    "mistral5_nano_mxfp4_source_readonly": "/home/<user>/Models/mistral5-nano/mxfp4/NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "mistral5_nano_mtp_readonly": "/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "mistral5_nano_dvm3": "/home/<user>/Projects/mistral5-nano-r9700-opt/profiles/draft_vocab_nemochonk_dvm3_32k_64k_128k.bin",
+    "custom_quant_output_dir": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus"
+  },
+  "baselines_phase4": {
+    "canon5_mtp_d2_warm_tps": 150.51,
+    "qualify10_phase3": {"passed": 9, "total": 10, "mean_tg_tps": 164.11},
+    "step1b_16k_rb8192": {"passed": 17, "total": 20, "med": "6/6", "hard": "3/6", "hefix": "8/8", "trunc": 0, "mean_tg_tps": 150.61, "peak_vram_mib": 27720.4, "peak_rss_gib": 4.52},
+    "2x64k_b1024": {
+      "peak_vram_mib": 28793.8,
+      "free_vram_below_ceiling_mib": 3506.2,
+      "peak_rss_gib": 2.28,
+      "swap_delta_mib": 0.0,
+      "idle_32k_pp_tps": 1893.56,
+      "idle_32k_tg_tps": 94.15,
+      "conc_16k_s0_tg_tps": 71.52,
+      "conc_16k_p99_ms": 215.89,
+      "conc_16k_stalls_gt_200ms": 30,
+      "conc_32k_s0_tg_tps": 72.25,
+      "conc_32k_p99_ms": 216.64,
+      "conc_32k_stalls_gt_200ms": 30,
+      "dual_32k_wall_s": 32.515
+    },
+    "spb40": {"passed": 40, "total": 40, "planner": "20/20", "hefix": "20/20", "trunc": 0, "mean_tok_s": 97.95, "wall_s": 192.83},
+    "qwen4_qualify10": {"passed": 10, "total": 10, "mean_tok_s": 155.58, "agg_tok_s": 147.82, "wall_s": 24.851},
+    "hermes_cache": {"cold_5600_ms": 4476.42, "a_warm_mean_ms": 118.52, "sys_mut_ms": 336.76, "aux_retained": true},
+    "code_edit_spec_max14": {"json_manifest_patch_tg": 216.52, "parity_off_vs_max14": "6/6 exact", "note": "5/6 empty content due to template ignoring enable_thinking=false"},
+    "qwen4_opt19_rc1_ref": {
+      "idle_32k_pp_tps": 4204.91,
+      "idle_32k_tg_tps": 183.6,
+      "conc_16k_p99_ms": 115.78,
+      "conc_16k_stalls_gt_200ms": 0,
+      "dual_32k_wall_s": 18.371,
+      "code_edit_spec_max22_tg": 622.11,
+      "step1b_16k_t1": "11/20 (8 trunc, 21.52 GiB RSS, 77.7 MiB swap)",
+      "step1b_16k_v22_t3": "13/20 (5 trunc, 21.56 GiB RSS, 443.0 MiB swap)"
+    }
+  },
+  "serialized_p2_hotspots_510856e28_us": {
+    "total_us": 12449.3,
+    "mmid_iq_w32_relu_sqr_iq2_xxs": 1029.3,
+    "mul_mat_vec_q4_k_9216x3072": 948.1,
+    "mul_mat_vec_q5_k_262144x3072_lmhead": 891.8,
+    "mul_mat_vec_q5_k_3072x4096": 700.6,
+    "mul_mat_vec_q5_k_4608x3072": 588.8,
+    "moe_down_sum_iq1_s": 581.6,
+    "mul_mat_vec_q5_k_4096x3072": 544.0,
+    "moe_down_sum_iq2_s": 449.8,
+    "cpy_128x": 438.5,
+    "mul_mat_vec_q5_k_3072x3072": 430.1,
+    "mmid_iq_w32_relu_sqr_iq2_xs": 411.1,
+    "get_rows_97x": 368.8,
+    "hc_read_rms_norm_101x": 326.2,
+    "hc_write_mix_72x": 286.1,
+    "moe_down_sum_iq2_xxs": 256.0
+  },
+  "ud_iq2_xxs_tensor_map": {
+    "total_gib": 24.904,
+    "iq1_s_ffn_down_exps_blocks": [3, 4, 7, 25, 27, 28, 29, 30, 32, 33, 34, 36, 37],
+    "iq1_s_each_mib": 300.0,
+    "iq2_xxs_ffn_down_exps_blocks": [8, 9, 10, 12, 13],
+    "iq2_xxs_ffn_up_exps_blocks": [4, 14, 15, 17, 18, 19, 20, 22, 23, 24, 25, 27, 28, 29, 30, 32, 33, 34, 36, 37],
+    "iq2_xxs_each_mib": 396.0,
+    "upgrade_candidates": {
+      "candidate_a_no_iq1s": {"action": "13 IQ1_S ffn_down_exps MXFP4->IQ2_S", "delta_gib": 2.44, "est_file_gib": 27.34, "est_2x64k_b1024_vram_mib": 31290},
+      "candidate_b_down_plus": {"action": "13 IQ1_S->IQ2_S + 5 IQ2_XXS ffn_down_exps->IQ2_XS", "delta_gib": 2.68, "est_file_gib": 27.58, "est_2x64k_b1024_vram_mib": 31530}
+    }
+  },
+  "code_pointers": {
+    "track_5a_itl_chunk": "llama.cpp/tools/server/server-context.cpp (patch 0005: (cap / 256) * 256 -> align128 + min-chunk 128)",
+    "track_5a_lookup_max": "llama.cpp/common/arg.cpp (patch 0015: 3..15 -> 3..24)",
+    "track_5a_chat_template_note": "GGUF tokenizer.chat_template uses reasoning_effort ['low','high','max'] (default 'high', line 131), ignores enable_thinking=false",
+    "track_5b_prefill_shaders": "llama.cpp/ggml/src/ggml-vulkan/vulkan-shaders/{mul_mm_funcs.glsl,mul_mm.comp,mul_mmq.comp,mul_mmq_cm1.comp,mul_mmq_cm1_funcs.glsl,mul_mmq_funcs.glsl}",
+    "track_5b_qwen4_ref_readonly": "/home/<user>/Projects/Qwen4_35B_A3B Optimization/patches/upstream_candidates/04-vulkan-iq3s-iq3xxs-load-vec-a8.patch",
+    "track_5c_hc_chain": "llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:{9540..9610,10310..10355,18099..18105}",
+    "track_5d_tools": "cmake --build build-vk -j --target llama-quantize llama-imatrix"
+  },
+  "tracks": [
+    {"id": "5A", "name": "Concurrent ITL min-chunk 128, lookup-max 22, non-thinking enable_thinking=false fix"},
+    {"id": "5B", "name": "Prefill kernel optimization (IQ1_S/IQ2_* coopmat1/MMQ, target >=2400 pp)"},
+    {"id": "5C", "name": "Decode glue fusion (HC_WRITE_MIX->HC_READ_RMS_NORM, CPY/GET_ROWS audit, fused QKV, coding DVM3)"},
+    {"id": "5D", "name": "Higher-bit selective quant in custom-ud-iq2-plus/ using 3.5 GiB unused VRAM headroom"},
+    {"id": "5E", "name": "Certification (Gates 1-4), patch export + git am verify, tag mistral5-nano-opt4-rc1, report & push"}
+  ],
+  "reverted_do_not_retry": [
+    "Track 4A: GDP_GDN_R3 live MTP replay unlock (32/32 fired, 105/105 ops, but dmax=2 -0.25%, dmax=3 -0.76%, 0/5 greedy parity)"
+  ]
+}
