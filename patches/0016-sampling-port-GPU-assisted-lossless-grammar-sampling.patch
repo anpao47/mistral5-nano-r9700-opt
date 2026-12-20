@@ -1,7 +1,7 @@
 From 31728b5ce71ca2554c0fb4c360833dd8a4466973 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 20:19:49 -0500
-Subject: [PATCH 16/30] sampling: port GPU-assisted lossless grammar sampling
+Subject: [PATCH 16/34] sampling: port GPU-assisted lossless grammar sampling
  with lazy single-row D2H (0031, 2D-2)
 
 ---

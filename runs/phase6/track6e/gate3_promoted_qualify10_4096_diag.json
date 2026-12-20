@@ -1,0 +1,27 @@
+{
+  "model": "candE_BF16NoIQ1S",
+  "max_tokens": 4096,
+  "tasks": {
+    "t01_merge_intervals": {
+      "passed": true,
+      "error": null,
+      "pred_n": 508,
+      "finish_reason": "stop",
+      "tg_tps": 131.9
+    },
+    "t07_expr_eval": {
+      "passed": false,
+      "error": "IndexError: list index out of range",
+      "pred_n": 2146,
+      "finish_reason": "stop",
+      "tg_tps": 160.58
+    },
+    "t09_math_modexp": {
+      "passed": true,
+      "error": null,
+      "pred_n": 1051,
+      "finish_reason": "stop",
+      "tg_tps": 164.0
+    }
+  }
+}

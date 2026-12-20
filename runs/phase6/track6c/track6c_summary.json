@@ -1,0 +1,71 @@
+{
+  "status": "closed_no_new_commit",
+  "decision": "Drop 6C-1a and 6C-1b; retain stock mul_mat_vec_q*_q8_1_f32",
+  "bandwidth_analysis": {
+    "q5_K_LM_262144x3072_553.65MB_us": 893.96,
+    "q5_K_LM_achieved_GBps": 619.0,
+    "r9700_peak_GBps": 640.0,
+    "pct_of_peak": 96.7,
+    "note": "Small dense QK shapes are dominated by ~4-10 us fixed dispatch/sync/tail overhead rather than dequant ALU."
+  },
+  "c1a_stock_shader_sweep": {
+    "conclusion": "rows>=2 hurts n=2 and DMMV_WG_SIZE_LARGE regresses badly (tg128 ~113.4 t/s)"
+  },
+  "c1b_matvec_midbatch_w32_qk": {
+    "test_backend_ops_mul_mat": "3561/3561 PASS",
+    "vgprs_c2": 96,
+    "stock_vgprs": 48,
+    "spills": 0,
+    "broke_epilogue_fusion": true,
+    "results": {
+      "disabled": {
+        "tg128": 117.12,
+        "pp2": 159.46,
+        "pp3": 210.37,
+        "n2_total_us": 14678.6,
+        "n3_total_us": 16754.0
+      },
+      "w2": {
+        "tg128": 115.21,
+        "pp2": 152.42,
+        "pp3": 194.63,
+        "n2_total_us": 17433.3,
+        "n3_total_us": 18287.2
+      },
+      "w4": {
+        "tg128": 115.18,
+        "pp2": 147.1,
+        "pp3": 195.0,
+        "n2_total_us": 17162.3,
+        "n3_total_us": 19392.0
+      },
+      "w8": {
+        "tg128": 114.01,
+        "pp2": 148.35,
+        "pp3": 199.52,
+        "n2_total_us": 15125.1,
+        "n3_total_us": 19956.5
+      }
+    },
+    "discovery": "GGML_VULKAN_INTEGER_DOT_GLSLC_SUPPORT is undefined in build-vk, so upstream matvec_midbatch_* was dead code."
+  },
+  "mmvq_mode_sweep_r3": {
+    "-1": {
+      "pp2": 156.92,
+      "pp3": 201.44,
+      "tg128": 113.99
+    },
+    "0": {
+      "pp2": 157.48,
+      "pp3": 202.44,
+      "tg128": 113.92
+    },
+    "1": {
+      "pp2": 157.95,
+      "pp3": 201.96,
+      "tg128": 114.05
+    }
+  },
+  "prior_opt5_canon5_stock": 161.75,
+  "prior_opt4_canon5_stock": 156.08
+}

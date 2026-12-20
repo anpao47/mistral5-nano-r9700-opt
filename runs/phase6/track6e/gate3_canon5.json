@@ -1,0 +1,28 @@
+{
+  "stock_ud_iq2xxs": {
+    "mean_tg_tps": 156.45,
+    "per_prompt_tps": [
+      142.03,
+      159.6,
+      167.03,
+      148.25,
+      165.36
+    ],
+    "acc_rate": 0.659,
+    "peak_vram_mib": 27702.2,
+    "peak_swap_delta_mib": 0.0
+  },
+  "bf16_noiq1s": {
+    "mean_tg_tps": 157.8,
+    "per_prompt_tps": [
+      161.68,
+      171.06,
+      155.84,
+      137.85,
+      162.57
+    ],
+    "acc_rate": 0.6782,
+    "peak_vram_mib": 30103.2,
+    "peak_swap_delta_mib": 0.0
+  }
+}

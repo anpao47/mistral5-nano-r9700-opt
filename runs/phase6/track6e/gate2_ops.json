@@ -1,0 +1,56 @@
+{
+  "tbo_returncode": 1,
+  "tbo_summary": [
+    "28238/28239 tests passed",
+    "2/3 backends passed"
+  ],
+  "tbo_fails": [
+    "[SWIGLU] NaN at index 320 (Vulkan1=nan CPU=1.460938)   MUL_MAT_ID_SHARED(type=q4_K,n=1,skip=0,type_dst=bf16): \u001b[1;31mFAIL\u001b[0m",
+    "Backend Vulkan1: \u001b[1;31mFAIL\u001b[0m",
+    "\u001b[1;31mFAIL\u001b[0m"
+  ],
+  "known_flake_only": true,
+  "tbo_passed": true,
+  "toggles": {
+    "default_all_on": {
+      "pp1024_tps": 2711.55,
+      "mul_mat_id_ms": 160.23,
+      "pconv_fuse_ms": 15.31,
+      "concat_ms": 49.24,
+      "gdn_ms": 31.46
+    },
+    "disable_mmid_small_n": {
+      "flag": "GGML_VK_DISABLE_MMID_SMALL_N=1",
+      "pp1024_tps": 2528.06,
+      "mul_mat_id_ms": 193.23,
+      "pconv_fuse_ms": 15.32,
+      "concat_ms": 47.78,
+      "gdn_ms": 29.62
+    },
+    "disable_prefill_conv_fuse": {
+      "flag": "GGML_VK_DISABLE_PREFILL_CONV_FUSE=1",
+      "pp1024_tps": 2778.65,
+      "mul_mat_id_ms": 149.96,
+      "pconv_fuse_ms": 0.0,
+      "concat_ms": 59.83,
+      "gdn_ms": 28.18
+    },
+    "disable_gdn_prefill_opt": {
+      "flag": "GGML_VK_DISABLE_GDN_PREFILL_OPT=1",
+      "pp1024_tps": 2651.6,
+      "mul_mat_id_ms": 154.53,
+      "pconv_fuse_ms": 15.35,
+      "concat_ms": 47.09,
+      "gdn_ms": 51.31
+    }
+  },
+  "toggle_checks": {
+    "mmid_toggle_slower": true,
+    "pconv_toggle_disables_fuse": true,
+    "gdn_toggle_slower": true
+  },
+  "all_checks_passed": true,
+  "tbo_op_fails": [
+    "[SWIGLU] NaN at index 320 (Vulkan1=nan CPU=1.460938)   MUL_MAT_ID_SHARED(type=q4_K,n=1,skip=0,type_dst=bf16): FAIL"
+  ]
+}

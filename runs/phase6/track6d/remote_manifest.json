@@ -1,0 +1,265 @@
+{
+  "url": "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF/resolve/main/NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf",
+  "n_tensors": 1048,
+  "data_start": 19272320,
+  "alignment": 32,
+  "total_slice_bytes": 8657043456,
+  "slices": [
+    {
+      "name": "blk.10.ffn_down_exps.weight",
+      "type": "IQ3_S",
+      "ttype": 21,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 9266393568,
+      "abs_start": 9285665888,
+      "abs_end": 9977726047,
+      "n_bytes": 692060160,
+      "filename": "blk.10.ffn_down_exps.weight.iq3_s.bin"
+    },
+    {
+      "name": "blk.25.ffn_down_exps.weight",
+      "type": "IQ2_S",
+      "ttype": 22,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 26027902944,
+      "abs_start": 26047175264,
+      "abs_end": 26563074655,
+      "n_bytes": 515899392,
+      "filename": "blk.25.ffn_down_exps.weight.iq2_s.bin"
+    },
+    {
+      "name": "blk.27.ffn_down_exps.weight",
+      "type": "IQ2_S",
+      "ttype": 22,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 27266321152,
+      "abs_start": 27285593472,
+      "abs_end": 27801492863,
+      "n_bytes": 515899392,
+      "filename": "blk.27.ffn_down_exps.weight.iq2_s.bin"
+    },
+    {
+      "name": "blk.28.ffn_down_exps.weight",
+      "type": "IQ2_S",
+      "ttype": 22,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 28483257376,
+      "abs_start": 28502529696,
+      "abs_end": 29018429087,
+      "n_bytes": 515899392,
+      "filename": "blk.28.ffn_down_exps.weight.iq2_s.bin"
+    },
+    {
+      "name": "blk.29.ffn_down_exps.weight",
+      "type": "IQ2_S",
+      "ttype": 22,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 29698689024,
+      "abs_start": 29717961344,
+      "abs_end": 30233860735,
+      "n_bytes": 515899392,
+      "filename": "blk.29.ffn_down_exps.weight.iq2_s.bin"
+    },
+    {
+      "name": "blk.3.ffn_down_exps.weight",
+      "type": "Q2_K",
+      "ttype": 10,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 1380274400,
+      "abs_start": 1399546720,
+      "abs_end": 1928029023,
+      "n_bytes": 528482304,
+      "filename": "blk.3.ffn_down_exps.weight.q2_k.bin"
+    },
+    {
+      "name": "blk.30.ffn_down_exps.weight",
+      "type": "IQ2_S",
+      "ttype": 22,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 30914328032,
+      "abs_start": 30933600352,
+      "abs_end": 31449499743,
+      "n_bytes": 515899392,
+      "filename": "blk.30.ffn_down_exps.weight.iq2_s.bin"
+    },
+    {
+      "name": "blk.32.ffn_down_exps.weight",
+      "type": "IQ2_S",
+      "ttype": 22,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 32152953600,
+      "abs_start": 32172225920,
+      "abs_end": 32688125311,
+      "n_bytes": 515899392,
+      "filename": "blk.32.ffn_down_exps.weight.iq2_s.bin"
+    },
+    {
+      "name": "blk.33.ffn_down_exps.weight",
+      "type": "IQ2_XS",
+      "ttype": 17,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 33369889824,
+      "abs_start": 33389162144,
+      "abs_end": 33854729887,
+      "n_bytes": 465567744,
+      "filename": "blk.33.ffn_down_exps.weight.iq2_xs.bin"
+    },
+    {
+      "name": "blk.34.ffn_down_exps.weight",
+      "type": "IQ2_XS",
+      "ttype": 17,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 34534989824,
+      "abs_start": 34554262144,
+      "abs_end": 35019829887,
+      "n_bytes": 465567744,
+      "filename": "blk.34.ffn_down_exps.weight.iq2_xs.bin"
+    },
+    {
+      "name": "blk.36.ffn_down_exps.weight",
+      "type": "IQ2_S",
+      "ttype": 22,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 35723076384,
+      "abs_start": 35742348704,
+      "abs_end": 36258248095,
+      "n_bytes": 515899392,
+      "filename": "blk.36.ffn_down_exps.weight.iq2_s.bin"
+    },
+    {
+      "name": "blk.37.ffn_down_exps.weight",
+      "type": "IQ2_S",
+      "ttype": 22,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 36940012608,
+      "abs_start": 36959284928,
+      "abs_end": 37475184319,
+      "n_bytes": 515899392,
+      "filename": "blk.37.ffn_down_exps.weight.iq2_s.bin"
+    },
+    {
+      "name": "blk.4.ffn_down_exps.weight",
+      "type": "Q2_K",
+      "ttype": 10,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 2606033408,
+      "abs_start": 2625305728,
+      "abs_end": 3153788031,
+      "n_bytes": 528482304,
+      "filename": "blk.4.ffn_down_exps.weight.q2_k.bin"
+    },
+    {
+      "name": "blk.7.ffn_down_exps.weight",
+      "type": "IQ2_XS",
+      "ttype": 17,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 5324124416,
+      "abs_start": 5343396736,
+      "abs_end": 5808964479,
+      "n_bytes": 465567744,
+      "filename": "blk.7.ffn_down_exps.weight.iq2_xs.bin"
+    },
+    {
+      "name": "blk.8.ffn_down_exps.weight",
+      "type": "IQ3_S",
+      "ttype": 21,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 6486968864,
+      "abs_start": 6506241184,
+      "abs_end": 7198301343,
+      "n_bytes": 692060160,
+      "filename": "blk.8.ffn_down_exps.weight.iq3_s.bin"
+    },
+    {
+      "name": "blk.9.ffn_down_exps.weight",
+      "type": "IQ3_S",
+      "ttype": 21,
+      "dims": [
+        4096,
+        768,
+        512,
+        1
+      ],
+      "rel_offset": 7874801152,
+      "abs_start": 7894073472,
+      "abs_end": 8586133631,
+      "n_bytes": 692060160,
+      "filename": "blk.9.ffn_down_exps.weight.iq3_s.bin"
+    }
+  ]
+}

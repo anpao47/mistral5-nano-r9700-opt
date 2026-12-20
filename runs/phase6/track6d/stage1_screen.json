@@ -1,0 +1,140 @@
+{
+  "mxfp4_edge6_anchor": {
+    "model_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-MXFP4Edge6.gguf",
+    "size_gib": 27.946,
+    "ppl": 5.6893,
+    "ppl_se": 0.17883,
+    "canon5": {
+      "mean_tg_tps": 151.23,
+      "per_prompt_tps": [
+        152.51,
+        163.07,
+        142.8,
+        148.74,
+        149.03
+      ],
+      "acc_rate": 0.6374,
+      "peak_vram_mib": 30900.8,
+      "peak_swap_delta_mib": 0.0
+    },
+    "vram_2x64k": {
+      "peak_vram_mib": 32316.0,
+      "peak_rss_gib": 1.75,
+      "peak_swap_delta_mib": 0.0,
+      "under_32300": false
+    },
+    "moe_down_prof_n2": [
+      "MOE_DOWN_SUM MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=2: 7 x 66.297 us = 464.08 us (1897.73 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=2: 9 x 68.706 us = 618.36 us (1831.17 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2: 1 x 67.96 us = 67.96 us (1851.29 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2: 5 x 70.472 us = 352.36 us (1785.3 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID mxfp4 m=768 n=10 k=4096 n_expert=512 batch=2: 6 x 68.96 us = 413.76 us (1824.45 GFLOPS/s)",
+      "Total time: 14448.2 us."
+    ],
+    "delta_ppl_vs_anchor": 0.0,
+    "delta_canon5_pct_vs_anchor": 0.0
+  },
+  "candE_bf16_noiq1s": {
+    "model_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+    "size_gib": 27.243,
+    "ppl": 5.6578,
+    "ppl_se": 0.17799,
+    "canon5": {
+      "mean_tg_tps": 158.34,
+      "per_prompt_tps": [
+        161.2,
+        171.86,
+        156.42,
+        138.48,
+        163.75
+      ],
+      "acc_rate": 0.6782,
+      "peak_vram_mib": 30080.9,
+      "peak_swap_delta_mib": 0.0
+    },
+    "vram_2x64k": {
+      "peak_vram_mib": 31120.8,
+      "peak_rss_gib": 1.48,
+      "peak_swap_delta_mib": 0.0,
+      "under_32300": true
+    },
+    "moe_down_prof_n2": [
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=2: 17 x 68.908 us = 1171.44 us (1825.82 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2: 4 x 69.7 us = 278.8 us (1805.08 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2: 5 x 72.544 us = 362.72 us (1734.31 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=2: 2 x 82.1 us = 164.2 us (1532.45 GFLOPS/s)",
+      "Total time: 14563.2 us."
+    ],
+    "delta_ppl_vs_anchor": -0.0315,
+    "delta_canon5_pct_vs_anchor": 4.7
+  },
+  "candF_bf16_mxedge2": {
+    "model_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S-MXFP4Edge2.gguf",
+    "size_gib": 27.852,
+    "ppl": 5.6405,
+    "ppl_se": 0.17721,
+    "canon5": {
+      "mean_tg_tps": 153.22,
+      "per_prompt_tps": [
+        157.0,
+        173.96,
+        148.13,
+        127.63,
+        159.38
+      ],
+      "acc_rate": 0.6601,
+      "peak_vram_mib": 30844.9,
+      "peak_swap_delta_mib": 0.0
+    },
+    "vram_2x64k": {
+      "peak_vram_mib": 31745.4,
+      "peak_rss_gib": 1.79,
+      "peak_swap_delta_mib": 0.0,
+      "under_32300": true
+    },
+    "moe_down_prof_n2": [
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=2: 17 x 68.698 us = 1167.88 us (1831.38 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2: 4 x 68.31 us = 273.24 us (1841.81 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2: 5 x 71.976 us = 359.88 us (1748 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID mxfp4 m=768 n=10 k=4096 n_expert=512 batch=2: 2 x 71.48 us = 142.96 us (1760.13 GFLOPS/s)",
+      "Total time: 14446.6 us."
+    ],
+    "delta_ppl_vs_anchor": -0.0488,
+    "delta_canon5_pct_vs_anchor": 1.32
+  },
+  "candG_bf16_downplus": {
+    "model_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16DownPlus.gguf",
+    "size_gib": 28.016,
+    "ppl": 5.6296,
+    "ppl_se": 0.17675,
+    "canon5": {
+      "mean_tg_tps": 154.66,
+      "per_prompt_tps": [
+        161.78,
+        168.99,
+        153.85,
+        145.87,
+        142.78
+      ],
+      "acc_rate": 0.6625,
+      "peak_vram_mib": 30993.8,
+      "peak_swap_delta_mib": 0.0
+    },
+    "vram_2x64k": {
+      "peak_vram_mib": 31915.1,
+      "peak_rss_gib": 1.02,
+      "peak_swap_delta_mib": 0.0,
+      "under_32300": true
+    },
+    "moe_down_prof_n2": [
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=2: 17 x 69.312 us = 1178.32 us (1815.16 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2: 4 x 70.16 us = 280.64 us (1793.24 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2: 2 x 71.82 us = 143.64 us (1751.79 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq3_s m=768 n=10 k=4096 n_expert=512 batch=2: 3 x 110.72 us = 332.16 us (1136.32 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=2: 2 x 81.86 us = 163.72 us (1536.94 GFLOPS/s)",
+      "Total time: 14860.8 us."
+    ],
+    "delta_ppl_vs_anchor": -0.0597,
+    "delta_canon5_pct_vs_anchor": 2.27
+  }
+}
