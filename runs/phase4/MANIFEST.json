@@ -1,0 +1,71 @@
+{
+  "campaign": "mistral5-nano-opt3",
+  "phase": "phase4",
+  "date": "2026-12-20",
+  "host": "disiri",
+  "device": "Vulkan1 (AMD Radeon AI PRO R9700, gfx1201, 32624 MiB GDDR6)",
+  "certified_tag_retained": "mistral5-nano-opt2-rc1",
+  "llama_cpp_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "llama_cpp_branch": "mistral5-nano-opt2",
+  "llama_cpp_head": "510856e28",
+  "patch_count": 24,
+  "new_tag_created": false,
+  "track_4a_gdp_gdn_r3": {
+    "verdict": "reverted_net_negative",
+    "ops_gated_delta_net": "105/105 PASS",
+    "live_replay_hits_p3": "32/32",
+    "live_replay_hits_p4": "32/32",
+    "root_causes_fixed": [
+      "removed unskipped spv_dst/spgb_dst from outs[]",
+      "allowed post-gi unskipped CPY writes to ins[] (WAR-safe via unsynced_nodes_read)",
+      "moved GDP_GDN_R3 add_alloc_dep block past ggml_vk_graph_optimize reorder to prevent gallocr aliasing out_dst onto attn_norm-0"
+    ],
+    "abba_dmax2": {"off_tps": 153.13, "on_tps": 152.75, "delta_pct": -0.25, "ms_per_step_off": 15.349, "ms_per_step_on": 15.190, "parity_exact": "0/5"},
+    "abba_dmax3": {"off_tps": 145.04, "on_tps": 143.94, "delta_pct": -0.76, "ms_per_step_off": 17.886, "ms_per_step_on": 18.120, "parity_exact": "0/5"}
+  },
+  "track_4b_2x64k_showdown": {
+    "routing_verdict": "task_routed_dual_model",
+    "mistral5_nano_2x64k_b512": {
+      "peak_vram_mib": 28533.2,
+      "peak_rss_gib": 2.30,
+      "swap_delta_mib": 0.0,
+      "idle_32k_pp_tps": 1623.04,
+      "idle_32k_tg_tps": 97.51,
+      "conc_16k_s0_tg_tps": 71.01,
+      "conc_16k_p99_ms": 216.63,
+      "conc_32k_s0_tg_tps": 72.36,
+      "conc_32k_p99_ms": 216.12,
+      "dual_32k_wall_s": 37.215
+    },
+    "mistral5_nano_2x64k_b1024": {
+      "peak_vram_mib": 28793.8,
+      "peak_rss_gib": 2.28,
+      "swap_delta_mib": 0.0,
+      "idle_32k_pp_tps": 1893.56,
+      "idle_32k_tg_tps": 94.15,
+      "conc_16k_s0_tg_tps": 71.52,
+      "conc_16k_p99_ms": 215.89,
+      "conc_32k_s0_tg_tps": 72.25,
+      "conc_32k_p99_ms": 216.64,
+      "dual_32k_wall_s": 32.515
+    },
+    "mistral5_nano_spb40": {"passed": 40, "total": 40, "planner": "20/20", "hefix": "20/20", "trunc": 0, "mean_tok_s": 97.95, "wall_s": 192.83, "peak_vram_mib": 28547.5, "peak_rss_gib": 9.02, "swap_delta_mib": 0.0},
+    "mistral5_nano_qwen4_q10": {"passed": 10, "total": 10, "mean_tok_s": 155.58, "agg_tok_s": 147.82, "wall_s": 24.851, "peak_vram_mib": 28481.2, "peak_rss_gib": 2.32, "swap_delta_mib": 0.0},
+    "mistral5_nano_hermes_cache": {"cold_5600_ms": 4476.42, "a_warm_mean_ms": 118.52, "b_warm_mean_ms": 97.7, "sys_mut_cache_n": 7168, "sys_mut_total_n": 7500, "sys_mut_ms": 336.76, "aux_retained_11k": true, "aux_cache_n": 15127},
+    "mistral5_nano_code_edit_spec": {"lookup_max_cap": 15, "parity_off_vs_max14": "6/6 exact", "json_manifest_patch_off_tg": 217.85, "json_manifest_patch_max14_tg": 216.52},
+    "qwen4_step1b_16k_t1_rb8192": {"passed": 11, "total": 20, "med": "3/6", "hard": "0/6", "hefix": "8/8", "trunc": 8, "mean_tg_tps": 213.82, "wall_s": 419.59, "peak_vram_mib": 28332.7, "peak_rss_gib": 21.52, "swap_delta_mib": 77.7},
+    "qwen4_step1b_16k_v22_t3_rb8192": {"passed": 13, "total": 20, "med": "3/6", "hard": "2/6", "hefix": "8/8", "trunc": 5, "mean_tg_tps": 138.89, "wall_s": 563.51, "peak_vram_mib": 28384.7, "peak_rss_gib": 21.56, "swap_delta_mib": 443.0},
+    "mistral5_nano_step1b_16k_ref": {"passed": 17, "total": 20, "med": "6/6", "hard": "3/6", "hefix": "8/8", "trunc": 0, "mean_tg_tps": 150.61, "peak_vram_mib": 27720.4, "peak_rss_gib": 4.52, "swap_delta_mib": 0.0}
+  },
+  "track_4c_upstream_audit": {
+    "upstream_master_sha": "18e1bd7e513971330432b4d0f5b217cf5237dbc1",
+    "pr_audit_md": "patches/upstream_candidates/PR_AUDIT.md",
+    "pr_draft_01_md": "patches/upstream_candidates/PR_DRAFT_01.md",
+    "pr_patch_01": "patches/upstream_candidates/01-vulkan-parallel-argmax-f32.patch",
+    "github_pr_opened": false,
+    "argmax_ops_test": "10/10 PASS (ON & OFF, incl neg_inf=1 at K=5438)",
+    "argmax_perf_32000x512_us": {"off": 88.73, "on": 88.63},
+    "argmax_262k_row_us": {"off": 711.84, "on": 7.34, "speedup_x": 96.98},
+    "upstream_non_mtp_abba_tg": {"off": 83.45, "on": 83.50, "delta_pct": 0.06, "greedy_parity_exact": true}
+  }
+}

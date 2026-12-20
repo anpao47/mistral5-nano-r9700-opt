@@ -1,0 +1,54 @@
+{
+  "upstream_master_sha": "18e1bd7e513971330432b4d0f5b217cf5237dbc1",
+  "pr_commit_sha": "0324c59a2",
+  "model": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS (262K vocab, pure greedy K=262144)",
+  "kernel_argmax_lines": {
+    "perf_OFF": [
+      "ARGMAX: 2 x 690.1 us = 1380.2 us",
+      "ARGMAX: 2 x 711.84 us = 1423.68 us"
+    ],
+    "perf_ON": [
+      "ARGMAX: 2 x 22676.2 us = 45352.4 us",
+      "ARGMAX: 2 x 7.34 us = 14.68 us"
+    ]
+  },
+  "abba_off_mean_tg_tps": 83.45,
+  "abba_on_mean_tg_tps": 83.5,
+  "abba_delta_tps": 0.05,
+  "abba_delta_pct": 0.06,
+  "greedy_parity_exact": true,
+  "runs": {
+    "A1_OFF": {
+      "tag": "A1_OFF",
+      "disable": true,
+      "pred_n": 256,
+      "tg_tps": 83.35,
+      "pp_tps": 188.17,
+      "text_len": 1104
+    },
+    "B1_ON": {
+      "tag": "B1_ON",
+      "disable": false,
+      "pred_n": 256,
+      "tg_tps": 83.33,
+      "pp_tps": 188.05,
+      "text_len": 1104
+    },
+    "B2_ON": {
+      "tag": "B2_ON",
+      "disable": false,
+      "pred_n": 256,
+      "tg_tps": 83.66,
+      "pp_tps": 193.9,
+      "text_len": 1104
+    },
+    "A2_OFF": {
+      "tag": "A2_OFF",
+      "disable": true,
+      "pred_n": 256,
+      "tg_tps": 83.55,
+      "pp_tps": 194.07,
+      "text_len": 1104
+    }
+  }
+}

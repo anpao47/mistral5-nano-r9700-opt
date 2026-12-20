@@ -1,0 +1,30 @@
+=== d2_OFF (dmax=2, disable=True) tg=76.82 t/s vram=27540.0 MiB ===
+  CONT: 32 x 3.967 us = 126.96 us
+  CPY: 128 x 3.045 us = 389.8 us
+  GATED_DELTA_NET: 32 x 10.772 us = 344.72 us
+  GDP_QKV_CONV_SILU SSM_CONV: 32 x 2.051 us = 65.64 us
+  HC_READ_RMS_NORM MUL_MAT f32 m=1 n=9216 k=3: 101 x 4.108 us = 414.92 us (11.2168 GFLOPS/s)
+  PAD: 65 x 2.643 us = 171.84 us
+  Total time: 14347.5 us.
+=== d2_ON (dmax=2, disable=False) tg=64.49 t/s vram=27507.7 MiB ===
+  CPY: 96 x 4.31 us = 413.8 us
+  GDP_GDN_R3 GATED_DELTA_NET: 32 x 7.417 us = 237.36 us
+  GDP_QKV_CONV_SILU SSM_CONV: 32 x 2.658 us = 85.08 us
+  HC_READ_RMS_NORM MUL_MAT f32 m=1 n=9216 k=3: 101 x 4.889 us = 493.8 us (9.42503 GFLOPS/s)
+  PAD: 33 x 2.259 us = 74.56 us
+  Total time: 14303.8 us.
+=== d3_OFF (dmax=3, disable=True) tg=76.34 t/s vram=27508.9 MiB ===
+  CONT: 32 x 3.667 us = 117.36 us
+  CPY: 128 x 3.01 us = 385.32 us
+  GATED_DELTA_NET: 32 x 12.255 us = 392.16 us
+  GDP_QKV_CONV_SILU SSM_CONV: 32 x 2.713 us = 86.84 us
+  HC_READ_RMS_NORM MUL_MAT f32 m=1 n=12288 k=3: 101 x 4.845 us = 489.36 us (12.6807 GFLOPS/s)
+  PAD: 65 x 3.039 us = 197.56 us
+  Total time: 15751.4 us.
+=== d3_ON (dmax=3, disable=False) tg=97.11 t/s vram=27650.4 MiB ===
+  CPY: 96 x 3.242 us = 311.24 us
+  GDP_GDN_R3 GATED_DELTA_NET: 32 x 11.21 us = 358.72 us
+  GDP_QKV_CONV_SILU SSM_CONV: 32 x 3.176 us = 101.64 us
+  HC_READ_RMS_NORM MUL_MAT f32 m=1 n=12288 k=3: 101 x 4.832 us = 488.08 us (12.714 GFLOPS/s)
+  PAD: 33 x 2.29 us = 75.6 us
+  Total time: 15906 us.

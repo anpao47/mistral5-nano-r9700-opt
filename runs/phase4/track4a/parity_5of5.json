@@ -1,0 +1,39 @@
+{
+  "exact_n": 0,
+  "total": 5,
+  "by_prompt": {
+    "py_quicksort": false,
+    "json_schema": false,
+    "code_edit": false,
+    "cpp_explain": false,
+    "reasoning_math": false
+  },
+  "off_preds": {
+    "py_quicksort": 512,
+    "json_schema": 512,
+    "code_edit": 512,
+    "cpp_explain": 512,
+    "reasoning_math": 512
+  },
+  "on_preds": {
+    "py_quicksort": 512,
+    "json_schema": 512,
+    "code_edit": 512,
+    "cpp_explain": 512,
+    "reasoning_math": 512
+  },
+  "off_lengths": {
+    "py_quicksort": 2056,
+    "json_schema": 1631,
+    "code_edit": 2188,
+    "cpp_explain": 1979,
+    "reasoning_math": 1857
+  },
+  "on_lengths": {
+    "py_quicksort": 2077,
+    "json_schema": 1731,
+    "code_edit": 2259,
+    "cpp_explain": 1979,
+    "reasoning_math": 1864
+  }
+}

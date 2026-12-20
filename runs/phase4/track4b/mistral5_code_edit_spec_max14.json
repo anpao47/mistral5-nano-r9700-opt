@@ -1,0 +1,62 @@
+{
+  "label": "mistral5_max14",
+  "suite": "code_edit_spec",
+  "edit_mean_tok_s": 164.48,
+  "cases": {
+    "py_file_edit": {
+      "kind": "edit",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "predicted_n": 900,
+      "tok_s": 140.8,
+      "prompt_n": 1139,
+      "wall_s": 7.421
+    },
+    "cpp_file_edit": {
+      "kind": "edit",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "predicted_n": 700,
+      "tok_s": 144.65,
+      "prompt_n": 664,
+      "wall_s": 5.358
+    },
+    "json_manifest_patch": {
+      "kind": "edit",
+      "sha256": "f69207110eb6676ee50851200554e2ee5947c8ebe738d957c58318c444d4e9f7",
+      "predicted_n": 528,
+      "tok_s": 216.52,
+      "prompt_n": 449,
+      "wall_s": 2.791
+    },
+    "log_quote_report": {
+      "kind": "edit",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "predicted_n": 500,
+      "tok_s": 155.94,
+      "prompt_n": 501,
+      "wall_s": 3.573
+    },
+    "freeform_control": {
+      "kind": "control",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "predicted_n": 384,
+      "tok_s": 143.05,
+      "prompt_n": 66,
+      "wall_s": 2.871
+    },
+    "multiturn_refactor": {
+      "kind": "multiturn_edit",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "predicted_n": 950,
+      "tok_s": 143.03,
+      "prompt_n": 192,
+      "wall_s": 6.864,
+      "turn1_tok_s": 140.99,
+      "turn1_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "server_telemetry": {
+    "peak_vram_mib": 28542.4,
+    "peak_rss_gib": 4.39,
+    "peak_swap_delta_mib": 0.0
+  }
+}
