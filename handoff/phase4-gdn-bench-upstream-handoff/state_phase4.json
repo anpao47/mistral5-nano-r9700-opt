@@ -1,0 +1,129 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": "phase4-mistral5-nano-opt3",
+  "created_at": "2026-12-20",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_commit": "f5a549a",
+    "base_tag": "mistral5-nano-opt2-rc1"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "upstream_base_sha": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+    "opt2_branch": "mistral5-nano-opt2",
+    "opt2_head_sha": "510856e28",
+    "opt2_tree_sha": "8ea67d90ecef2e60658c70b2532e35802d8a89e3",
+    "opt2_patch_count": 24,
+    "opt3_branch_to_create": "mistral5-nano-opt3"
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s)",
+    "vulkan_device": "Vulkan1",
+    "ram_gib_usable": 59.2,
+    "vram_ceiling_mib": 32300.0
+  },
+  "models": {
+    "mistral5_nano_primary": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+    "mistral5_nano_mtp": "/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "mistral5_nano_dvm3": "/home/<user>/Projects/mistral5-nano-r9700-opt/profiles/draft_vocab_nemochonk_dvm3_32k_64k_128k.bin",
+    "qwen4_readonly_repo": "/home/<user>/Projects/Qwen4_35B_A3B Optimization",
+    "qwen4_readonly_bin": "/home/<user>/Projects/DISIRI_MODEL_OPTIMIZATION/builds/qwen4-opt19-rc1/bin/llama-server"
+  },
+  "baselines_opt2_rc1": {
+    "llama_bench_r5_defaults": {
+      "d0": {"pp512": 1952.01, "pp2048": 2003.59, "tg128": 114.17, "tg128_ss": 115.6},
+      "d8192": {"pp512": 1870.39, "pp2048": 1853.78, "tg128": 108.3, "tg128_ss": 111.5}
+    },
+    "canon5_mtp_d2_warm_tps": 150.51,
+    "canon5_mtp_d2_cold_tps": 147.2,
+    "qualify10": {"passed": 9, "total": 10, "mean_tg_tps": 164.11, "peak_tg_tps": 186.85},
+    "step1b_16k_rb8192": {"passed": 17, "total": 20, "med": "6/6", "hard": "3/6", "hefix": "8/8", "trunc": 0, "empty_trunc": 0, "mean_tg_tps": 150.61, "peak_vram_mib": 27720.4, "peak_rss_gib": 4.52},
+    "prompt_lookup_ledger_tps": 238.79,
+    "hermes_4k_t2_pm_ms": {"off": 884.7, "on": 435.9},
+    "needles_4of4": {
+      "ctx_29k": "1653.58 pp / 60.36 tg",
+      "ctx_58k": "1581.66 pp / 141.91 tg",
+      "ctx_108k": "1380.15 pp / 52.56 tg",
+      "ctx_200k": "1137.73 pp / 125.20 tg"
+    },
+    "warm_p3_verify_step_us": 13488.2,
+    "gate1_vram_mib": {"1x64k": 27893.1, "2x64k": 28399.8, "1x256k": 29729.1, "d3cold_suspend_s": 6.0, "d3cold_wake_load_s": 16.52},
+    "gate2_ops": {"passed": 28238, "total": 28239, "known_flake": "MUL_MAT_ID_SHARED(type=q4_K,n=1,skip=0,type_dst=bf16)"},
+    "gate4_soak_60m": {"duration_s": 3596.0, "requests": 1110, "errors": 0, "drift_pct": -0.054, "peak_vram_mib": 27963.8, "peak_rss_gib": 1.38, "swap_delta_mib": 0.0}
+  },
+  "qwen4_opt19_rc1_baselines": {
+    "concurrent_itl": {
+      "source": "runs/phase19_opt19/19e/gate3_concurrent_itl.json",
+      "idle_32k_pp_tps": 4204.91,
+      "idle_32k_tg_tps": 183.6,
+      "concurrent_16k_slot0_tps": 162.81,
+      "concurrent_16k_p99_ms": 115.78,
+      "concurrent_32k_slot0_tps": 147.67,
+      "concurrent_32k_p99_ms": 115.95,
+      "dual_32k_wall_s": 18.371,
+      "dual_32k_slot1_tps": 117.97,
+      "dual_32k_slot2_tps": 158.9,
+      "stalls_gt_200ms": 0
+    },
+    "structured_planning_bugfix_40": {
+      "source": "runs/phase17_opt17/17b3/structured_planning_bugfix_40.json",
+      "v22_t3_w020": {"passed": 39, "total": 40, "planner": "19/20", "hefix": "20/20", "mean_tok_s": 91.21, "total_wall_s": 266.0},
+      "t1": {"passed": 37, "total": 40, "planner": "17/20", "hefix": "20/20", "mean_tok_s": 142.5, "total_wall_s": 153.8}
+    },
+    "qualify10_t1": {
+      "source": "runs/phase19_opt19/19e/gate3_q10_t1_mtp1207.json",
+      "passed": 10,
+      "total": 10,
+      "mean_decode_tok_s": 221.19,
+      "agg_decode_tok_s": 203.99,
+      "total_task_wall_s": 14.662,
+      "gpu_energy_wh": 1.2032
+    },
+    "code_edit_spec_max22": {
+      "source": "runs/phase19_opt19/19e/gate3_code_edit_spec_max22.json",
+      "off_mean_tok_s": 224.51,
+      "on_mean_tok_s": 622.11,
+      "gain_pct": 177.1
+    },
+    "hermes_cache": {
+      "source": "runs/phase19_opt19/19e/gate3_hermes_v22_mixed.json",
+      "sys_mutation_cache_n": 7680,
+      "sys_mutation_total_n": 8192,
+      "sys_mutation_prompt_ms": 251.38
+    },
+    "lcb40_bo4_repair": {
+      "source": "runs/phase18_opt18/18b2/bo4_repair_codet_udq4_4x32k_lcb40.json",
+      "single_pass": "23/40 (57.5%)",
+      "adaptive_1x_to_2x_single": "18/40 (45.0%)"
+    }
+  },
+  "track4a_code_pointers": {
+    "file": "llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp",
+    "plan_fn": "ggml_vk_build_gdp_gdn_r3_plan (lines 10064-10260)",
+    "primary_bug": "lines 10179-10223: spv_dst and spgb_dst are unskipped (e.spv_dst/e.spgb_dst set nullptr) yet included in outs[], causing intervening CPY nodes to trigger conflict=true on 32/32 replay layers",
+    "secondary_checks": [
+      "cont_out_i VIEW depth vs #109 attn_output-0 in runs/phase3/track3a/gdp_mtp_nodes.txt",
+      "gdn->src[6..8] stride checks (lines 10174-10176)",
+      "ggml_vk_graph_optimize add_alloc_dep anchor (lines 20933-20975)"
+    ],
+    "toggle": "GGML_VK_DISABLE_GDP_GDN_FUSE=1",
+    "bench_p3_measured_delta_us": "18608 -> 17637.7 (-970.3 us, -5.2%)"
+  },
+  "upstream_audit_seed": {
+    "policy": "LOCAL PR DRAFT ONLY — NEVER open GitHub PR or GitHub Draft PR (llama.cpp 1-PR-at-a-time limit includes drafts)",
+    "already_upstream": ["0001 (PR #35102)", "0002 (PR #35176)"],
+    "covered_by_qwen4_pack": ["0003 (01)", "0004 (05)", "0005 (07)", "0006 (08)", "0015 (06)"],
+    "tier1_new_candidates": ["0022 (2-pass parallel argmax_f32)", "0021 (--backend-sampling + --reasoning-budget until FORCING)", "0011 (rectangular 128x64 GATED_DELTA_NET)"],
+    "tier2_new_candidates": ["0012+0018", "0013", "0014", "0010+0024", "0019+0023", "0020(+0025)", "0007", "0008", "0009", "0016", "0017"],
+    "output_dir": "patches/upstream_candidates/"
+  },
+  "tracks": [
+    {"id": "4A", "name": "Unlock GDP_GDN_R3 (0020) on live MTP replay p=3/p=4"},
+    {"id": "4B", "name": "Concurrent 2x64K coder qualification & head-to-head vs qwen4-35b-a3b-coder (opt19-rc1)"},
+    {"id": "4C", "name": "Upstream patch audit & verified local PR draft (no GitHub PR/draft)"},
+    {"id": "4D", "name": "Certification delta (if 0025 kept), PHASE4_REPORT.md, MANIFEST.json, commit/push/tag"}
+  ]
+}
