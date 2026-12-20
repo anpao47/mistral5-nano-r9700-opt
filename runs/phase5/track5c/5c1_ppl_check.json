@@ -1,0 +1,17 @@
+{
+  "UNFUSED": {
+    "ppl": 2.6079,
+    "se": 0.1064
+  },
+  "OFF": {
+    "ppl": 2.6032,
+    "se": 0.10606
+  },
+  "ON": {
+    "ppl": 2.608,
+    "se": 0.10627
+  },
+  "delta_on_minus_off": 0.0048,
+  "delta_on_minus_unfused": 0.0001,
+  "gate_a_pass": true
+}

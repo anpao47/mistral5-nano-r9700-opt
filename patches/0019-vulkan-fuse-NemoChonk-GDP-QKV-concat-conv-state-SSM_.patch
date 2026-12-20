@@ -1,7 +1,7 @@
 From 10a402f9691862d8fb52cd6a22fa3d35dd8acdf3 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 23:28:36 -0500
-Subject: [PATCH 19/24] vulkan: fuse NemoChonk GDP QKV concat + conv state +
+Subject: [PATCH 19/30] vulkan: fuse NemoChonk GDP QKV concat + conv state +
  SSM_CONV + SiLU + v_in (3A-1a)
 
 ---

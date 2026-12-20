@@ -1,0 +1,38 @@
+{
+  "gate": "Gate 2 - Full test-backend-ops -b Vulkan1",
+  "summary_lines": [
+    "28238/28239 tests passed"
+  ],
+  "total_passed": 28238,
+  "total_tests": 28239,
+  "failures": [
+    "[SWIGLU] NaN at index 154 (Vulkan1=nan CPU=-1.953125)   MUL_MAT_ID_SHARED(type=q4_K,n=1,skip=0,type_dst=bf16): \u001b[1;31mFAIL\u001b[0m",
+    "Backend Vulkan1: \u001b[1;31mFAIL\u001b[0m",
+    "\u001b[1;31mFAIL\u001b[0m"
+  ],
+  "phase5_toggle_checks": {
+    "5B-2_scale_epilogue": {
+      "test_ops_SCALE": "15/15",
+      "greedy_parity_5": "5/5",
+      "pp1024_delta_pct": 4.1,
+      "pp2048_delta_pct": 4.0
+    },
+    "5C-1_hc_write_mix_read_rms_norm": {
+      "ppl_unfused": 2.6079,
+      "ppl_off": 2.6032,
+      "ppl_on": 2.608,
+      "q10_on": "10/10",
+      "tg128_delta_pct": 2.08,
+      "canon5_delta_pct": 1.84
+    },
+    "5C-3_prefill_fused_qkv_concat": {
+      "test_ops_CONCAT": "269/269",
+      "test_ops_MUL_MAT": "3561/3561",
+      "greedy_parity_5": "5/5",
+      "ppl_off": 2.608,
+      "ppl_on": 2.608,
+      "pp1024_delta_pct": 3.05,
+      "pp2048_delta_pct": 3.02
+    }
+  }
+}

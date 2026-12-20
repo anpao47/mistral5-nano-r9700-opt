@@ -1,7 +1,7 @@
 From 7c25efc3889ad7bc520baae323f47b6c6a2a657c Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 18:26:05 -0500
-Subject: [PATCH 02/24] model: pass indexer_top_k as n_kv_max for NemoChonk (PR
+Subject: [PATCH 02/30] model: pass indexer_top_k as n_kv_max for NemoChonk (PR
  #35176 @ 8874766a40)
 
 ---

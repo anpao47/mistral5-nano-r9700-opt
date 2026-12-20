@@ -1,7 +1,7 @@
 From f994fd6a286566df6cd18873a5de9d3aa9f9cec8 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 23:34:57 -0500
-Subject: [PATCH 20/24] vulkan: add Wave32 fused Householder r=3 GDP_GDN_R3
+Subject: [PATCH 20/30] vulkan: add Wave32 fused Householder r=3 GDP_GDN_R3
  kernel (3A-1b)
 
 ---

@@ -1,0 +1,915 @@
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+ggml_vulkan: Found 2 Vulkan devices:
+ggml_vulkan: 0 = AMD Ryzen 9 9950X 16-Core Processor (RADV RAPHAEL_MENDOCINO) (radv) | uma: 1 | rebar: 1 | fp16: dot2 | bf16: 0 | fp8: 0 | fp4: 0 | warp size: 32 | shared memory: 65536 | int dot: 1 | matrix cores: none
+ggml_vulkan: 1 = AMD Radeon AI PRO R9700 (RADV GFX1201) (radv) | uma: 0 | rebar: 1 | fp16: dot2 | bf16: 1 | fp8: 1 | fp4: 0 | warp size: 64 | shared memory: 65536 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+AUDIT_OP: GET_ROWS name=node_14 src0=cache_r_l0 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l0 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l0 (view) (copy of node_14 (view)) src0=node_14 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_37 src0=cache_s_l0 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (view) (copy of node_37 (view)) src0=node_37 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (view) (copy of new_state-0) src0=new_state-0[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+HC_ND: i=96 j=0 dst=attn_norm-1(ne=3072,1) k=2 s=0 src=node_98(ne=3072,1) exact=1
+AUDIT_OP: GET_ROWS name=node_111 src0=cache_r_l1 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l1 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l1 (view) (copy of node_111 (view)) src0=node_111 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_134 src0=cache_s_l1 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (view) (copy of node_134 (view)) src0=node_134 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (view) (copy of new_state-1) src0=new_state-1[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+HC_ND: i=193 j=0 dst=attn_norm-2(ne=3072,1) k=2 s=0 src=node_195(ne=3072,1) exact=1
+AUDIT_OP: GET_ROWS name=node_208 src0=cache_r_l2 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l2 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l2 (view) (copy of node_208 (view)) src0=node_208 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_231 src0=cache_s_l2 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (view) (copy of node_231 (view)) src0=node_231 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (view) (copy of new_state-2) src0=new_state-2[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+HC_ND: i=272 j=0 dst=node_289(ne=3072,1) k=0 s=1 src=l_out-1(ne=3,3072) exact=1
+HC_ND: i=312 j=0 dst=node_324(ne=3072,1) k=2 s=0 src=node_315(ne=3072,1) exact=1
+HC_ND: i=373 j=2 dst=attn_norm-4(ne=3072,1) k=2 s=0 src=node_377(ne=3072,1) exact=1
+AUDIT_OP: GET_ROWS name=node_394 src0=cache_r_l4 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l4 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l4 (view) (copy of node_394 (view)) src0=node_394 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_417 src0=cache_s_l4 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (view) (copy of node_417 (view)) src0=node_417 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (view) (copy of new_state-4) src0=new_state-4[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+HC_ND: i=459 j=0 dst=node_471(ne=3072,1) k=0 s=1 src=l_out-3(ne=3,3072) exact=0
+HC_ND: i=520 j=2 dst=attn_norm-5(ne=3072,1) k=2 s=0 src=node_524(ne=3072,1) exact=1
+AUDIT_OP: GET_ROWS name=node_541 src0=cache_r_l5 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l5 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l5 (view) (copy of node_541 (view)) src0=node_541 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_564 src0=cache_s_l5 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (view) (copy of node_564 (view)) src0=node_564 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (view) (copy of new_state-5) src0=new_state-5[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+HC_ND: i=606 j=0 dst=node_618(ne=3072,1) k=2 s=0 src=node_609(ne=3072,1) exact=1
+AUDIT_OP: GET_ROWS name=node_684 src0=cache_r_l6 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l6 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l6 (view) (copy of node_684 (view)) src0=node_684 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_707 src0=cache_s_l6 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (view) (copy of node_707 (view)) src0=node_707 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (view) (copy of new_state-6) src0=new_state-6[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+HC_ND: i=748 j=2 dst=attn_norm-7(ne=3072,1) k=2 s=0 src=node_752(ne=3072,1) exact=1
+HC_ND: i=788 j=0 dst=node_800(ne=3072,1) k=0 s=1 src=l_out-6(ne=3,3072) exact=0
+AUDIT_OP: GET_ROWS name=node_870 src0=cache_r_l8 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l8 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l8 (view) (copy of node_870 (view)) src0=node_870 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_893 src0=cache_s_l8 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (view) (copy of node_893 (view)) src0=node_893 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (view) (copy of new_state-8) src0=new_state-8[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1017 src0=cache_r_l9 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l9 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l9 (view) (copy of node_1017 (view)) src0=node_1017 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1040 src0=cache_s_l9 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (view) (copy of node_1040 (view)) src0=node_1040 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (view) (copy of new_state-9) src0=new_state-9[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1164 src0=cache_r_l10 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l10 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l10 (view) (copy of node_1164 (view)) src0=node_1164 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1187 src0=cache_s_l10 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (view) (copy of node_1187 (view)) src0=node_1187 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (view) (copy of new_state-10) src0=new_state-10[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1307 src0=cache_r_l11 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l11 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l11 (view) (copy of node_1307 (view)) src0=node_1307 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1330 src0=cache_s_l11 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (view) (copy of node_1330 (view)) src0=node_1330 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (view) (copy of new_state-11) src0=new_state-11[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1493 src0=cache_r_l13 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l13 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l13 (view) (copy of node_1493 (view)) src0=node_1493 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1516 src0=cache_s_l13 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (view) (copy of node_1516 (view)) src0=node_1516 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (view) (copy of new_state-13) src0=new_state-13[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1640 src0=cache_r_l14 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l14 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l14 (view) (copy of node_1640 (view)) src0=node_1640 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1663 src0=cache_s_l14 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (view) (copy of node_1663 (view)) src0=node_1663 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (view) (copy of new_state-14) src0=new_state-14[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1787 src0=cache_r_l15 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l15 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l15 (view) (copy of node_1787 (view)) src0=node_1787 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1810 src0=cache_s_l15 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (view) (copy of node_1810 (view)) src0=node_1810 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (view) (copy of new_state-15) src0=new_state-15[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1930 src0=cache_r_l16 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l16 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l16 (view) (copy of node_1930 (view)) src0=node_1930 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1953 src0=cache_s_l16 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (view) (copy of node_1953 (view)) src0=node_1953 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (view) (copy of new_state-16) src0=new_state-16[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2116 src0=cache_r_l18 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l18 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l18 (view) (copy of node_2116 (view)) src0=node_2116 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2139 src0=cache_s_l18 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (view) (copy of node_2139 (view)) src0=node_2139 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (view) (copy of new_state-18) src0=new_state-18[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2263 src0=cache_r_l19 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l19 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l19 (view) (copy of node_2263 (view)) src0=node_2263 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2286 src0=cache_s_l19 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (view) (copy of node_2286 (view)) src0=node_2286 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (view) (copy of new_state-19) src0=new_state-19[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2410 src0=cache_r_l20 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l20 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l20 (view) (copy of node_2410 (view)) src0=node_2410 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2433 src0=cache_s_l20 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (view) (copy of node_2433 (view)) src0=node_2433 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (view) (copy of new_state-20) src0=new_state-20[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2553 src0=cache_r_l21 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l21 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l21 (view) (copy of node_2553 (view)) src0=node_2553 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2576 src0=cache_s_l21 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (view) (copy of node_2576 (view)) src0=node_2576 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (view) (copy of new_state-21) src0=new_state-21[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2739 src0=cache_r_l23 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l23 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l23 (view) (copy of node_2739 (view)) src0=node_2739 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2762 src0=cache_s_l23 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (view) (copy of node_2762 (view)) src0=node_2762 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (view) (copy of new_state-23) src0=new_state-23[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2886 src0=cache_r_l24 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l24 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l24 (view) (copy of node_2886 (view)) src0=node_2886 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2909 src0=cache_s_l24 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (view) (copy of node_2909 (view)) src0=node_2909 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (view) (copy of new_state-24) src0=new_state-24[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3033 src0=cache_r_l25 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l25 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l25 (view) (copy of node_3033 (view)) src0=node_3033 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3056 src0=cache_s_l25 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (view) (copy of node_3056 (view)) src0=node_3056 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (view) (copy of new_state-25) src0=new_state-25[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3176 src0=cache_r_l26 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l26 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l26 (view) (copy of node_3176 (view)) src0=node_3176 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3199 src0=cache_s_l26 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (view) (copy of node_3199 (view)) src0=node_3199 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (view) (copy of new_state-26) src0=new_state-26[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3362 src0=cache_r_l28 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l28 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l28 (view) (copy of node_3362 (view)) src0=node_3362 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3385 src0=cache_s_l28 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (view) (copy of node_3385 (view)) src0=node_3385 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (view) (copy of new_state-28) src0=new_state-28[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3509 src0=cache_r_l29 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l29 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l29 (view) (copy of node_3509 (view)) src0=node_3509 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3532 src0=cache_s_l29 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (view) (copy of node_3532 (view)) src0=node_3532 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (view) (copy of new_state-29) src0=new_state-29[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3656 src0=cache_r_l30 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l30 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l30 (view) (copy of node_3656 (view)) src0=node_3656 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3679 src0=cache_s_l30 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (view) (copy of node_3679 (view)) src0=node_3679 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (view) (copy of new_state-30) src0=new_state-30[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3799 src0=cache_r_l31 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l31 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l31 (view) (copy of node_3799 (view)) src0=node_3799 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3822 src0=cache_s_l31 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (view) (copy of node_3822 (view)) src0=node_3822 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (view) (copy of new_state-31) src0=new_state-31[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3985 src0=cache_r_l33 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l33 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l33 (view) (copy of node_3985 (view)) src0=node_3985 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4008 src0=cache_s_l33 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (view) (copy of node_4008 (view)) src0=node_4008 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (view) (copy of new_state-33) src0=new_state-33[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4132 src0=cache_r_l34 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l34 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l34 (view) (copy of node_4132 (view)) src0=node_4132 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4155 src0=cache_s_l34 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (view) (copy of node_4155 (view)) src0=node_4155 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (view) (copy of new_state-34) src0=new_state-34[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4275 src0=cache_r_l35 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l35 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l35 (view) (copy of node_4275 (view)) src0=node_4275 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4298 src0=cache_s_l35 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (view) (copy of node_4298 (view)) src0=node_4298 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (view) (copy of new_state-35) src0=new_state-35[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4461 src0=cache_r_l37 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l37 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l37 (view) (copy of node_4461 (view)) src0=node_4461 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4484 src0=cache_s_l37 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (view) (copy of node_4484 (view)) src0=node_4484 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (view) (copy of new_state-37) src0=new_state-37[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4604 src0=cache_r_l38 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l38 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l38 (view) (copy of node_4604 (view)) src0=node_4604 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4627 src0=cache_s_l38 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (view) (copy of node_4627 (view)) src0=node_4627 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (view) (copy of new_state-38) src0=new_state-38[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4701 src0=cache_r_l39 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l39 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l39 (view) (copy of node_4701 (view)) src0=node_4701 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4724 src0=cache_s_l39 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (view) (copy of node_4724 (view)) src0=node_4724 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (view) (copy of new_state-39) src0=new_state-39[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=result_norm src0=node_4794[f32 3072x1x1x1] dst=[f32 3072x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_14 src0=cache_r_l0 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l0 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l0 (view) (copy of node_14 (view)) src0=node_14 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_37 src0=cache_s_l0 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (view) (copy of node_37 (view)) src0=node_37 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (view) (copy of new_state-0) src0=new_state-0[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_111 src0=cache_r_l1 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l1 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l1 (view) (copy of node_111 (view)) src0=node_111 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_134 src0=cache_s_l1 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (view) (copy of node_134 (view)) src0=node_134 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (view) (copy of new_state-1) src0=new_state-1[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_208 src0=cache_r_l2 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l2 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l2 (view) (copy of node_208 (view)) src0=node_208 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_231 src0=cache_s_l2 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (view) (copy of node_231 (view)) src0=node_231 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (view) (copy of new_state-2) src0=new_state-2[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_394 src0=cache_r_l4 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l4 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l4 (view) (copy of node_394 (view)) src0=node_394 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_417 src0=cache_s_l4 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (view) (copy of node_417 (view)) src0=node_417 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (view) (copy of new_state-4) src0=new_state-4[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_541 src0=cache_r_l5 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l5 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l5 (view) (copy of node_541 (view)) src0=node_541 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_564 src0=cache_s_l5 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (view) (copy of node_564 (view)) src0=node_564 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (view) (copy of new_state-5) src0=new_state-5[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_684 src0=cache_r_l6 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l6 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l6 (view) (copy of node_684 (view)) src0=node_684 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_707 src0=cache_s_l6 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (view) (copy of node_707 (view)) src0=node_707 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (view) (copy of new_state-6) src0=new_state-6[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_870 src0=cache_r_l8 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l8 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l8 (view) (copy of node_870 (view)) src0=node_870 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_893 src0=cache_s_l8 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (view) (copy of node_893 (view)) src0=node_893 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (view) (copy of new_state-8) src0=new_state-8[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1017 src0=cache_r_l9 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l9 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l9 (view) (copy of node_1017 (view)) src0=node_1017 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1040 src0=cache_s_l9 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (view) (copy of node_1040 (view)) src0=node_1040 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (view) (copy of new_state-9) src0=new_state-9[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1164 src0=cache_r_l10 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l10 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l10 (view) (copy of node_1164 (view)) src0=node_1164 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1187 src0=cache_s_l10 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (view) (copy of node_1187 (view)) src0=node_1187 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (view) (copy of new_state-10) src0=new_state-10[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1307 src0=cache_r_l11 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l11 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l11 (view) (copy of node_1307 (view)) src0=node_1307 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1330 src0=cache_s_l11 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (view) (copy of node_1330 (view)) src0=node_1330 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (view) (copy of new_state-11) src0=new_state-11[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1493 src0=cache_r_l13 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l13 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l13 (view) (copy of node_1493 (view)) src0=node_1493 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1516 src0=cache_s_l13 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (view) (copy of node_1516 (view)) src0=node_1516 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (view) (copy of new_state-13) src0=new_state-13[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1640 src0=cache_r_l14 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l14 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l14 (view) (copy of node_1640 (view)) src0=node_1640 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1663 src0=cache_s_l14 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (view) (copy of node_1663 (view)) src0=node_1663 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (view) (copy of new_state-14) src0=new_state-14[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1787 src0=cache_r_l15 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l15 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l15 (view) (copy of node_1787 (view)) src0=node_1787 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1810 src0=cache_s_l15 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (view) (copy of node_1810 (view)) src0=node_1810 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (view) (copy of new_state-15) src0=new_state-15[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1930 src0=cache_r_l16 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l16 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l16 (view) (copy of node_1930 (view)) src0=node_1930 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1953 src0=cache_s_l16 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (view) (copy of node_1953 (view)) src0=node_1953 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (view) (copy of new_state-16) src0=new_state-16[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2116 src0=cache_r_l18 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l18 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l18 (view) (copy of node_2116 (view)) src0=node_2116 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2139 src0=cache_s_l18 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (view) (copy of node_2139 (view)) src0=node_2139 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (view) (copy of new_state-18) src0=new_state-18[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2263 src0=cache_r_l19 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l19 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l19 (view) (copy of node_2263 (view)) src0=node_2263 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2286 src0=cache_s_l19 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (view) (copy of node_2286 (view)) src0=node_2286 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (view) (copy of new_state-19) src0=new_state-19[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2410 src0=cache_r_l20 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l20 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l20 (view) (copy of node_2410 (view)) src0=node_2410 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2433 src0=cache_s_l20 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (view) (copy of node_2433 (view)) src0=node_2433 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (view) (copy of new_state-20) src0=new_state-20[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2553 src0=cache_r_l21 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l21 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l21 (view) (copy of node_2553 (view)) src0=node_2553 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2576 src0=cache_s_l21 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (view) (copy of node_2576 (view)) src0=node_2576 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (view) (copy of new_state-21) src0=new_state-21[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2739 src0=cache_r_l23 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l23 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l23 (view) (copy of node_2739 (view)) src0=node_2739 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2762 src0=cache_s_l23 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (view) (copy of node_2762 (view)) src0=node_2762 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (view) (copy of new_state-23) src0=new_state-23[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2886 src0=cache_r_l24 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l24 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l24 (view) (copy of node_2886 (view)) src0=node_2886 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2909 src0=cache_s_l24 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (view) (copy of node_2909 (view)) src0=node_2909 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (view) (copy of new_state-24) src0=new_state-24[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3033 src0=cache_r_l25 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l25 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l25 (view) (copy of node_3033 (view)) src0=node_3033 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3056 src0=cache_s_l25 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (view) (copy of node_3056 (view)) src0=node_3056 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (view) (copy of new_state-25) src0=new_state-25[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3176 src0=cache_r_l26 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l26 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l26 (view) (copy of node_3176 (view)) src0=node_3176 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3199 src0=cache_s_l26 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (view) (copy of node_3199 (view)) src0=node_3199 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (view) (copy of new_state-26) src0=new_state-26[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3362 src0=cache_r_l28 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l28 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l28 (view) (copy of node_3362 (view)) src0=node_3362 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3385 src0=cache_s_l28 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (view) (copy of node_3385 (view)) src0=node_3385 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (view) (copy of new_state-28) src0=new_state-28[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3509 src0=cache_r_l29 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l29 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l29 (view) (copy of node_3509 (view)) src0=node_3509 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3532 src0=cache_s_l29 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (view) (copy of node_3532 (view)) src0=node_3532 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (view) (copy of new_state-29) src0=new_state-29[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3656 src0=cache_r_l30 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l30 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l30 (view) (copy of node_3656 (view)) src0=node_3656 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3679 src0=cache_s_l30 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (view) (copy of node_3679 (view)) src0=node_3679 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (view) (copy of new_state-30) src0=new_state-30[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3799 src0=cache_r_l31 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l31 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l31 (view) (copy of node_3799 (view)) src0=node_3799 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3822 src0=cache_s_l31 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (view) (copy of node_3822 (view)) src0=node_3822 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (view) (copy of new_state-31) src0=new_state-31[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3985 src0=cache_r_l33 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l33 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l33 (view) (copy of node_3985 (view)) src0=node_3985 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4008 src0=cache_s_l33 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (view) (copy of node_4008 (view)) src0=node_4008 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (view) (copy of new_state-33) src0=new_state-33[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4132 src0=cache_r_l34 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l34 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l34 (view) (copy of node_4132 (view)) src0=node_4132 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4155 src0=cache_s_l34 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (view) (copy of node_4155 (view)) src0=node_4155 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (view) (copy of new_state-34) src0=new_state-34[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4275 src0=cache_r_l35 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l35 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l35 (view) (copy of node_4275 (view)) src0=node_4275 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4298 src0=cache_s_l35 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (view) (copy of node_4298 (view)) src0=node_4298 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (view) (copy of new_state-35) src0=new_state-35[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4461 src0=cache_r_l37 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l37 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l37 (view) (copy of node_4461 (view)) src0=node_4461 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4484 src0=cache_s_l37 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (view) (copy of node_4484 (view)) src0=node_4484 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (view) (copy of new_state-37) src0=new_state-37[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4604 src0=cache_r_l38 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l38 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l38 (view) (copy of node_4604 (view)) src0=node_4604 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4627 src0=cache_s_l38 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (view) (copy of node_4627 (view)) src0=node_4627 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (view) (copy of new_state-38) src0=new_state-38[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4701 src0=cache_r_l39 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l39 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x1x1x1] dst=[f32 50688x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l39 (view) (copy of node_4701 (view)) src0=node_4701 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4724 src0=cache_s_l39 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x1x1x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (view) (copy of node_4724 (view)) src0=node_4724 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (view) (copy of new_state-39) src0=new_state-39[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=result_norm src0=node_4794[f32 3072x1x1x1] dst=[f32 3072x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_14 src0=cache_r_l0 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l0 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l0 (view) (copy of node_14 (view)) src0=node_14 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_37 src0=cache_s_l0 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (view) (copy of node_37 (view)) src0=node_37 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (view) (copy of new_state-0) src0=new_state-0[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_111 src0=cache_r_l1 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l1 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l1 (view) (copy of node_111 (view)) src0=node_111 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_134 src0=cache_s_l1 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (view) (copy of node_134 (view)) src0=node_134 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (view) (copy of new_state-1) src0=new_state-1[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_208 src0=cache_r_l2 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l2 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l2 (view) (copy of node_208 (view)) src0=node_208 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_231 src0=cache_s_l2 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (view) (copy of node_231 (view)) src0=node_231 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (view) (copy of new_state-2) src0=new_state-2[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_394 src0=cache_r_l4 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l4 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l4 (view) (copy of node_394 (view)) src0=node_394 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_417 src0=cache_s_l4 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (view) (copy of node_417 (view)) src0=node_417 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (view) (copy of new_state-4) src0=new_state-4[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_541 src0=cache_r_l5 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l5 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l5 (view) (copy of node_541 (view)) src0=node_541 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_564 src0=cache_s_l5 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (view) (copy of node_564 (view)) src0=node_564 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (view) (copy of new_state-5) src0=new_state-5[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_684 src0=cache_r_l6 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l6 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l6 (view) (copy of node_684 (view)) src0=node_684 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_707 src0=cache_s_l6 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (view) (copy of node_707 (view)) src0=node_707 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (view) (copy of new_state-6) src0=new_state-6[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_870 src0=cache_r_l8 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l8 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l8 (view) (copy of node_870 (view)) src0=node_870 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_893 src0=cache_s_l8 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (view) (copy of node_893 (view)) src0=node_893 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (view) (copy of new_state-8) src0=new_state-8[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1017 src0=cache_r_l9 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l9 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l9 (view) (copy of node_1017 (view)) src0=node_1017 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1040 src0=cache_s_l9 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (view) (copy of node_1040 (view)) src0=node_1040 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (view) (copy of new_state-9) src0=new_state-9[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1164 src0=cache_r_l10 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l10 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l10 (view) (copy of node_1164 (view)) src0=node_1164 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1187 src0=cache_s_l10 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (view) (copy of node_1187 (view)) src0=node_1187 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (view) (copy of new_state-10) src0=new_state-10[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1307 src0=cache_r_l11 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l11 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l11 (view) (copy of node_1307 (view)) src0=node_1307 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1330 src0=cache_s_l11 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (view) (copy of node_1330 (view)) src0=node_1330 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (view) (copy of new_state-11) src0=new_state-11[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1493 src0=cache_r_l13 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l13 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l13 (view) (copy of node_1493 (view)) src0=node_1493 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1516 src0=cache_s_l13 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (view) (copy of node_1516 (view)) src0=node_1516 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (view) (copy of new_state-13) src0=new_state-13[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1640 src0=cache_r_l14 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l14 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l14 (view) (copy of node_1640 (view)) src0=node_1640 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1663 src0=cache_s_l14 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (view) (copy of node_1663 (view)) src0=node_1663 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (view) (copy of new_state-14) src0=new_state-14[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1787 src0=cache_r_l15 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l15 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l15 (view) (copy of node_1787 (view)) src0=node_1787 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1810 src0=cache_s_l15 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (view) (copy of node_1810 (view)) src0=node_1810 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (view) (copy of new_state-15) src0=new_state-15[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1930 src0=cache_r_l16 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l16 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l16 (view) (copy of node_1930 (view)) src0=node_1930 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1953 src0=cache_s_l16 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (view) (copy of node_1953 (view)) src0=node_1953 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (view) (copy of new_state-16) src0=new_state-16[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2116 src0=cache_r_l18 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l18 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l18 (view) (copy of node_2116 (view)) src0=node_2116 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2139 src0=cache_s_l18 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (view) (copy of node_2139 (view)) src0=node_2139 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (view) (copy of new_state-18) src0=new_state-18[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2263 src0=cache_r_l19 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l19 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l19 (view) (copy of node_2263 (view)) src0=node_2263 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2286 src0=cache_s_l19 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (view) (copy of node_2286 (view)) src0=node_2286 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (view) (copy of new_state-19) src0=new_state-19[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2410 src0=cache_r_l20 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l20 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l20 (view) (copy of node_2410 (view)) src0=node_2410 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2433 src0=cache_s_l20 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (view) (copy of node_2433 (view)) src0=node_2433 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (view) (copy of new_state-20) src0=new_state-20[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2553 src0=cache_r_l21 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l21 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l21 (view) (copy of node_2553 (view)) src0=node_2553 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2576 src0=cache_s_l21 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (view) (copy of node_2576 (view)) src0=node_2576 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (view) (copy of new_state-21) src0=new_state-21[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2739 src0=cache_r_l23 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l23 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l23 (view) (copy of node_2739 (view)) src0=node_2739 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2762 src0=cache_s_l23 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (view) (copy of node_2762 (view)) src0=node_2762 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (view) (copy of new_state-23) src0=new_state-23[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2886 src0=cache_r_l24 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l24 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l24 (view) (copy of node_2886 (view)) src0=node_2886 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2909 src0=cache_s_l24 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (view) (copy of node_2909 (view)) src0=node_2909 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (view) (copy of new_state-24) src0=new_state-24[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3033 src0=cache_r_l25 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l25 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l25 (view) (copy of node_3033 (view)) src0=node_3033 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3056 src0=cache_s_l25 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (view) (copy of node_3056 (view)) src0=node_3056 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (view) (copy of new_state-25) src0=new_state-25[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3176 src0=cache_r_l26 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l26 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l26 (view) (copy of node_3176 (view)) src0=node_3176 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3199 src0=cache_s_l26 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (view) (copy of node_3199 (view)) src0=node_3199 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (view) (copy of new_state-26) src0=new_state-26[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3362 src0=cache_r_l28 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l28 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l28 (view) (copy of node_3362 (view)) src0=node_3362 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3385 src0=cache_s_l28 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (view) (copy of node_3385 (view)) src0=node_3385 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (view) (copy of new_state-28) src0=new_state-28[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3509 src0=cache_r_l29 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l29 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l29 (view) (copy of node_3509 (view)) src0=node_3509 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3532 src0=cache_s_l29 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (view) (copy of node_3532 (view)) src0=node_3532 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (view) (copy of new_state-29) src0=new_state-29[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3656 src0=cache_r_l30 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l30 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l30 (view) (copy of node_3656 (view)) src0=node_3656 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3679 src0=cache_s_l30 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (view) (copy of node_3679 (view)) src0=node_3679 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (view) (copy of new_state-30) src0=new_state-30[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3799 src0=cache_r_l31 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l31 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l31 (view) (copy of node_3799 (view)) src0=node_3799 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3822 src0=cache_s_l31 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (view) (copy of node_3822 (view)) src0=node_3822 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (view) (copy of new_state-31) src0=new_state-31[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3985 src0=cache_r_l33 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l33 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l33 (view) (copy of node_3985 (view)) src0=node_3985 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4008 src0=cache_s_l33 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (view) (copy of node_4008 (view)) src0=node_4008 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (view) (copy of new_state-33) src0=new_state-33[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4132 src0=cache_r_l34 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l34 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l34 (view) (copy of node_4132 (view)) src0=node_4132 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4155 src0=cache_s_l34 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (view) (copy of node_4155 (view)) src0=node_4155 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (view) (copy of new_state-34) src0=new_state-34[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4275 src0=cache_r_l35 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l35 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l35 (view) (copy of node_4275 (view)) src0=node_4275 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4298 src0=cache_s_l35 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (view) (copy of node_4298 (view)) src0=node_4298 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (view) (copy of new_state-35) src0=new_state-35[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4461 src0=cache_r_l37 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l37 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l37 (view) (copy of node_4461 (view)) src0=node_4461 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4484 src0=cache_s_l37 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (view) (copy of node_4484 (view)) src0=node_4484 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (view) (copy of new_state-37) src0=new_state-37[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4604 src0=cache_r_l38 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l38 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l38 (view) (copy of node_4604 (view)) src0=node_4604 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4627 src0=cache_s_l38 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (view) (copy of node_4627 (view)) src0=node_4627 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (view) (copy of new_state-38) src0=new_state-38[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4701 src0=cache_r_l39 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l39 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l39 (view) (copy of node_4701 (view)) src0=node_4701 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4724 src0=cache_s_l39 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (view) (copy of node_4724 (view)) src0=node_4724 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (view) (copy of new_state-39) src0=new_state-39[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=result_norm src0=node_4794[f32 3072x1x1x1] dst=[f32 3072x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_14 src0=cache_r_l0 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l0 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l0 (view) (copy of node_14 (view)) src0=node_14 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_37 src0=cache_s_l0 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (view) (copy of node_37 (view)) src0=node_37 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l0 (view) (copy of new_state-0) src0=new_state-0[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_111 src0=cache_r_l1 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l1 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l1 (view) (copy of node_111 (view)) src0=node_111 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_134 src0=cache_s_l1 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (view) (copy of node_134 (view)) src0=node_134 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l1 (view) (copy of new_state-1) src0=new_state-1[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_208 src0=cache_r_l2 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l2 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l2 (view) (copy of node_208 (view)) src0=node_208 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_231 src0=cache_s_l2 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (view) (copy of node_231 (view)) src0=node_231 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l2 (view) (copy of new_state-2) src0=new_state-2[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_394 src0=cache_r_l4 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l4 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l4 (view) (copy of node_394 (view)) src0=node_394 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_417 src0=cache_s_l4 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (view) (copy of node_417 (view)) src0=node_417 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l4 (view) (copy of new_state-4) src0=new_state-4[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_541 src0=cache_r_l5 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l5 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l5 (view) (copy of node_541 (view)) src0=node_541 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_564 src0=cache_s_l5 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (view) (copy of node_564 (view)) src0=node_564 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l5 (view) (copy of new_state-5) src0=new_state-5[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_684 src0=cache_r_l6 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l6 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l6 (view) (copy of node_684 (view)) src0=node_684 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_707 src0=cache_s_l6 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (view) (copy of node_707 (view)) src0=node_707 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l6 (view) (copy of new_state-6) src0=new_state-6[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_870 src0=cache_r_l8 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l8 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l8 (view) (copy of node_870 (view)) src0=node_870 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_893 src0=cache_s_l8 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (view) (copy of node_893 (view)) src0=node_893 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l8 (view) (copy of new_state-8) src0=new_state-8[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1017 src0=cache_r_l9 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l9 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l9 (view) (copy of node_1017 (view)) src0=node_1017 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1040 src0=cache_s_l9 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (view) (copy of node_1040 (view)) src0=node_1040 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l9 (view) (copy of new_state-9) src0=new_state-9[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1164 src0=cache_r_l10 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l10 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l10 (view) (copy of node_1164 (view)) src0=node_1164 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1187 src0=cache_s_l10 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (view) (copy of node_1187 (view)) src0=node_1187 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l10 (view) (copy of new_state-10) src0=new_state-10[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1307 src0=cache_r_l11 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l11 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l11 (view) (copy of node_1307 (view)) src0=node_1307 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1330 src0=cache_s_l11 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (view) (copy of node_1330 (view)) src0=node_1330 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l11 (view) (copy of new_state-11) src0=new_state-11[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1493 src0=cache_r_l13 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l13 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l13 (view) (copy of node_1493 (view)) src0=node_1493 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1516 src0=cache_s_l13 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (view) (copy of node_1516 (view)) src0=node_1516 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l13 (view) (copy of new_state-13) src0=new_state-13[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1640 src0=cache_r_l14 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l14 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l14 (view) (copy of node_1640 (view)) src0=node_1640 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1663 src0=cache_s_l14 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (view) (copy of node_1663 (view)) src0=node_1663 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l14 (view) (copy of new_state-14) src0=new_state-14[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1787 src0=cache_r_l15 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l15 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l15 (view) (copy of node_1787 (view)) src0=node_1787 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1810 src0=cache_s_l15 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (view) (copy of node_1810 (view)) src0=node_1810 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l15 (view) (copy of new_state-15) src0=new_state-15[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1930 src0=cache_r_l16 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l16 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l16 (view) (copy of node_1930 (view)) src0=node_1930 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_1953 src0=cache_s_l16 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (view) (copy of node_1953 (view)) src0=node_1953 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l16 (view) (copy of new_state-16) src0=new_state-16[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2116 src0=cache_r_l18 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l18 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l18 (view) (copy of node_2116 (view)) src0=node_2116 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2139 src0=cache_s_l18 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (view) (copy of node_2139 (view)) src0=node_2139 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l18 (view) (copy of new_state-18) src0=new_state-18[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2263 src0=cache_r_l19 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l19 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l19 (view) (copy of node_2263 (view)) src0=node_2263 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2286 src0=cache_s_l19 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (view) (copy of node_2286 (view)) src0=node_2286 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l19 (view) (copy of new_state-19) src0=new_state-19[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2410 src0=cache_r_l20 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l20 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l20 (view) (copy of node_2410 (view)) src0=node_2410 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2433 src0=cache_s_l20 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (view) (copy of node_2433 (view)) src0=node_2433 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l20 (view) (copy of new_state-20) src0=new_state-20[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2553 src0=cache_r_l21 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l21 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l21 (view) (copy of node_2553 (view)) src0=node_2553 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2576 src0=cache_s_l21 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (view) (copy of node_2576 (view)) src0=node_2576 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l21 (view) (copy of new_state-21) src0=new_state-21[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2739 src0=cache_r_l23 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l23 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l23 (view) (copy of node_2739 (view)) src0=node_2739 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2762 src0=cache_s_l23 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (view) (copy of node_2762 (view)) src0=node_2762 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l23 (view) (copy of new_state-23) src0=new_state-23[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2886 src0=cache_r_l24 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l24 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l24 (view) (copy of node_2886 (view)) src0=node_2886 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_2909 src0=cache_s_l24 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (view) (copy of node_2909 (view)) src0=node_2909 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l24 (view) (copy of new_state-24) src0=new_state-24[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3033 src0=cache_r_l25 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l25 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l25 (view) (copy of node_3033 (view)) src0=node_3033 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3056 src0=cache_s_l25 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (view) (copy of node_3056 (view)) src0=node_3056 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l25 (view) (copy of new_state-25) src0=new_state-25[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3176 src0=cache_r_l26 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l26 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l26 (view) (copy of node_3176 (view)) src0=node_3176 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3199 src0=cache_s_l26 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (view) (copy of node_3199 (view)) src0=node_3199 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l26 (view) (copy of new_state-26) src0=new_state-26[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3362 src0=cache_r_l28 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l28 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l28 (view) (copy of node_3362 (view)) src0=node_3362 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3385 src0=cache_s_l28 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (view) (copy of node_3385 (view)) src0=node_3385 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l28 (view) (copy of new_state-28) src0=new_state-28[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3509 src0=cache_r_l29 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l29 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l29 (view) (copy of node_3509 (view)) src0=node_3509 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3532 src0=cache_s_l29 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (view) (copy of node_3532 (view)) src0=node_3532 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l29 (view) (copy of new_state-29) src0=new_state-29[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3656 src0=cache_r_l30 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l30 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l30 (view) (copy of node_3656 (view)) src0=node_3656 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3679 src0=cache_s_l30 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (view) (copy of node_3679 (view)) src0=node_3679 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l30 (view) (copy of new_state-30) src0=new_state-30[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3799 src0=cache_r_l31 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l31 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l31 (view) (copy of node_3799 (view)) src0=node_3799 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3822 src0=cache_s_l31 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (view) (copy of node_3822 (view)) src0=node_3822 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l31 (view) (copy of new_state-31) src0=new_state-31[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_3985 src0=cache_r_l33 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l33 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l33 (view) (copy of node_3985 (view)) src0=node_3985 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4008 src0=cache_s_l33 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (view) (copy of node_4008 (view)) src0=node_4008 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l33 (view) (copy of new_state-33) src0=new_state-33[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4132 src0=cache_r_l34 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l34 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l34 (view) (copy of node_4132 (view)) src0=node_4132 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4155 src0=cache_s_l34 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (view) (copy of node_4155 (view)) src0=node_4155 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l34 (view) (copy of new_state-34) src0=new_state-34[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4275 src0=cache_r_l35 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l35 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l35 (view) (copy of node_4275 (view)) src0=node_4275 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4298 src0=cache_s_l35 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (view) (copy of node_4298 (view)) src0=node_4298 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l35 (view) (copy of new_state-35) src0=new_state-35[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4461 src0=cache_r_l37 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l37 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l37 (view) (copy of node_4461 (view)) src0=node_4461 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4484 src0=cache_s_l37 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (view) (copy of node_4484 (view)) src0=node_4484 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l37 (view) (copy of new_state-37) src0=new_state-37[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4604 src0=cache_r_l38 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l38 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l38 (view) (copy of node_4604 (view)) src0=node_4604 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4627 src0=cache_s_l38 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (view) (copy of node_4627 (view)) src0=node_4627 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l38 (view) (copy of new_state-38) src0=new_state-38[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4701 src0=cache_r_l39 (reshaped)[f32 50688x1x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l39 (reshaped) (view) (copy of  (view)) src0= (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_r_l39 (view) (copy of node_4701 (view)) src0=node_4701 (view)[f32 50688x0x1x1] dst=[f32 50688x0x1x1] extra=0
+AUDIT_OP: GET_ROWS name=node_4724 src0=cache_s_l39 (reshaped)[f32 196608x1x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (reshaped) (view) (copy of  (view)) src0= (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (view) (copy of node_4724 (view)) src0=node_4724 (view)[f32 196608x0x1x1] dst=[f32 196608x0x1x1] extra=0
+AUDIT_OP: CPY name=cache_s_l39 (view) (copy of new_state-39) src0=new_state-39[f32 128x64x24x1] dst=[f32 196608x1x1x1] extra=0
+AUDIT_OP: GET_ROWS name=result_norm src0=node_4794[f32 3072x1x1x1] dst=[f32 3072x1x1x1] extra=0

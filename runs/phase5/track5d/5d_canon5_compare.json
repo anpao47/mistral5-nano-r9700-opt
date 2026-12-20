@@ -1,0 +1,26 @@
+{
+  "stock_ud_iq2xxs": {
+    "mean_tg_tps": 155.56,
+    "acc_rate": 0.659,
+    "peak_vram_mib": 27570.5,
+    "peak_rss_gib": 1.45,
+    "peak_swap_delta_mib": 0.0,
+    "delta_pct": 0.0
+  },
+  "candA_no_iq1s": {
+    "mean_tg_tps": 157.62,
+    "acc_rate": 0.6757,
+    "peak_vram_mib": 30288.2,
+    "peak_rss_gib": 1.35,
+    "peak_swap_delta_mib": 0.0,
+    "delta_pct": 1.32
+  },
+  "candB_down_plus": {
+    "mean_tg_tps": 160.0,
+    "acc_rate": 0.6671,
+    "peak_vram_mib": 30492.2,
+    "peak_rss_gib": 1.27,
+    "peak_swap_delta_mib": 0.0,
+    "delta_pct": 2.85
+  }
+}

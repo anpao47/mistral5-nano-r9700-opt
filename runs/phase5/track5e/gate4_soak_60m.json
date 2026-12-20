@@ -1,0 +1,38 @@
+{
+  "model": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-MXFP4Edge6.gguf",
+  "duration_target_s": 3600.0,
+  "duration_actual_s": 3605.3,
+  "total_requests": 2440,
+  "error_count": 0,
+  "errors": [],
+  "abort_reason": [],
+  "peak_vram_mib": 31827.5,
+  "peak_rss_gib": 1.79,
+  "peak_swap_delta_mib": 0.0,
+  "idle_vram_after_mib": 57.1,
+  "max_hwmon": {
+    "edge": 64.0,
+    "junction": 87.0,
+    "mem": 84.0,
+    "PPT": 301.0
+  },
+  "probe_first_n": 203,
+  "probe_first_mean_tps": 167.32,
+  "probe_last_n": 203,
+  "probe_last_mean_tps": 167.56,
+  "throughput_drift_pct": 0.143,
+  "by_workload": {
+    "probe_mergesort": {
+      "n": 814,
+      "mean_tg_tps": 167.5
+    },
+    "code_lookup": {
+      "n": 813,
+      "mean_tg_tps": 152.47
+    },
+    "json_structured": {
+      "n": 813,
+      "mean_tg_tps": 185.06
+    }
+  }
+}

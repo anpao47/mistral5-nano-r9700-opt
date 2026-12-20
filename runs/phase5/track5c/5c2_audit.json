@@ -1,0 +1,25 @@
+{
+  "track": "5C-2",
+  "status": "audit_only_no_edit",
+  "steady_state_mtp_p2": {
+    "cpy_count": 128,
+    "cpy_avg_us": 3.275,
+    "cpy_total_us": 419.24,
+    "get_rows_count": 97,
+    "get_rows_avg_us": 4.422,
+    "get_rows_total_us": 428.96,
+    "hc_write_mix_read2_count": 27,
+    "hc_write_mix_read2_total_us": 130.28,
+    "hc_write_mix_read1_count": 25,
+    "hc_write_mix_read1_total_us": 82.0,
+    "hc_write_mix_fallback_count": 20,
+    "hc_write_mix_fallback_total_us": 44.76,
+    "hc_read_fallback_count": 22,
+    "hc_read_fallback_total_us": 121.84
+  },
+  "findings": [
+    "ggml_vk_build_graph already skips empty [50688x0]/[196608x0] tensors.",
+    "Non-empty CPY (128x, 419 us) and GET_ROWS (97x, 429 us) in p=2 MTP verify are recurrent state (cache_s_l* 768 KiB, cache_r_l* 200 KiB) gathers and writebacks managed by build_rs/build_conv_state_store for MTP rollback and multi-slot isolation.",
+    "Skipping or aliasing those copies is unsafe under MTP replay/rollback and multi-slot serving, so no 5C-2 edit was made."
+  ]
+}

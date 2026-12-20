@@ -1,0 +1,23 @@
+{
+  "stock_ud_iq2xxs": {
+    "ppl": 3.0497,
+    "se": 0.08247,
+    "size_gib": 24.922,
+    "delta_ppl": 0.0,
+    "delta_pct": 0.0
+  },
+  "candA_no_iq1s": {
+    "ppl": 3.2788,
+    "se": 0.09182,
+    "size_gib": 27.36,
+    "delta_ppl": 0.2291,
+    "delta_pct": 7.51
+  },
+  "candB_down_plus": {
+    "ppl": 3.3033,
+    "se": 0.09258,
+    "size_gib": 27.594,
+    "delta_ppl": 0.2536,
+    "delta_pct": 8.32
+  }
+}

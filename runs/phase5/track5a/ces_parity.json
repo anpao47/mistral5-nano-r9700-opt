@@ -1,0 +1,47 @@
+{
+  "non_empty": {
+    "off": {
+      "py_file_edit": true,
+      "cpp_file_edit": true,
+      "json_manifest_patch": true,
+      "log_quote_report": true,
+      "freeform_control": true,
+      "multiturn_refactor": true
+    },
+    "max14": {
+      "py_file_edit": true,
+      "cpp_file_edit": true,
+      "json_manifest_patch": true,
+      "log_quote_report": true,
+      "freeform_control": true,
+      "multiturn_refactor": true
+    },
+    "max22": {
+      "py_file_edit": true,
+      "cpp_file_edit": true,
+      "json_manifest_patch": true,
+      "log_quote_report": true,
+      "freeform_control": true,
+      "multiturn_refactor": true
+    }
+  },
+  "off_vs_max14_exact": {
+    "py_file_edit": true,
+    "cpp_file_edit": true,
+    "json_manifest_patch": true,
+    "log_quote_report": true,
+    "freeform_control": true,
+    "multiturn_refactor": true
+  },
+  "off_vs_max22_exact": {
+    "py_file_edit": true,
+    "cpp_file_edit": true,
+    "json_manifest_patch": true,
+    "log_quote_report": true,
+    "freeform_control": false,
+    "multiturn_refactor": true
+  },
+  "off_mean": 268.46,
+  "max14_mean": 269.05,
+  "max22_mean": 311.25
+}

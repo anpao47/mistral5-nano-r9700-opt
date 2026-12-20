@@ -1,7 +1,7 @@
 From 40a7243cedb5ff71f49f89952755bf2d2929bbd7 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 00:49:19 -0500
-Subject: [PATCH 23/24] vulkan: unlock 32/32 GDP_QKV_CONV_SILU on live MTP
+Subject: [PATCH 23/30] vulkan: unlock 32/32 GDP_QKV_CONV_SILU on live MTP
  replay p=3/p=4 (3C-0)
 
 ---

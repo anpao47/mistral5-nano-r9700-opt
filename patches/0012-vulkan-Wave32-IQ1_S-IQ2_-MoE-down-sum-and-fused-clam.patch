@@ -1,7 +1,7 @@
 From 3fc8a1390d5739a9145b70c742c1de9bb0bbedf5 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 19:55:36 -0500
-Subject: [PATCH 12/24] vulkan: Wave32 IQ1_S/IQ2_* MoE down-sum and fused
+Subject: [PATCH 12/30] vulkan: Wave32 IQ1_S/IQ2_* MoE down-sum and fused
  clamped ReLU-sqr up kernels (2C-3)
 
 ---

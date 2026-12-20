@@ -1,0 +1,11 @@
+{
+  "track": "5C-4b",
+  "src_path": "/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+  "src_size_mib": 3348.62,
+  "dst_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/mtp-NemoChonk-Nano-95B-A7B-Preview-Q4_K_M.gguf",
+  "dst_size_mib": 3236.95,
+  "saved_mib": 111.67,
+  "tested_on_canon5": false,
+  "reason": "Saving 111.67 MiB < 300 MiB threshold because Q4_K_M expanded mxfp4 ffn_down_exps (816 -> 1260 MiB q6_K) and ffn_up_exps (816 -> 864 MiB q4_K), offsetting the 570 MiB savings on q8_0 output/token_embd.",
+  "track5d_opportunity": "Keeping blk.40.ffn_*_exps as mxfp4/IQ4_XS while quantizing q8_0 output.weight/token_embd.weight to q5_K/q4_K (or dropping token_embd/output sharing) can reclaim ~600-1000 MiB VRAM to give headroom for Track 5D upgraded models in 2x64K."
+}

@@ -1,0 +1,181 @@
+{
+  "off_mean_tg_tps": 152.44,
+  "on_mean_tg_tps": 155.24,
+  "delta_tps": 2.8,
+  "delta_pct": 1.84,
+  "parity_exact_n": 0,
+  "parity_total": 5,
+  "parity_by_prompt": {
+    "py_quicksort": false,
+    "json_schema": false,
+    "code_edit": false,
+    "cpp_explain": false,
+    "reasoning_math": false
+  },
+  "runs": {
+    "A1_OFF": {
+      "tag": "A1_OFF",
+      "disable": true,
+      "prompts": {
+        "py_quicksort": {
+          "pred_n": 512,
+          "tg_tps": 140.34,
+          "draft_acc": 312,
+          "draft_n": 416
+        },
+        "json_schema": {
+          "pred_n": 512,
+          "tg_tps": 151.38,
+          "draft_acc": 270,
+          "draft_n": 480
+        },
+        "code_edit": {
+          "pred_n": 512,
+          "tg_tps": 160.05,
+          "draft_acc": 304,
+          "draft_n": 448
+        },
+        "cpp_explain": {
+          "pred_n": 512,
+          "tg_tps": 146.16,
+          "draft_acc": 278,
+          "draft_n": 476
+        },
+        "reasoning_math": {
+          "pred_n": 512,
+          "tg_tps": 163.03,
+          "draft_acc": 306,
+          "draft_n": 469
+        }
+      },
+      "mean_tg_tps": 152.19,
+      "acc_rate": 0.6422,
+      "total_pred_n": 2560,
+      "peak_vram_mib": 27562.9,
+      "peak_swap_delta_mib": 0.0
+    },
+    "B1_ON": {
+      "tag": "B1_ON",
+      "disable": false,
+      "prompts": {
+        "py_quicksort": {
+          "pred_n": 512,
+          "tg_tps": 141.7,
+          "draft_acc": 309,
+          "draft_n": 423
+        },
+        "json_schema": {
+          "pred_n": 512,
+          "tg_tps": 159.94,
+          "draft_acc": 289,
+          "draft_n": 442
+        },
+        "code_edit": {
+          "pred_n": 512,
+          "tg_tps": 165.55,
+          "draft_acc": 309,
+          "draft_n": 439
+        },
+        "cpp_explain": {
+          "pred_n": 512,
+          "tg_tps": 148.74,
+          "draft_acc": 278,
+          "draft_n": 477
+        },
+        "reasoning_math": {
+          "pred_n": 512,
+          "tg_tps": 163.29,
+          "draft_acc": 299,
+          "draft_n": 471
+        }
+      },
+      "mean_tg_tps": 155.84,
+      "acc_rate": 0.659,
+      "total_pred_n": 2560,
+      "peak_vram_mib": 27534.1,
+      "peak_swap_delta_mib": 0.0
+    },
+    "B2_ON": {
+      "tag": "B2_ON",
+      "disable": false,
+      "prompts": {
+        "py_quicksort": {
+          "pred_n": 512,
+          "tg_tps": 141.45,
+          "draft_acc": 309,
+          "draft_n": 423
+        },
+        "json_schema": {
+          "pred_n": 512,
+          "tg_tps": 153.81,
+          "draft_acc": 289,
+          "draft_n": 442
+        },
+        "code_edit": {
+          "pred_n": 512,
+          "tg_tps": 166.04,
+          "draft_acc": 309,
+          "draft_n": 439
+        },
+        "cpp_explain": {
+          "pred_n": 512,
+          "tg_tps": 148.6,
+          "draft_acc": 278,
+          "draft_n": 477
+        },
+        "reasoning_math": {
+          "pred_n": 512,
+          "tg_tps": 163.26,
+          "draft_acc": 299,
+          "draft_n": 471
+        }
+      },
+      "mean_tg_tps": 154.63,
+      "acc_rate": 0.659,
+      "total_pred_n": 2560,
+      "peak_vram_mib": 27534.1,
+      "peak_swap_delta_mib": 0.0
+    },
+    "A2_OFF": {
+      "tag": "A2_OFF",
+      "disable": true,
+      "prompts": {
+        "py_quicksort": {
+          "pred_n": 512,
+          "tg_tps": 141.55,
+          "draft_acc": 312,
+          "draft_n": 416
+        },
+        "json_schema": {
+          "pred_n": 512,
+          "tg_tps": 151.97,
+          "draft_acc": 270,
+          "draft_n": 480
+        },
+        "code_edit": {
+          "pred_n": 512,
+          "tg_tps": 160.53,
+          "draft_acc": 304,
+          "draft_n": 448
+        },
+        "cpp_explain": {
+          "pred_n": 512,
+          "tg_tps": 146.06,
+          "draft_acc": 278,
+          "draft_n": 476
+        },
+        "reasoning_math": {
+          "pred_n": 512,
+          "tg_tps": 163.36,
+          "draft_acc": 306,
+          "draft_n": 469
+        }
+      },
+      "mean_tg_tps": 152.69,
+      "acc_rate": 0.6422,
+      "total_pred_n": 2560,
+      "peak_vram_mib": 27534.5,
+      "peak_swap_delta_mib": 0.0
+    }
+  }
+}

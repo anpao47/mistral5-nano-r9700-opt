@@ -1,7 +1,7 @@
 From 86eda0cdb568abade451418a7d4ef5c50a443509 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 20:24:00 -0500
-Subject: [PATCH 17/24] server: port Hermes >=4K static system-prefix anchor
+Subject: [PATCH 17/30] server: port Hermes >=4K static system-prefix anchor
  and short-turn checkpoint gate (0038, 2D-3)
 
 ---

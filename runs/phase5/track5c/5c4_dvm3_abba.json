@@ -1,0 +1,51 @@
+{
+  "default_canon5_mean": 156.08,
+  "coding_canon5_mean": 156.21,
+  "delta_canon5_pct": 0.08,
+  "runs": {
+    "A1_DEF": {
+      "tag": "A1_DEF",
+      "dvm": "draft_vocab_nemochonk_dvm3_32k_64k_128k.bin",
+      "canon5_mean_tg_tps": 156.19,
+      "canon5_acc_rate": 0.659,
+      "q10_passed": 10,
+      "q10_total": 10,
+      "q10_mean_tg_tps": 0.0,
+      "peak_vram_mib": 27572.0,
+      "peak_swap_delta_mib": 0.0
+    },
+    "B1_COD": {
+      "tag": "B1_COD",
+      "dvm": "draft_vocab_nemochonk_dvm3_coding.bin",
+      "canon5_mean_tg_tps": 156.2,
+      "canon5_acc_rate": 0.659,
+      "q10_passed": 10,
+      "q10_total": 10,
+      "q10_mean_tg_tps": 0.0,
+      "peak_vram_mib": 27572.0,
+      "peak_swap_delta_mib": 0.0
+    },
+    "B2_COD": {
+      "tag": "B2_COD",
+      "dvm": "draft_vocab_nemochonk_dvm3_coding.bin",
+      "canon5_mean_tg_tps": 156.22,
+      "canon5_acc_rate": 0.659,
+      "q10_passed": 10,
+      "q10_total": 10,
+      "q10_mean_tg_tps": 0.0,
+      "peak_vram_mib": 27572.0,
+      "peak_swap_delta_mib": 0.0
+    },
+    "A2_DEF": {
+      "tag": "A2_DEF",
+      "dvm": "draft_vocab_nemochonk_dvm3_32k_64k_128k.bin",
+      "canon5_mean_tg_tps": 155.97,
+      "canon5_acc_rate": 0.659,
+      "q10_passed": 10,
+      "q10_total": 10,
+      "q10_mean_tg_tps": 0.0,
+      "peak_vram_mib": 27572.0,
+      "peak_swap_delta_mib": 0.0
+    }
+  }
+}

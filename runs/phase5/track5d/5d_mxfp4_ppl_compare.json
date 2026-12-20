@@ -1,0 +1,23 @@
+{
+  "stock_ud_iq2xxs": {
+    "ppl": 3.0497,
+    "se": 0.08247,
+    "size_gib": 24.922,
+    "delta_ppl": 0.0,
+    "delta_pct": 0.0
+  },
+  "candC_mxfp4_edge5": {
+    "ppl": 3.0301,
+    "se": 0.0819,
+    "size_gib": 27.442,
+    "delta_ppl": -0.0196,
+    "delta_pct": -0.64
+  },
+  "candD_mxfp4_edge6": {
+    "ppl": 3.0158,
+    "se": 0.08146,
+    "size_gib": 27.946,
+    "delta_ppl": -0.0339,
+    "delta_pct": -1.11
+  }
+}

@@ -1,0 +1,40 @@
+=== A1_OFF ===
+| model                          |       size |     params | backend    | ngl | n_batch | n_ubatch |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | -------: | --: | ------------ | --------------: | -------------------: |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           pp512 |     1854.50 ± 226.21 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp1024 |      2325.95 ± 10.94 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp2048 |       2315.02 ± 3.27 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           tg128 |        113.74 ± 3.49 |
+build: 8de416dee (28)
+=== B1_ON ===
+| model                          |       size |     params | backend    | ngl | n_batch | n_ubatch |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | -------: | --: | ------------ | --------------: | -------------------: |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           pp512 |     1922.77 ± 230.69 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp1024 |      2423.60 ± 19.57 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp2048 |       2419.65 ± 2.57 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           tg128 |        113.47 ± 3.45 |
+build: 8de416dee (28)
+=== B2_ON ===
+| model                          |       size |     params | backend    | ngl | n_batch | n_ubatch |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | -------: | --: | ------------ | --------------: | -------------------: |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           pp512 |     1961.92 ± 169.83 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp1024 |      2421.33 ± 10.78 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp2048 |       2414.63 ± 5.48 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           tg128 |        111.38 ± 6.79 |
+build: 8de416dee (28)
+=== A2_OFF ===
+| model                          |       size |     params | backend    | ngl | n_batch | n_ubatch |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | -------: | --: | ------------ | --------------: | -------------------: |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           pp512 |      1922.33 ± 89.18 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp1024 |       2301.24 ± 9.62 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp2048 |       2294.95 ± 2.58 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           tg128 |        111.37 ± 6.79 |
+build: 8de416dee (28)
+=== 5B1_ONLY ===
+| model                          |       size |     params | backend    | ngl | n_batch | n_ubatch |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | -------: | --: | ------------ | --------------: | -------------------: |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           pp512 |     1900.40 ± 146.57 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp1024 |      2323.43 ± 10.07 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |          pp2048 |       2316.48 ± 1.01 |
+| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   1 | Vulkan1      |           tg128 |        113.17 ± 3.61 |
+build: 8de416dee (28)
