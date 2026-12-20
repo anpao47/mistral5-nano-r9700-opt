@@ -1,0 +1,74 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": "phase3-mistral5-nano-opt2",
+  "created_at": "2026-12-19",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_commit": "cadfca0",
+    "base_tag": "mistral5-nano-opt1-rc1"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "upstream_master_sha": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+    "opt1_branch": "mistral5-nano-opt1",
+    "opt1_head_sha": "90c8609f0",
+    "opt1_patch_count": 18,
+    "opt2_branch_to_create": "mistral5-nano-opt2"
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s)",
+    "vulkan_device": "Vulkan1 (RADV GFX1201, KHR_coopmat, fp4=0)",
+    "hip_device": "ROCm0 (HIP_VISIBLE_DEVICES=0)",
+    "ram_gib_usable": 59.2,
+    "vram_ceiling_mib": 32300.0
+  },
+  "models": {
+    "primary_regime_b": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+    "mtp_sidecar": "/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "dvm3_profile": "/home/<user>/Projects/mistral5-nano-r9700-opt/profiles/draft_vocab_nemochonk_dvm3_32k_64k_128k.bin",
+    "reference_regime_a": "/home/<user>/Models/mistral5-nano/mxfp4/NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "expert_tensor_types_iq2xxs": {"IQ1_S": 13, "IQ2_XXS": 25, "IQ2_XS": 9, "IQ2_S": 9}
+  },
+  "baselines_opt1_rc1": {
+    "llama_bench_r5": {
+      "pp512_d0": 1913.73,
+      "pp2048_d0": 2023.91,
+      "tg128_d0": 108.14,
+      "pp512_d8192": 1893.73,
+      "pp2048_d8192": 1882.95,
+      "tg128_d8192": 103.87
+    },
+    "mtp_canonical_dmax2_tps": 142.74,
+    "mtp_canonical_dmax2_vram_mib": 27581.2,
+    "qualify10": {"passed": 9, "total": 10, "mean_tg_tps": 147.49, "peak_tg_tps": 173.12},
+    "prompt_lookup_code_edit_tps": 188.01,
+    "step1b_16k_vk": {"passed": 14, "total": 20, "completed_pct": 100.0, "med": "5/6", "hard": "1/6", "hard_comp": "1/1", "hefix": "8/8", "mean_tg_tps": 142.25, "peak_vram_mib": 27725.8, "peak_rss_gib": 4.8, "swap_delta_mib": 0.0},
+    "step1b_16k_hip": {"passed": 17, "total": 20, "completed_pct": 100.0, "med": "6/6", "hard": "3/6", "hard_comp": "3/3", "hefix": "8/8", "mean_tg_tps": 68.24, "peak_vram_mib": 25394.3, "peak_rss_gib": 52.07, "swap_delta_mib": 0.9},
+    "gate1_vram_mib": {"1x64k": 27893.1, "2x64k": 28400.7, "1x256k": 29729.1, "d3cold_suspend_s": 6.0, "d3cold_wake_load_s": 16.02},
+    "gate2_ops": {"passed": 28238, "total": 28239, "known_flake": "MUL_MAT_ID_SHARED(type=q4_K,n=1,skip=0,type_dst=bf16)"},
+    "gate3_needles": {"29k": "1653.29 pp / 52.32 tg PASS", "58k": "1575.60 pp / 130.08 tg PASS", "108k": "1375.06 pp / 47.50 tg PASS", "200k": "1134.76 pp / 120.36 tg PASS"},
+    "gate4_soak_60m": {"duration_s": 3596.7, "requests": 1048, "errors": 0, "drift_pct": 0.347, "peak_vram_mib": 27950.7, "peak_rss_gib": 1.47, "swap_delta_mib": 0.0, "json_gbnf_tps": 166.63}
+  },
+  "warm_p3_profile_ref": {
+    "file": "runs/phase2/track2c/prof_post_2c3_p3.err",
+    "total_us": 17955.5,
+    "buckets_us": {
+      "moe_mmid_and_down_sum": 5221.8,
+      "dense_matvec_and_router": 5040.0,
+      "gdp_graph_plumbing_481_dispatches": 2459.8,
+      "hc_read_write": 1237.6,
+      "target_lm_head_q5k_262k_n1": 893.2
+    }
+  },
+  "tracks": [
+    {"id": "3A", "name": "GDP/graph plumbing fusion + reasoning-budget/backend-sampling + truncation dial-in", "expected_gain": "+7-11% decode, eliminate empty-content truncations"},
+    {"id": "3B", "name": "Expert-grouped n=2..4 Wave32 IQ MoE kernels (deduplicate GDDR6 expert reads)", "expected_gain": "+8-14% MTP t/s (test flipping dmax=3 ahead of dmax=2)"},
+    {"id": "3C", "name": "N=3..4 fast dense matvec (Q4_K/Q5_K/Q6_K), GDP small-matvec fusion, Wave32 F32 router, HC_READ_RMS_NORM", "expected_gain": "+5-8% decode"},
+    {"id": "3D", "name": "Target LM-head (Q5_K m=262144 n=3..4) + greedy argmax fast-path + dynamic MTP draft depth", "expected_gain": "+3-10% MTP decode"},
+    {"id": "3E", "name": "Optional selective IQ1_S->IQ2_XXS/IQ2_XS expert upgrade in new GGUF (<32,300 MiB on 1x64K)", "expected_gain": "close LCB-Hard truncation gap while all-VRAM"},
+    {"id": "3F", "name": "4-gate certification, patch export, PHASE3_REPORT.md, tag mistral5-nano-opt2-rc1, cutover diff", "expected_gain": "release certification"}
+  ]
+}
