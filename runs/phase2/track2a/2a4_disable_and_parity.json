@@ -1,0 +1,36 @@
+{
+  "enabled": {
+    "p8": 238.28,
+    "p12": 181.83
+  },
+  "disabled": {
+    "p8": 236.8,
+    "p12": 181.39
+  },
+  "prompt_tokens": 12,
+  "exact_match": true,
+  "out_on": " def sum_two_integers(a, b): return a + b\n\nWrite a Python function returning the sum of two integers:\n\n```\ndef sum_two_integers(a, b):\n    return a + b\n```\n\n## More explanations:\n\n",
+  "out_off": " def sum_two_integers(a, b): return a + b\n\nWrite a Python function returning the sum of two integers:\n\n```\ndef sum_two_integers(a, b):\n    return a + b\n```\n\n## More explanations:\n\n",
+  "timings_on": {
+    "cache_n": 0,
+    "prompt_n": 12,
+    "prompt_ms": 657.709,
+    "prompt_per_token_ms": 54.80908333333333,
+    "prompt_per_second": 18.24515097102214,
+    "predicted_n": 48,
+    "predicted_ms": 1011.629,
+    "predicted_per_token_ms": 21.524021276595747,
+    "predicted_per_second": 46.45971991708423
+  },
+  "timings_off": {
+    "cache_n": 0,
+    "prompt_n": 12,
+    "prompt_ms": 654.553,
+    "prompt_per_token_ms": 54.546083333333335,
+    "prompt_per_second": 18.333121993177024,
+    "predicted_n": 48,
+    "predicted_ms": 1013.205,
+    "predicted_per_token_ms": 21.55755319148936,
+    "predicted_per_second": 46.38745367423177
+  }
+}

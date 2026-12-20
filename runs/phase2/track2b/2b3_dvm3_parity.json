@@ -1,0 +1,28 @@
+{
+  "py_quicksort": {
+    "exact_match": true,
+    "on_tg": 87.46,
+    "off_tg": 86.63,
+    "on_draft": [
+      155,
+      198
+    ],
+    "off_draft": [
+      155,
+      198
+    ]
+  },
+  "json_schema": {
+    "exact_match": true,
+    "on_tg": 120.66,
+    "off_tg": 114.65,
+    "on_draft": [
+      127,
+      256
+    ],
+    "off_draft": [
+      129,
+      252
+    ]
+  }
+}

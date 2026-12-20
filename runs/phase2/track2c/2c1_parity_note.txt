@@ -1,0 +1,13 @@
+2C-1 (b7dcbd7ac) HC Read+RMSNorm / Write+Mix Parity Investigation
+- task-393 (no-MTP, ON vs GGML_VK_DISABLE_HC_FUSE=1):
+  py_quicksort exact=True (1061/1061)
+  json_schema exact=False (first_diff_char=239/923, semantically equivalent)
+  code_edit exact=False (first_diff_char=322/1130, semantically equivalent)
+- task-435 (no-MTP logprobs, json_schema, 16 tokens, 2C1 ON vs 2C1 DISABLE_HC_FUSE=1):
+  All 16 top-1 token IDs identical; max top-1 logprob diff = 0.122130.
+- task-455 (no-MTP logprobs, json_schema, 8 tokens, post-2B BASE 6250159e1 vs DISABLE_FUSION=1 / 2C1 OFF):
+  BASE vs BASE(DISABLE_FUSION=1): tok0_diff=0.108226, max_diff=0.556303, mism=2
+  BASE vs 2C1(DISABLE_HC_FUSE=1): tok0_diff=0.122148, max_diff=0.122148, mism=0
+  Conclusion: 2C-1 matches post-2B BASE cleanly (1.7e-5 tok0 diff by triangle identity),
+  whereas disabling fusion itself shifts tok0 by 0.108 due to 512-expert top-10 router
+  sensitivity to 1-ULP FP reduction order. 2C-1 is verified clean and promoted to bin_base.

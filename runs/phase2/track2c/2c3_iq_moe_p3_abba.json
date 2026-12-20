@@ -1,0 +1,291 @@
+{
+  "bench_args": [
+    "-p",
+    "3",
+    "-n",
+    "0",
+    "-r",
+    "5"
+  ],
+  "runs": {
+    "A1": {
+      "metrics": {
+        "p3_n0_d0": 167.4
+      },
+      "peak_vram_mib": 25176.0,
+      "swap_delta_mib": 0.0,
+      "commit": "b7dcbd7ac",
+      "raw": [
+        {
+          "build_commit": "b7dcbd7ac",
+          "build_number": 11,
+          "cpu_info": "AMD Ryzen 9 9950X 16-Core Processor",
+          "gpu_info": "AMD Ryzen 9 9950X 16-Core Processor (RADV RAPHAEL_MENDOCINO), AMD Radeon AI PRO R9700 (RADV GFX1201)",
+          "backends": "Vulkan",
+          "model_filename": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+          "model_type": "nemochonk ?B IQ2_XXS - 2.0625 bpw",
+          "model_size": 26740742716,
+          "model_n_params": 95192439439,
+          "n_batch": 2048,
+          "n_ubatch": 512,
+          "n_threads": 16,
+          "cpu_mask": "0x0",
+          "cpu_strict": false,
+          "poll": 50,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_gpu_layers": 999,
+          "n_cpu_moe": 0,
+          "split_mode": "layer",
+          "main_gpu": 0,
+          "no_kv_offload": false,
+          "flash_attn": 1,
+          "devices": "Vulkan1",
+          "tensor_split": "0.00",
+          "tensor_buft_overrides": "none",
+          "load_mode": "auto",
+          "lazy_mode": "auto",
+          "embeddings": false,
+          "no_op_offload": 0,
+          "no_host": false,
+          "repack": true,
+          "fit_target": 0,
+          "fit_min_ctx": 0,
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 0,
+          "test_time": "2026-12-20T00:54:31Z",
+          "avg_ns": 17943822,
+          "stddev_ns": 719939,
+          "avg_ts": 167.401775,
+          "stddev_ts": 6.649475,
+          "samples_ns": [
+            18954350,
+            18347236,
+            17713171,
+            17612900,
+            17091456
+          ],
+          "samples_ts": [
+            158.275,
+            163.512,
+            169.365,
+            170.33,
+            175.526
+          ]
+        }
+      ]
+    },
+    "B1": {
+      "metrics": {
+        "p3_n0_d0": 183.86
+      },
+      "peak_vram_mib": 25176.1,
+      "swap_delta_mib": 0.0,
+      "commit": "27b8b087c",
+      "raw": [
+        {
+          "build_commit": "27b8b087c",
+          "build_number": 12,
+          "cpu_info": "AMD Ryzen 9 9950X 16-Core Processor",
+          "gpu_info": "AMD Ryzen 9 9950X 16-Core Processor (RADV RAPHAEL_MENDOCINO), AMD Radeon AI PRO R9700 (RADV GFX1201)",
+          "backends": "Vulkan",
+          "model_filename": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+          "model_type": "nemochonk ?B IQ2_XXS - 2.0625 bpw",
+          "model_size": 26740742716,
+          "model_n_params": 95192439439,
+          "n_batch": 2048,
+          "n_ubatch": 512,
+          "n_threads": 16,
+          "cpu_mask": "0x0",
+          "cpu_strict": false,
+          "poll": 50,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_gpu_layers": 999,
+          "n_cpu_moe": 0,
+          "split_mode": "layer",
+          "main_gpu": 0,
+          "no_kv_offload": false,
+          "flash_attn": 1,
+          "devices": "Vulkan1",
+          "tensor_split": "0.00",
+          "tensor_buft_overrides": "none",
+          "load_mode": "auto",
+          "lazy_mode": "auto",
+          "embeddings": false,
+          "no_op_offload": 0,
+          "no_host": false,
+          "repack": true,
+          "fit_target": 0,
+          "fit_min_ctx": 0,
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 0,
+          "test_time": "2026-12-20T00:54:36Z",
+          "avg_ns": 16331992,
+          "stddev_ns": 556785,
+          "avg_ts": 183.859491,
+          "stddev_ts": 6.270111,
+          "samples_ns": [
+            17033066,
+            16711423,
+            16275991,
+            16015358,
+            15624125
+          ],
+          "samples_ts": [
+            176.128,
+            179.518,
+            184.321,
+            187.32,
+            192.011
+          ]
+        }
+      ]
+    },
+    "B2": {
+      "metrics": {
+        "p3_n0_d0": 189.63
+      },
+      "peak_vram_mib": 25176.1,
+      "swap_delta_mib": 0.0,
+      "commit": "27b8b087c",
+      "raw": [
+        {
+          "build_commit": "27b8b087c",
+          "build_number": 12,
+          "cpu_info": "AMD Ryzen 9 9950X 16-Core Processor",
+          "gpu_info": "AMD Ryzen 9 9950X 16-Core Processor (RADV RAPHAEL_MENDOCINO), AMD Radeon AI PRO R9700 (RADV GFX1201)",
+          "backends": "Vulkan",
+          "model_filename": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+          "model_type": "nemochonk ?B IQ2_XXS - 2.0625 bpw",
+          "model_size": 26740742716,
+          "model_n_params": 95192439439,
+          "n_batch": 2048,
+          "n_ubatch": 512,
+          "n_threads": 16,
+          "cpu_mask": "0x0",
+          "cpu_strict": false,
+          "poll": 50,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_gpu_layers": 999,
+          "n_cpu_moe": 0,
+          "split_mode": "layer",
+          "main_gpu": 0,
+          "no_kv_offload": false,
+          "flash_attn": 1,
+          "devices": "Vulkan1",
+          "tensor_split": "0.00",
+          "tensor_buft_overrides": "none",
+          "load_mode": "auto",
+          "lazy_mode": "auto",
+          "embeddings": false,
+          "no_op_offload": 0,
+          "no_host": false,
+          "repack": true,
+          "fit_target": 0,
+          "fit_min_ctx": 0,
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 0,
+          "test_time": "2026-12-20T00:54:40Z",
+          "avg_ns": 15831734,
+          "stddev_ns": 471670,
+          "avg_ts": 189.627434,
+          "stddev_ts": 5.649709,
+          "samples_ns": [
+            16411061,
+            16192839,
+            15678395,
+            15650926,
+            15225452
+          ],
+          "samples_ts": [
+            182.804,
+            185.267,
+            191.346,
+            191.682,
+            197.038
+          ]
+        }
+      ]
+    },
+    "A2": {
+      "metrics": {
+        "p3_n0_d0": 171.44
+      },
+      "peak_vram_mib": 25176.0,
+      "swap_delta_mib": 0.0,
+      "commit": "b7dcbd7ac",
+      "raw": [
+        {
+          "build_commit": "b7dcbd7ac",
+          "build_number": 11,
+          "cpu_info": "AMD Ryzen 9 9950X 16-Core Processor",
+          "gpu_info": "AMD Ryzen 9 9950X 16-Core Processor (RADV RAPHAEL_MENDOCINO), AMD Radeon AI PRO R9700 (RADV GFX1201)",
+          "backends": "Vulkan",
+          "model_filename": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+          "model_type": "nemochonk ?B IQ2_XXS - 2.0625 bpw",
+          "model_size": 26740742716,
+          "model_n_params": 95192439439,
+          "n_batch": 2048,
+          "n_ubatch": 512,
+          "n_threads": 16,
+          "cpu_mask": "0x0",
+          "cpu_strict": false,
+          "poll": 50,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_gpu_layers": 999,
+          "n_cpu_moe": 0,
+          "split_mode": "layer",
+          "main_gpu": 0,
+          "no_kv_offload": false,
+          "flash_attn": 1,
+          "devices": "Vulkan1",
+          "tensor_split": "0.00",
+          "tensor_buft_overrides": "none",
+          "load_mode": "auto",
+          "lazy_mode": "auto",
+          "embeddings": false,
+          "no_op_offload": 0,
+          "no_host": false,
+          "repack": true,
+          "fit_target": 0,
+          "fit_min_ctx": 0,
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 0,
+          "test_time": "2026-12-20T00:54:44Z",
+          "avg_ns": 17519443,
+          "stddev_ns": 677327,
+          "avg_ts": 171.442551,
+          "stddev_ts": 6.606598,
+          "samples_ns": [
+            18418786,
+            17943353,
+            17349218,
+            17219327,
+            16666533
+          ],
+          "samples_ts": [
+            162.877,
+            167.193,
+            172.918,
+            174.223,
+            180.001
+          ]
+        }
+      ]
+    }
+  },
+  "summary": {
+    "p3_n0_d0": {
+      "mean_a": 169.42,
+      "mean_b": 186.75,
+      "delta_pct": 10.23
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "1x64K": {
+    "status": "PASS",
+    "ctx": 65536,
+    "np": 1,
+    "peak_vram_mib": 27870.5,
+    "headroom_mib": 4753.5,
+    "peak_rss_gib": 1.45,
+    "swap_d_mib": 0.0,
+    "sample_tg_tps": 21.0
+  },
+  "1x128K": {
+    "status": "PASS",
+    "ctx": 131072,
+    "np": 1,
+    "peak_vram_mib": 28482.4,
+    "headroom_mib": 4141.6,
+    "peak_rss_gib": 1.35,
+    "swap_d_mib": 0.0,
+    "sample_tg_tps": 20.63
+  },
+  "2x64K": {
+    "status": "PASS",
+    "ctx": 131072,
+    "np": 2,
+    "peak_vram_mib": 28358.2,
+    "headroom_mib": 4265.8,
+    "peak_rss_gib": 0.94,
+    "swap_d_mib": 0.0,
+    "sample_tg_tps": 20.76
+  },
+  "1x256K": {
+    "status": "PASS",
+    "ctx": 262144,
+    "np": 1,
+    "peak_vram_mib": 29706.4,
+    "headroom_mib": 2917.6,
+    "peak_rss_gib": 1.63,
+    "swap_d_mib": 0.0,
+    "sample_tg_tps": 20.73
+  }
+}

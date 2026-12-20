@@ -1,0 +1,28 @@
+{
+  "exact_match": true,
+  "speedup_pct": 14.12,
+  "off": {
+    "lookup_min": 0,
+    "tg_tps": 164.75,
+    "pp_tps": 930.05,
+    "predicted_n": 631,
+    "draft_n": 470,
+    "draft_accepted": 395,
+    "acc_rate": 0.8404,
+    "restores": 0,
+    "peak_vram_mib": 27552.9,
+    "swap_delta_mib": 0.0
+  },
+  "on": {
+    "lookup_min": 12,
+    "tg_tps": 188.01,
+    "pp_tps": 882.23,
+    "predicted_n": 631,
+    "draft_n": 597,
+    "draft_accepted": 508,
+    "acc_rate": 0.8509,
+    "restores": 0,
+    "peak_vram_mib": 27598.2,
+    "swap_delta_mib": 0.0
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "1x64k": {
+    "label": "1x64k",
+    "ctx": 65536,
+    "peak_vram_mib": 28038.3,
+    "peak_rss_gib": 1.19,
+    "peak_swap_delta_mib": 0.0,
+    "cases": {
+      "ctx_29k": {
+        "prompt_n": 29052,
+        "pp_tps": 1653.29,
+        "pred_n": 61,
+        "tg_tps": 52.32,
+        "needle_expected": "COBALT-8831-SIGMA",
+        "needle_ok": true,
+        "content": "COBALT-8831-SIGMA",
+        "reasoning_len": 219,
+        "wall_s": 18.73
+      },
+      "ctx_58k": {
+        "prompt_n": 58053,
+        "pp_tps": 1575.6,
+        "pred_n": 60,
+        "tg_tps": 130.08,
+        "needle_expected": "VERMILION-4092-OMEGA",
+        "needle_ok": true,
+        "content": "VERMILION-4092-OMEGA",
+        "reasoning_len": 215,
+        "wall_s": 37.4
+      }
+    },
+    "all_pass": true
+  },
+  "1x256k": {
+    "label": "1x256k",
+    "ctx": 262144,
+    "peak_vram_mib": 30021.1,
+    "peak_rss_gib": 1.63,
+    "peak_swap_delta_mib": 0.0,
+    "cases": {
+      "ctx_108k": {
+        "prompt_n": 108053,
+        "pp_tps": 1375.06,
+        "pred_n": 59,
+        "tg_tps": 47.5,
+        "needle_expected": "CERULEAN-7315-DELTA",
+        "needle_ok": true,
+        "content": "CERULEAN-7315-DELTA",
+        "reasoning_len": 207,
+        "wall_s": 79.85
+      },
+      "ctx_200k": {
+        "prompt_n": 200053,
+        "pp_tps": 1134.76,
+        "pred_n": 61,
+        "tg_tps": 120.36,
+        "needle_expected": "OBSIDIAN-2948-KAPPA",
+        "needle_ok": true,
+        "content": "OBSIDIAN-2948-KAPPA",
+        "reasoning_len": 219,
+        "wall_s": 177.06
+      }
+    },
+    "all_pass": true
+  },
+  "all_pass": true
+}

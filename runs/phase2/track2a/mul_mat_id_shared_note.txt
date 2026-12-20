@@ -1,0 +1,7 @@
+Post-2A full test-backend-ops -b Vulkan1: 28,231/28,232 PASS.
+Single failure: MUL_MAT_ID_SHARED(type=q4_K,n=1,skip=0,type_dst=bf16) -> [SWIGLU] NaN at random index.
+Confirmed pre-existing upstream a5377922fc Vulkan SWIGLU+bf16 flake:
+- Neither PR #35102 (K<=32) nor patch 05 (n=5..12, F32 dst, Q8_0/Q6_K/Q5_K/IQ4_XS) matches this shape.
+- With GGML_VK_DISABLE_MIDBATCH_Q8_1=1 it still failed 3/5 times (random indices 306, 26, 146).
+- With midbatch enabled it failed 4/5 times (random indices 20, 90, 288, 92).
+- NemoChonk uses 2-matrix RELU_SQR (no SWIGLU).

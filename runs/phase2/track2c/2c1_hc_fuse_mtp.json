@@ -1,0 +1,14 @@
+{
+  "on_5p": {
+    "mean_tg_tps": 124.74,
+    "acc_rate": 0.5928,
+    "peak_vram_mib": 27734.9,
+    "swap_d_mib": 0.0
+  },
+  "parity": {
+    "py_quicksort": true,
+    "json_schema": false
+  },
+  "on_2p_tg": 112.23,
+  "off_2p_tg": 104.44
+}

@@ -1,0 +1,106 @@
+{
+  "llama_cpp_head": "90c8609f0",
+  "llama_cpp_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "commits": 18,
+  "test_backend_ops_vulkan1": {
+    "passed": 28238,
+    "total": 28239,
+    "pass_pct": 99.9965,
+    "failures": [
+      {
+        "test": "MUL_MAT_ID_SHARED(type=q4_K,n=1,skip=0,type_dst=bf16)",
+        "classification": "pre-existing upstream flake (documented in runs/phase2/track2a/mul_mat_id_shared_note.txt)",
+        "affects_nemochonk": false
+      }
+    ],
+    "modified_ops_all_pass": true,
+    "mul_mat_fusion": "2089/2089 PASS (after 90c8609f0 guard fix)",
+    "mul_mat_id": "1780/1780 PASS",
+    "gated_delta_net": "105/105 PASS",
+    "lightning_indexer": "293/293 PASS",
+    "argsort_softmax_cumsum": "363/363 PASS",
+    "log_file": "runs/phase2/track2e/gate2_backend_ops.log"
+  },
+  "per_track_parity": {
+    "2a2_pr35176": "runs/phase2/track2a/2a2_greedy_parity.json",
+    "2b3_dvm3": "runs/phase2/track2b/2b3_dvm3_parity.json",
+    "2c1_hc_fuse": "runs/phase2/track2c/2c1_parity_note.txt (tok0 logprob diff 1.7e-5)",
+    "2c2_rect_gdp": "105/105 GATED_DELTA_NET PASS (incl. 7 rectangular 128x64 tests)",
+    "2c3_iq_moe_w32": "1780/1780 MUL_MAT_ID PASS, 2089/2089 MUL_MAT_FUSION PASS, py_quicksort exact 1223/1223, tok0_diff=0.005417",
+    "2c4a_indexer_decode": "293/293 LIGHTNING_INDEXER PASS",
+    "2c4b_fused_prob_sampler": "363/363 ARGSORT/SOFT_MAX/CUMSUM PASS, 588/588 and 702/702 exact token parity",
+    "2d1_prompt_lookup": {
+      "exact_match": true,
+      "ref": "runs/phase2/track2d/2d1_mtp_lookup.json"
+    },
+    "2d2_grammar_sampling": {
+      "comparisons": [
+        {
+          "case": "gbnf_greedy",
+          "endpoint": "/completion",
+          "exact_content": true,
+          "exact_reasoning": true,
+          "finish_off": "stop",
+          "finish_on": "stop",
+          "valid_json_off": true,
+          "valid_json_on": true,
+          "n_items_off": 8,
+          "n_items_on": 8,
+          "tps_off": 128.62,
+          "tps_on": 132.64,
+          "delta_pct": 3.13,
+          "n_off": 456,
+          "n_on": 456,
+          "acc_off": 0.8542,
+          "acc_on": 0.8542
+        },
+        {
+          "case": "gbnf_prob",
+          "endpoint": "/completion",
+          "exact_content": false,
+          "exact_reasoning": true,
+          "finish_off": "stop",
+          "finish_on": "stop",
+          "valid_json_off": true,
+          "valid_json_on": true,
+          "n_items_off": 1,
+          "n_items_on": 1,
+          "tps_off": 108.32,
+          "tps_on": 109.97,
+          "delta_pct": 1.52,
+          "n_off": 86,
+          "n_on": 73,
+          "acc_off": 0.6486,
+          "acc_on": 0.625
+        },
+        {
+          "case": "chat_schema_greedy",
+          "endpoint": "/v1/chat/completions",
+          "exact_content": true,
+          "exact_reasoning": true,
+          "finish_off": "stop",
+          "finish_on": "stop",
+          "valid_json_off": true,
+          "valid_json_on": true,
+          "n_items_off": 5,
+          "n_items_on": 5,
+          "tps_off": 133.12,
+          "tps_on": 137.42,
+          "delta_pct": 3.23,
+          "n_off": 767,
+          "n_on": 767,
+          "acc_off": 0.7085,
+          "acc_on": 0.7085
+        }
+      ],
+      "ref": "runs/phase2/track2d/2d2_grammar_sampling.json"
+    },
+    "2d3_hermes_anchor": {
+      "turn2_cache_n_on": 4608,
+      "turn2_prompt_ms_off": 870.2,
+      "turn2_prompt_ms_on": 426.1,
+      "ref": "runs/phase2/track2d/2d3_hermes_anchor.json"
+    }
+  },
+  "gate2_pass": true
+}

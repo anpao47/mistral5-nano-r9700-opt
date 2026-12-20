@@ -1,0 +1,28 @@
+{
+  "before": {
+    "MemAvailable": 56895.9609375,
+    "Cached": 35754.8671875,
+    "SwapTotal": 8191.99609375,
+    "SwapFree": 7266.38671875
+  },
+  "loaded": {
+    "MemAvailable": 56175.04296875,
+    "Cached": 10234.5390625,
+    "SwapTotal": 8191.99609375,
+    "SwapFree": 7266.38671875
+  },
+  "cached_delta_mib": -25520.3,
+  "swap_delta_mib": 0.0,
+  "content": "    return a + b\n\ndef multiply(a, b):\n    return a * b\n\ndef divide(a, b):\n    return a / b\n\ndef subtract",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 7,
+    "prompt_ms": 661.869,
+    "prompt_per_token_ms": 94.55271428571429,
+    "prompt_per_second": 10.576110982686906,
+    "predicted_n": 32,
+    "predicted_ms": 808.565,
+    "predicted_per_token_ms": 26.082741935483874,
+    "predicted_per_second": 38.3395274344054
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "OFF1": {
+    "dvm_on": false,
+    "mean_tg_tps": 121.1,
+    "acc_rate": 0.624,
+    "peak_vram_mib": 27551.7,
+    "swap_d_mib": 0.0
+  },
+  "ON1": {
+    "dvm_on": true,
+    "mean_tg_tps": 123.3,
+    "acc_rate": 0.62,
+    "peak_vram_mib": 27753.7,
+    "swap_d_mib": 0.0
+  },
+  "ON2": {
+    "dvm_on": true,
+    "mean_tg_tps": 123.44,
+    "acc_rate": 0.62,
+    "peak_vram_mib": 27753.7,
+    "swap_d_mib": 0.0
+  },
+  "OFF2": {
+    "dvm_on": false,
+    "mean_tg_tps": 121.98,
+    "acc_rate": 0.624,
+    "peak_vram_mib": 27563.0,
+    "swap_d_mib": 0.0
+  },
+  "summary": {
+    "mean_off": 121.54,
+    "mean_on": 123.37,
+    "delta_pct": 1.51
+  }
+}

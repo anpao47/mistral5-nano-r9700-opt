@@ -1,0 +1,163 @@
+{
+  "off": {
+    "arm": "bs_off",
+    "extra_args": [],
+    "peak_vram_mib": 27506.9,
+    "swap_delta_mib": 0.0,
+    "results": [
+      {
+        "case": "gbnf_greedy",
+        "endpoint": "/completion",
+        "content": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"GPU Cluster Node 1\",\n      \"category\": \"compute\",\n      \"latency_ms\": 120,\n      \"healthy\": true,\n      \"notes\": \"Stable compute node\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"GPU Cluster Node 2\",\n      \"category\": \"memory\",\n      \"latency_ms\": 80,\n      \"healthy\": true,\n      \"notes\": \"Memory node healthy\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"GPU Cluster Node 3\",\n      \"category\": \"storage\",\n      \"latency_ms\": 150,\n      \"healthy\": true,\n      \"notes\": \"Storage node healthy\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"GPU Cluster Node 4\",\n      \"category\": \"network\",\n      \"latency_ms\": 60,\n      \"healthy\": true,\n      \"notes\": \"Network node healthy\"\n    },\n    {\n      \"id\": 5,\n      \"name\": \"GPU Cluster Node 5\",\n      \"category\": \"compute\",\n      \"latency_ms\": 110,\n      \"healthy\": true,\n      \"notes\": \"Compute node healthy\"\n    },\n    {\n      \"id\": 6,\n      \"name\": \"GPU Cluster Node 6\",\n      \"category\": \"memory\",\n      \"latency_ms\": 90,\n      \"healthy\": true,\n      \"notes\": \"Memory node healthy\"\n    },\n    {\n      \"id\": 7,\n      \"name\": \"GPU Cluster Node 7\",\n      \"category\": \"storage\",\n      \"latency_ms\": 140,\n      \"healthy\": true,\n      \"notes\": \"Storage node healthy\"\n    },\n    {\n      \"id\": 8,\n      \"name\": \"GPU Cluster Node 8\",\n      \"category\": \"network\",\n      \"latency_ms\": 70,\n      \"healthy\": true,\n      \"notes\": \"Network node healthy\"\n    }\n  ],\n  \"summary\": \"8 GPU cluster nodes reported; all healthy.\"\n}",
+        "reasoning_content": "",
+        "parsed_ok": true,
+        "n_items": 8,
+        "finish_reason": "stop",
+        "predicted_n": 456,
+        "predicted_per_second": 128.62030832690704,
+        "draft_n": 336,
+        "draft_n_accepted": 287,
+        "wall_s": 4.129
+      },
+      {
+        "case": "gbnf_prob",
+        "endpoint": "/completion",
+        "content": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"GPU Cluster Node\",\n      \"category\": \"compute\",\n      \"latency_ms\": 0,\n      \"healthy\": true,\n      \"notes\": \"short description\"\n    }\n  ],\n  \"summary\": \"short summary\"\n}\n    \t \t\t\t\t\t\t\t\t\t\t\t\t\t\t",
+        "reasoning_content": "",
+        "parsed_ok": true,
+        "n_items": 1,
+        "finish_reason": "stop",
+        "predicted_n": 86,
+        "predicted_per_second": 108.32068530037327,
+        "draft_n": 74,
+        "draft_n_accepted": 48,
+        "wall_s": 0.921
+      },
+      {
+        "case": "chat_schema_greedy",
+        "endpoint": "/v1/chat/completions",
+        "content": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"gpu-compute-01\",\n      \"category\": \"compute\",\n      \"latency_ms\": 12,\n      \"healthy\": true,\n      \"notes\": \"Inference queue normal.\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"gpu-compute-02\",\n      \"category\": \"compute\",\n      \"latency_ms\": 18,\n      \"healthy\": true,\n      \"notes\": \"Training batch active.\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"gpu-memory-01\",\n      \"category\": \"memory\",\n      \"latency_ms\": 7,\n      \"healthy\": true,\n      \"notes\": \"VRAM utilization normal.\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"gpu-storage-01\",\n      \"category\": \"storage\",\n      \"latency_ms\": 25,\n      \"healthy\": true,\n      \"notes\": \"Checkpoint reads stable.\"\n    },\n    {\n      \"id\": 5,\n      \"name\": \"gpu-network-01\",\n      \"category\": \"network\",\n      \"latency_ms\": 4,\n      \"healthy\": true,\n      \"notes\": \"Inter-node links nominal.\"\n    }\n  ],\n  \"summary\": \"All 5 GPU cluster nodes healthy.\"\n}",
+        "reasoning_content": "I need respond to user request: \"Output a concise JSON telemetry report with exactly 5 distinct GPU cluster nodes covering compute, memory, storage, and network categories with realistic latency_ms and very short notes.\"\n\nI'll produce JSON only likely. Should have exactly 5 distinct GPU cluster nodes covering categories compute, memory, storage, network. Should realistic latency_ms and very short notes. Should decide structure. Could be object with report maybe nodes array length 5. Each node distinct names, category, latency_ms, note. Make sure categories all covered. 5 nodes: compute x2? memory, storage, network. Exactly 5 distinct GPU cluster nodes. Could have:\n{\n  \"nodes\": [\n    {\"node\":\"gpu-compute-01\",\"category\":\"compute\",\"latency_ms\":12,\"note\":\"Batch inference healthy.\"},\n    {\"node\":\"gpu-compute-02\",\"category\":\"compute\",\"latency_ms\":18,\"note\":\"Training queue active.\"},\n    {\"node\":\"gpu-memory-01\",\"category\":\"memory\",\"latency_ms\":7,\"note\":\"VRAM utilization normal.\"},\n    {\"node\":\"gpu-storage-01\",\"category\":\"storage\",\"latency_ms\":25,\"note\":\"Checkpoint reads stable.\"},\n    {\"node\":\"gpu-network-01\",\"category\":\"network\",\"latency_ms\":4,\"note\":\"Inter-node links nominal.\"}\n  ]\n}\nShould have \"concise JSON telemetry report\" perhaps include timestamp? Not necessary. Exactly 5 nodes. Realistic latency values. Very short notes. Could use category values. Ensure no extra text. Perhaps \"report\": {\"nodes\": ...} but concise. JSON valid. Should have no markdown? Output raw JSON. I can do that. Check \"exactly 5 distinct GPU cluster nodes covering compute, memory, storage, and network categories\" yes. Node names distinct. latency_ms numeric. Notes short. Could include status? Not needed. Perhaps compute category two nodes, memory one, storage one, network one. Good.\n\nShould consider if user expects telemetry report with exactly 5 nodes and categories. I should output only JSON. Use 5 nodes. Perhaps latency realistic: compute 12, 16; memory 8; storage 22; network 3. Notes very short. Fine.\n\nI'll respond.",
+        "parsed_ok": true,
+        "n_items": 5,
+        "finish_reason": "stop",
+        "predicted_n": 767,
+        "predicted_per_second": 133.11569091648764,
+        "draft_n": 645,
+        "draft_n_accepted": 457,
+        "wall_s": 5.941
+      }
+    ]
+  },
+  "on": {
+    "arm": "bs_on",
+    "extra_args": [
+      "--backend-sampling"
+    ],
+    "peak_vram_mib": 27511.8,
+    "swap_delta_mib": 0.0,
+    "results": [
+      {
+        "case": "gbnf_greedy",
+        "endpoint": "/completion",
+        "content": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"GPU Cluster Node 1\",\n      \"category\": \"compute\",\n      \"latency_ms\": 120,\n      \"healthy\": true,\n      \"notes\": \"Stable compute node\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"GPU Cluster Node 2\",\n      \"category\": \"memory\",\n      \"latency_ms\": 80,\n      \"healthy\": true,\n      \"notes\": \"Memory node healthy\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"GPU Cluster Node 3\",\n      \"category\": \"storage\",\n      \"latency_ms\": 150,\n      \"healthy\": true,\n      \"notes\": \"Storage node healthy\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"GPU Cluster Node 4\",\n      \"category\": \"network\",\n      \"latency_ms\": 60,\n      \"healthy\": true,\n      \"notes\": \"Network node healthy\"\n    },\n    {\n      \"id\": 5,\n      \"name\": \"GPU Cluster Node 5\",\n      \"category\": \"compute\",\n      \"latency_ms\": 110,\n      \"healthy\": true,\n      \"notes\": \"Compute node healthy\"\n    },\n    {\n      \"id\": 6,\n      \"name\": \"GPU Cluster Node 6\",\n      \"category\": \"memory\",\n      \"latency_ms\": 90,\n      \"healthy\": true,\n      \"notes\": \"Memory node healthy\"\n    },\n    {\n      \"id\": 7,\n      \"name\": \"GPU Cluster Node 7\",\n      \"category\": \"storage\",\n      \"latency_ms\": 140,\n      \"healthy\": true,\n      \"notes\": \"Storage node healthy\"\n    },\n    {\n      \"id\": 8,\n      \"name\": \"GPU Cluster Node 8\",\n      \"category\": \"network\",\n      \"latency_ms\": 70,\n      \"healthy\": true,\n      \"notes\": \"Network node healthy\"\n    }\n  ],\n  \"summary\": \"8 GPU cluster nodes reported; all healthy.\"\n}",
+        "reasoning_content": "",
+        "parsed_ok": true,
+        "n_items": 8,
+        "finish_reason": "stop",
+        "predicted_n": 456,
+        "predicted_per_second": 132.64405071025786,
+        "draft_n": 336,
+        "draft_n_accepted": 287,
+        "wall_s": 4.014
+      },
+      {
+        "case": "gbnf_prob",
+        "endpoint": "/completion",
+        "content": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"GPU Cluster Node\",\n      \"category\": \"compute\",\n      \"latency_ms\": 0,\n      \"healthy\": true,\n      \"notes\": \"short description\"\n    }\n  ],\n  \"summary\": \"short summary\"\n}\n  \t\t",
+        "reasoning_content": "",
+        "parsed_ok": true,
+        "n_items": 1,
+        "finish_reason": "stop",
+        "predicted_n": 73,
+        "predicted_per_second": 109.96916281392758,
+        "draft_n": 64,
+        "draft_n_accepted": 40,
+        "wall_s": 0.807
+      },
+      {
+        "case": "chat_schema_greedy",
+        "endpoint": "/v1/chat/completions",
+        "content": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"gpu-compute-01\",\n      \"category\": \"compute\",\n      \"latency_ms\": 12,\n      \"healthy\": true,\n      \"notes\": \"Inference queue normal.\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"gpu-compute-02\",\n      \"category\": \"compute\",\n      \"latency_ms\": 18,\n      \"healthy\": true,\n      \"notes\": \"Training batch active.\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"gpu-memory-01\",\n      \"category\": \"memory\",\n      \"latency_ms\": 7,\n      \"healthy\": true,\n      \"notes\": \"VRAM utilization normal.\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"gpu-storage-01\",\n      \"category\": \"storage\",\n      \"latency_ms\": 25,\n      \"healthy\": true,\n      \"notes\": \"Checkpoint reads stable.\"\n    },\n    {\n      \"id\": 5,\n      \"name\": \"gpu-network-01\",\n      \"category\": \"network\",\n      \"latency_ms\": 4,\n      \"healthy\": true,\n      \"notes\": \"Inter-node links nominal.\"\n    }\n  ],\n  \"summary\": \"All 5 GPU cluster nodes healthy.\"\n}",
+        "reasoning_content": "I need respond to user request: \"Output a concise JSON telemetry report with exactly 5 distinct GPU cluster nodes covering compute, memory, storage, and network categories with realistic latency_ms and very short notes.\"\n\nI'll produce JSON only likely. Should have exactly 5 distinct GPU cluster nodes covering categories compute, memory, storage, network. Should realistic latency_ms and very short notes. Should decide structure. Could be object with report maybe nodes array length 5. Each node distinct names, category, latency_ms, note. Make sure categories all covered. 5 nodes: compute x2? memory, storage, network. Exactly 5 distinct GPU cluster nodes. Could have:\n{\n  \"nodes\": [\n    {\"node\":\"gpu-compute-01\",\"category\":\"compute\",\"latency_ms\":12,\"note\":\"Batch inference healthy.\"},\n    {\"node\":\"gpu-compute-02\",\"category\":\"compute\",\"latency_ms\":18,\"note\":\"Training queue active.\"},\n    {\"node\":\"gpu-memory-01\",\"category\":\"memory\",\"latency_ms\":7,\"note\":\"VRAM utilization normal.\"},\n    {\"node\":\"gpu-storage-01\",\"category\":\"storage\",\"latency_ms\":25,\"note\":\"Checkpoint reads stable.\"},\n    {\"node\":\"gpu-network-01\",\"category\":\"network\",\"latency_ms\":4,\"note\":\"Inter-node links nominal.\"}\n  ]\n}\nShould have \"concise JSON telemetry report\" perhaps include timestamp? Not necessary. Exactly 5 nodes. Realistic latency values. Very short notes. Could use category values. Ensure no extra text. Perhaps \"report\": {\"nodes\": ...} but concise. JSON valid. Should have no markdown? Output raw JSON. I can do that. Check \"exactly 5 distinct GPU cluster nodes covering compute, memory, storage, and network categories\" yes. Node names distinct. latency_ms numeric. Notes short. Could include status? Not needed. Perhaps compute category two nodes, memory one, storage one, network one. Good.\n\nShould consider if user expects telemetry report with exactly 5 nodes and categories. I should output only JSON. Use 5 nodes. Perhaps latency realistic: compute 12, 16; memory 8; storage 22; network 3. Notes very short. Fine.\n\nI'll respond.",
+        "parsed_ok": true,
+        "n_items": 5,
+        "finish_reason": "stop",
+        "predicted_n": 767,
+        "predicted_per_second": 137.41556835868403,
+        "draft_n": 645,
+        "draft_n_accepted": 457,
+        "wall_s": 5.788
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "case": "gbnf_greedy",
+      "endpoint": "/completion",
+      "exact_content": true,
+      "exact_reasoning": true,
+      "finish_off": "stop",
+      "finish_on": "stop",
+      "valid_json_off": true,
+      "valid_json_on": true,
+      "n_items_off": 8,
+      "n_items_on": 8,
+      "tps_off": 128.62,
+      "tps_on": 132.64,
+      "delta_pct": 3.13,
+      "n_off": 456,
+      "n_on": 456,
+      "acc_off": 0.8542,
+      "acc_on": 0.8542
+    },
+    {
+      "case": "gbnf_prob",
+      "endpoint": "/completion",
+      "exact_content": false,
+      "exact_reasoning": true,
+      "finish_off": "stop",
+      "finish_on": "stop",
+      "valid_json_off": true,
+      "valid_json_on": true,
+      "n_items_off": 1,
+      "n_items_on": 1,
+      "tps_off": 108.32,
+      "tps_on": 109.97,
+      "delta_pct": 1.52,
+      "n_off": 86,
+      "n_on": 73,
+      "acc_off": 0.6486,
+      "acc_on": 0.625
+    },
+    {
+      "case": "chat_schema_greedy",
+      "endpoint": "/v1/chat/completions",
+      "exact_content": true,
+      "exact_reasoning": true,
+      "finish_off": "stop",
+      "finish_on": "stop",
+      "valid_json_off": true,
+      "valid_json_on": true,
+      "n_items_off": 5,
+      "n_items_on": 5,
+      "tps_off": 133.12,
+      "tps_on": 137.42,
+      "delta_pct": 3.23,
+      "n_off": 767,
+      "n_on": 767,
+      "acc_off": 0.7085,
+      "acc_on": 0.7085
+    }
+  ]
+}

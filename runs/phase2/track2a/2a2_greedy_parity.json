@@ -1,0 +1,52 @@
+{
+  "short_exact": true,
+  "short_a": "Write a Python function to compute the nth Fibonacci number recursively.\nWrite a Python function to compute the nth Fibonacci number using memoization.\nWrite a Python function to compute the nth Fibonacci number using dynamic programming.\nWrite a Python function to compute the nth Fibonacci number using matrix exponentiation.\nWrite a Python function to compute the nth Fibonacci number",
+  "short_b": "Write a Python function to compute the nth Fibonacci number recursively.\nWrite a Python function to compute the nth Fibonacci number using memoization.\nWrite a Python function to compute the nth Fibonacci number using dynamic programming.\nWrite a Python function to compute the nth Fibonacci number using matrix exponentiation.\nWrite a Python function to compute the nth Fibonacci number",
+  "short_ta": {
+    "cache_n": 0,
+    "prompt_n": 14,
+    "prompt_ms": 475.581,
+    "prompt_per_token_ms": 33.97007142857143,
+    "prompt_per_second": 29.43767728315471,
+    "predicted_n": 64,
+    "predicted_ms": 1189.453,
+    "predicted_per_token_ms": 18.88020634920635,
+    "predicted_per_second": 52.965522807542634
+  },
+  "short_tb": {
+    "cache_n": 0,
+    "prompt_n": 14,
+    "prompt_ms": 475.378,
+    "prompt_per_token_ms": 33.955571428571425,
+    "prompt_per_second": 29.450248013160053,
+    "predicted_n": 64,
+    "predicted_ms": 1189.408,
+    "predicted_per_token_ms": 18.879492063492062,
+    "predicted_per_second": 52.96752670235949
+  },
+  "long_exact": true,
+  "long_a": " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick",
+  "long_b": " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick",
+  "long_ta": {
+    "cache_n": 0,
+    "prompt_n": 2612,
+    "prompt_ms": 1916.959,
+    "prompt_per_token_ms": 0.7339046707503829,
+    "prompt_per_second": 1362.574786419532,
+    "predicted_n": 32,
+    "predicted_ms": 785.951,
+    "predicted_per_token_ms": 25.35325806451613,
+    "predicted_per_second": 39.44266245605642
+  },
+  "long_tb": {
+    "cache_n": 0,
+    "prompt_n": 2612,
+    "prompt_ms": 1899.904,
+    "prompt_per_token_ms": 0.727375191424196,
+    "prompt_per_second": 1374.8063060028296,
+    "predicted_n": 32,
+    "predicted_ms": 879.302,
+    "predicted_per_token_ms": 28.36458064516129,
+    "predicted_per_second": 35.25523653989187
+  }
+}

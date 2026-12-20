@@ -1,0 +1,98 @@
+{
+  "2b1_dmax1": {
+    "dmax": 1,
+    "mean_tg_tps": 117.84,
+    "mean_pp_tps": 330.05,
+    "total_draft_n": 1460,
+    "total_draft_accepted": 1091,
+    "overall_acc_rate": 0.7473,
+    "peak_vram_mib": 27544.1,
+    "peak_rss_gib": 1.13,
+    "peak_swap_delta_mib": 0.0,
+    "prompts": {
+      "py_quicksort": {
+        "tg_tps": 106.72,
+        "pp_tps": 57.09,
+        "draft_n": 278,
+        "draft_accepted": 232,
+        "acc_rate": 0.8345
+      },
+      "json_schema": {
+        "tg_tps": 120.89,
+        "pp_tps": 314.9,
+        "draft_n": 294,
+        "draft_accepted": 216,
+        "acc_rate": 0.7347
+      },
+      "code_edit": {
+        "tg_tps": 124.71,
+        "pp_tps": 534.55,
+        "draft_n": 287,
+        "draft_accepted": 224,
+        "acc_rate": 0.7805
+      },
+      "cpp_explain": {
+        "tg_tps": 115.68,
+        "pp_tps": 339.94,
+        "draft_n": 308,
+        "draft_accepted": 202,
+        "acc_rate": 0.6558
+      },
+      "reasoning_math": {
+        "tg_tps": 121.2,
+        "pp_tps": 403.8,
+        "draft_n": 293,
+        "draft_accepted": 217,
+        "acc_rate": 0.7406
+      }
+    }
+  },
+  "2b1_dmax2": {
+    "dmax": 2,
+    "mean_tg_tps": 120.7,
+    "mean_pp_tps": 332.31,
+    "total_draft_n": 2271,
+    "total_draft_accepted": 1417,
+    "overall_acc_rate": 0.624,
+    "peak_vram_mib": 27560.1,
+    "peak_rss_gib": 1.14,
+    "peak_swap_delta_mib": 0.0,
+    "prompts": {
+      "py_quicksort": {
+        "tg_tps": 116.13,
+        "pp_tps": 56.61,
+        "draft_n": 403,
+        "draft_accepted": 309,
+        "acc_rate": 0.7667
+      },
+      "json_schema": {
+        "tg_tps": 126.43,
+        "pp_tps": 359.09,
+        "draft_n": 459,
+        "draft_accepted": 281,
+        "acc_rate": 0.6122
+      },
+      "code_edit": {
+        "tg_tps": 135.12,
+        "pp_tps": 528.93,
+        "draft_n": 429,
+        "draft_accepted": 296,
+        "acc_rate": 0.69
+      },
+      "cpp_explain": {
+        "tg_tps": 103.95,
+        "pp_tps": 335.09,
+        "draft_n": 508,
+        "draft_accepted": 256,
+        "acc_rate": 0.5039
+      },
+      "reasoning_math": {
+        "tg_tps": 121.88,
+        "pp_tps": 381.84,
+        "draft_n": 472,
+        "draft_accepted": 275,
+        "acc_rate": 0.5826
+      }
+    }
+  }
+}

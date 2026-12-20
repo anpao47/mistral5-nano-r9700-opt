@@ -1,0 +1,81 @@
+{
+  "static_prefix_chars": 23312,
+  "off": {
+    "arm": "anchor_off",
+    "fast_ckpt_env": "0",
+    "peak_vram_mib": 27586.7,
+    "swap_delta_mib": 0.0,
+    "turn1_cold": {
+      "cache_n": 0,
+      "prompt_n": 5128,
+      "prompt_ms": 4062.5,
+      "prompt_tps": 1262.3,
+      "predicted_n": 70,
+      "predicted_tps": 59.93,
+      "wall_s": 5.218,
+      "content_head": "Hermes is ready to assist.",
+      "finish_reason": "stop"
+    },
+    "turn2_tail_mutated": {
+      "cache_n": 4616,
+      "prompt_n": 517,
+      "prompt_ms": 870.2,
+      "prompt_tps": 594.1,
+      "predicted_n": 96,
+      "predicted_tps": 126.36,
+      "wall_s": 1.626,
+      "content_head": "The tool name for index 07 is `sys_tool_",
+      "finish_reason": "length"
+    },
+    "turn3_followup": {
+      "cache_n": 5129,
+      "prompt_n": 32,
+      "prompt_ms": 140.8,
+      "prompt_tps": 227.2,
+      "predicted_n": 77,
+      "predicted_tps": 140.9,
+      "wall_s": 0.685,
+      "content_head": "The default `timeout_s` is 30 seconds.",
+      "finish_reason": "stop"
+    }
+  },
+  "on": {
+    "arm": "anchor_on",
+    "fast_ckpt_env": "1",
+    "peak_vram_mib": 27581.1,
+    "swap_delta_mib": 0.0,
+    "turn1_cold": {
+      "cache_n": 0,
+      "prompt_n": 5128,
+      "prompt_ms": 3668.7,
+      "prompt_tps": 1397.8,
+      "predicted_n": 70,
+      "predicted_tps": 60.86,
+      "wall_s": 4.807,
+      "content_head": "Hermes is ready to assist.",
+      "finish_reason": "stop"
+    },
+    "turn2_tail_mutated": {
+      "cache_n": 4608,
+      "prompt_n": 525,
+      "prompt_ms": 426.1,
+      "prompt_tps": 1232.0,
+      "predicted_n": 96,
+      "predicted_tps": 128.97,
+      "wall_s": 1.167,
+      "content_head": "The tool name for index 07 is `sys_tool_",
+      "finish_reason": "length"
+    },
+    "turn3_followup": {
+      "cache_n": 5129,
+      "prompt_n": 32,
+      "prompt_ms": 103.9,
+      "prompt_tps": 307.9,
+      "predicted_n": 77,
+      "predicted_tps": 141.82,
+      "wall_s": 0.644,
+      "content_head": "The default `timeout_s` is 30 seconds.",
+      "finish_reason": "stop"
+    }
+  }
+}
