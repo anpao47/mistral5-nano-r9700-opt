@@ -1,0 +1,478 @@
+[
+  {
+    "name": "re_low_t0",
+    "srv_extra": [],
+    "req_extra": {
+      "temperature": 0.0,
+      "chat_template_kwargs": {
+        "reasoning_effort": "low"
+      }
+    },
+    "probs": [
+      {
+        "id": "lcb_medium_3720",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 2811,
+        "tg": 133.82,
+        "rc_chars": 9909,
+        "ct_chars": 1919,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3674",
+        "ok": false,
+        "reason": "empty_code",
+        "fr": "length",
+        "pred_n": 8192,
+        "tg": 128.05,
+        "rc_chars": 28888,
+        "ct_chars": 0,
+        "empty_trunc": true
+      },
+      {
+        "id": "lcb_hard_3687",
+        "ok": false,
+        "reason": "empty_code",
+        "fr": "length",
+        "pred_n": 8192,
+        "tg": 126.66,
+        "rc_chars": 32300,
+        "ct_chars": 0,
+        "empty_trunc": true
+      },
+      {
+        "id": "lcb_hard_3692",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 6441,
+        "tg": 134.44,
+        "rc_chars": 20064,
+        "ct_chars": 3435,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3696",
+        "ok": false,
+        "reason": "empty_code",
+        "fr": "length",
+        "pred_n": 8192,
+        "tg": 135.69,
+        "rc_chars": 23499,
+        "ct_chars": 0,
+        "empty_trunc": true
+      },
+      {
+        "id": "lcb_hard_3697",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 2959,
+        "tg": 133.45,
+        "rc_chars": 9778,
+        "ct_chars": 1453,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3701",
+        "ok": false,
+        "reason": "empty_code",
+        "fr": "length",
+        "pred_n": 8192,
+        "tg": 118.76,
+        "rc_chars": 34424,
+        "ct_chars": 0,
+        "empty_trunc": true
+      }
+    ],
+    "pass": 3,
+    "empty_trunc": 4,
+    "mean_tg": 130.12,
+    "mean_rc_chars": 22694.6
+  },
+  {
+    "name": "rb2048_t0",
+    "srv_extra": [
+      "--reasoning-budget",
+      "2048",
+      "--reasoning-budget-message",
+      "\nThinking budget reached. Provide the final answer now.\n"
+    ],
+    "req_extra": {
+      "temperature": 0.0
+    },
+    "probs": [
+      {
+        "id": "lcb_medium_3720",
+        "ok": false,
+        "reason": "  for predecessor, weight in reverse[node]:\n        ^^^^^^^^^^^^^^^^^^^\nTypeError: cannot unpack non-iterable int object",
+        "fr": "stop",
+        "pred_n": 2436,
+        "tg": 134.2,
+        "rc_chars": 8124,
+        "ct_chars": 1713,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3674",
+        "ok": false,
+        "reason": "tle_functional",
+        "fr": "stop",
+        "pred_n": 2585,
+        "tg": 134.83,
+        "rc_chars": 7423,
+        "ct_chars": 2538,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3687",
+        "ok": false,
+        "reason": "FAIL:wa_test_0",
+        "fr": "stop",
+        "pred_n": 2622,
+        "tg": 134.58,
+        "rc_chars": 8682,
+        "ct_chars": 2511,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3692",
+        "ok": false,
+        "reason": "FAIL:wa_test_5",
+        "fr": "stop",
+        "pred_n": 3122,
+        "tg": 140.05,
+        "rc_chars": 7629,
+        "ct_chars": 4814,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3696",
+        "ok": false,
+        "reason": "t(s[i - 1])) % m\n                                                                   ^\nNameError: name 'm' is not defined",
+        "fr": "stop",
+        "pred_n": 2348,
+        "tg": 137.24,
+        "rc_chars": 6432,
+        "ct_chars": 949,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3697",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 2442,
+        "tg": 131.2,
+        "rc_chars": 8177,
+        "ct_chars": 1585,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3701",
+        "ok": false,
+        "reason": "FAIL:wa_test_0",
+        "fr": "stop",
+        "pred_n": 3639,
+        "tg": 131.91,
+        "rc_chars": 9221,
+        "ct_chars": 6879,
+        "empty_trunc": false
+      }
+    ],
+    "pass": 1,
+    "empty_trunc": 0,
+    "mean_tg": 134.86,
+    "mean_rc_chars": 7955.4
+  },
+  {
+    "name": "rb4096_t0",
+    "srv_extra": [
+      "--reasoning-budget",
+      "4096",
+      "--reasoning-budget-message",
+      "\nThinking budget reached. Provide the final answer now.\n"
+    ],
+    "req_extra": {
+      "temperature": 0.0
+    },
+    "probs": [
+      {
+        "id": "lcb_medium_3720",
+        "ok": false,
+        "reason": "tle_functional",
+        "fr": "stop",
+        "pred_n": 4425,
+        "tg": 150.88,
+        "rc_chars": 11716,
+        "ct_chars": 1408,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3674",
+        "ok": false,
+        "reason": "    for value, start, end in recs:\n        ^^^^^^^^^^^^^^^^^\nValueError: not enough values to unpack (expected 3, got 1)",
+        "fr": "stop",
+        "pred_n": 4701,
+        "tg": 134.91,
+        "rc_chars": 14538,
+        "ct_chars": 2438,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3687",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "length",
+        "pred_n": 8192,
+        "tg": 130.69,
+        "rc_chars": 16678,
+        "ct_chars": 16332,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3692",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 4650,
+        "tg": 135.2,
+        "rc_chars": 14835,
+        "ct_chars": 2169,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3696",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 4929,
+        "tg": 137.35,
+        "rc_chars": 12818,
+        "ct_chars": 3269,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3697",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 4450,
+        "tg": 129.34,
+        "rc_chars": 16206,
+        "ct_chars": 1368,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3701",
+        "ok": false,
+        "reason": "FAIL:wa_test_0",
+        "fr": "stop",
+        "pred_n": 4807,
+        "tg": 132.61,
+        "rc_chars": 15797,
+        "ct_chars": 2878,
+        "empty_trunc": false
+      }
+    ],
+    "pass": 4,
+    "empty_trunc": 0,
+    "mean_tg": 135.86,
+    "mean_rc_chars": 14655.4
+  },
+  {
+    "name": "rb8192_t0",
+    "srv_extra": [
+      "--reasoning-budget",
+      "8192",
+      "--reasoning-budget-message",
+      "\nThinking budget reached. Provide the final answer now.\n"
+    ],
+    "req_extra": {
+      "temperature": 0.0
+    },
+    "probs": [
+      {
+        "id": "lcb_medium_3720",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 8550,
+        "tg": 163.06,
+        "rc_chars": 18737,
+        "ct_chars": 1461,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3674",
+        "ok": false,
+        "reason": "tle_functional",
+        "fr": "stop",
+        "pred_n": 9031,
+        "tg": 131.23,
+        "rc_chars": 29836,
+        "ct_chars": 3367,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3687",
+        "ok": false,
+        "reason": "p/lcb_eval_tw5ztaxw/run_func.py\", line 48, in longestSpecialPath\n    del last[value]\n        ~~~~^^^^^^^\nKeyError: 24999",
+        "fr": "stop",
+        "pred_n": 8799,
+        "tg": 132.93,
+        "rc_chars": 31685,
+        "ct_chars": 2763,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3692",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 8774,
+        "tg": 136.69,
+        "rc_chars": 27352,
+        "ct_chars": 2342,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3696",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 8810,
+        "tg": 136.77,
+        "rc_chars": 24332,
+        "ct_chars": 2179,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3697",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 8572,
+        "tg": 129.93,
+        "rc_chars": 30861,
+        "ct_chars": 1487,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3701",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 8948,
+        "tg": 133.16,
+        "rc_chars": 29028,
+        "ct_chars": 3143,
+        "empty_trunc": false
+      }
+    ],
+    "pass": 5,
+    "empty_trunc": 0,
+    "mean_tg": 137.68,
+    "mean_rc_chars": 27404.4
+  },
+  {
+    "name": "rb4096_live",
+    "srv_extra": [
+      "--reasoning-budget",
+      "4096",
+      "--reasoning-budget-message",
+      "\nThinking budget reached. Provide the final answer now.\n"
+    ],
+    "req_extra": {
+      "temperature": 0.4,
+      "top_p": 0.95,
+      "min_p": 0.02,
+      "presence_penalty": 0.2
+    },
+    "probs": [
+      {
+        "id": "lcb_medium_3720",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 4475,
+        "tg": 121.3,
+        "rc_chars": 16842,
+        "ct_chars": 1680,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3674",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 4592,
+        "tg": 119.37,
+        "rc_chars": 14637,
+        "ct_chars": 1932,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3687",
+        "ok": false,
+        "reason": "pecialPath\n    parent_of[child] = node\n    ^^^^^^^^^\nNameError: name 'parent_of' is not defined. Did you mean: 'parent'?",
+        "fr": "stop",
+        "pred_n": 4891,
+        "tg": 120.15,
+        "rc_chars": 16707,
+        "ct_chars": 3774,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3692",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 5099,
+        "tg": 123.73,
+        "rc_chars": 16350,
+        "ct_chars": 4743,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3696",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 4352,
+        "tg": 123.95,
+        "rc_chars": 14425,
+        "ct_chars": 1055,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3697",
+        "ok": true,
+        "reason": "OK:25",
+        "fr": "stop",
+        "pred_n": 4508,
+        "tg": 119.9,
+        "rc_chars": 15904,
+        "ct_chars": 1665,
+        "empty_trunc": false
+      },
+      {
+        "id": "lcb_hard_3701",
+        "ok": false,
+        "reason": "FAIL:wa_test_0",
+        "fr": "stop",
+        "pred_n": 5044,
+        "tg": 122.03,
+        "rc_chars": 16663,
+        "ct_chars": 4028,
+        "empty_trunc": false
+      }
+    ],
+    "pass": 5,
+    "empty_trunc": 0,
+    "mean_tg": 121.49,
+    "mean_rc_chars": 15932.6
+  }
+]

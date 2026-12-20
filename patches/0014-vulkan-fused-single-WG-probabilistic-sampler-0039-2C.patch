@@ -1,7 +1,7 @@
 From 1f651ac95385a890385ad4507e8618dc645b49b7 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 20:03:36 -0500
-Subject: [PATCH 14/18] vulkan: fused single-WG probabilistic sampler (0039,
+Subject: [PATCH 14/24] vulkan: fused single-WG probabilistic sampler (0039,
  2C-4b)
 
 ---

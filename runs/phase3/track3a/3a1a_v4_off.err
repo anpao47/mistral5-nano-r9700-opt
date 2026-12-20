@@ -1,0 +1,22 @@
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+0.00.396.183 I srv  llama_server: initializing ...
+0.00.396.193 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.477.480 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.479.112 I srv    load_model: loading model '/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf'
+0.13.525.290 I cmn          init: llama threadpool init, n_threads = 16
+0.14.597.871 I common_speculative_init_result: loading draft model '/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf'
+0.16.606.304 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+0.16.782.698 I srv    load_model: prompt sharing between slots is disabled: not supported by the memory of this model
+0.16.785.271 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.16.785.303 I srv  server_run_i: model loaded
+0.16.785.527 I srv  server_on_li: listening on http://localhost:18080
+0.17.009.784 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.17.009.837 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.19.187.520 I slot print_timing: id  0 | task 0 | prompt eval time =     551.68 ms /    27 tokens (   20.43 ms per token,    48.94 tokens per second)
+0.19.187.522 I slot print_timing: id  0 | task 0 |        eval time =    1625.97 ms /   128 tokens (   12.80 ms per token,    78.11 tokens per second)
+0.19.187.522 I slot print_timing: id  0 | task 0 |       total time =    2177.65 ms /   155 tokens
+0.19.187.526 I slot print_timing: id  0 | task 0 |    graphs reused =         59
+0.19.187.526 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.19.187.528 I slot print_timing: id  0 | task 0 | draft acceptance = 0.54545 (   66 accepted /   121 generated), mean len =  2.08
+0.19.187.560 I slot      release: id  0 | task 0 | stop processing: n_tokens = 154, truncated = 0
+0.19.188.004 I srv    operator(): operator(): cleaning up before exit...

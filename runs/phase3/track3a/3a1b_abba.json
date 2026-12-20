@@ -1,0 +1,39 @@
+{
+  "bench": {
+    "BOTH_OFF": {
+      "p512n0": 1924.09,
+      "p0n128": 107.17
+    },
+    "GDN_OFF_CONV_ON": {
+      "p512n0": 1846.07,
+      "p0n128": 109.47
+    },
+    "CONV_OFF_GDN_ON": {
+      "p512n0": 1906.39,
+      "p0n128": 105.31
+    },
+    "BOTH_ON": {
+      "p512n0": 1844.91,
+      "p0n128": 111.1
+    }
+  },
+  "mtp": {
+    "BOTH_OFF": 133.71,
+    "CONV_OFF_GDN_ON": 133.43,
+    "BOTH_ON": 134.98
+  },
+  "parity_both": {
+    "py_quicksort": true,
+    "json_schema": true,
+    "code_edit": true,
+    "cpp_explain": true,
+    "reasoning_math": true
+  },
+  "parity_gdn": {
+    "py_quicksort": true,
+    "json_schema": true,
+    "code_edit": true,
+    "cpp_explain": true,
+    "reasoning_math": true
+  }
+}

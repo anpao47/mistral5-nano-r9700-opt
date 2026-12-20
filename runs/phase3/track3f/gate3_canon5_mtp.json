@@ -1,0 +1,58 @@
+{
+  "mean_tg_tps": 150.51,
+  "mean_pp_tps": 328.38,
+  "total_pred_n": 2560,
+  "total_draft_n": 2320,
+  "total_draft_accepted": 1449,
+  "overall_acc_rate": 0.6246,
+  "peak_vram_mib": 27538.1,
+  "peak_swap_delta_mib": 0.0,
+  "prompts": {
+    "py_quicksort": {
+      "prompt_n": 41,
+      "pp_tps": 192.64,
+      "pred_n": 512,
+      "tg_tps": 139.74,
+      "draft_n": 428,
+      "draft_accepted": 306,
+      "acc_rate": 0.715
+    },
+    "json_schema": {
+      "prompt_n": 46,
+      "pp_tps": 278.95,
+      "pred_n": 512,
+      "tg_tps": 150.75,
+      "draft_n": 480,
+      "draft_accepted": 270,
+      "acc_rate": 0.5625
+    },
+    "code_edit": {
+      "prompt_n": 105,
+      "pp_tps": 498.71,
+      "pred_n": 512,
+      "tg_tps": 162.21,
+      "draft_n": 443,
+      "draft_accepted": 307,
+      "acc_rate": 0.693
+    },
+    "cpp_explain": {
+      "prompt_n": 45,
+      "pp_tps": 301.1,
+      "pred_n": 512,
+      "tg_tps": 146.35,
+      "draft_n": 480,
+      "draft_accepted": 277,
+      "acc_rate": 0.5771
+    },
+    "reasoning_math": {
+      "prompt_n": 58,
+      "pp_tps": 370.52,
+      "pred_n": 512,
+      "tg_tps": 153.5,
+      "draft_n": 489,
+      "draft_accepted": 289,
+      "acc_rate": 0.591
+    }
+  },
+  "cold_first_run_mean_tg_tps": 147.2
+}

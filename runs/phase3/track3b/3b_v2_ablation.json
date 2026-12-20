@@ -1,0 +1,16 @@
+{
+  "dmax_2": {
+    "off": 133.93,
+    "up_only": 129.36,
+    "up_parity": 5,
+    "both": 124.8,
+    "both_parity": 1
+  },
+  "dmax_3": {
+    "off": 128.21,
+    "up_only": 118.6,
+    "up_parity": 5,
+    "both": 113.93,
+    "both_parity": 1
+  }
+}

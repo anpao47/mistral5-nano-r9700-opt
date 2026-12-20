@@ -1,0 +1,35 @@
+{
+  "bench": {
+    "OFF1": {
+      "p512n0": 1863.32,
+      "p0n128": 105.79
+    },
+    "ON1": {
+      "p512n0": 1934.54,
+      "p0n128": 111.4
+    },
+    "ON2": {
+      "p512n0": 1929.69,
+      "p0n128": 111.43
+    },
+    "OFF2": {
+      "p512n0": 1928.57,
+      "p0n128": 107.27
+    }
+  },
+  "mtp": {
+    "OFF1": 133.52,
+    "ON1": 134.8,
+    "ON2": 134.41,
+    "OFF2": 133.78,
+    "mean_off": 133.65,
+    "mean_on": 134.60500000000002
+  },
+  "parity": {
+    "py_quicksort": true,
+    "json_schema": true,
+    "code_edit": true,
+    "cpp_explain": true,
+    "reasoning_math": true
+  }
+}

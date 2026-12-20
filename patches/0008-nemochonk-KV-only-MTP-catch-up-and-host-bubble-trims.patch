@@ -1,7 +1,7 @@
 From b58d71a58d296258d0a077628a6d4becbb0f39cc Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 18:52:04 -0500
-Subject: [PATCH 08/18] nemochonk: KV-only MTP catch-up and host-bubble trims
+Subject: [PATCH 08/24] nemochonk: KV-only MTP catch-up and host-bubble trims
  (adapted patch 09, 2B-2)
 
 ---

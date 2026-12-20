@@ -1,0 +1,93 @@
+{
+  "test_backend_ops": {
+    "rc": 1,
+    "wall_s": 323.03,
+    "passed": 28238,
+    "total": 28239,
+    "all_summaries": [
+      [
+        "28238",
+        "28239"
+      ]
+    ],
+    "failed_lines": [
+      "[SWIGLU] NaN at index 98 (Vulkan1=nan CPU=47.000000)   MUL_MAT_ID_SHARED(type=q4_K,n=1,skip=0,type_dst=bf16): \u001b[1;31mFAIL\u001b[0m",
+      "Backend Vulkan1: \u001b[1;31mFAIL\u001b[0m",
+      "\u001b[1;31mFAIL\u001b[0m"
+    ]
+  },
+  "toggle_parity_vs_opt2_d2": {
+    "no_argmax_mp": {
+      "exact": 5,
+      "total": 5,
+      "mismatch": []
+    },
+    "no_gdp_conv": {
+      "exact": 5,
+      "total": 5,
+      "mismatch": []
+    },
+    "no_gdp_gdn": {
+      "exact": 5,
+      "total": 5,
+      "mismatch": []
+    },
+    "no_hc_opt": {
+      "exact": 0,
+      "total": 5,
+      "mismatch": [
+        "py_sort",
+        "math",
+        "json",
+        "cpp",
+        "code"
+      ]
+    },
+    "no_all_phase3": {
+      "exact": 0,
+      "total": 5,
+      "mismatch": [
+        "py_sort",
+        "math",
+        "json",
+        "cpp",
+        "code"
+      ]
+    }
+  },
+  "d0_vs_d2_parity": {
+    "exact": 0,
+    "total": 5,
+    "mismatch": [
+      "py_sort",
+      "math",
+      "json",
+      "cpp",
+      "code"
+    ]
+  },
+  "rb128_cpu_vs_gpu_parity": {
+    "exact": 5,
+    "total": 5,
+    "mismatch": []
+  },
+  "hc_opt_logprob_parity": {
+    "on_vs_off": {
+      "toks_match": 8,
+      "total": 8,
+      "max_abs_logprob_diff": 0.185102
+    },
+    "on_vs_nofuse": {
+      "toks_match": 8,
+      "total": 8,
+      "max_abs_logprob_diff": 0.272091
+    },
+    "off_vs_nofuse": {
+      "toks_match": 8,
+      "total": 8,
+      "max_abs_logprob_diff": 0.154218
+    },
+    "text_on_eq_off": true,
+    "text_on_eq_nofuse": true
+  }
+}

@@ -1,7 +1,7 @@
 From 27b8b087c3dc1be41e4c580a0f28ab81e51c55e8 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 19:43:43 -0500
-Subject: [PATCH 11/18] vulkan: support rectangular 128x64 gated delta net
+Subject: [PATCH 11/24] vulkan: support rectangular 128x64 gated delta net
  state for NemoChonk (2C-2)
 
 ---

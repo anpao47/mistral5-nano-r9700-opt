@@ -1,0 +1,27 @@
+{
+  "OFF": {
+    "mean": 141.68,
+    "delta_pct": 0.0,
+    "parity_vs_off": 5
+  },
+  "Q6K": {
+    "mean": 141.47,
+    "delta_pct": -0.15,
+    "parity_vs_off": 5
+  },
+  "Q5K": {
+    "mean": 141.74,
+    "delta_pct": 0.04,
+    "parity_vs_off": 5
+  },
+  "Q6K_Q5K": {
+    "mean": 140.97,
+    "delta_pct": -0.5,
+    "parity_vs_off": 5
+  },
+  "ALL_Q80": {
+    "mean": 141.19,
+    "delta_pct": -0.35,
+    "parity_vs_off": 5
+  }
+}

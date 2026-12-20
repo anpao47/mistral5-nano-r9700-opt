@@ -1,0 +1,24 @@
+{
+  "runs": [
+    {
+      "label": "A1_OFF",
+      "mean_tg": 129.18
+    },
+    {
+      "label": "B1_ON",
+      "mean_tg": 133.5
+    },
+    {
+      "label": "B2_ON",
+      "mean_tg": 134.59
+    },
+    {
+      "label": "A2_OFF",
+      "mean_tg": 129.25
+    }
+  ],
+  "exact": 5,
+  "off_mean": 129.215,
+  "on_mean": 134.04500000000002,
+  "delta_pct": 3.74
+}

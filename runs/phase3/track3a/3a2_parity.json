@@ -1,0 +1,8 @@
+{
+  "parity_rc": true,
+  "parity_ct": true,
+  "msg_injected": true,
+  "tg_rb128_cpu": 114.02,
+  "tg_rb128_gpu": 113.59,
+  "tg_nobudget_gpu": 109.13
+}

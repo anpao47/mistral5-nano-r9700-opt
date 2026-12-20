@@ -1,7 +1,7 @@
 From c57921f392e1b31f122bf46c51da45607f7a2da6 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 18:28:57 -0500
-Subject: [PATCH 03/18] loader: evict Linux page cache with POSIX_FADV_DONTNEED
+Subject: [PATCH 03/24] loader: evict Linux page cache with POSIX_FADV_DONTNEED
  under --load-mode none (opt9a1)
 
 ---

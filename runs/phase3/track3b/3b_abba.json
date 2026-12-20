@@ -1,0 +1,71 @@
+{
+  "dmax_2": {
+    "exact": 1,
+    "diffs": [
+      "code",
+      "reason",
+      "json",
+      "prose"
+    ],
+    "off_mean": 134.51,
+    "on_mean": 124.6,
+    "delta_pct": -7.37,
+    "runs": [
+      {
+        "label": "d2_A1_OFF",
+        "dmax": 2,
+        "mean_tg": 134.83
+      },
+      {
+        "label": "d2_B1_ON",
+        "dmax": 2,
+        "mean_tg": 124.26
+      },
+      {
+        "label": "d2_B2_ON",
+        "dmax": 2,
+        "mean_tg": 124.94
+      },
+      {
+        "label": "d2_A2_OFF",
+        "dmax": 2,
+        "mean_tg": 134.19
+      }
+    ]
+  },
+  "dmax_3": {
+    "exact": 1,
+    "diffs": [
+      "code",
+      "reason",
+      "json",
+      "prose"
+    ],
+    "off_mean": 128.055,
+    "on_mean": 116.905,
+    "delta_pct": -8.71,
+    "runs": [
+      {
+        "label": "d3_A1_OFF",
+        "dmax": 3,
+        "mean_tg": 128.0
+      },
+      {
+        "label": "d3_B1_ON",
+        "dmax": 3,
+        "mean_tg": 117.65
+      },
+      {
+        "label": "d3_B2_ON",
+        "dmax": 3,
+        "mean_tg": 116.16
+      },
+      {
+        "label": "d3_A2_OFF",
+        "dmax": 3,
+        "mean_tg": 128.11
+      }
+    ]
+  },
+  "dmax_0_mean": 112.68
+}

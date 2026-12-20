@@ -1,0 +1,90 @@
+{
+  "passed": 9,
+  "total": 10,
+  "mean_tg_tps": 164.11,
+  "peak_tg_tps": 186.85,
+  "peak_vram_mib": 27539.8,
+  "peak_swap_delta_mib": 0.0,
+  "tasks": [
+    {
+      "id": "t01_merge_intervals",
+      "passed": true,
+      "error": null,
+      "pred_n": 525,
+      "tg_tps": 160.01,
+      "finish_reason": "stop"
+    },
+    {
+      "id": "t02_lru_cache",
+      "passed": true,
+      "error": null,
+      "pred_n": 632,
+      "tg_tps": 161.59,
+      "finish_reason": "stop"
+    },
+    {
+      "id": "t03_toposort",
+      "passed": true,
+      "error": null,
+      "pred_n": 556,
+      "tg_tps": 167.34,
+      "finish_reason": "stop"
+    },
+    {
+      "id": "t04_binary_search_left",
+      "passed": true,
+      "error": null,
+      "pred_n": 283,
+      "tg_tps": 186.85,
+      "finish_reason": "stop"
+    },
+    {
+      "id": "t05_bugfix_rate_limiter",
+      "passed": true,
+      "error": null,
+      "pred_n": 1010,
+      "tg_tps": 144.75,
+      "finish_reason": "stop"
+    },
+    {
+      "id": "t06_dijkstra",
+      "passed": true,
+      "error": null,
+      "pred_n": 418,
+      "tg_tps": 170.08,
+      "finish_reason": "stop"
+    },
+    {
+      "id": "t07_expr_eval",
+      "passed": false,
+      "error": "NameError: name 'eval_expr' is not defined",
+      "pred_n": 1024,
+      "tg_tps": 150.3,
+      "finish_reason": "length"
+    },
+    {
+      "id": "t08_math_zeros",
+      "passed": true,
+      "error": null,
+      "pred_n": 234,
+      "tg_tps": 169.66,
+      "finish_reason": "stop"
+    },
+    {
+      "id": "t09_math_modexp",
+      "passed": true,
+      "error": null,
+      "pred_n": 656,
+      "tg_tps": 167.15,
+      "finish_reason": "stop"
+    },
+    {
+      "id": "t10_strict_json",
+      "passed": true,
+      "error": null,
+      "pred_n": 149,
+      "tg_tps": 163.36,
+      "finish_reason": "stop"
+    }
+  ]
+}
