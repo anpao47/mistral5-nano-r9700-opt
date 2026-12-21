@@ -1,0 +1,165 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": 10,
+  "created_at": "2026-12-21T11:58:00-05:00",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_commit": "211a3ab",
+    "base_tag": "mistral5-nano-opt8-rc1"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "upstream_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+    "base_branch": "mistral5-nano-opt8",
+    "base_head": "017e0de755f7b2f1ca152d659163b3f061e125e1",
+    "patch_count": 48,
+    "tree_sha": "8fa39b70b7defaf4a348f0a51f5d0cc5504bb8a4",
+    "target_branch": "mistral5-nano-opt9",
+    "target_tag": "mistral5-nano-opt9-rc1",
+    "phase9_commits": [
+      "d2bd9e5ca ggml-vulkan: shrink mmid_iq_w32 WG (NSG=1 IQ2_XXS, NSG=2 others) and unroll K=768 (9A-2b)",
+      "017e0de75 ggml-vulkan: use ROWS=4 and unroll-2 for IQ/Q2_K MOE_DOWN_SUM when M%4==0 (9A-2b)"
+    ],
+    "origin_master_dryrun": {
+      "commit": "38551e82b479a0275da98c5593b78124f5cd8593",
+      "ahead_of_base": 40,
+      "rebase_clean": true,
+      "vulkan_overlaps": 0,
+      "non_vulkan_overlaps": 9,
+      "upstream_prep_clean": "4/4"
+    },
+    "all_kill_switches": [
+      "GGML_VK_DISABLE_QKV_CONCAT_64=1",
+      "GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1",
+      "GGML_VK_DISABLE_FUSED_Q8_1=1",
+      "GGML_VK_DISABLE_MMID_ACT_FUSE=1",
+      "GGML_VK_DISABLE_DECODE_MULTI_PROJ=1",
+      "GGML_VK_DISABLE_DECODE_QKV_TRIPLE=1",
+      "GGML_VK_DISABLE_FINE_SYNC=1",
+      "GGML_VK_DISABLE_MMID_DOWN_SUM_PREFILL=1",
+      "GGML_VK_DISABLE_MMID_W32_OPT=1",
+      "GGML_VK_DISABLE_MOE_DOWN_OPT=1"
+    ],
+    "planned_phase10_kill_switches": [
+      "GGML_VK_DISABLE_LMHEAD_SCREEN=1",
+      "GGML_VK_DISABLE_MMID_VERIFY_DEDUP=1",
+      "GGML_VK_DISABLE_MTP_FULL_ACCEPT_SKIP=1",
+      "GGML_VK_DISABLE_DRAFT_PROXY_HEAD=1",
+      "GGML_VK_DISABLE_SPARSE_W2=1"
+    ]
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s, 64 MiB Infinity Cache)",
+    "vulkan_device": "Vulkan1",
+    "mesa_vulkan_drivers": "26.2.4-1ubuntu1~26.04.1",
+    "libvulkan1": "1.4.341.0-1",
+    "vulkan_api": "1.4.354",
+    "vk_khr_cooperative_matrix": true,
+    "vk_ext_cooperative_matrix_maintenance1": false,
+    "ram_gib_usable": 59.2,
+    "vram_ceiling_mib": 32300.0
+  },
+  "live_deployment": {
+    "service": "fleet-inference.service",
+    "listen": "http://<DISIRI_HOST>:8000",
+    "config_path": "/home/<user>/.config/llama-swap/config.yaml",
+    "config_backup_pre_opt7": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt7-rc1",
+    "config_backup_pre_opt6": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt6-rc1",
+    "staged_opt8_bins": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt8-rc1/bin",
+    "frozen_live_bins_opt7": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt7-rc1/bin",
+    "rollback_bins_opt6": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt6-rc1/bin",
+    "rollback_bins_opt5": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt5-rc1/bin"
+  },
+  "certified_phase9_baseline": {
+    "llama_bench_d0_stock": {"pp512": 2444.53, "pp1024": 3055.55, "pp2048": 3070.04, "tg128": 121.44},
+    "llama_bench_d0_bf16_noiq1s": {"pp512": 2367.98, "pp1024": 2953.28, "pp2048": 2966.92, "tg128": 120.15},
+    "llama_bench_d8192_stock": {"pp512": 2425.58, "pp1024": 2808.37, "pp2048": 2760.69, "tg128": 115.84},
+    "llama_bench_d8192_bf16_noiq1s": {"pp512": 2335.44, "pp1024": 2731.29, "pp2048": 2678.62, "tg128": 114.72},
+    "canon5_stock": {"tps": 160.02, "acc": 0.659},
+    "canon5_bf16_noiq1s": {"tps": 161.5, "acc": 0.6782},
+    "code_edit_spec_stock": 419.88,
+    "code_edit_spec_bf16_noiq1s": 368.01,
+    "itl_2x64k_t80_mc32_stock": {"c16_p99_ms": 79.0, "c32_p99_ms": 77.9, "dual_32k_s": 26.005},
+    "itl_2x64k_t80_mc32_bf16_noiq1s": {"c16_p99_ms": 81.3, "c32_p99_ms": 80.6, "dual_32k_s": 26.476},
+    "stock_q10": "10/10 (159.75 t/s)",
+    "promoted_qwen4_q10": "10/10 (162.16 t/s)",
+    "step1b_16k": "20/20 (trunc=0, 155.14 t/s, 726.83 s)",
+    "spb40": "40/40 (trunc=0, 104.99 t/s, 198.29 s)",
+    "qualify10_1024": "7/10 (162.95 t/s; t07,t09 PASS @ 4096)",
+    "gate1_max_required_vram_mib": 31595.4,
+    "gate1_promoted_1x256k_info_mib": 32616.1,
+    "gate2_tbo": "28238/28239 (known_flake_only=True on MUL_MAT_ID_SHARED q4_K n=1 skip=0 bf16)",
+    "gate2_toggles": "10/10",
+    "gate4_soak_60m": {"requests": 2413, "errors": 0, "drift_pct": -0.256, "peak_vram_mib": 31147.4, "swap_delta_mib": 0.0, "idle_after_mib": 57.1}
+  },
+  "external_research": {
+    "lasse_ai_dead_neuron_audit": {
+      "url": "https://x.com/lasse_ai/status/2134894635579310590",
+      "verified_on": "/home/<user>/Models/mistral5-nano/mxfp4/NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+      "total_dead_w2_cols": 1272835,
+      "total_w2_cols": 58720256,
+      "dead_pct": 2.168,
+      "top8_layers_blk03_blk12_share_pct": 93.83,
+      "peak_layer_blk03_pct": 18.082,
+      "blk03_expert_128_pct": 21.85,
+      "blk03_worst_expert": "E287 (79.35%, 3250/4096)",
+      "w1_nonzero_into_dead_pct": 100.0,
+      "blk03_sign_split": "+0.0=50.09% / -0.0=49.91%",
+      "mxfp4_w1_w2_gib": 0.967,
+      "bf16_noiq1s_w1_w2_gib": 0.535,
+      "uniform_min_dead_pct": 0.152,
+      "mtp_blk40_dead_pct": 0.0371
+    },
+    "aktor_lab_basalt": {
+      "repo": "https://github.com/aktor-lab/NemoChonk-95B-Basalt",
+      "wave2_commit": "b95c6b305",
+      "wave3_commit": "c71730144",
+      "key_ideas": ["2-stage 1-bit coarse-to-fine 262K lm_head (+108 MiB, top-48/2048 blocks)", "T=1..8 trunk dispatch determinism"]
+    },
+    "strata_v0236": {
+      "release": "https://github.com/Niko1221/Strata/releases/tag/v0.2.36",
+      "pr_10438": "https://github.com/Niko1221/Strata/pull/10438",
+      "commits": ["25e8ab62c", "2fd1fd7ab", "3f5560e1c"],
+      "key_ideas": [
+        "85.6%-sparse ReLU^2 column-major w2 MOE_DOWN_SUM (0 extra VRAM, warp ballot skip)",
+        "Wave32 on-device deduplicated verify-window experts (ncx_hip_experts_dedup.cuh, scalar acc)",
+        "15.5 MiB 16K+512 2-bit L2/Infinity-Cache-resident dynamic proxy draft head",
+        "Hybrid MTP + SuffixDrafter::propose_after + renewal-reward confidence-gated depth",
+        "Skip full-accept verify rollback"
+      ]
+    }
+  },
+  "tracks": [
+    "10A: Lossless 2-stage 1-bit coarse-to-fine 262K q5_K target lm_head (GGML_VK_DISABLE_LMHEAD_SCREEN=1)",
+    "10B: On-device deduplicated Wave32 verify-window experts (GGML_VK_DISABLE_MMID_VERIFY_DEDUP=1)",
+    "10C: Full-accept rollback skip, 15.5 MiB 2-bit dynamic proxy draft head, hybrid MTP + propose_after + confidence-gated depth",
+    "10D: 85.6%-sparse ReLU^2 column-major w2 MOE_DOWN_SUM + dead-neuron zeroing/permutation (+ optional ragged-K compaction)",
+    "10E: Certification (Gates 1-4 incl. 60-min soak), patch export + git am --3way verify, stage opt9-rc1, tag & push"
+  ],
+  "do_not_retry": [
+    "4A: GDP_GDN_R3 live MTP replay unlock",
+    "5B-1: mul_mmq_cm1 INT8 WMMA for IQ2_*/IQ1_S",
+    "5B-3a: concat_i128 uvec4",
+    "5B-3b: branchless packed16 IQ2_*",
+    "5D: BF16->MXFP4->IQ2_S/XS double-quant",
+    "6B-1: BM=32 / BN=16 MUL_MAT_ID tiles",
+    "6B-3: nom1_v16_w64 / v32_w32",
+    "6C-1a: rows=2/4 on stock mul_mat_vec_q*_q8_1",
+    "6C-1b: matvec_midbatch_q8_1 n=1..4",
+    "7A-2: candI/J/K grafts on BF16NoIQ1S",
+    "7C-2: BK=64 MUL_MAT_ID coopmat1",
+    "7B-3: fixed MTP dmax=3 / coding-calibrated DVM3",
+    "8A-2a: batch-shared mmid_iq_w32 with acc_b[4] VGPR bloat",
+    "8B-1: BK=32 quad-shared IQ* unpack",
+    "8B-1b: subgroup controlBarrier in mul_mm.comp store epilogue",
+    "9A-2a: custom lm_head n=2..4 q5_K weight-sharing matvec (already 84.3% peak)",
+    "9A-3b: deferred_singles extension for CPY/GET_ROWS/FILL",
+    "9A-3a: Q+K RMS_NORM(128)+SCALE fused into gdp_qkv_conv_silu.comp",
+    "9B-1: BM=64,BN=32,BK=32 coopmat1 down_proj tile",
+    "9B-2a: FUSED_QKV_CONCAT min_tok 64->32",
+    "9B-2b: HC_WRITE_MIX s+u lifetime pin for n_tokens>1"
+  ]
+}
