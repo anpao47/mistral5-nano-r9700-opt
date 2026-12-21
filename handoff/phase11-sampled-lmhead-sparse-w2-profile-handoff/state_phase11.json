@@ -1,0 +1,203 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": 11,
+  "created_at": "2026-12-21T17:47:00-05:00",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_commit": "b36bfd1",
+    "base_tag": "mistral5-nano-opt9-rc1"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "upstream_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+    "base_branch": "mistral5-nano-opt9",
+    "base_head": "2bc18fcb06de6641e1da361632a065afee978fc6",
+    "patch_count": 50,
+    "tree_sha": "ab675a239882e49303843fbe1038b0a34d78c6cb",
+    "target_branch": "mistral5-nano-opt10",
+    "target_tag": "mistral5-nano-opt10-rc1",
+    "phase10_commits": [
+      "e547012238fa7287e6bee9b6c6290cd46414ae2c ggml-vulkan: add lossless 2-stage 1-bit coarse-to-fine Q5_K lm_head argmax screening (10A)",
+      "2bc18fcb06de6641e1da361632a065afee978fc6 ggml-vulkan: add Infinity-Cache-resident 2-bit proxy draft head for MTP DVM3 Q5_K (10C-2)"
+    ],
+    "all_kill_switches": [
+      "GGML_VK_DISABLE_QKV_CONCAT_64=1",
+      "GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1",
+      "GGML_VK_DISABLE_FUSED_Q8_1=1",
+      "GGML_VK_DISABLE_MMID_ACT_FUSE=1",
+      "GGML_VK_DISABLE_DECODE_MULTI_PROJ=1",
+      "GGML_VK_DISABLE_DECODE_QKV_TRIPLE=1",
+      "GGML_VK_DISABLE_FINE_SYNC=1",
+      "GGML_VK_DISABLE_MMID_DOWN_SUM_PREFILL=1",
+      "GGML_VK_DISABLE_MMID_W32_OPT=1",
+      "GGML_VK_DISABLE_MOE_DOWN_OPT=1",
+      "GGML_VK_DISABLE_LMHEAD_SCREEN=1",
+      "GGML_VK_DISABLE_DRAFT_PROXY_HEAD=1"
+    ],
+    "planned_phase11_kill_switches": [
+      "GGML_VK_DISABLE_LMHEAD_SCREEN_SAMPLED=1",
+      "GGML_VK_DISABLE_SPARSE_W2=1"
+    ]
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s, 64 MiB Infinity Cache)",
+    "vulkan_device": "Vulkan1",
+    "mesa_vulkan_drivers": "26.2.4-1ubuntu1~26.04.1",
+    "libvulkan1": "1.4.341.0-1",
+    "vulkan_api": "1.4.354",
+    "vk_khr_cooperative_matrix": true,
+    "vk_ext_cooperative_matrix_maintenance1": false,
+    "ram_gib_usable": 59.2,
+    "vram_ceiling_mib": 32300.0
+  },
+  "live_deployment": {
+    "service": "fleet-inference.service",
+    "listen": "http://<DISIRI_HOST>:8000",
+    "config_path": "/home/<user>/.config/llama-swap/config.yaml",
+    "live_release": "mistral5-nano-opt9-rc1",
+    "config_backup_pre_opt9": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt9-rc1",
+    "config_backup_pre_opt7": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt7-rc1",
+    "config_backup_pre_opt6": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt6-rc1",
+    "frozen_live_bins_opt9": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt9-rc1/bin",
+    "rollback_bins_opt8": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt8-rc1/bin",
+    "rollback_bins_opt7": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt7-rc1/bin",
+    "rollback_bins_opt6": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt6-rc1/bin",
+    "rollback_bins_opt5": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt5-rc1/bin"
+  },
+  "certified_phase10_baseline": {
+    "llama_bench_d0_stock": {
+      "pp512": 2443.75,
+      "pp1024": 3044.69,
+      "pp2048": 3067.12,
+      "tg128": 121.35
+    },
+    "llama_bench_d0_bf16_noiq1s": {
+      "pp512": 2368.66,
+      "pp1024": 2945.3,
+      "pp2048": 2961.9,
+      "tg128": 119.92
+    },
+    "llama_bench_d8192_stock": {
+      "pp512": 2413.1,
+      "pp1024": 2811.4,
+      "pp2048": 2758.54,
+      "tg128": 115.81
+    },
+    "llama_bench_d8192_bf16_noiq1s": {
+      "pp512": 2332.95,
+      "pp1024": 2725.73,
+      "pp2048": 2676.29,
+      "tg128": 114.71
+    },
+    "canon5_d0_greedy_10a_abba": {
+      "stock": 131.6,
+      "bf16_noiq1s": 130.92
+    },
+    "canon5_stock": {
+      "tps": 167.45,
+      "acc": 0.659
+    },
+    "canon5_bf16_noiq1s": {
+      "tps": 172.38,
+      "acc": 0.6782
+    },
+    "code_edit_spec_stock": 422.97,
+    "code_edit_spec_bf16_noiq1s": 371.8,
+    "code_edit_spec_parity_vs_p9": "12/12",
+    "itl_2x64k_t80_mc32_stock": {
+      "c16_p99_ms": 80.81,
+      "c32_p99_ms": 77.5,
+      "dual_32k_s": 25.91
+    },
+    "itl_2x64k_t80_mc32_bf16_noiq1s": {
+      "c16_p99_ms": 80.51,
+      "c32_p99_ms": 79.82,
+      "dual_32k_s": 26.476
+    },
+    "stock_q10": "10/10 (167.21 t/s)",
+    "promoted_qwen4_q10": "10/10 (169.78 t/s)",
+    "step1b_16k": "20/20 (trunc=0, 162.24 t/s, 695.23 s)",
+    "spb40": "40/40 (trunc=0, 104.20 t/s, 200.81 s)",
+    "qualify10_1024": "7/10 (169.81 t/s; t07,t09 PASS @ 4096)",
+    "gate1_max_required_vram_mib": 31259.4,
+    "gate1_promoted_1x256k_info_mib": 32616.1,
+    "gate2_tbo": "28238/28239 (known_flake_only=True on MUL_MAT_ID_SHARED q4_K n=1 skip=0 bf16)",
+    "gate2_toggles": "12/12",
+    "gate4_soak_60m": {
+      "duration_s": 3604.4,
+      "requests": 2521,
+      "errors": 0,
+      "drift_pct": -0.262,
+      "peak_vram_mib": 31285.4,
+      "swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1
+    }
+  },
+  "post_opt9_perf_profile_summary": {
+    "artifact": "runs/phase10/profiles/post_opt9_perf_profile.json",
+    "d0_greedy_mean_ms": 11.104,
+    "d0_greedy_lmhead_screen_us": 278.53,
+    "d0_sampled_mean_ms": 11.686,
+    "d0_sampled_full_lmhead_us": 894.51,
+    "d0_sampled_lmhead_delta_us": 615.98,
+    "d2_target_verify_mean_ms": 16.769,
+    "d2_top_target_ops_us": {
+      "MMID_IQ_W32_RELU_SQR": 2916.64,
+      "MUL_MAT_VEC": 2741.94,
+      "MOE_DOWN_SUM": 2692.61,
+      "MUL_MAT_VEC_TRIPLE": 1958.79,
+      "GATED_DELTA_NET": 470.69,
+      "GET_ROWS_CPY_PAD": 1187.05,
+      "MUL_MAT_VEC_f32_router": 465.62,
+      "LMHEAD_SCREEN_ARGMAX": 393.2
+    },
+    "d2_mtp_draft_mean_ms": 1.099,
+    "d2_mtp_draft_escalation_finding": {
+      "m262144_calls_per_draft": 0.73,
+      "m262144_us_per_draft": 648.76,
+      "m262144_pct": 59.06,
+      "m65536_calls_per_draft": 0.27,
+      "m65536_us_per_draft": 61.56,
+      "m65536_pct": 5.6,
+      "m32768_calls": 0,
+      "note": "DVM3 escalated to 64K/262K using TOP_K K=10 on 100% of draft calls in this prompt, bypassing both Track 10A and Track 10C-2."
+    }
+  },
+  "tracks": [
+    "11A: Sampled (temp>0/top_k/top_p) 262K lm_head screening (GGML_VK_DISABLE_LMHEAD_SCREEN_SAMPLED=1) + MTP DVM3 262K/64K TOP_K escalation audit",
+    "11B: Clean-quality sparse ReLU^2 column-major w2 MOE_DOWN_SUM (real imatrix/BF16 source quality gate FIRST + single-pass zero-barrier decode/verify kernel, GGML_VK_DISABLE_SPARSE_W2=1)",
+    "11C: Post-10A/10C-2 top-hotspot kernel audit (MTP draft escalation, MMID_IQ_W32_RELU_SQR, FP32 router matvec, GET_ROWS+CPY+PAD glue, MUL_MAT_VEC_TRIPLE, GATED_DELTA_NET)",
+    "11D: Read-only upstream llama.cpp rebase dry-run (0 external pushes, 0 PRs)",
+    "11E: Certification (Gates 1-4 incl. 60-min soak & all 12+ kill switches), patch export + git am --3way verify, stage opt10-rc1, tag & push"
+  ],
+  "do_not_retry": [
+    "4A: GDP_GDN_R3 live MTP replay unlock",
+    "5B-1: mul_mmq_cm1 INT8 WMMA for IQ2_*/IQ1_S",
+    "5B-3a: concat_i128 uvec4",
+    "5B-3b: branchless packed16 IQ2_*",
+    "5D: BF16->MXFP4->IQ2_S/XS double-quant",
+    "6B-1: BM=32 / BN=16 MUL_MAT_ID tiles",
+    "6B-3: nom1_v16_w64 / v32_w32",
+    "6C-1a: rows=2/4 on stock mul_mat_vec_q*_q8_1",
+    "6C-1b: matvec_midbatch_q8_1 n=1..4",
+    "7A-2: candI/J/K grafts on BF16NoIQ1S",
+    "7C-2: BK=64 MUL_MAT_ID coopmat1",
+    "7B-3: fixed MTP dmax=3 / coding-calibrated DVM3",
+    "8A-2a: batch-shared mmid_iq_w32 with acc_b[4] VGPR bloat",
+    "8B-1: BK=32 quad-shared IQ* unpack",
+    "8B-1b: subgroup controlBarrier in mul_mm.comp store epilogue",
+    "9A-2a: custom lm_head n=2..4 q5_K weight-sharing matvec (already 84.3% peak)",
+    "9A-3b: deferred_singles extension for CPY/GET_ROWS/FILL",
+    "9A-3a: Q+K RMS_NORM(128)+SCALE fused into gdp_qkv_conv_silu.comp",
+    "9B-1: BM=64,BN=32,BK=32 coopmat1 down_proj tile",
+    "9B-2a: FUSED_QKV_CONCAT min_tok 64->32",
+    "9B-2b: HC_WRITE_MIX s+u lifetime pin for n_tokens>1",
+    "10B-2: On-device verify-window expert deduplication v1/v2 (Infinity Cache already absorbs duplicates at T=3..5; -2.86% / -1.69%)",
+    "10C-1: Full-accept verify rollback skip (already a no-op under rs_replay=true, n_rs_seq=28)",
+    "10C-3: Hybrid MTP + SuffixDrafter::propose_after (-4.48%) and adaptive depth d4 (-15.60% to -22.82%)",
+    "10D-v1: Sparse ReLU^2 w2 using MXFP4 double-quant with uniform all-ones imatrix (PPL +0.0818, acc -0.0364) and 2-stage KSPLIT=8 s1+reduce (56 extra drains/step)"
+  ]
+}
