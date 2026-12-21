@@ -1,0 +1,251 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": 8,
+  "created_at": "2026-12-20T22:20:00-05:00",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_commit": "4aceaf6",
+    "base_tag": "mistral5-nano-opt5-rc1",
+    "main_commit": "0fd8793",
+    "tag": "mistral5-nano-opt6-rc1"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "upstream_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+    "base_branch": "mistral5-nano-opt6",
+    "base_head": "f1f4fb51fca48d38f985562079474d4d53bc5cf9",
+    "patch_count": 40,
+    "tree_sha": "de1b86a554f15d6a014cf418ac120d6da5075679",
+    "target_branch": "mistral5-nano-opt7",
+    "target_tag": "mistral5-nano-opt7-rc1",
+    "phase7_commits": [
+      "c58949d8d ggml-vulkan: lower FUSED_QKV_CONCAT min_tok gate from 128 to 64 for mc=64 prefill (7A-1)",
+      "8cd6bd351 ggml-vulkan: keep GDP_PREFILL_CONV_SILU inputs alive in graph_optimize to eliminate copyBuffer (7C-1)",
+      "8b811aa5f ggml-vulkan: fuse Q8_1_x4 quantization into HC_WRITE_MIX_READ_RMS_NORM and HC_READ_RMS_NORM for decode (7B-1)",
+      "1265cdce0 ggml-vulkan: fuse SCALE+TANH+SCALE+RELU+SQR epilogue into MUL_MAT_ID coopmat1 prefill (7C-2b)",
+      "18c2bdfe9 ggml-vulkan: extend HC fused Q8_1_x4 lookahead and guard prealloc_y eviction (7B-1b)",
+      "f1f4fb51f ggml-vulkan: fuse GDN Q/V Q5_K decode matvecs into dual-projection kernel (7B-2)"
+    ],
+    "phase7_kill_switches": [
+      "GGML_VK_DISABLE_QKV_CONCAT_64=1",
+      "GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1",
+      "GGML_VK_DISABLE_FUSED_Q8_1=1",
+      "GGML_VK_DISABLE_MMID_ACT_FUSE=1",
+      "GGML_VK_DISABLE_DECODE_MULTI_PROJ=1"
+    ]
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s)",
+    "vulkan_device": "Vulkan1",
+    "ram_gib_usable": 59.2,
+    "vram_ceiling_mib": 32300.0
+  },
+  "live_deployment": {
+    "service": "fleet-inference.service",
+    "listen": "http://<DISIRI_HOST>:8000",
+    "config_path": "/home/<user>/.config/llama-swap/config.yaml",
+    "config_backup_pre_opt6": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt6-rc1",
+    "frozen_live_bins": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt6-rc1/bin",
+    "rollback_bins_opt5": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt5-rc1/bin",
+    "models": {
+      "mistral5-nano-coder": {
+        "aliases": [
+          "mistral5_nano_opt6_2x64k",
+          "deep-coder"
+        ],
+        "ctx": "2x64K",
+        "model": "BF16NoIQ1S"
+      },
+      "mistral5-nano-256k": {
+        "aliases": [
+          "mistral5_nano_opt6_1x256k"
+        ],
+        "ctx": "1x256K",
+        "model": "UD-IQ2_XXS"
+      }
+    }
+  },
+  "models": {
+    "mistral5_nano_promoted_phase6": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+    "mistral5_nano_stock_readonly": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+    "mistral5_nano_mxfp4_edge6_phase5_rollback": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-MXFP4Edge6.gguf",
+    "mistral5_nano_mxfp4_source_readonly": "/home/<user>/Models/mistral5-nano/mxfp4/NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "mistral5_nano_mtp_readonly": "/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "mistral5_nano_dvm3": "/home/<user>/Projects/mistral5-nano-r9700-opt/profiles/draft_vocab_nemochonk_dvm3_32k_64k_128k.bin",
+    "custom_quant_output_dir": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus"
+  },
+  "upstream_prep_phase7": {
+    "strictly_local": true,
+    "upstream_push_performed": false,
+    "github_pr_opened": false,
+    "verify_json": "upstream-prep/apply_check_verify.json"
+  },
+  "baselines_phase7": {
+    "llama_bench_d0_stock": {
+      "d0_pp512": 2418.03,
+      "d0_pp1024": 2984.2,
+      "d0_pp2048": 3042.94,
+      "d0_tg128": 118.48,
+      "d8192_pp512": 2393.21,
+      "d8192_pp1024": 2788.69,
+      "d8192_pp2048": 2740.42,
+      "d8192_tg128": 113.33
+    },
+    "llama_bench_d0_bf16_noiq1s": {
+      "d0_pp512": 2347.18,
+      "d0_pp1024": 2930.83,
+      "d0_pp2048": 2944.49,
+      "d0_tg128": 117.36,
+      "d8192_pp512": 2309.85,
+      "d8192_pp1024": 2712.07,
+      "d8192_pp2048": 2667.9,
+      "d8192_tg128": 112.46
+    },
+    "canon5_stock": {
+      "mean_tg_tps": 157.24,
+      "per_prompt_tps": [
+        142.47,
+        159.95,
+        168.58,
+        148.93,
+        166.28
+      ],
+      "acc_rate": 0.659,
+      "peak_vram_mib": 27701.8,
+      "peak_swap_delta_mib": 0.0
+    },
+    "canon5_bf16_noiq1s": {
+      "mean_tg_tps": 159.46,
+      "per_prompt_tps": [
+        163.3,
+        172.26,
+        157.21,
+        139.46,
+        165.09
+      ],
+      "acc_rate": 0.6782,
+      "peak_vram_mib": 30148.5,
+      "peak_swap_delta_mib": 0.0
+    },
+    "code_edit_spec_mc64": {
+      "stock": 415.57,
+      "bf16_noiq1s": 367.48
+    },
+    "2x64k_mc64_stock": {
+      "conc_16k_p99_ms": 101.2,
+      "conc_32k_p99_ms": 100.9,
+      "dual_32k_wall_s": 26.094,
+      "hermes_cold_ms": 3213.63,
+      "hermes_warm_ms": 103.02,
+      "peak_vram_mib": 28899.0
+    },
+    "2x64k_mc64_bf16_noiq1s": {
+      "conc_16k_p99_ms": 104.8,
+      "conc_32k_p99_ms": 103.9,
+      "dual_32k_wall_s": 26.574,
+      "hermes_cold_ms": 3261.48,
+      "hermes_warm_ms": 103.29,
+      "peak_vram_mib": 31269.1
+    },
+    "2x64k_mc128": {
+      "stock_c32_p99_ms": 139.0,
+      "stock_dual_s": 25.923,
+      "bf16_c32_p99_ms": 145.0,
+      "bf16_dual_s": 26.69
+    },
+    "quality": {
+      "step1b_16k": "20/20 (0 trunc, 153.02 t/s)",
+      "spb40": "39/40 (planner 20/20, hefix 19/20, 0 trunc, 100.81 t/s)",
+      "qwen4_qualify10_stock": "10/10 (157.52 t/s)",
+      "qwen4_qualify10_promoted": "10/10 (159.92 t/s)",
+      "qualify10_1024": "7/10 (160.34 t/s)",
+      "qualify10_4096": "9/10 (t07=1340 tok PASS, t09=1366 tok PASS, t01=AssertionError)"
+    },
+    "gate1_vram_mib": {
+      "stock_1x64k": 28187.6,
+      "stock_2x64k": 28747.1,
+      "stock_1x256k": 30732.2,
+      "promoted_1x64k": 30563.7,
+      "promoted_2x64k": 31123.1,
+      "promoted_1x256k": 32616.1
+    },
+    "gate2_ops": {
+      "tbo_summary": [
+        "28238/28239 tests passed",
+        "2/3 backends passed"
+      ],
+      "known_flake_only": true,
+      "toggle_checks": {
+        "qkv_concat_64_toggle": true,
+        "prefill_conv_nocopy_toggle": true,
+        "mmid_act_fuse_toggle": true,
+        "fused_q8_1_toggle": true,
+        "decode_multi_proj_toggle": true
+      },
+      "all_checks_passed": true
+    },
+    "gate4_soak_60m_bf16_noiq1s": {
+      "model": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+      "duration_s": 3605.3,
+      "target_duration_s": 3600.0,
+      "total_requests": 2386,
+      "error_count": 0,
+      "errors": [],
+      "abort_reason": [],
+      "probe_count": 796,
+      "probe_start_mean_tps": 162.39,
+      "probe_end_mean_tps": 162.08,
+      "drift_pct": -0.191,
+      "peak_vram_mib": 31595.5,
+      "peak_rss_gib": 1.69,
+      "peak_swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1,
+      "max_hwmon": {
+        "edge": 65.0,
+        "junction": 87.0,
+        "mem": 82.0,
+        "PPT": 301.0
+      },
+      "passed": true
+    }
+  },
+  "tracks": [
+    {
+      "id": "8A",
+      "name": "Decode MoE/MTP profiling + mmid_iq_w32 n=1..3 batching + Q+K+V triple-proj + fine-grained sync barrier reduction (159.5->165-170+ t/s)"
+    },
+    {
+      "id": "8B",
+      "name": "Prefill BF16NoIQ1S >3020+ pp (3120+ stock): BK=32 in-register IQ2_* fast unpack + fused MoE down-proj weighted accumulation"
+    },
+    {
+      "id": "8C",
+      "name": "Sub-95 ms concurrent ITL tuning: sweep --prefill-itl-target-ms {80,90,100} x --prefill-itl-min-chunk {32,48,64}"
+    },
+    {
+      "id": "8D",
+      "name": "Local upstream PR bundle refresh (03_mmid_act_epilogue, 04_hc_fused_q8_1) + read-only rebase feasibility report (NO push, NO PR/Draft PR)"
+    },
+    {
+      "id": "8E",
+      "name": "Gate 1-4 certification (incl. 60-min soak), patch export + git am verify, tag mistral5-nano-opt7-rc1, report & push"
+    }
+  ],
+  "reverted_do_not_retry": [
+    "Phase 4 4A: GDP_GDN_R3 live MTP replay unlock (dmax=2 -0.25%, dmax=3 -0.76%, 0/5 parity)",
+    "Phase 5 5B-1: mul_mmq_cm1 INT8 WMMA for IQ2_*/IQ1_S (+0.43%/+0.50% pp, 0/5 parity drift)",
+    "Phase 5 5B-3a: concat_i128 uvec4 (neutral, HBM bandwidth bound)",
+    "Phase 5 5B-3b: branchless packed16 IQ2_* in mul_mm_funcs.glsl (-1.5% VGPR pressure)",
+    "Phase 5 5D: BF16->MXFP4->IQ2_S/IQ2_XS double-quant (PPL 3.0497 -> 3.2788/3.3033)",
+    "Phase 6 6B-1: BM=32 (32x16) and BN=16 (64x16/128x16) MUL_MAT_ID tiles",
+    "Phase 6 6B-3: nom1_v16_w64 (61.24 ms) and nom1_v32_w32 (Wave32 failed ops, empty outputs)",
+    "Phase 6 6C-1a: rows=2/4 on stock mul_mat_vec_q*_q8_1 and DMMV_WG_SIZE_LARGE (tg128 ~113.4)",
+    "Phase 6 6C-1b: matvec_midbatch_q8_1 q4_K/q5_K/q6_K n=1..4 (96 vs 48 VGPRs, broke fusion, regressed tg128/pp2/pp3)",
+    "Phase 7 7A-2: candI/candJ/candK blk.8/blk.9 IQ3_S/MXFP4 grafts on BF16NoIQ1S (lowered canon5 MTP acc 0.6782 -> 0.6474-0.6624; candK >32000 MiB)",
+    "Phase 7 7C-2: BK=64 MUL_MAT_ID coopmat1 (LDS >32 KB on RDNA4 Wave32 128x32, regressed MUL_MAT_ID +10.1% stock / +14.2% BF16NoIQ1S)",
+    "Phase 7 7B-3: MTP dmax=3 (p_min=0.0/0.05/0.10: 149.05-149.44 t/s, acc 0.5423 vs dmax=2 159.15 t/s, acc 0.6782) and coding-calibrated DVM3 (-0.02% neutral)"
+  ]
+}
