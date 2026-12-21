@@ -1,5 +1,6 @@
 {
   "base_commit": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "upstream_master": "6a72ead8115d17ffe8d37bd32d49cd1135548f96",
   "upstream_push_performed": false,
   "github_pr_opened": false,
   "bundles": {
@@ -7,29 +8,140 @@
       "patch": "upstream-prep/01_gdn_nom1_coopmat1/0001-ggml-vulkan-gdn-nom1-coopmat1.patch",
       "sha256": "5f4bab98d3d358d08a22312cd994343a7992ce8eea73fc40db62fb3ddff6b0a5",
       "bytes": 11132,
+      "stat": "ggml/src/ggml-vulkan/ggml-vulkan.cpp               |   15 +++\n .../vulkan-shaders/gated_delta_net_cm.comp         |   89 ++++++++++++++++++++\n .../vulkan-shaders/vulkan-shaders-gen.cpp          |    3 +\n 3 files changed, 103 insertions(+), 4 deletions(-)",
       "apply_check": {
         "rc": 0,
         "stdout": "",
         "stderr": "",
-        "ok": true
+        "ok": true,
+        "applied": [
+          "0001-ggml-vulkan-gdn-nom1-coopmat1.patch"
+        ]
       }
     },
     "02_mmid_small_n_selector": {
       "patch": "upstream-prep/02_mmid_small_n_selector/0001-ggml-vulkan-mmid-small-n-tile.patch",
       "sha256": "f7972bb1afb1ba243de018c525a3cbd6fb5d923fa6b6c8b0bd1443737737099e",
       "bytes": 6542,
+      "stat": "ggml/src/ggml-vulkan/ggml-vulkan.cpp |   45 +++++++++++++++++++++++++---------\n 1 file changed, 33 insertions(+), 12 deletions(-)",
       "apply_check": {
         "rc": 0,
         "stdout": "",
         "stderr": "",
-        "ok": true
+        "ok": true,
+        "applied": [
+          "0001-ggml-vulkan-mmid-small-n-tile.patch"
+        ]
+      }
+    },
+    "03_mmid_act_epilogue": {
+      "patch": "upstream-prep/03_mmid_act_epilogue/0001-ggml-vulkan-mmid-act-epilogue.patch",
+      "sha256": "19e541a5441f356c57b9244626f706c049066702cc9f1d29c61b5dd80298c068",
+      "bytes": 16733,
+      "stat": "ggml/src/ggml-vulkan/ggml-vulkan-types.h        |    1 \n ggml/src/ggml-vulkan/ggml-vulkan.cpp            |  101 +++++++++++++++++++++--\n ggml/src/ggml-vulkan/vulkan-shaders/mul_mm.comp |   25 +++++-\n 3 files changed, 116 insertions(+), 11 deletions(-)",
+      "apply_check": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "ok": true,
+        "applied": [
+          "0001-ggml-vulkan-mmid-act-epilogue.patch"
+        ]
+      }
+    },
+    "04_hc_fused_q8_1": {
+      "patch": "upstream-prep/04_hc_fused_q8_1/0001-ggml-vulkan-hc-fused-q8-1.patch",
+      "sha256": "02c362a3cdacd4659cbb6c32403408e28dd87af1c7016d9e5fead0c916156ae2",
+      "bytes": 56858,
+      "stat": "ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h  |   40 ++\n ggml/src/ggml-vulkan/ggml-vulkan-types.h           |    9 \n ggml/src/ggml-vulkan/ggml-vulkan.cpp               |  521 ++++++++++++++++++++\n .../vulkan-shaders/hc_read_rms_norm.comp           |   71 +++\n .../vulkan-shaders/hc_read_rms_norm_1024.comp      |  152 ++++++\n .../ggml-vulkan/vulkan-shaders/hc_write_mix.comp   |   38 +\n .../vulkan-shaders/hc_write_mix_read_rms_norm.comp |  298 +++++++++++\n .../vulkan-shaders/vulkan-shaders-gen.cpp          |    4 \n src/models/nemochonk.cpp                           |   10 \n 9 files changed, 1140 insertions(+), 3 deletions(-)",
+      "apply_check": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "ok": true,
+        "applied": [
+          "0001-ggml-vulkan-hc-fused-q8-1.patch"
+        ]
       }
     }
   },
-  "combined_apply_check": {
-    "rc": 0,
-    "stdout": "",
-    "stderr": "",
-    "ok": true
+  "combinations": {
+    "01_02": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "ok": true,
+      "applied": [
+        "0001-ggml-vulkan-gdn-nom1-coopmat1.patch",
+        "0001-ggml-vulkan-mmid-small-n-tile.patch"
+      ]
+    },
+    "01_02_03": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "ok": true,
+      "applied": [
+        "0001-ggml-vulkan-gdn-nom1-coopmat1.patch",
+        "0001-ggml-vulkan-mmid-small-n-tile.patch",
+        "0001-ggml-vulkan-mmid-act-epilogue.patch"
+      ]
+    },
+    "01_02_04": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "ok": true,
+      "applied": [
+        "0001-ggml-vulkan-gdn-nom1-coopmat1.patch",
+        "0001-ggml-vulkan-mmid-small-n-tile.patch",
+        "0001-ggml-vulkan-hc-fused-q8-1.patch"
+      ]
+    },
+    "01_02_03_04": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:1606\nerror: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply\nerror: patch failed: ggml/src/ggml-vulkan/ggml-vulkan.cpp:18598\nerror: ggml/src/ggml-vulkan/ggml-vulkan.cpp: patch does not apply",
+      "ok": false,
+      "failed_on": "0001-ggml-vulkan-hc-fused-q8-1.patch"
+    }
+  },
+  "rebase_dryrun_origin_master": {
+    "01_gdn_nom1_coopmat1": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "ok": true,
+      "applied": [
+        "0001-ggml-vulkan-gdn-nom1-coopmat1.patch"
+      ]
+    },
+    "02_mmid_small_n_selector": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "ok": true,
+      "applied": [
+        "0001-ggml-vulkan-mmid-small-n-tile.patch"
+      ]
+    },
+    "03_mmid_act_epilogue": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "ok": true,
+      "applied": [
+        "0001-ggml-vulkan-mmid-act-epilogue.patch"
+      ]
+    },
+    "04_hc_fused_q8_1": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "ok": true,
+      "applied": [
+        "0001-ggml-vulkan-hc-fused-q8-1.patch"
+      ]
+    }
   }
 }

@@ -1,7 +1,7 @@
 From 88eab306005c51fde574795102cd38c28dcc63a5 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 11:10:17 -0500
-Subject: [PATCH 30/40] ggml-vulkan: fuse GDP Q/K/V MUL_MAT+CONCAT on prefill
+Subject: [PATCH 30/46] ggml-vulkan: fuse GDP Q/K/V MUL_MAT+CONCAT on prefill
  via strided writes (+3.05% pp) (5C-3)
 
 ---
@@ -224,6 +224,3 @@ index 1df5d78ec..8dc8b3182 100644
          if (vk_fused_prob_sampler_info fps_tmp {}; ggml_vk_parse_fused_prob_sampler(ctx, graph, i, false, fps_tmp)) {
              moe_chain[i] = fps_tmp.n_extra;
              std::fill(in_moe_chain.begin() + i, in_moe_chain.begin() + i + fps_tmp.n_extra + 1, true);
--- 
-2.53.0
-

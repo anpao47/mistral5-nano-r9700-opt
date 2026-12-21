@@ -1,0 +1,168 @@
+{
+  "phase": 8,
+  "tag": "mistral5-nano-opt7-rc1",
+  "llama_cpp_branch": "mistral5-nano-opt7",
+  "llama_cpp_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "llama_cpp_head": "8faf211b8a0f4f4b5bc490403871c6bd3dbdd941",
+  "patch_count": 46,
+  "tree_sha": "feddf55530ded69ac43d3af4703467003dd96c73",
+  "phase8_commits": [
+    "a662cfccd35dc6bc4ab2151e482d5ec05ca55f53 ggml-vulkan: fuse GDN Q+K+V (q5_K+q4_K+q5_K) decode matvecs into Wave64 triple-projection kernel (8A-2b)",
+    "499fb1172caa0544ef452cbe6f03bd499c83cd63 ggml-vulkan: skip read-only weights in hazard tracking and defer single compute ops across barriers (8A-3)",
+    "b22d29aa3cacd8343f2051b20ec2f6e65c992891 ggml-vulkan: fuse MoE down-proj router-weight MUL into mul_mm.comp MUL_MAT_ID epilogue (8B-2)",
+    "bcdb52e460f6800ea3154613505bdd06f832f835 ggml-vulkan: flush deferred_singles before flops_per_submit and guard submit_node_idx (8A-3 fix)",
+    "8cd4c22e28f9288ba2d90ad488ead5429250ddfc server: allow --prefill-itl-min-chunk >= 32 and scale ITL alignment to min_chunk (8C-1)",
+    "8faf211b8a0f4f4b5bc490403871c6bd3dbdd941 ggml-vulkan: skip deferring ops while add_rms_partials is active or pending (8A-3 fix 2)"
+  ],
+  "reverted_experiments": [
+    "8A-2a batch-shared mmid_iq_w32 n=2..4 (pp2 -3.86%/-4.00%, pp3 -7.85%/-7.65%, canon5 d2 -3.08%/-3.03%)",
+    "8B-1 BK=32 quad-shared subgroupShuffle + f16vec4 IQ unpack (pp1024 -18.31%/-16.62%)",
+    "8B-1b subgroup controlBarrier in mul_mm.comp store epilogue (pp1024 -10.74%/-9.43%, pp2048 -11.32%/-9.78%)"
+  ],
+  "all_kill_switches": [
+    "GGML_VK_DISABLE_QKV_CONCAT_64=1",
+    "GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1",
+    "GGML_VK_DISABLE_FUSED_Q8_1=1",
+    "GGML_VK_DISABLE_MMID_ACT_FUSE=1",
+    "GGML_VK_DISABLE_DECODE_MULTI_PROJ=1",
+    "GGML_VK_DISABLE_DECODE_QKV_TRIPLE=1",
+    "GGML_VK_DISABLE_FINE_SYNC=1",
+    "GGML_VK_DISABLE_MMID_DOWN_SUM_PREFILL=1"
+  ],
+  "promoted_models": {
+    "2x64k_default": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+    "1x256k_longctx": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+    "rollback_anchor": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-MXFP4Edge6.gguf"
+  },
+  "recommended_server_flags": {
+    "batch": 1024,
+    "ubatch": 1024,
+    "prefill_itl_target_ms": 80,
+    "prefill_itl_min_chunk": 32,
+    "spec_draft_n_max": 2,
+    "spec_draft_p_min": 0.0,
+    "spec_mtp_lookup_min": 12,
+    "spec_mtp_lookup_max": 28,
+    "dvm3": "profiles/draft_vocab_nemochonk_dvm3_32k_64k_128k.bin"
+  },
+  "upstream_prep": {
+    "strictly_local": true,
+    "upstream_push_performed": false,
+    "github_pr_opened": false,
+    "upstream_master_checked": "6a72ead8115d17ffe8d37bd32d49cd1135548f96",
+    "vulkan_file_overlap_count": 0,
+    "verify_json": "upstream-prep/apply_check_verify.json",
+    "rebase_report": "runs/phase8/track8d/rebase_feasibility.md"
+  },
+  "gate_summaries": {
+    "patch_replay": {
+      "tree_sha_exact_match": true,
+      "patch_count": 46,
+      "replay_commit_count": 46,
+      "tree_sha": "feddf55530ded69ac43d3af4703467003dd96c73"
+    },
+    "gate1_vram": {
+      "all_required_passed": true,
+      "stock_1x64k_mib": 28188.7,
+      "stock_2x64k_mib": 28748.2,
+      "stock_1x256k_mib": 30732.2,
+      "promoted_1x64k_mib": 30564.8,
+      "promoted_2x64k_mib": 31124.3,
+      "promoted_1x256k_info_mib": 32616.1,
+      "swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1
+    },
+    "gate2_ops": {
+      "all_checks_passed": true,
+      "tbo_rc": 0,
+      "tbo_summary": ["28239/28239 tests passed", "3/3 backends passed"],
+      "tbo_fail_count": 0,
+      "toggle_checks_passed": "8/8",
+      "idle_after_mib": 57.1
+    },
+    "gate3_suite": {
+      "llama_bench_d0_stock": {"pp512": 2442.74, "pp1024": 3037.21, "pp2048": 3064.48, "tg128": 120.4},
+      "llama_bench_d0_bf16": {"pp512": 2361.91, "pp1024": 2949.41, "pp2048": 2965.93, "tg128": 119.13},
+      "llama_bench_d8192_stock": {"pp512": 2416.96, "pp1024": 2800.83, "pp2048": 2748.2, "tg128": 114.99},
+      "llama_bench_d8192_bf16": {"pp512": 2339.65, "pp1024": 2726.12, "pp2048": 2676.65, "tg128": 114.3},
+      "canon5_stock": {"mean_tg_tps": 157.95, "acc_rate": 0.659},
+      "canon5_bf16": {"mean_tg_tps": 159.6, "acc_rate": 0.6782},
+      "ces_stock_tok_s": 419.65,
+      "ces_bf16_tok_s": 380.68,
+      "itl_stock_t80_mc32": {"c16_p99_ms": 79.83, "c32_p99_ms": 78.36, "dual_32k_s": 26.014},
+      "itl_bf16_t80_mc32": {"c16_p99_ms": 81.88, "c32_p99_ms": 81.26, "dual_32k_s": 26.676},
+      "stock_q10": "10/10",
+      "promoted_qwen4_q10": "10/10",
+      "promoted_step1b_16k_tg_tps": 153.19,
+      "promoted_spb40": "40/40",
+      "promoted_qualify10_1024": "7/10",
+      "promoted_qualify10_4096_diag": {"t01_merge_intervals": false, "t07_expr_eval": true, "t09_math_modexp": true},
+      "peak_vram_mib": 31315.2,
+      "peak_swap_delta_mib": 0.0
+    },
+    "gate4_soak": {
+      "passed": true,
+      "duration_s": 3605.0,
+      "total_requests": 2387,
+      "error_count": 0,
+      "probe_count": 796,
+      "probe_start_mean_tps": 162.01,
+      "probe_end_mean_tps": 161.89,
+      "drift_pct": -0.074,
+      "peak_vram_mib": 31595.4,
+      "peak_rss_gib": 1.7,
+      "peak_swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1,
+      "max_hwmon": {"edge": 64.0, "junction": 87.0, "mem": 82.0, "PPT": 301.0}
+    }
+  },
+  "artifacts": {
+    "track8a": [
+      "runs/phase8/track8a/decode_verify_budget.json",
+      "runs/phase8/track8a/8a2a_mmid_batch_verify.json",
+      "runs/phase8/track8a/8a2b_triple_qkv_verify.json",
+      "runs/phase8/track8a/8a3_fine_sync_verify.json"
+    ],
+    "track8b": [
+      "runs/phase8/track8b/8b1_fast_unpack_verify.json",
+      "runs/phase8/track8b/8b1b_subgroup_store_verify.json",
+      "runs/phase8/track8b/8b2_down_mul_verify.json"
+    ],
+    "track8c": [
+      "runs/phase8/track8c/itl_sweep.json"
+    ],
+    "track8d": [
+      "runs/phase8/track8d/rebase_feasibility.md",
+      "upstream-prep/apply_check_verify.json",
+      "upstream-prep/03_mmid_act_epilogue/0001-ggml-vulkan-mmid-act-epilogue.patch",
+      "upstream-prep/03_mmid_act_epilogue/PR_DESCRIPTION.md",
+      "upstream-prep/04_hc_fused_q8_1/0001-ggml-vulkan-hc-fused-q8-1.patch",
+      "upstream-prep/04_hc_fused_q8_1/PR_DESCRIPTION.md"
+    ],
+    "track8e": [
+      "runs/phase8/track8e/gate1_vram.json",
+      "runs/phase8/track8e/gate2_ops.json",
+      "runs/phase8/track8e/gate3_llama_bench.json",
+      "runs/phase8/track8e/gate3_canon5.json",
+      "runs/phase8/track8e/gate3_stock_t80_mc32_itl.json",
+      "runs/phase8/track8e/gate3_stock_mc64_itl.json",
+      "runs/phase8/track8e/gate3_stock_mc128_itl.json",
+      "runs/phase8/track8e/gate3_stock_ces.json",
+      "runs/phase8/track8e/gate3_stock_hermes.json",
+      "runs/phase8/track8e/gate3_stock_q10.json",
+      "runs/phase8/track8e/gate3_promoted_t80_mc32_itl.json",
+      "runs/phase8/track8e/gate3_promoted_mc64_itl.json",
+      "runs/phase8/track8e/gate3_promoted_mc128_itl.json",
+      "runs/phase8/track8e/gate3_promoted_ces.json",
+      "runs/phase8/track8e/gate3_promoted_hermes.json",
+      "runs/phase8/track8e/gate3_promoted_qwen4_q10.json",
+      "runs/phase8/track8e/gate3_promoted_step1b_16k.json",
+      "runs/phase8/track8e/gate3_promoted_spb40.json",
+      "runs/phase8/track8e/gate3_promoted_qualify10.json",
+      "runs/phase8/track8e/gate3_promoted_qualify10_4096_diag.json",
+      "runs/phase8/track8e/gate4_soak.json",
+      "runs/phase8/track8e/patch_replay_verify.json"
+    ],
+    "report": "handoff/PHASE8_REPORT.md"
+  }
+}

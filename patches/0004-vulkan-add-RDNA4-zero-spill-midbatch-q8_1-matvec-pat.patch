@@ -1,7 +1,7 @@
 From f90604b5adf9d0f4b4c6c8f9c2d3ee1000d2aaa3 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 18:30:44 -0500
-Subject: [PATCH 04/40] vulkan: add RDNA4 zero-spill midbatch q8_1 matvec path
+Subject: [PATCH 04/46] vulkan: add RDNA4 zero-spill midbatch q8_1 matvec path
  (rebased patch 05)
 
 ---
@@ -434,6 +434,3 @@ index ca151fb61..48ebbe886 100644
      string_to_spv("quantize_q8_1_subgroup", "quantize_q8_1.comp", {{"USE_SUBGROUPS", "1"}});
  
      string_to_spv("quantize_q8_1_x4", "quantize_q8_1.comp", {{"QBLOCK_X4", "1"}});
--- 
-2.53.0
-

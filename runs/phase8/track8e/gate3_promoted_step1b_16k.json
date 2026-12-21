@@ -1,0 +1,272 @@
+{
+  "label": "opt7_promoted_t80_mc32",
+  "suite": "step1b_16k",
+  "max_tokens": 16384,
+  "extra_body": {},
+  "total_passed": 20,
+  "total_n": 20,
+  "by_suite": {
+    "lcb_medium": {
+      "passed": 6,
+      "total": 6
+    },
+    "lcb_hard": {
+      "passed": 6,
+      "total": 6
+    },
+    "hefix": {
+      "passed": 8,
+      "total": 8
+    }
+  },
+  "truncated_count": 0,
+  "mean_tg_tps": 153.19,
+  "total_wall_s": 737.26,
+  "problems": [
+    {
+      "id": "lcb_medium_3677",
+      "suite": "lcb_medium",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 8607,
+      "tg_tps": 152.42,
+      "draft_n": 7522,
+      "draft_accepted": 4895,
+      "wall_s": 56.847
+    },
+    {
+      "id": "lcb_medium_3714",
+      "suite": "lcb_medium",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 8524,
+      "tg_tps": 150.71,
+      "draft_n": 7487,
+      "draft_accepted": 4799,
+      "wall_s": 56.887
+    },
+    {
+      "id": "lcb_medium_3720",
+      "suite": "lcb_medium",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 8599,
+      "tg_tps": 154.83,
+      "draft_n": 7340,
+      "draft_accepted": 4935,
+      "wall_s": 55.927
+    },
+    {
+      "id": "lcb_medium_3721",
+      "suite": "lcb_medium",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 4132,
+      "tg_tps": 142.83,
+      "draft_n": 3893,
+      "draft_accepted": 2232,
+      "wall_s": 29.397
+    },
+    {
+      "id": "lcb_medium_3722",
+      "suite": "lcb_medium",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 8719,
+      "tg_tps": 144.04,
+      "draft_n": 8024,
+      "draft_accepted": 4748,
+      "wall_s": 60.829
+    },
+    {
+      "id": "lcb_medium_3737",
+      "suite": "lcb_medium",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 4237,
+      "tg_tps": 151.16,
+      "draft_n": 3777,
+      "draft_accepted": 2387,
+      "wall_s": 28.457
+    },
+    {
+      "id": "lcb_hard_3674",
+      "suite": "lcb_hard",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 8953,
+      "tg_tps": 138.53,
+      "draft_n": 8512,
+      "draft_accepted": 4717,
+      "wall_s": 64.984
+    },
+    {
+      "id": "lcb_hard_3687",
+      "suite": "lcb_hard",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 8695,
+      "tg_tps": 138.49,
+      "draft_n": 8324,
+      "draft_accepted": 4558,
+      "wall_s": 63.144
+    },
+    {
+      "id": "lcb_hard_3692",
+      "suite": "lcb_hard",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 8757,
+      "tg_tps": 142.21,
+      "draft_n": 8098,
+      "draft_accepted": 4716,
+      "wall_s": 61.878
+    },
+    {
+      "id": "lcb_hard_3696",
+      "suite": "lcb_hard",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 9050,
+      "tg_tps": 149.18,
+      "draft_n": 7963,
+      "draft_accepted": 5071,
+      "wall_s": 60.968
+    },
+    {
+      "id": "lcb_hard_3697",
+      "suite": "lcb_hard",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 8601,
+      "tg_tps": 140.35,
+      "draft_n": 8153,
+      "draft_accepted": 4582,
+      "wall_s": 61.602
+    },
+    {
+      "id": "lcb_hard_3701",
+      "suite": "lcb_hard",
+      "passed": true,
+      "detail": "OK:25",
+      "finish_reason": "stop",
+      "pred_n": 9104,
+      "tg_tps": 138.32,
+      "draft_n": 8672,
+      "draft_accepted": 4771,
+      "wall_s": 66.178
+    },
+    {
+      "id": "hefix_Python_0",
+      "suite": "hefix",
+      "passed": true,
+      "detail": "passed",
+      "finish_reason": "stop",
+      "pred_n": 362,
+      "tg_tps": 183.4,
+      "draft_n": 386,
+      "draft_accepted": 234,
+      "wall_s": 2.265
+    },
+    {
+      "id": "hefix_Python_8",
+      "suite": "hefix",
+      "passed": true,
+      "detail": "passed",
+      "finish_reason": "stop",
+      "pred_n": 179,
+      "tg_tps": 216.99,
+      "draft_n": 196,
+      "draft_accepted": 133,
+      "wall_s": 1.068
+    },
+    {
+      "id": "hefix_Python_16",
+      "suite": "hefix",
+      "passed": true,
+      "detail": "passed",
+      "finish_reason": "stop",
+      "pred_n": 175,
+      "tg_tps": 154.46,
+      "draft_n": 198,
+      "draft_accepted": 102,
+      "wall_s": 1.351
+    },
+    {
+      "id": "hefix_Python_24",
+      "suite": "hefix",
+      "passed": true,
+      "detail": "passed",
+      "finish_reason": "stop",
+      "pred_n": 2891,
+      "tg_tps": 150.98,
+      "draft_n": 2818,
+      "draft_accepted": 1650,
+      "wall_s": 19.372
+    },
+    {
+      "id": "hefix_Python_32",
+      "suite": "hefix",
+      "passed": true,
+      "detail": "passed",
+      "finish_reason": "stop",
+      "pred_n": 4687,
+      "tg_tps": 148.72,
+      "draft_n": 4712,
+      "draft_accepted": 2668,
+      "wall_s": 31.843
+    },
+    {
+      "id": "hefix_Python_40",
+      "suite": "hefix",
+      "passed": true,
+      "detail": "passed",
+      "finish_reason": "stop",
+      "pred_n": 474,
+      "tg_tps": 169.84,
+      "draft_n": 504,
+      "draft_accepted": 300,
+      "wall_s": 3.05
+    },
+    {
+      "id": "hefix_Python_48",
+      "suite": "hefix",
+      "passed": true,
+      "detail": "passed",
+      "finish_reason": "stop",
+      "pred_n": 324,
+      "tg_tps": 142.45,
+      "draft_n": 346,
+      "draft_accepted": 176,
+      "wall_s": 2.503
+    },
+    {
+      "id": "hefix_Python_56",
+      "suite": "hefix",
+      "passed": true,
+      "detail": "passed",
+      "finish_reason": "stop",
+      "pred_n": 329,
+      "tg_tps": 153.89,
+      "draft_n": 326,
+      "draft_accepted": 192,
+      "wall_s": 2.394
+    }
+  ],
+  "server_telemetry": {
+    "peak_vram_mib": 31315.2,
+    "peak_rss_gib": 8.9,
+    "peak_swap_delta_mib": 0.0
+  }
+}

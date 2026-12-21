@@ -1,7 +1,7 @@
 From 7fff4726bcc27f1b217185399611d8f560a4537f Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 10:09:26 -0500
-Subject: [PATCH 26/40] speculative: widen --spec-mtp-lookup-max range to 3..24
+Subject: [PATCH 26/46] speculative: widen --spec-mtp-lookup-max range to 3..24
  (5A-2)
 
 ---
@@ -40,6 +40,3 @@ index 14213cf5c..8c4a5c028 100644
      int32_t longctx_pos    = 24576; // context position threshold to cap MTP draft length (0 = disabled)
      int32_t longctx_n      = 2;     // capped MTP draft length when pos >= longctx_pos (clamped to 1..n_max)
      int32_t batch_slots    = 2;     // active decoding slot threshold above which MTP caps draft length (0 = disabled)
--- 
-2.53.0
-

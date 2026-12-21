@@ -1,7 +1,7 @@
 From 510856e282aeba5a570ec1e327fd537c45501b2b Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 01:00:32 -0500
-Subject: [PATCH 24/40] vulkan: unroll HC_READ_RMS_NORM for n_embd=3072
+Subject: [PATCH 24/46] vulkan: unroll HC_READ_RMS_NORM for n_embd=3072
  (603->327 us, +1.84% tg128) (3C-1)
 
 ---
@@ -157,6 +157,3 @@ index d60886a58..3d7492940 100644
      string_to_spv("gdp_qkv_conv_silu_f32", "gdp_qkv_conv_silu.comp", {});
      string_to_spv("gdp_gdn_r3_f32", "gdp_gdn_r3.comp", {});
      string_to_spv("mul_mat_vec_id_iq1_s_w32",   "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ1_S", "1"}});
--- 
-2.53.0
-

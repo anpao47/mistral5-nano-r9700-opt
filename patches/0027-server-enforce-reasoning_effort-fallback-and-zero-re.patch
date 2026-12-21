@@ -1,7 +1,7 @@
 From 8de416dee6e81d34773f31074d8f1e30a9abac87 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 10:09:26 -0500
-Subject: [PATCH 27/40] server: enforce reasoning_effort fallback and zero
+Subject: [PATCH 27/46] server: enforce reasoning_effort fallback and zero
  reasoning budget when enable_thinking=false (5A-3)
 
 ---
@@ -67,6 +67,3 @@ index 6ccf52007..07d42400f 100644
              llama_params["reasoning_control"] = json_value(body, "reasoning_control", false);
          }
      }
--- 
-2.53.0
-

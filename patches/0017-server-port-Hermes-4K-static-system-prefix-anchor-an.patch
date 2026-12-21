@@ -1,7 +1,7 @@
 From 86eda0cdb568abade451418a7d4ef5c50a443509 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 20:24:00 -0500
-Subject: [PATCH 17/40] server: port Hermes >=4K static system-prefix anchor
+Subject: [PATCH 17/46] server: port Hermes >=4K static system-prefix anchor
  and short-turn checkpoint gate (0038, 2D-3)
 
 ---
@@ -168,6 +168,3 @@ index eb365d375..a5bbe31b5 100644
                      SLT_DBG(slot, "main/do_checkpoint = %s, pos_min = %d, pos_max = %d\n", do_checkpoint ? "yes" : "no", pos_min, pos_max);
  
                      // note: we create the checkpoint before calling llama_decode(), so the current batch is not
--- 
-2.53.0
-

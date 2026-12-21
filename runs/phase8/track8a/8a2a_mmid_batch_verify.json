@@ -1,0 +1,266 @@
+{
+  "tbo_mul_mat_id": {
+    "rc": 0,
+    "summary": [
+      "1780/1780 tests passed",
+      "3/3 backends passed"
+    ],
+    "fails": [],
+    "known_flake_only": true,
+    "passed": true
+  },
+  "perf": {
+    "stock": {
+      "pp2_on": [
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=2: 8 x 91.36 us = 730.88 us (1376.39 GFLOPS/s)",
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=2: 20 x 94.282 us = 1885.64 us (1333.73 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=2: 13 x 66.987 us = 870.84 us (1878.16 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=2: 9 x 70.751 us = 636.76 us (1778.26 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2: 1 x 71.92 us = 71.92 us (1749.36 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2: 5 x 74.408 us = 372.04 us (1690.86 GFLOPS/s)",
+        "Total time: 14974.3 us."
+      ],
+      "pp2_off": [
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=2: 8 x 73.405 us = 587.24 us (1713.06 GFLOPS/s)",
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=2: 20 x 74.716 us = 1494.32 us (1683 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=2: 13 x 67.713 us = 880.28 us (1858.02 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=2: 9 x 70.062 us = 630.56 us (1795.74 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2: 1 x 70.2 us = 70.2 us (1792.22 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2: 5 x 73.28 us = 366.4 us (1716.89 GFLOPS/s)",
+        "Total time: 14429.9 us."
+      ],
+      "pp3_on": [
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3: 8 x 155.94 us = 1247.52 us (1209.57 GFLOPS/s)",
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3: 20 x 150.782 us = 3015.64 us (1250.95 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=3: 13 x 94.276 us = 1225.6 us (2001.77 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=3: 9 x 97.986 us = 881.88 us (1925.98 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3: 1 x 98.04 us = 98.04 us (1924.94 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3: 5 x 105.184 us = 525.92 us (1794.2 GFLOPS/s)",
+        "Total time: 17773.7 us."
+      ],
+      "pp3_off": [
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3: 8 x 106.72 us = 853.76 us (1767.44 GFLOPS/s)",
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3: 20 x 106.162 us = 2123.24 us (1776.73 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=3: 13 x 94.778 us = 1232.12 us (1991.18 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=3: 9 x 98.542 us = 886.88 us (1915.12 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3: 1 x 99.48 us = 99.48 us (1897.07 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3: 5 x 104.816 us = 524.08 us (1800.49 GFLOPS/s)",
+        "Total time: 16557.3 us."
+      ]
+    },
+    "bf16_noiq1s": {
+      "pp2_on": [
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=2: 8 x 90.34 us = 722.72 us (1391.93 GFLOPS/s)",
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=2: 20 x 93.164 us = 1863.28 us (1349.74 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=2: 17 x 69.592 us = 1183.08 us (1807.85 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2: 4 x 69.95 us = 279.8 us (1798.62 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2: 5 x 72.456 us = 362.28 us (1736.42 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=2: 2 x 84.9 us = 169.8 us (1481.91 GFLOPS/s)",
+        "Total time: 14811.8 us."
+      ],
+      "pp2_off": [
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=2: 8 x 73.72 us = 589.76 us (1705.74 GFLOPS/s)",
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=2: 20 x 73.91 us = 1478.2 us (1701.36 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=2: 17 x 69.628 us = 1183.68 us (1806.94 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2: 4 x 69.91 us = 279.64 us (1799.65 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2: 5 x 72.784 us = 363.92 us (1728.59 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=2: 2 x 83.4 us = 166.8 us (1508.56 GFLOPS/s)",
+        "Total time: 14316.5 us."
+      ],
+      "pp3_on": [
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3: 8 x 154.04 us = 1232.32 us (1224.49 GFLOPS/s)",
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3: 20 x 149.636 us = 2992.72 us (1260.53 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=3: 17 x 96.807 us = 1645.72 us (1949.45 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3: 4 x 96.3 us = 385.2 us (1959.72 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3: 5 x 101.936 us = 509.68 us (1851.36 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=3: 2 x 118.28 us = 236.56 us (1595.54 GFLOPS/s)",
+        "Total time: 17613.4 us."
+      ],
+      "pp3_off": [
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3: 8 x 105.47 us = 843.76 us (1788.38 GFLOPS/s)",
+        "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3: 20 x 104.93 us = 2098.6 us (1797.59 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=3: 17 x 96.515 us = 1640.76 us (1955.34 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3: 4 x 97.34 us = 389.36 us (1938.78 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3: 5 x 103.776 us = 518.88 us (1818.54 GFLOPS/s)",
+        "MOE_DOWN_SUM MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=3: 2 x 117.88 us = 235.76 us (1600.96 GFLOPS/s)",
+        "Total time: 16362.3 us."
+      ]
+    }
+  },
+  "llama_bench_abba": {
+    "stock": {
+      "off_mean": {
+        "tg128": 118.91,
+        "pp1": 89.12,
+        "pp2": 162.88,
+        "pp3": 213.22
+      },
+      "on_mean": {
+        "tg128": 118.86,
+        "pp1": 89.94,
+        "pp2": 156.59,
+        "pp3": 196.49
+      },
+      "delta_pct": {
+        "tg128": -0.04,
+        "pp1": 0.92,
+        "pp2": -3.86,
+        "pp3": -7.85
+      },
+      "runs": {
+        "off1": {
+          "tg128": 119.01,
+          "pp1": 88.56,
+          "pp2": 162.82,
+          "pp3": 212.88
+        },
+        "on1": {
+          "tg128": 118.91,
+          "pp1": 90.31,
+          "pp2": 156.46,
+          "pp3": 196.29
+        },
+        "on2": {
+          "tg128": 118.82,
+          "pp1": 89.58,
+          "pp2": 156.71,
+          "pp3": 196.68
+        },
+        "off2": {
+          "tg128": 118.81,
+          "pp1": 89.68,
+          "pp2": 162.93,
+          "pp3": 213.57
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean": {
+        "tg128": 117.92,
+        "pp1": 89.59,
+        "pp2": 162.62,
+        "pp3": 212.94
+      },
+      "on_mean": {
+        "tg128": 117.95,
+        "pp1": 88.22,
+        "pp2": 156.11,
+        "pp3": 196.66
+      },
+      "delta_pct": {
+        "tg128": 0.03,
+        "pp1": -1.53,
+        "pp2": -4.0,
+        "pp3": -7.65
+      },
+      "runs": {
+        "off1": {
+          "tg128": 117.91,
+          "pp1": 88.68,
+          "pp2": 162.44,
+          "pp3": 212.38
+        },
+        "on1": {
+          "tg128": 117.94,
+          "pp1": 90.31,
+          "pp2": 156.25,
+          "pp3": 196.65
+        },
+        "on2": {
+          "tg128": 117.96,
+          "pp1": 86.14,
+          "pp2": 155.96,
+          "pp3": 196.67
+        },
+        "off2": {
+          "tg128": 117.93,
+          "pp1": 90.49,
+          "pp2": 162.8,
+          "pp3": 213.51
+        }
+      }
+    }
+  },
+  "canon5_parity": {
+    "stock_d0": {
+      "exact": 5,
+      "total": 5
+    },
+    "stock_d2": {
+      "exact": 5,
+      "total": 5
+    },
+    "bf16_noiq1s_d0": {
+      "exact": 5,
+      "total": 5
+    },
+    "bf16_noiq1s_d2": {
+      "exact": 5,
+      "total": 5
+    }
+  },
+  "canon5_abba": {
+    "stock": {
+      "off_mean_tps": 157.98,
+      "on_mean_tps": 153.12,
+      "delta_pct": -3.08,
+      "runs": {
+        "off1": {
+          "mean_tg_tps": 158.08,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27701.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on1": {
+          "mean_tg_tps": 153.12,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27701.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on2": {
+          "mean_tg_tps": 153.12,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27701.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "off2": {
+          "mean_tg_tps": 157.88,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27701.6,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean_tps": 159.58,
+      "on_mean_tps": 154.74,
+      "delta_pct": -3.03,
+      "runs": {
+        "off1": {
+          "mean_tg_tps": 159.28,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30146.0,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on1": {
+          "mean_tg_tps": 154.63,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30118.5,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on2": {
+          "mean_tg_tps": 154.85,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30126.9,
+          "peak_swap_delta_mib": 0.0
+        },
+        "off2": {
+          "mean_tg_tps": 159.88,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30109.5,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    }
+  }
+}

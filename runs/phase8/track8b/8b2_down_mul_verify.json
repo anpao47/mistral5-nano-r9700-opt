@@ -1,0 +1,166 @@
+{
+  "tbo_mul_mat_id_mul": {
+    "rc": 0,
+    "summary": [
+      "1929/1929 tests passed",
+      "3/3 backends passed"
+    ],
+    "fails": [],
+    "known_flake_only": false,
+    "passed": true
+  },
+  "perf_pp1024": {
+    "stock": {
+      "on": [
+        "MMID_PREFILL_MUL MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=1024: 13 x 2495.36 us = 32439.7 us (25814.5 GFLOPS/s)",
+        "MMID_PREFILL_MUL MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 9 x 2901.95 us = 26117.6 us (22197.7 GFLOPS/s)",
+        "MMID_PREFILL_MUL MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 1 x 2970.72 us = 2970.72 us (21683.8 GFLOPS/s)",
+        "MMID_PREFILL_MUL MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3246.39 us = 16232 us (19842.5 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3554.53 us = 28436.2 us (18112.8 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2523.48 us = 50469.6 us (25513.4 GFLOPS/s)",
+        "MUL: 32 x 25.398 us = 812.76 us",
+        "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.895 us = 55.16 us",
+        "Total time: 335605 us."
+      ],
+      "off": [
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3539.51 us = 28316.1 us (18189.7 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2522.81 us = 50456.2 us (25520.2 GFLOPS/s)",
+        "MUL: 60 x 82.918 us = 4975.12 us",
+        "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.575 us = 52.6 us",
+        "MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=1024: 13 x 2455.18 us = 31917.4 us (26237 GFLOPS/s)",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 9 x 2792.58 us = 25133.2 us (23067.1 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 1 x 2774.16 us = 2774.16 us (23220.2 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3225.68 us = 16128.4 us (19969.9 GFLOPS/s)",
+        "Total time: 337186 us."
+      ]
+    },
+    "bf16_noiq1s": {
+      "on": [
+        "MMID_PREFILL_MUL MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 17 x 3003.01 us = 51051.2 us (21450.7 GFLOPS/s)",
+        "MMID_PREFILL_MUL MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 4 x 2892.49 us = 11570 us (22270.3 GFLOPS/s)",
+        "MMID_PREFILL_MUL MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3347.01 us = 16735 us (19246 GFLOPS/s)",
+        "MMID_PREFILL_MUL MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=1024: 2 x 3633.3 us = 7266.6 us (17729.5 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3647.85 us = 29182.8 us (17649.5 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2523.6 us = 50472.1 us (25512.2 GFLOPS/s)",
+        "MUL: 32 x 25.517 us = 816.56 us",
+        "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.885 us = 55.08 us",
+        "Total time: 346916 us."
+      ],
+      "off": [
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3502.58 us = 28020.6 us (18381.5 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2498.86 us = 49977.3 us (25764.7 GFLOPS/s)",
+        "MUL: 60 x 82.391 us = 4943.48 us",
+        "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.725 us = 53.8 us",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 17 x 2960.01 us = 50320.2 us (21762.3 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 4 x 2773.72 us = 11094.9 us (23223.9 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3181.98 us = 15909.9 us (20244.2 GFLOPS/s)",
+        "MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=1024: 2 x 3635.86 us = 7271.72 us (17717 GFLOPS/s)",
+        "Total time: 343624 us."
+      ]
+    }
+  },
+  "parity": {
+    "stock": {
+      "exact": 6,
+      "total": 6
+    },
+    "bf16_noiq1s": {
+      "exact": 6,
+      "total": 6
+    }
+  },
+  "llama_bench_abba": {
+    "stock": {
+      "off_mean": {
+        "pp512": 2451.99,
+        "pp1024": 3016.64,
+        "pp2048": 3008.4,
+        "tg128": 120.11
+      },
+      "on_mean": {
+        "pp512": 2513.04,
+        "pp1024": 3049.79,
+        "pp2048": 3027.08,
+        "tg128": 120.11
+      },
+      "delta_pct": {
+        "pp512": 2.49,
+        "pp1024": 1.1,
+        "pp2048": 0.62,
+        "tg128": 0.0
+      },
+      "runs": {
+        "off1": {
+          "pp512": 2406.81,
+          "pp1024": 3007.86,
+          "pp2048": 3009.65,
+          "tg128": 120.13
+        },
+        "on1": {
+          "pp512": 2512.21,
+          "pp1024": 3052.69,
+          "pp2048": 3027.27,
+          "tg128": 120.08
+        },
+        "on2": {
+          "pp512": 2513.87,
+          "pp1024": 3046.89,
+          "pp2048": 3026.89,
+          "tg128": 120.14
+        },
+        "off2": {
+          "pp512": 2497.18,
+          "pp1024": 3025.41,
+          "pp2048": 3007.16,
+          "tg128": 120.1
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean": {
+        "pp512": 2379.79,
+        "pp1024": 2951.5,
+        "pp2048": 2936.86,
+        "tg128": 119.21
+      },
+      "on_mean": {
+        "pp512": 2416.64,
+        "pp1024": 2976.24,
+        "pp2048": 2955.99,
+        "tg128": 119.25
+      },
+      "delta_pct": {
+        "pp512": 1.55,
+        "pp1024": 0.84,
+        "pp2048": 0.65,
+        "tg128": 0.03
+      },
+      "runs": {
+        "off1": {
+          "pp512": 2325.03,
+          "pp1024": 2941.52,
+          "pp2048": 2936.9,
+          "tg128": 119.05
+        },
+        "on1": {
+          "pp512": 2449.39,
+          "pp1024": 2972.33,
+          "pp2048": 2956.22,
+          "tg128": 119.14
+        },
+        "on2": {
+          "pp512": 2383.89,
+          "pp1024": 2980.15,
+          "pp2048": 2955.76,
+          "tg128": 119.37
+        },
+        "off2": {
+          "pp512": 2434.55,
+          "pp1024": 2961.48,
+          "pp2048": 2936.81,
+          "tg128": 119.37
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "tbo_mul_mat_id": {
+    "rc": 0,
+    "summary": [
+      "1780/1780 tests passed",
+      "3/3 backends passed"
+    ],
+    "fails": [],
+    "known_flake_only": false,
+    "passed": true
+  },
+  "perf_pp1024": {
+    "stock": {
+      "on": [
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 5331.99 us = 42655.9 us (12074.8 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 4003.88 us = 80077.5 us (16080.1 GFLOPS/s)",
+        "MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=1024: 13 x 4358.37 us = 56658.8 us (14780 GFLOPS/s)",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 9 x 4202.33 us = 37821 us (15328.8 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 1 x 4978.24 us = 4978.24 us (12939.6 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 4474.05 us = 22370.2 us (14397.8 GFLOPS/s)",
+        "Total time: 418170 us."
+      ],
+      "off": [
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3610.72 us = 28885.7 us (17831 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2694.37 us = 53887.4 us (23895.2 GFLOPS/s)",
+        "MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=1024: 13 x 2465.25 us = 32048.2 us (26129.9 GFLOPS/s)",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 9 x 2930.11 us = 26371 us (21984.3 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 1 x 2986.84 us = 2986.84 us (21566.8 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3294.83 us = 16474.2 us (19550.8 GFLOPS/s)",
+        "Total time: 342775 us."
+      ]
+    },
+    "bf16_noiq1s": {
+      "on": [
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 5960.91 us = 47687.3 us (10800.8 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 3985.92 us = 79718.4 us (16152.5 GFLOPS/s)",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 17 x 4237.19 us = 72032.2 us (15202.7 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 4 x 4964.42 us = 19857.7 us (12975.7 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 4926.25 us = 24631.2 us (13076.2 GFLOPS/s)",
+        "MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=1024: 2 x 3637.24 us = 7274.48 us (17710.3 GFLOPS/s)",
+        "Total time: 430071 us."
+      ],
+      "off": [
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3563.01 us = 28504.1 us (18069.7 GFLOPS/s)",
+        "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2677.66 us = 53553.2 us (24044.4 GFLOPS/s)",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 17 x 3068 us = 52156 us (20996.3 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 4 x 2865 us = 11460 us (22484 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3278.45 us = 16392.2 us (19648.5 GFLOPS/s)",
+        "MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=1024: 2 x 3616.56 us = 7233.12 us (17811.6 GFLOPS/s)",
+        "Total time: 350486 us."
+      ]
+    }
+  },
+  "parity": {
+    "stock": {
+      "exact": 6,
+      "total": 6
+    },
+    "bf16_noiq1s": {
+      "exact": 6,
+      "total": 6
+    }
+  },
+  "llama_bench_abba": {
+    "stock": {
+      "off_mean": {
+        "pp512": 2369.86,
+        "pp1024": 2964.07,
+        "pp2048": 2956.18,
+        "tg128": 120.09
+      },
+      "on_mean": {
+        "pp512": 2003.08,
+        "pp1024": 2421.47,
+        "pp2048": 2402.58,
+        "tg128": 120.08
+      },
+      "delta_pct": {
+        "pp512": -15.48,
+        "pp1024": -18.31,
+        "pp2048": -18.73,
+        "tg128": -0.01
+      },
+      "runs": {
+        "off1": {
+          "pp512": 2345.72,
+          "pp1024": 2957.3,
+          "pp2048": 2957.36,
+          "tg128": 120.04
+        },
+        "on1": {
+          "pp512": 2003.97,
+          "pp1024": 2421.42,
+          "pp2048": 2401.06,
+          "tg128": 120.08
+        },
+        "on2": {
+          "pp512": 2002.18,
+          "pp1024": 2421.52,
+          "pp2048": 2404.1,
+          "tg128": 120.08
+        },
+        "off2": {
+          "pp512": 2394.0,
+          "pp1024": 2970.84,
+          "pp2048": 2954.99,
+          "tg128": 120.13
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean": {
+        "pp512": 2348.23,
+        "pp1024": 2895.04,
+        "pp2048": 2875.74,
+        "tg128": 119.09
+      },
+      "on_mean": {
+        "pp512": 1980.49,
+        "pp1024": 2414.02,
+        "pp2048": 2393.16,
+        "tg128": 119.06
+      },
+      "delta_pct": {
+        "pp512": -15.66,
+        "pp1024": -16.62,
+        "pp2048": -16.78,
+        "tg128": -0.03
+      },
+      "runs": {
+        "off1": {
+          "pp512": 2295.72,
+          "pp1024": 2896.4,
+          "pp2048": 2874.54,
+          "tg128": 119.08
+        },
+        "on1": {
+          "pp512": 1980.76,
+          "pp1024": 2414.6,
+          "pp2048": 2391.56,
+          "tg128": 119.03
+        },
+        "on2": {
+          "pp512": 1980.22,
+          "pp1024": 2413.44,
+          "pp2048": 2394.76,
+          "tg128": 119.1
+        },
+        "off2": {
+          "pp512": 2400.75,
+          "pp1024": 2893.68,
+          "pp2048": 2876.95,
+          "tg128": 119.09
+        }
+      }
+    }
+  }
+}

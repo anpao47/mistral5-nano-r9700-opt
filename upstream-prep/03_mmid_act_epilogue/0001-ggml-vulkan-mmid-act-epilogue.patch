@@ -1,0 +1,266 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index fa841cb61..0c7c927f0 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1606,6 +1606,7 @@ struct ggml_backend_vk_context {
+     // QSA indexer gather+add+top_k fused into one radix-select
+     bool fused_topk_qsa {};
+     bool fused_hc_post_gate {};
++    bool fused_mmid_prefill_act {};
+     rms_norm_mode fused_rms_norm_mode {RMS_NORM_COUNT};
+     vk_moe_fusion fused_moe {VK_MOE_NONE};
+ 
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index dee7b3496..2d7f8155d 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -7849,14 +7849,22 @@ static void ggml_vk_matmul_id(
+         uint32_t batch_stride_a, uint32_t batch_stride_b, uint32_t batch_stride_d,
+         uint32_t n_as, uint32_t nei0, uint32_t nei1, uint32_t nbi1, uint32_t ne11,
+         uint32_t row_ids_offset, uint32_t max_tiles,
+-        ggml_type dst_type, const vk_matmul_scale & scale, const vk_matmul_fp8_args & fp8) {
++        ggml_type dst_type, const vk_matmul_scale & scale, const vk_matmul_fp8_args & fp8,
++        uint32_t act_mode = 0u, float act_s0 = 0.0f, float act_s1 = 0.0f) {
+     VK_LOG_DEBUG("ggml_vk_matmul_id(a: (" << a.buffer->buffer << ", " << a.offset << ", " << a.size << "), b: (" << b.buffer->buffer << ", " << b.offset << ", " << b.size << "), d: (" << d.buffer->buffer << ", " << d.offset << ", " << d.size << "), ids: (" << ids.buffer->buffer << ", " << ids.offset << ", " << ids.size << "), expert_count: (" << expert_count_buf.buffer->buffer << ", " << expert_count_buf.offset << ", " << expert_count_buf.size << "), " <<
+         "m: " << m << ", n: " << n << ", k: " << k << ", stride_a: " << stride_a << ", stride_b: " << stride_b << ", stride_d: " << stride_d << ", " <<
+         "batch_stride_a: " << batch_stride_a << ", batch_stride_b: " << batch_stride_b << ", batch_stride_d: " << batch_stride_d << ", " <<
+         "n_as: " << n_as << ", nei0: " << nei0 << ", nei1: " << nei1 << ", nbi1: " << nbi1 << ", ne11: " << ne11 << ")");
++    uint32_t pc_extra0 = fp8.stride_a_k, pc_extra1 = fp8.stride_scale, pc_extra2 = fp8.stride_scale_expert;
++    if (act_mode != 0u) {
++        GGML_ASSERT(fp8.a_index_size == 0u);
++        pc_extra0 = act_mode;
++        std::memcpy(&pc_extra1, &act_s0, sizeof(float));
++        std::memcpy(&pc_extra2, &act_s1, sizeof(float));
++    }
+     const vk_mat_mat_id_push_constants pc = { m, n, k, stride_a, stride_b, stride_d, batch_stride_a, batch_stride_b, batch_stride_d,
+                                               nei0, nei1, nbi1, ne11, n_as, row_ids_offset,
+-                                              scale.per_expert, scale.ne0, fp8.stride_a_k, fp8.stride_scale, fp8.stride_scale_expert, fp8.a_index_size };
++                                              scale.per_expert, scale.ne0, pc_extra0, pc_extra1, pc_extra2, fp8.a_index_size };
+     const uint32_t tiles_y = std::min(max_tiles, ctx->device->properties.limits.maxComputeWorkGroupCount[1]);
+     const std::array<uint32_t, 3> elements = { m, tiles_y * pipeline->wg_denoms[1], uint32_t(CEIL_DIV(max_tiles, tiles_y)) };
+     // the bf16-dst ID pipelines carry one extra weight-scale descriptor, see ggml_vk_matmul
+@@ -9725,7 +9733,57 @@ void ggml_vk_mul_mat(ggml_backend_vk_context * ctx, vk_context& subctx, const st
+     }
+ }
+ 
+-static bool ggml_vk_mul_mat_id_q_f16(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst) {
++static bool ggml_vk_can_fuse_mmid_prefill_relu_sqr(const ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int i) {
++    static const bool disabled = std::getenv("GGML_VK_DISABLE_MMID_ACT_FUSE") != nullptr;
++    if (disabled || i + 5 >= cgraph->n_nodes || !ctx->device->coopmat_support || ctx->device->coopmat2) {
++        return false;
++    }
++    const ggml_tensor * mm   = cgraph->nodes[i];
++    const ggml_tensor * sc0  = cgraph->nodes[i + 1];
++    const ggml_tensor * th   = cgraph->nodes[i + 2];
++    const ggml_tensor * sc1  = cgraph->nodes[i + 3];
++    const ggml_tensor * relu = cgraph->nodes[i + 4];
++    const ggml_tensor * sqr  = cgraph->nodes[i + 5];
++    if (mm->op != GGML_OP_MUL_MAT_ID || sc0->op != GGML_OP_SCALE ||
++        th->op != GGML_OP_UNARY || ggml_get_unary_op(th) != GGML_UNARY_OP_TANH ||
++        sc1->op != GGML_OP_SCALE ||
++        relu->op != GGML_OP_UNARY || ggml_get_unary_op(relu) != GGML_UNARY_OP_RELU ||
++        sqr->op != GGML_OP_SQR) {
++        return false;
++    }
++    if (sc0->src[0] != mm || th->src[0] != sc0 || sc1->src[0] != th ||
++        relu->src[0] != sc1 || sqr->src[0] != relu) {
++        return false;
++    }
++    if (ggml_get_op_params_f32(sc0, 1) != 0.0f || ggml_get_op_params_f32(sc1, 1) != 0.0f) {
++        return false;
++    }
++    const ggml_tensor * a = mm->src[0];
++    const ggml_tensor * b = mm->src[1];
++    const ggml_tensor * ids = mm->src[2];
++    if (!a || !b || !ids || mm->src[3] != nullptr || mm->type != GGML_TYPE_F32 || sqr->type != GGML_TYPE_F32 ||
++        b->type != GGML_TYPE_F32 || ids->type != GGML_TYPE_I32 || ids->ne[1] <= 8) {
++        return false;
++    }
++    if (ggml_vk_can_use_mmq(ctx->device, mm)) {
++        return false;
++    }
++    const ggml_type t = a->type;
++    if (t != GGML_TYPE_IQ1_S && t != GGML_TYPE_IQ1_M &&
++        t != GGML_TYPE_IQ2_XXS && t != GGML_TYPE_IQ2_XS && t != GGML_TYPE_IQ2_S &&
++        t != GGML_TYPE_IQ3_XXS && t != GGML_TYPE_IQ3_S && t != GGML_TYPE_MXFP4) {
++        return false;
++    }
++    for (int k = 0; k < 5; ++k) {
++        if (ggml_node_get_use_count(cgraph, i + k) != 1) {
++            return false;
++        }
++    }
++    return true;
++}
++
++static bool ggml_vk_mul_mat_id_q_f16(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst,
++        uint32_t act_mode = 0u, float act_s0 = 0.0f, float act_s1 = 0.0f, ggml_tensor * dst_override = nullptr) {
+     VK_LOG_DEBUG("ggml_vk_mul_mat_id_q_f16((" << src0 << ", name=" << src0->name << ", type=" << src0->type << ", ne0=" << src0->ne[0] << ", ne1=" << src0->ne[1] << ", ne2=" << src0->ne[2] << ", ne3=" << src0->ne[3] << ", nb0=" << src0->nb[0] << ", nb1=" << src0->nb[1] << ", nb2=" << src0->nb[2] << ", nb3=" << src0->nb[3];
+     std::cerr << "), (" << src1 << ", name=" << src1->name << ", type=" << src1->type << ", ne0=" << src1->ne[0] << ", ne1=" << src1->ne[1] << ", ne2=" << src1->ne[2] << ", ne3=" << src1->ne[3] << ", nb0=" << src1->nb[0] << ", nb1=" << src1->nb[1] << ", nb2=" << src1->nb[2] << ", nb3=" << src1->nb[3];
+     std::cerr << "), (" << ids << ", name=" << ids->name << ", type=" << ids->type << ", ne0=" << ids->ne[0] << ", ne1=" << ids->ne[1] << ", ne2=" << ids->ne[2] << ", ne3=" << ids->ne[3] << ", nb0=" << ids->nb[0] << ", nb1=" << ids->nb[1] << ", nb2=" << ids->nb[2] << ", nb3=" << ids->nb[3];
+@@ -9756,7 +9814,8 @@ static bool ggml_vk_mul_mat_id_q_f16(ggml_backend_vk_context * ctx, vk_context&
+ 
+     const uint64_t n_as = ne02;
+ 
+-    ggml_backend_vk_buffer_context * dst_buf_ctx = (ggml_backend_vk_buffer_context *)dst->buffer->context;
++    ggml_tensor * dst_out = dst_override ? dst_override : dst;
++    ggml_backend_vk_buffer_context * dst_buf_ctx = (ggml_backend_vk_buffer_context *)dst_out->buffer->context;
+     ggml_backend_vk_buffer_context * src0_buf_ctx = (ggml_backend_vk_buffer_context *)src0->buffer->context;
+     ggml_backend_vk_buffer_context * src1_buf_ctx = (ggml_backend_vk_buffer_context *)src1->buffer->context;
+ 
+@@ -9858,7 +9917,7 @@ static bool ggml_vk_mul_mat_id_q_f16(ggml_backend_vk_context * ctx, vk_context&
+     const uint64_t y_sz = quantize_y_fp8 ? fp8_stride * fp8_cols * nei1 :
+                          quantize_y ? (ggml_vk_align_size(y_ne, 128) * ggml_type_size(GGML_TYPE_Q8_1) / ggml_blck_size(GGML_TYPE_Q8_1)) :
+                          (y_f32_kernel ? sizeof(float) * y_ne : sizeof(ggml_fp16_t) * y_ne);
+-    const uint64_t d_sz = ggml_nbytes(dst);
++    const uint64_t d_sz = ggml_nbytes(dst_out);
+ 
+     vk_pipeline to_fp16_vk_0 = nullptr;
+     vk_pipeline to_fp16_vk_1 = nullptr;
+@@ -9932,7 +9991,7 @@ static bool ggml_vk_mul_mat_id_q_f16(ggml_backend_vk_context * ctx, vk_context&
+     }
+ 
+     vk_buffer d_D = dst_buf_ctx->dev_buffer;
+-    const uint64_t d_buf_offset = vk_tensor_offset(dst) + dst->view_offs;
++    const uint64_t d_buf_offset = vk_tensor_offset(dst_out) + dst_out->view_offs;
+     GGML_ASSERT(d_D != nullptr);
+     vk_buffer d_X;
+     uint64_t x_buf_offset = 0;
+@@ -10088,6 +10147,9 @@ static bool ggml_vk_mul_mat_id_q_f16(ggml_backend_vk_context * ctx, vk_context&
+     }
+ 
+     // compute
++    if (act_mode != 0u) {
++        GGML_ASSERT(dst->type == GGML_TYPE_F32 && !quantize_y && !quantize_y_fp8);
++    }
+     vk_matmul_scale scale_info;
+     if (dst->type == GGML_TYPE_BF16) {
+         scale_info = ggml_vk_matmul_scale_info(ctx, dst, dst->src[3]);
+@@ -10099,7 +10161,7 @@ static bool ggml_vk_mul_mat_id_q_f16(ggml_backend_vk_context * ctx, vk_context&
+         ne01, ne21, ne10, quantize_y_fp8 ? src0->nb[1] / fp8_a_index_size : ne10, stride_b_y, ne01,
+         stride_batch_x, stride_batch_y, ne20*ne21,
+         n_as, nei0, nei1, nbi1 / ggml_type_size(ids->type), quantize_y_fp8 ? fp8_cols : ne11, row_ids_offset, max_tiles,
+-        dst->type, scale_info, fp8
++        dst->type, scale_info, fp8, act_mode, act_s0, act_s1
+     );  // NOLINT
+ 
+     if (qx_needs_dequant) {
+@@ -16501,6 +16563,14 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+             ggml_vk_moe_gate_up(ctx, compute_ctx, cgraph, node_idx);
+             break;
+         }
++        if (ctx->fused_mmid_prefill_act) {
++            const ggml_tensor * sc0 = cgraph->nodes[node_idx + 1];
++            const ggml_tensor * sc1 = cgraph->nodes[node_idx + 3];
++            ggml_tensor * dst_out = cgraph->nodes[node_idx + 5];
++            ggml_vk_mul_mat_id_q_f16(ctx, compute_ctx, src0, src1, src2, node, 1u,
++                ggml_get_op_params_f32(sc0, 0), ggml_get_op_params_f32(sc1, 0), dst_out);
++            break;
++        }
+         ggml_vk_mul_mat_id(ctx, compute_ctx, cgraph, node_idx);
+ 
+         break;
+@@ -18598,6 +18668,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ctx->fused_topk_moe_scale = false;
+         ctx->fused_topk_qsa = false;
+         ctx->fused_hc_post_gate = false;
++        ctx->fused_mmid_prefill_act = false;
+         ctx->fused_rms_norm_mode = RMS_NORM_COUNT;
+         ctx->fused_moe = VK_MOE_NONE;
+         const char *fusion_string {};
+@@ -18609,7 +18680,8 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             const bool moe_ok = moe_n > 0 && ggml_vk_moe_tensors_ok(ctx, cgraph, i, moe_n, moe, moe_ds);
+             // Generated epilogues take precedence over the hand-written fusions they overlap with, except the MoE kernels.
+             // An epilogue on the first expert mat-vec would take the chain that the MoE kernel fuses as a whole.
+-            const bool fused_epilogue = !moe_ok && ggml_vk_fuse_epilogue(ctx, cgraph, i);
++            const bool mmid_prefill_act_ok = !moe_ok && ggml_vk_can_fuse_mmid_prefill_relu_sqr(ctx, cgraph, i);
++            const bool fused_epilogue = !moe_ok && !mmid_prefill_act_ok && ggml_vk_fuse_epilogue(ctx, cgraph, i);
+             uint32_t num_adds = fused_epilogue ? 0 : ggml_vk_fuse_multi_add(ctx, cgraph, i);
+             if (fused_epilogue) {
+                 const vk_epilogue & epilogue = *ctx->epilogue;
+@@ -18619,6 +18691,11 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 for (const vk_epilogue_branch & branch : epilogue.branches) {
+                     ctx->fused_ops_write_mask |= 1u << branch.out_node;
+                 }
++            } else if (mmid_prefill_act_ok) {
++                ctx->num_additional_fused_ops = 5;
++                ctx->fused_mmid_prefill_act = true;
++                fusion_string = "MMID_PREFILL_RELU_SQR";
++                std::fill_n(op_srcs_fused_elementwise, 6, false);
+             } else if (num_adds) {
+                 ctx->num_additional_fused_ops = num_adds - 1;
+                 fusion_string = "MULTI_ADD";
+@@ -18870,6 +18947,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ctx->fused_topk_moe_scale = false;
+                 ctx->fused_topk_qsa = false;
+                 ctx->fused_hc_post_gate = false;
++                ctx->fused_mmid_prefill_act = false;
+                 ctx->fused_rms_norm_mode = RMS_NORM_COUNT;
+                 ctx->fused_moe = VK_MOE_NONE;
+                 fusion_string = nullptr;
+@@ -19062,6 +19140,13 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+             moe_chain[i] = n;
+             std::fill(in_moe_chain.begin() + i, in_moe_chain.begin() + i + n + 1, true);
+             i += n;
++            continue;
++        }
++        if (ggml_vk_can_fuse_mmid_prefill_relu_sqr(ctx, graph, i)) {
++            moe_chain[i] = 5;
++            std::fill(in_moe_chain.begin() + i, in_moe_chain.begin() + i + 6, true);
++            i += 5;
++            continue;
+         }
+     }
+ 
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm.comp
+index 8b99e35ed..d3418fea4 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm.comp
+@@ -167,6 +167,10 @@ layout (push_constant) uniform parameter
+     uint row_ids_offset;
+     uint scale_per_expert;
+     uint scale_ne0;
++    uint act_mode;
++    float act_s0;
++    float act_s1;
++    uint _act_pad;
+ #else
+     uint base_work_group_z;
+     uint num_batches;
+@@ -546,7 +550,12 @@ void main() {
+                 const u16vec2 row_idx = row_ids[row_i - ic * BN];
+ 
+                 if (dr + cm_row * TM + store_r < p.M) {
+-                    data_d[row_idx.y * p.batch_stride_d + row_idx.x * p.stride_d + dr + cm_row * TM + store_r] = FLOAT_TO_D(apply_weight_scale(float(coopmat_stage[warp_i * TM * TN + (col + store_c) * TM + store_r]), dr + cm_row * TM + store_r, expert_idx));
++                    float val = apply_weight_scale(float(coopmat_stage[warp_i * TM * TN + (col + store_c) * TM + store_r]), dr + cm_row * TM + store_r, expert_idx);
++                    if (p.act_mode == 1u) {
++                        float tx = clamp(val * p.act_s0, -40.0, 40.0); float y = max((1.0 - 2.0 / (exp(2.0 * tx) + 1.0)) * p.act_s1, 0.0);
++                        val = y * y;
++                    }
++                    data_d[row_idx.y * p.batch_stride_d + row_idx.x * p.stride_d + dr + cm_row * TM + store_r] = FLOAT_TO_D(val);
+                 }
+             }
+             barrier();
+@@ -625,10 +634,20 @@ void main() {
+                     const uint sums_idx = (wsic * TN + cc) * WMITER * (TM / 2) + wsir * (TM / 2) + cr;
+ #ifdef MUL_MAT_ID
+                     if (dr_warp + 2 * cr < p.M) {
+-                        data_d[row_idx.y * p.batch_stride_d + row_idx.x * p.stride_d + dr_warp + 2 * cr] = FLOAT_TO_D(apply_weight_scale(float(sums[sums_idx].x), dr_warp + 2 * cr, expert_idx));
++                        float val0 = apply_weight_scale(float(sums[sums_idx].x), dr_warp + 2 * cr, expert_idx);
++                        if (p.act_mode == 1u) {
++                            float tx0 = clamp(val0 * p.act_s0, -40.0, 40.0); float y0 = max((1.0 - 2.0 / (exp(2.0 * tx0) + 1.0)) * p.act_s1, 0.0);
++                            val0 = y0 * y0;
++                        }
++                        data_d[row_idx.y * p.batch_stride_d + row_idx.x * p.stride_d + dr_warp + 2 * cr] = FLOAT_TO_D(val0);
+                     }
+                     if (dr_warp + 2 * cr + 1 < p.M) {
+-                        data_d[row_idx.y * p.batch_stride_d + row_idx.x * p.stride_d + dr_warp + 2 * cr + 1] = FLOAT_TO_D(apply_weight_scale(float(sums[sums_idx].y), dr_warp + 2 * cr + 1, expert_idx));
++                        float val1 = apply_weight_scale(float(sums[sums_idx].y), dr_warp + 2 * cr + 1, expert_idx);
++                        if (p.act_mode == 1u) {
++                            float tx1 = clamp(val1 * p.act_s0, -40.0, 40.0); float y1 = max((1.0 - 2.0 / (exp(2.0 * tx1) + 1.0)) * p.act_s1, 0.0);
++                            val1 = y1 * y1;
++                        }
++                        data_d[row_idx.y * p.batch_stride_d + row_idx.x * p.stride_d + dr_warp + 2 * cr + 1] = FLOAT_TO_D(val1);
+                     }
+ #else
+                     if (stream_k) {

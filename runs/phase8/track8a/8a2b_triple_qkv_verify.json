@@ -1,0 +1,241 @@
+{
+  "tbo_mul_mat": {
+    "rc": 0,
+    "summary": [
+      "3561/3561 tests passed",
+      "3/3 backends passed"
+    ],
+    "fails": [],
+    "passed": true
+  },
+  "perf": {
+    "-p 0 -n 16": {
+      "on": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 5.348 us = 171.16 us",
+        "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 55.227 us = 1767.28 us (341.701 GFLOPS/s)",
+        "Total time: 10946.2 us."
+      ],
+      "off": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 4.998 us = 159.96 us",
+        "MUL_MAT_VEC q4_K m=9216 n=1 k=3072: 32 x 29.16 us = 933.12 us (1941.49 GFLOPS/s)",
+        "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 28.533 us = 913.08 us (661.368 GFLOPS/s)",
+        "Total time: 10415.8 us."
+      ]
+    },
+    "-p 1 -n 0": {
+      "on": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 7.515 us = 240.48 us",
+        "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 57.138 us = 1828.44 us (330.271 GFLOPS/s)",
+        "Total time: 15467.2 us."
+      ],
+      "off": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 5.776 us = 184.84 us",
+        "MUL_MAT_VEC q4_K m=9216 n=1 k=3072: 32 x 30.833 us = 986.68 us (1836.1 GFLOPS/s)",
+        "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 29.407 us = 941.04 us (641.717 GFLOPS/s)",
+        "Total time: 12912.8 us."
+      ]
+    },
+    "-p 2 -n 0": {
+      "on": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 5.811 us = 185.96 us",
+        "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=2 k=3072: 32 x 56.788 us = 1817.24 us (664.614 GFLOPS/s)",
+        "Total time: 14158.2 us."
+      ],
+      "off": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 5.928 us = 189.72 us",
+        "MUL_MAT_VEC q4_K m=9216 n=2 k=3072: 32 x 31.126 us = 996.04 us (3637.69 GFLOPS/s)",
+        "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=2 k=3072: 32 x 30.05 us = 961.6 us (1255.99 GFLOPS/s)",
+        "Total time: 14361.8 us."
+      ]
+    },
+    "-p 3 -n 0": {
+      "on": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 5.826 us = 186.44 us",
+        "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=3 k=3072: 32 x 62.5 us = 2000 us (905.822 GFLOPS/s)",
+        "Total time: 16057.5 us."
+      ],
+      "off": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 5.978 us = 191.32 us",
+        "MUL_MAT_VEC q4_K m=9216 n=3 k=3072: 32 x 37.597 us = 1203.12 us (4517.37 GFLOPS/s)",
+        "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=3 k=3072: 32 x 31.528 us = 1008.92 us (1795.63 GFLOPS/s)",
+        "Total time: 16420.2 us."
+      ]
+    }
+  },
+  "llama_bench_abba": {
+    "stock": {
+      "off_mean": {
+        "tg128": 118.46,
+        "pp1": 90.04,
+        "pp2": 162.3,
+        "pp3": 213.3
+      },
+      "on_mean": {
+        "tg128": 119.19,
+        "pp1": 88.34,
+        "pp2": 162.96,
+        "pp3": 213.31
+      },
+      "delta_pct": {
+        "tg128": 0.62,
+        "pp1": -1.89,
+        "pp2": 0.41,
+        "pp3": 0.0
+      },
+      "runs": {
+        "off1": {
+          "tg128": 118.49,
+          "pp1": 90.38,
+          "pp2": 162.3,
+          "pp3": 212.66
+        },
+        "on1": {
+          "tg128": 119.2,
+          "pp1": 87.62,
+          "pp2": 162.52,
+          "pp3": 212.87
+        },
+        "on2": {
+          "tg128": 119.18,
+          "pp1": 89.06,
+          "pp2": 163.4,
+          "pp3": 213.75
+        },
+        "off2": {
+          "tg128": 118.43,
+          "pp1": 89.71,
+          "pp2": 162.29,
+          "pp3": 213.93
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean": {
+        "tg128": 118.09,
+        "pp1": 85.44,
+        "pp2": 158.68,
+        "pp3": 209.82
+      },
+      "on_mean": {
+        "tg128": 118.08,
+        "pp1": 87.51,
+        "pp2": 160.18,
+        "pp3": 211.31
+      },
+      "delta_pct": {
+        "tg128": -0.01,
+        "pp1": 2.42,
+        "pp2": 0.95,
+        "pp3": 0.71
+      },
+      "runs": {
+        "off1": {
+          "tg128": 118.16,
+          "pp1": 87.87,
+          "pp2": 159.96,
+          "pp3": 209.68
+        },
+        "on1": {
+          "tg128": 118.08,
+          "pp1": 86.84,
+          "pp2": 161.22,
+          "pp3": 210.8
+        },
+        "on2": {
+          "tg128": 118.08,
+          "pp1": 88.18,
+          "pp2": 159.13,
+          "pp3": 211.83
+        },
+        "off2": {
+          "tg128": 118.02,
+          "pp1": 83.02,
+          "pp2": 157.4,
+          "pp3": 209.96
+        }
+      }
+    }
+  },
+  "canon5_parity": {
+    "stock_d0": {
+      "exact": 5,
+      "total": 5
+    },
+    "stock_d2": {
+      "exact": 5,
+      "total": 5
+    },
+    "bf16_noiq1s_d0": {
+      "exact": 5,
+      "total": 5
+    },
+    "bf16_noiq1s_d2": {
+      "exact": 5,
+      "total": 5
+    }
+  },
+  "canon5_abba": {
+    "stock": {
+      "off_mean_tps": 157.94,
+      "on_mean_tps": 157.52,
+      "delta_pct": -0.27,
+      "runs": {
+        "off1": {
+          "mean_tg_tps": 158.2,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27701.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on1": {
+          "mean_tg_tps": 157.63,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27980.2,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on2": {
+          "mean_tg_tps": 157.41,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27702.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "off2": {
+          "mean_tg_tps": 157.69,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27701.6,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean_tps": 159.52,
+      "on_mean_tps": 159.43,
+      "delta_pct": -0.06,
+      "runs": {
+        "off1": {
+          "mean_tg_tps": 159.52,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30109.0,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on1": {
+          "mean_tg_tps": 159.28,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30136.1,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on2": {
+          "mean_tg_tps": 159.58,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30114.4,
+          "peak_swap_delta_mib": 0.0
+        },
+        "off2": {
+          "mean_tg_tps": 159.52,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30104.3,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    }
+  }
+}

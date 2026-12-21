@@ -1,7 +1,7 @@
 From 8b811aa5fcc86340acbbed272d82a5565452695e Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 18:41:18 -0500
-Subject: [PATCH 37/40] ggml-vulkan: fuse Q8_1_x4 quantization into
+Subject: [PATCH 37/46] ggml-vulkan: fuse Q8_1_x4 quantization into
  HC_WRITE_MIX_READ_RMS_NORM and HC_READ_RMS_NORM for decode (7B-1)
 
 - Gate behind GGML_VK_DISABLE_FUSED_Q8_1=1.
@@ -548,6 +548,3 @@ index 8e296663f..9fa25dfec 100644
 +        }
      }
  }
--- 
-2.53.0
-

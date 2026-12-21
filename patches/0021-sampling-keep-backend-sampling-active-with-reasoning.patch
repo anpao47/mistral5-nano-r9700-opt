@@ -1,7 +1,7 @@
 From 66aa6c52b79dce775f93229b0f2120041375e4d1 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 23:37:24 -0500
-Subject: [PATCH 21/40] sampling: keep --backend-sampling active with
+Subject: [PATCH 21/46] sampling: keep --backend-sampling active with
  --reasoning-budget until FORCING (3A-2)
 
 ---
@@ -51,6 +51,3 @@ index 7e313ae70..fdc33cc45 100644
                  llama_token topk_id = LLAMA_TOKEN_NULL;
                  if (gsmpl->sample_greedy_grammar_topk(ctx, idx, topk_id)) {
                      return topk_id;
--- 
-2.53.0
-

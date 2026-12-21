@@ -1,7 +1,7 @@
 From 8cd6bd351bca4d960418b1f262aadbcd101acd0d Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 18:28:04 -0500
-Subject: [PATCH 36/40] ggml-vulkan: keep GDP_PREFILL_CONV_SILU inputs alive in
+Subject: [PATCH 36/46] ggml-vulkan: keep GDP_PREFILL_CONV_SILU inputs alive in
  graph_optimize to eliminate copyBuffer (7C-1)
 
 - Gate behind GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1.
@@ -73,6 +73,3 @@ index 23fd63a44..e630d794c 100644
      // Keep GDP_GDN_R3 inputs alive through its final output node so gallocr does not alias PAD/state buffers.
      if (std::getenv("GGML_VK_DISABLE_GDP_GDN_FUSE") == nullptr &&
          !ctx->device->disable_fusion &&
--- 
-2.53.0
-

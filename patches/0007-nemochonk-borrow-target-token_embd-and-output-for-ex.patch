@@ -1,7 +1,7 @@
 From 4719bded708fed67f40b5aa2019fac6d188b1935 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 18:49:41 -0500
-Subject: [PATCH 07/40] nemochonk: borrow target token_embd and output for
+Subject: [PATCH 07/46] nemochonk: borrow target token_embd and output for
  external MTP (2B-1)
 
 ---
@@ -117,6 +117,3 @@ index 432628c93..f57ad15a1 100644
      if (!nf.trunk) {
          output_norm  = create_tensor(tn(LLM_TENSOR_OUTPUT_NORM,  "weight"), {n_embd}, 0);
          hc_head_read = create_tensor(tn(LLM_TENSOR_HC_HEAD_READ, "weight"), {n_stream}, 0);
--- 
-2.53.0
-
