@@ -1,7 +1,7 @@
 From a1741786028584c7f114a8bb0e5b4a4497b5895d Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 14:27:09 -0500
-Subject: [PATCH 33/48] ggml-vulkan: fuse prefill
+Subject: [PATCH 33/50] ggml-vulkan: fuse prefill
  CONCAT+state-store+SSM_CONV+SiLU+v_in (+2.77% pp1024, -32 CONCAT) (6B-2)
 
 ---

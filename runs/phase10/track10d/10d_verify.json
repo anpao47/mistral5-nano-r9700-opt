@@ -1,0 +1,262 @@
+{
+  "perf_moe_down": {
+    "sparse_on": {
+      "batch=2": {
+        "n": 5,
+        "mean_total_us": 776.3
+      },
+      "batch=14": {
+        "n": 2,
+        "mean_total_us": 2227.08
+      },
+      "batch=4": {
+        "n": 2,
+        "mean_total_us": 783.56
+      },
+      "batch=3": {
+        "n": 48,
+        "mean_total_us": 927.07
+      },
+      "batch=27": {
+        "n": 2,
+        "mean_total_us": 10312.95
+      },
+      "batch=15": {
+        "n": 2,
+        "mean_total_us": 2136.08
+      }
+    },
+    "sparse_off": {
+      "batch=2": {
+        "n": 5,
+        "mean_total_us": 1371.16
+      },
+      "batch=14": {
+        "n": 2,
+        "mean_total_us": 6387.32
+      },
+      "batch=4": {
+        "n": 2,
+        "mean_total_us": 2575.84
+      },
+      "batch=3": {
+        "n": 48,
+        "mean_total_us": 1787.04
+      },
+      "batch=27": {
+        "n": 2,
+        "mean_total_us": 33693.65
+      },
+      "batch=15": {
+        "n": 2,
+        "mean_total_us": 6510.16
+      }
+    },
+    "sample_on": [
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC mxfp4 m=768 n=10 k=4096 n_expert=512: 1 x 37.24 us = 37.24 us (1689.23 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=3: 19 x 70.393 us = 1337.48 us (2680.93 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3: 9 x 61.906 us = 557.16 us (3048.47 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC mxfp4 m=768 n=10 k=4096 n_expert=512: 1 x 36.56 us = 36.56 us (1720.65 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC mxfp4 m=768 n=10 k=4096 n_expert=512: 1 x 38.48 us = 38.48 us (1634.79 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=3: 19 x 73.814 us = 1402.48 us (2556.68 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3: 9 x 66.6 us = 599.4 us (2833.64 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC mxfp4 m=768 n=10 k=4096 n_expert=512: 1 x 37.12 us = 37.12 us (1694.69 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=2: 19 x 77.395 us = 1470.52 us (1625.59 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2: 9 x 62.675 us = 564.08 us (2007.38 GFLOPS/s)"
+    ]
+  },
+  "vram_2x64k_sparse": {
+    "ok": true,
+    "peak_vram_mib": 31370.9,
+    "peak_swap_delta_mib": 0.0,
+    "under_32300": true,
+    "idle_after_mib": 57.1
+  },
+  "vram_2x64k_bf16": {
+    "ok": true,
+    "peak_vram_mib": 31153.9,
+    "peak_swap_delta_mib": 0.0,
+    "under_32300": true,
+    "idle_after_mib": 57.1
+  },
+  "ppl_sparse": {
+    "ppl": 5.7396,
+    "se": 0.18288,
+    "idle_after_mib": 57.1
+  },
+  "ppl_bf16_baseline_ref": 5.6578,
+  "ppl_delta_vs_bf16": 0.0818,
+  "bench_sparse_on": {
+    "pp512": 2421.08,
+    "pp1024": 3136.37,
+    "pp2048": 3080.95,
+    "tg128": 117.21
+  },
+  "bench_sparse_off": {
+    "pp512": 1330.44,
+    "pp1024": 1393.93,
+    "pp2048": 1383.24,
+    "tg128": 106.61
+  },
+  "bench_bf16": {
+    "pp512": 2255.37,
+    "pp1024": 3001.22,
+    "pp2048": 2972.82,
+    "tg128": 118.15
+  },
+  "abba_sparse_d0": {
+    "off_mean": 116.84,
+    "on_mean": 122.79,
+    "delta_pct": 5.09,
+    "parity_vs_off": "5/5",
+    "off": [
+      {
+        "mean_tg_tps": 116.82,
+        "per_prompt_tps": [
+          113.88,
+          117.53,
+          117.53,
+          117.61,
+          117.53
+        ],
+        "draft_n": 0,
+        "draft_acc": 0,
+        "acc_rate": 0.0,
+        "peak_vram_mib": 30406.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      },
+      {
+        "mean_tg_tps": 116.86,
+        "per_prompt_tps": [
+          113.79,
+          117.67,
+          117.66,
+          117.58,
+          117.58
+        ],
+        "draft_n": 0,
+        "draft_acc": 0,
+        "acc_rate": 0.0,
+        "peak_vram_mib": 30344.5,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      }
+    ],
+    "on": [
+      {
+        "mean_tg_tps": 122.85,
+        "per_prompt_tps": [
+          119.86,
+          124.79,
+          122.59,
+          124.44,
+          122.56
+        ],
+        "draft_n": 0,
+        "draft_acc": 0,
+        "acc_rate": 0.0,
+        "peak_vram_mib": 30336.5,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      },
+      {
+        "mean_tg_tps": 122.73,
+        "per_prompt_tps": [
+          119.67,
+          124.7,
+          122.38,
+          124.37,
+          122.52
+        ],
+        "draft_n": 0,
+        "draft_acc": 0,
+        "acc_rate": 0.0,
+        "peak_vram_mib": 30384.4,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      }
+    ]
+  },
+  "abba_sparse_d2": {
+    "off_mean": 157.17,
+    "on_mean": 166.76,
+    "delta_pct": 6.1,
+    "parity_vs_off": "5/5",
+    "off": [
+      {
+        "mean_tg_tps": 157.08,
+        "per_prompt_tps": [
+          161.56,
+          163.5,
+          147.01,
+          153.23,
+          160.1
+        ],
+        "draft_n": 2281,
+        "draft_acc": 1464,
+        "acc_rate": 0.6418,
+        "peak_vram_mib": 30425.6,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      },
+      {
+        "mean_tg_tps": 157.26,
+        "per_prompt_tps": [
+          162.56,
+          163.58,
+          146.86,
+          153.24,
+          160.06
+        ],
+        "draft_n": 2281,
+        "draft_acc": 1464,
+        "acc_rate": 0.6418,
+        "peak_vram_mib": 30425.6,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      }
+    ],
+    "on": [
+      {
+        "mean_tg_tps": 166.78,
+        "per_prompt_tps": [
+          171.42,
+          174.37,
+          154.49,
+          163.89,
+          169.71
+        ],
+        "draft_n": 2281,
+        "draft_acc": 1464,
+        "acc_rate": 0.6418,
+        "peak_vram_mib": 30423.6,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      },
+      {
+        "mean_tg_tps": 166.75,
+        "per_prompt_tps": [
+          171.83,
+          174.53,
+          154.48,
+          163.96,
+          168.95
+        ],
+        "draft_n": 2281,
+        "draft_acc": 1464,
+        "acc_rate": 0.6418,
+        "peak_vram_mib": 30423.6,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      }
+    ]
+  },
+  "q10_sparse": {
+    "summary": "SUMMARY q10 sparse_w2: 10/10 mean_tg=169.81 agg_tg=161.68 wall=25.46s",
+    "passed": 10,
+    "total": 10
+  },
+  "verdict": "REVERTED",
+  "reason": "Deterministic +/-1e-7f zero-sign dithering fixed IQ2_S DC bias (PPL 9.1903 -> 5.7396, blk.3 cos 0.839->0.9768, blk.15 cos 0.869->0.9875), total_dead=1272835 exact match, MOE_DOWN_SUM batch=3 dropped -28.2% (2638->1895 us), and prefill beat BF16NoIQ1S (pp512 +7.35%, pp1024 +4.50%, pp2048 +3.64%). Reverted cleanly because MXFP4 double-quant PPL regressed +0.0818 vs BF16NoIQ1S (5.6578->5.7396, >5.72 gate), lowered MTP acc_rate (0.6782->0.6418), and 2-stage s1+sync+reduce+sync barriers regressed canon5 d0 (-6.25%) and d2 (-3.41%)."
+}

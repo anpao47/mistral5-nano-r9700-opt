@@ -1,0 +1,22 @@
+{
+  "track": "10C-1",
+  "summary": "NemoChonk uses cparams.rs_replay=true with n_rs_seq=max(draft.n_max, mtp_lookup_max)=28 (from common.h need_n_rs_seq()).",
+  "checkpoint_path": {
+    "server_context_use_ckpt_tgt": "ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL || (RS && n_draft > llama_n_rs_seq(ctx_tgt))",
+    "active_for_nemochonk_mtp_dmax2_lookup28": false,
+    "reason": "llama_n_rs_seq(ctx_tgt) == 28 >= n_draft (both dmax=2 and lookup<=28), so server-context.cpp skips spec_ckpt.update_tgt() and spec_ckpt.load_tgt() completely."
+  },
+  "full_accept_path_analysis": {
+    "n_rollback_formula": "slot.spec_draft.size() + 1 - accepted.size()",
+    "when_full_accept_n_rollback_0": {
+      "spec_ckpt_load_tgt": "SKIPPED (both by n_rollback==0 and use_ckpt_tgt==false)",
+      "llama_memory_recurrent_seq_rm": "Called at server-context.cpp:5699 with p0 = prompt.tokens.pos_next() == cell.pos + 1, so (0 < p0 && p0 <= cell.pos) is FALSE -> NO rs_pend rollback, NO rs_idx update, only scans cells[0..size-1] (tiny loop, ~ns).",
+      "rs_replay_next_step": "cell.rs_pend stays at n_tokens from the previous verify batch (e.g. 3 for dmax=2)! On the next decode/verify step, GDN still replays all pending tokens from the previous verify batch into the single recurrent state s_l[il] and advances conv state r_l[il] (rs_replay deferred-state commit design!).",
+      "mtp_pending_h_d2h": "In speculative.cpp:2656 accept(): when full-accept (i_h == n_rows - 1), dev_rows fast-path SKIPS the extra llama_get_embeddings_nextn_rows() D2H because process() already fetched the last row."
+    },
+    "potential_win_10c1": {
+      "host_rollback_skip": "Already largely skipped (no spec_ckpt copy on dmax=2/lookup<=28, dev_rows skips extra D2H on full accept).",
+      "real_remaining_cost": "GDN rs_replay defers committing the verify batch (T=3 tokens) until the NEXT decode/verify step regardless of whether all tokens were accepted or rejected! At T=3 this runs GDN on (rs_pend=3 + new=3) = 6 tokens instead of 3 on full-accept rounds \u2014 only ~20-40 us/step if measurable, and note Phase 4 4A showed GDP_GDN_R3 live MTP replay unlock regressed parity (do_not_retry)."
+    }
+  }
+}

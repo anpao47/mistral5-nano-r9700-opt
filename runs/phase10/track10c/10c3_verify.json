@@ -1,0 +1,154 @@
+{
+  "canon5": {
+    "d2_off": {
+      "mean_tg_tps": 172.93,
+      "per_prompt_tps": [
+        172.4,
+        185.21,
+        166.96,
+        162.81,
+        177.28
+      ],
+      "draft_n": 2147,
+      "draft_acc": 1456,
+      "acc_rate": 0.6782,
+      "peak_vram_mib": 30209.9,
+      "idle_after_mib": 57.1,
+      "parity": "5/5"
+    },
+    "d2_propose_after": {
+      "mean_tg_tps": 165.18,
+      "per_prompt_tps": [
+        172.93,
+        183.97,
+        158.72,
+        155.2,
+        155.06
+      ],
+      "draft_n": 2151,
+      "draft_acc": 1455,
+      "acc_rate": 0.6764,
+      "peak_vram_mib": 30209.8,
+      "idle_after_mib": 57.1,
+      "delta_pct": -4.48,
+      "parity": "2/5"
+    },
+    "d4_p0.75_p0.85": {
+      "mean_tg_tps": 133.47,
+      "per_prompt_tps": [
+        143.87,
+        162.9,
+        121.97,
+        111.21,
+        127.41
+      ],
+      "draft_n": 2644,
+      "draft_acc": 1596,
+      "acc_rate": 0.6036,
+      "peak_vram_mib": 30214.0,
+      "idle_after_mib": 57.1,
+      "p_ext3": 0.75,
+      "p_ext4": 0.85,
+      "delta_vs_d2_off_pct": -22.82,
+      "parity": "2/5"
+    },
+    "d4_p0.85_p0.90": {
+      "mean_tg_tps": 141.51,
+      "per_prompt_tps": [
+        126.73,
+        174.5,
+        135.65,
+        127.71,
+        142.95
+      ],
+      "draft_n": 2605,
+      "draft_acc": 1565,
+      "acc_rate": 0.6008,
+      "peak_vram_mib": 30214.0,
+      "idle_after_mib": 57.1,
+      "p_ext3": 0.85,
+      "p_ext4": 0.9,
+      "delta_vs_d2_off_pct": -18.17,
+      "parity": "1/5"
+    },
+    "d4_p0.90_p0.95": {
+      "mean_tg_tps": 142.85,
+      "per_prompt_tps": [
+        126.66,
+        176.26,
+        139.19,
+        131.68,
+        140.47
+      ],
+      "draft_n": 2517,
+      "draft_acc": 1562,
+      "acc_rate": 0.6206,
+      "peak_vram_mib": 30209.8,
+      "idle_after_mib": 57.1,
+      "p_ext3": 0.9,
+      "p_ext4": 0.95,
+      "delta_vs_d2_off_pct": -17.39,
+      "parity": "1/5"
+    },
+    "d4_best_no_propose_after": {
+      "mean_tg_tps": 145.95,
+      "per_prompt_tps": [
+        140.09,
+        173.42,
+        153.07,
+        138.6,
+        124.57
+      ],
+      "draft_n": 2498,
+      "draft_acc": 1582,
+      "acc_rate": 0.6333,
+      "peak_vram_mib": 30208.7,
+      "idle_after_mib": 57.1,
+      "delta_vs_d2_off_pct": -15.6,
+      "parity": "2/5"
+    }
+  },
+  "ces": {
+    "d2_off": {
+      "tps": null,
+      "n_hashes": 0,
+      "edit_mean_tps": 299.77
+    },
+    "d2_propose_after": {
+      "tps": null,
+      "parity_vs_off": "unknown",
+      "edit_mean_tps": 283.89
+    },
+    "d4_best": {
+      "tps": null,
+      "p_ext3": "0.90",
+      "p_ext4": "0.95",
+      "parity_vs_off": "unknown",
+      "edit_mean_tps": 291.48
+    }
+  },
+  "best_d4": {
+    "tag": "d4_p0.90_p0.95",
+    "p3": "0.90",
+    "p4": "0.95",
+    "mean_tg_tps": 142.85,
+    "per_prompt_tps": [
+      126.66,
+      176.26,
+      139.19,
+      131.68,
+      140.47
+    ],
+    "draft_n": 2517,
+    "draft_acc": 1562,
+    "acc_rate": 0.6206,
+    "peak_vram_mib": 30209.8,
+    "idle_after_mib": 57.1,
+    "p_ext3": 0.9,
+    "p_ext4": 0.95,
+    "delta_vs_d2_off_pct": -17.39,
+    "parity": "1/5"
+  },
+  "verdict": "REVERTED",
+  "reason": "Both propose_after (-4.48% on canon5, 299.77->283.89 t/s on code_edit_spec, 2/5 parity) and confidence-gated adaptive depth 1..4 (-15.60% to -22.82% on canon5, 299.77->291.48 t/s on code_edit_spec, 1-2/5 parity) strictly regressed throughput and parity. Reverted cleanly to 2bc18fcb0."
+}

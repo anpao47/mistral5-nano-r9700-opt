@@ -1,7 +1,7 @@
 From f1f4fb51fca48d38f985562079474d4d53bc5cf9 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 19:41:31 -0500
-Subject: [PATCH 40/48] ggml-vulkan: fuse GDN Q/V Q5_K decode matvecs into
+Subject: [PATCH 40/50] ggml-vulkan: fuse GDN Q/V Q5_K decode matvecs into
  dual-projection kernel (7B-2)
 
 ---

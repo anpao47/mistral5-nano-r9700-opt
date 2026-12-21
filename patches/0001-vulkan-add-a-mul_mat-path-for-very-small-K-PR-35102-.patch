@@ -1,7 +1,7 @@
 From b52f967b536495ff0713f6213c496c0ff5fae614 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 18:17:17 -0500
-Subject: [PATCH 01/48] vulkan: add a mul_mat path for very small K (PR #35102
+Subject: [PATCH 01/50] vulkan: add a mul_mat path for very small K (PR #35102
  @ 254503ec4d)
 
 ---

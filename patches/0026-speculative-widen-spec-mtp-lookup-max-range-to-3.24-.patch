@@ -1,7 +1,7 @@
 From 7fff4726bcc27f1b217185399611d8f560a4537f Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 10:09:26 -0500
-Subject: [PATCH 26/48] speculative: widen --spec-mtp-lookup-max range to 3..24
+Subject: [PATCH 26/50] speculative: widen --spec-mtp-lookup-max range to 3..24
  (5A-2)
 
 ---

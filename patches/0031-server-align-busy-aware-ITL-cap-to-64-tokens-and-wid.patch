@@ -1,7 +1,7 @@
 From a8082d2445dac0d6344d3b13cbfdc54bc91b1ca3 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 14:03:25 -0500
-Subject: [PATCH 31/48] server: align busy-aware ITL cap to 64 tokens and widen
+Subject: [PATCH 31/50] server: align busy-aware ITL cap to 64 tokens and widen
  lookup-max to 32 (6A)
 
 ---

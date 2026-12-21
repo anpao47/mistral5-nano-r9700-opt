@@ -1,7 +1,7 @@
 From 8cd6bd351bca4d960418b1f262aadbcd101acd0d Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 18:28:04 -0500
-Subject: [PATCH 36/48] ggml-vulkan: keep GDP_PREFILL_CONV_SILU inputs alive in
+Subject: [PATCH 36/50] ggml-vulkan: keep GDP_PREFILL_CONV_SILU inputs alive in
  graph_optimize to eliminate copyBuffer (7C-1)
 
 - Gate behind GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1.

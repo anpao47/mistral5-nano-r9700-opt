@@ -1,7 +1,7 @@
 From d2bd9e5cac2eda00ceadd00b70b463921bd2e48d Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Mon, 21 Dec 2026 07:56:27 -0500
-Subject: [PATCH 47/48] ggml-vulkan: shrink mmid_iq_w32 WG (NSG=1 IQ2_XXS,
+Subject: [PATCH 47/50] ggml-vulkan: shrink mmid_iq_w32 WG (NSG=1 IQ2_XXS,
  NSG=2 others) and unroll K=768 (9A-2b)
 
 - Gate behind runtime kill switch GGML_VK_DISABLE_MMID_W32_OPT=1 (falls back to NSG=4, UNROLL_NB3=0).

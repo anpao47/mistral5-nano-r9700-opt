@@ -1,0 +1,27 @@
+{
+  "model": "BF16NoIQ1S",
+  "max_tokens": 4096,
+  "tasks": {
+    "t01_merge_intervals": {
+      "passed": false,
+      "error": "AssertionError: ",
+      "pred_n": 378,
+      "finish_reason": "stop",
+      "tg_tps": 132.35
+    },
+    "t07_expr_eval": {
+      "passed": true,
+      "error": null,
+      "pred_n": 1340,
+      "finish_reason": "stop",
+      "tg_tps": 166.14
+    },
+    "t09_math_modexp": {
+      "passed": true,
+      "error": null,
+      "pred_n": 1366,
+      "finish_reason": "stop",
+      "tg_tps": 182.74
+    }
+  }
+}

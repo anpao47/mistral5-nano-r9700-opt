@@ -1,7 +1,7 @@
 From bdd318305bfe52e97bbe49f3faad8e7ccbbb0f15 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 00:12:10 -0500
-Subject: [PATCH 22/48] vulkan: 2-pass parallel argmax_f32 for large vocab rows
+Subject: [PATCH 22/50] vulkan: 2-pass parallel argmax_f32 for large vocab rows
  (3D-0)
 
 ---

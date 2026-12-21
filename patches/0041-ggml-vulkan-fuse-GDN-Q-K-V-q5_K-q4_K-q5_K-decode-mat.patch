@@ -1,7 +1,7 @@
 From a662cfccd35dc6bc4ab2151e482d5ec05ca55f53 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 23:29:12 -0500
-Subject: [PATCH 41/48] ggml-vulkan: fuse GDN Q+K+V (q5_K+q4_K+q5_K) decode
+Subject: [PATCH 41/50] ggml-vulkan: fuse GDN Q+K+V (q5_K+q4_K+q5_K) decode
  matvecs into Wave64 triple-projection kernel (8A-2b)
 
 - Gate behind GGML_VK_DISABLE_DECODE_QKV_TRIPLE=1 (also respects GGML_VK_DISABLE_DECODE_MULTI_PROJ=1).

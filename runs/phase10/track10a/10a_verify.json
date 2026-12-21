@@ -1,0 +1,554 @@
+{
+  "commit": "017e0de755f7b2f1ca152d659163b3f061e125e1",
+  "kill_switch": "GGML_VK_DISABLE_LMHEAD_SCREEN",
+  "tbo_on": {
+    "MUL_MAT": {
+      "rc": 0,
+      "summary": [
+        "3561/3561 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "ARGMAX": {
+      "rc": 0,
+      "summary": [
+        "10/10 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "PAD": {
+      "rc": 0,
+      "summary": [
+        "39/39 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    }
+  },
+  "tbo_off": {
+    "MUL_MAT": {
+      "rc": 0,
+      "summary": [
+        "3561/3561 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "ARGMAX": {
+      "rc": 0,
+      "summary": [
+        "10/10 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "PAD": {
+      "rc": 0,
+      "summary": [
+        "39/39 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    }
+  },
+  "perf_on_d0": {
+    "rec": {
+      "mean_tg_tps": 83.82,
+      "per_prompt_tps": [
+        83.82
+      ],
+      "acc_rate": null,
+      "peak_vram_mib": 30145.1,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1
+    },
+    "screen_lines": [
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 2355 us = 2355 us (683.801 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 329.88 us = 329.88 us (4881.63 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 281.28 us = 281.28 us (5725.08 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 280.92 us = 280.92 us (5732.42 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 282.04 us = 282.04 us (5709.65 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 280.64 us = 280.64 us (5738.14 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 279.72 us = 279.72 us (5757.01 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 279.12 us = 279.12 us (5769.38 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 278.64 us = 278.64 us (5779.32 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 280.28 us = 280.28 us (5745.51 GFLOPS/s)"
+    ],
+    "count": 47
+  },
+  "perf_off_d0": {
+    "rec": {
+      "mean_tg_tps": 79.81,
+      "per_prompt_tps": [
+        79.81
+      ],
+      "acc_rate": null,
+      "peak_vram_mib": 30108.1,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1
+    },
+    "sample_lines": [
+      "MUL_MAT_VEC q4_K m=3072 n=1 k=12288: 3 x 46.213 us = 138.64 us (1633.61 GFLOPS/s)",
+      "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 894.76 us = 894.76 us (1799.76 GFLOPS/s)",
+      "MUL_MAT_VEC q5_K m=3072 n=1 k=1536: 1 x 12.2 us = 12.2 us (773.288 GFLOPS/s)",
+      "MUL_MAT_VEC q5_K m=3072 n=1 k=4096: 36 x 25.561 us = 920.2 us (984.415 GFLOPS/s)",
+      "MUL_MAT_VEC q5_K m=4096 n=1 k=3072: 8 x 23.285 us = 186.28 us (1080.6 GFLOPS/s)",
+      "MUL_MAT_VEC q6_K m=3072 n=1 k=1536: 31 x 14.313 us = 443.72 us (659.104 GFLOPS/s)",
+      "MUL_MAT_VEC q8_0 m=128 n=1 k=3072: 8 x 5.655 us = 45.24 us (139.046 GFLOPS/s)",
+      "MUL_MAT_VEC q8_0 m=256 n=1 k=3072: 16 x 7.04 us = 112.64 us (223.382 GFLOPS/s)",
+      "MUL_MAT_VEC q8_0 m=768 n=1 k=3072: 28 x 6.765 us = 189.44 us (697.314 GFLOPS/s)",
+      "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 55.908 us = 1789.08 us (337.537 GFLOPS/s)"
+    ]
+  },
+  "perf_on_d2": {
+    "rec": {
+      "mean_tg_tps": 139.7,
+      "per_prompt_tps": [
+        139.7
+      ],
+      "acc_rate": 0.9583,
+      "peak_vram_mib": 30154.9,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1
+    },
+    "screen_lines": [
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 2549.72 us = 2549.72 us (631.579 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072: 1 x 395.8 us = 395.8 us (12205.8 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072: 1 x 378.68 us = 378.68 us (12757.6 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072: 1 x 387.48 us = 387.48 us (12467.9 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072: 1 x 390.24 us = 390.24 us (12379.7 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072: 1 x 382.88 us = 382.88 us (12617.7 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072: 1 x 386.88 us = 386.88 us (12487.2 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072: 1 x 386.76 us = 386.76 us (12491.1 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072: 1 x 378.12 us = 378.12 us (12776.5 GFLOPS/s)",
+      "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072: 1 x 384.44 us = 384.44 us (12566.5 GFLOPS/s)"
+    ],
+    "count": 14
+  },
+  "perf_off_d2": {
+    "rec": {
+      "mean_tg_tps": 137.7,
+      "per_prompt_tps": [
+        137.7
+      ],
+      "acc_rate": 0.9583,
+      "peak_vram_mib": 30126.8,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1
+    },
+    "sample_lines": [
+      "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=3 k=3072: 32 x 61.161 us = 1957.16 us (925.65 GFLOPS/s)",
+      "MUL_MAT+RESHAPE+VIEW+SET_ROWS MUL_MAT_VEC q8_0 m=256 n=3 k=3072: 2 x 6.2 us = 12.4 us (760.939 GFLOPS/s)",
+      "MUL_MAT_VEC q8_0 m=128 n=3 k=3072: 1 x 9.56 us = 9.56 us (246.748 GFLOPS/s)",
+      "MUL_MAT_VEC q8_0 m=3072 n=3 k=6144: 1 x 41.28 us = 41.28 us (2743.14 GFLOPS/s)",
+      "MUL_MAT q5_K m=262144 n=11 k=3072: 1 x 2205.08 us = 2205.08 us (8033.2 GFLOPS/s)",
+      "MUL_MAT q5_K m=3072 n=11 k=1536: 1 x 37.36 us = 37.36 us (2777.71 GFLOPS/s)",
+      "MUL_MAT q5_K m=3072 n=11 k=3072: 32 x 44.322 us = 1418.32 us (4683.5 GFLOPS/s)",
+      "MUL_MAT q5_K m=3072 n=11 k=4096: 36 x 53.754 us = 1935.16 us (5149.16 GFLOPS/s)",
+      "MUL_MAT q5_K m=4096 n=11 k=3072: 36 x 53.958 us = 1942.52 us (5129.44 GFLOPS/s)",
+      "MUL_MAT q5_K m=4608 n=11 k=3072: 32 x 48.106 us = 1539.4 us (6472.68 GFLOPS/s)"
+    ]
+  },
+  "bypass": {
+    "temp_0.7": {
+      "ok": true,
+      "error": null,
+      "screen_count_lines": 0,
+      "screen_sample": [],
+      "q5k_sample": [
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 895.96 us = 895.96 us (1797.35 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 896.4 us = 896.4 us (1796.46 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 885.64 us = 885.64 us (1818.29 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 952.36 us = 952.36 us (1690.91 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 963.64 us = 963.64 us (1671.11 GFLOPS/s)"
+      ],
+      "content_head": "I need respond to user: \"Write a 1-sentence JSON object describing 2+2.\" Should interpret. User wants JSON object, one s"
+    },
+    "repeat_penalty": {
+      "ok": true,
+      "error": null,
+      "screen_count_lines": 0,
+      "screen_sample": [],
+      "q5k_sample": [
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 895.84 us = 895.84 us (1797.59 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 896.56 us = 896.56 us (1796.14 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 885.28 us = 885.28 us (1819.03 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 953.16 us = 953.16 us (1689.49 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 894.64 us = 894.64 us (1800 GFLOPS/s)"
+      ],
+      "content_head": "I need respond to user: \"Write a 1-sentence JSON object describing 2+2.\" Should interpret. User wants a one-sentence JSO"
+    },
+    "logit_bias": {
+      "ok": true,
+      "error": null,
+      "screen_count_lines": 0,
+      "screen_sample": [],
+      "q5k_sample": [
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 895.92 us = 895.92 us (1797.43 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 896.4 us = 896.4 us (1796.46 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 885.92 us = 885.92 us (1817.72 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 951.88 us = 951.88 us (1691.76 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 962.6 us = 962.6 us (1672.92 GFLOPS/s)"
+      ],
+      "content_head": "I need respond to user: \"Write a 1-sentence JSON object describing 2+2.\" Should interpret. User wants a JSON object, one"
+    },
+    "json_object": {
+      "ok": true,
+      "error": null,
+      "screen_count_lines": 0,
+      "screen_sample": [],
+      "q5k_sample": [
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 896.68 us = 896.68 us (1795.9 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 896.12 us = 896.12 us (1797.03 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 886.52 us = 886.52 us (1816.49 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 953.64 us = 953.64 us (1688.64 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 895.48 us = 895.48 us (1798.31 GFLOPS/s)"
+      ],
+      "content_head": "I need respond to user: \"Write a 1-sentence JSON object describing 2+2.\" Should interpret. User wants a JSON object, one"
+    },
+    "logprobs": {
+      "ok": true,
+      "error": null,
+      "screen_count_lines": 0,
+      "screen_sample": [],
+      "q5k_sample": [
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 895.84 us = 895.84 us (1797.59 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 896.96 us = 896.96 us (1795.34 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 895.84 us = 895.84 us (1797.59 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 964.32 us = 964.32 us (1669.93 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 903.64 us = 903.64 us (1782.07 GFLOPS/s)"
+      ],
+      "content_head": "I need respond to user: \"Write a 1-sentence JSON object describing 2+2.\" Should interpret. User wants a JSON object, one"
+    },
+    "reasoning_budget_16": {
+      "ok": true,
+      "error": null,
+      "screen_count_lines": 31,
+      "screen_sample": [
+        "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 2497.6 us = 2497.6 us (644.759 GFLOPS/s)",
+        "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 330.28 us = 330.28 us (4875.71 GFLOPS/s)",
+        "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 280.84 us = 280.84 us (5734.05 GFLOPS/s)",
+        "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 284.64 us = 284.64 us (5657.5 GFLOPS/s)",
+        "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 283.2 us = 283.2 us (5686.27 GFLOPS/s)"
+      ],
+      "q5k_sample": [
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 895.92 us = 895.92 us (1797.43 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 896.8 us = 896.8 us (1795.66 GFLOPS/s)",
+        "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 2497.6 us = 2497.6 us (644.759 GFLOPS/s)",
+        "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 330.28 us = 330.28 us (4875.71 GFLOPS/s)",
+        "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 280.84 us = 280.84 us (5734.05 GFLOPS/s)"
+      ],
+      "content_head": "{\"description\": \"2 + 2 equals 4.\"}"
+    }
+  },
+  "parity": {
+    "stock_d0": {
+      "exact_vs_off": "5/5",
+      "mismatches": [],
+      "self_on": "5/5",
+      "self_off": "5/5"
+    },
+    "stock_d2": {
+      "exact_vs_off": "5/5",
+      "mismatches": [],
+      "self_on": "5/5",
+      "self_off": "5/5"
+    },
+    "promoted_d0": {
+      "exact_vs_off": "5/5",
+      "mismatches": [],
+      "self_on": "5/5",
+      "self_off": "5/5"
+    },
+    "promoted_d2": {
+      "exact_vs_off": "5/5",
+      "mismatches": [],
+      "self_on": "5/5",
+      "self_off": "5/5"
+    }
+  },
+  "abba": {
+    "stock_d0": {
+      "off_mean": 121.2,
+      "on_mean": 131.6,
+      "delta_pct": 8.58,
+      "off_runs": [
+        {
+          "mean_tg_tps": 121.36,
+          "per_prompt_tps": [
+            119.03,
+            122.13,
+            121.88,
+            121.91,
+            121.85
+          ],
+          "acc_rate": null,
+          "peak_vram_mib": 27496.5,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        },
+        {
+          "mean_tg_tps": 121.05,
+          "per_prompt_tps": [
+            118.82,
+            121.8,
+            121.65,
+            121.55,
+            121.45
+          ],
+          "acc_rate": null,
+          "peak_vram_mib": 27506.5,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        }
+      ],
+      "on_runs": [
+        {
+          "mean_tg_tps": 131.64,
+          "per_prompt_tps": [
+            128.69,
+            132.65,
+            132.43,
+            132.23,
+            132.21
+          ],
+          "acc_rate": null,
+          "peak_vram_mib": 27514.6,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        },
+        {
+          "mean_tg_tps": 131.57,
+          "per_prompt_tps": [
+            128.6,
+            132.49,
+            132.34,
+            132.23,
+            132.17
+          ],
+          "acc_rate": null,
+          "peak_vram_mib": 27549.6,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        }
+      ],
+      "vram_delta_mib": 18.1
+    },
+    "stock_d2": {
+      "off_mean": 160.44,
+      "on_mean": 167.04,
+      "delta_pct": 4.11,
+      "off_runs": [
+        {
+          "mean_tg_tps": 160.43,
+          "per_prompt_tps": [
+            145.75,
+            163.99,
+            171.63,
+            152.58,
+            168.19
+          ],
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27980.2,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        },
+        {
+          "mean_tg_tps": 160.45,
+          "per_prompt_tps": [
+            145.71,
+            164.11,
+            171.65,
+            152.48,
+            168.29
+          ],
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27702.6,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        }
+      ],
+      "on_runs": [
+        {
+          "mean_tg_tps": 167.49,
+          "per_prompt_tps": [
+            151.51,
+            170.32,
+            179.19,
+            159.9,
+            176.55
+          ],
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27813.6,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        },
+        {
+          "mean_tg_tps": 166.59,
+          "per_prompt_tps": [
+            152.08,
+            166.01,
+            178.82,
+            159.63,
+            176.4
+          ],
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27813.4,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        }
+      ],
+      "vram_delta_mib": -166.6
+    },
+    "promoted_d0": {
+      "off_mean": 120.45,
+      "on_mean": 130.92,
+      "delta_pct": 8.69,
+      "off_runs": [
+        {
+          "mean_tg_tps": 120.5,
+          "per_prompt_tps": [
+            118.33,
+            121.16,
+            121.08,
+            121.02,
+            120.89
+          ],
+          "acc_rate": null,
+          "peak_vram_mib": 30103.8,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        },
+        {
+          "mean_tg_tps": 120.41,
+          "per_prompt_tps": [
+            118.25,
+            121.11,
+            121.02,
+            120.87,
+            120.79
+          ],
+          "acc_rate": null,
+          "peak_vram_mib": 30161.3,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        }
+      ],
+      "on_runs": [
+        {
+          "mean_tg_tps": 130.86,
+          "per_prompt_tps": [
+            127.89,
+            131.76,
+            131.63,
+            131.54,
+            131.48
+          ],
+          "acc_rate": null,
+          "peak_vram_mib": 30111.7,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        },
+        {
+          "mean_tg_tps": 130.98,
+          "per_prompt_tps": [
+            128.13,
+            131.88,
+            131.8,
+            131.64,
+            131.47
+          ],
+          "acc_rate": null,
+          "peak_vram_mib": 30099.8,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        }
+      ],
+      "vram_delta_mib": 7.9
+    },
+    "promoted_d2": {
+      "off_mean": 161.54,
+      "on_mean": 169.37,
+      "delta_pct": 4.85,
+      "off_runs": [
+        {
+          "mean_tg_tps": 161.46,
+          "per_prompt_tps": [
+            164.79,
+            175.83,
+            158.9,
+            140.71,
+            167.06
+          ],
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30096.0,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        },
+        {
+          "mean_tg_tps": 161.62,
+          "per_prompt_tps": [
+            165.18,
+            176.05,
+            159.01,
+            140.72,
+            167.15
+          ],
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30110.3,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        }
+      ],
+      "on_runs": [
+        {
+          "mean_tg_tps": 169.37,
+          "per_prompt_tps": [
+            172.32,
+            183.9,
+            167.34,
+            147.91,
+            175.39
+          ],
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30182.9,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        },
+        {
+          "mean_tg_tps": 169.37,
+          "per_prompt_tps": [
+            172.26,
+            184.15,
+            167.39,
+            147.69,
+            175.34
+          ],
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30182.9,
+          "peak_swap_delta_mib": 0.0,
+          "idle_after_mib": 57.1
+        }
+      ],
+      "vram_delta_mib": 86.9
+    }
+  },
+  "bench_promoted_off": {
+    "tg128": 119.46,
+    "pp512": 2295.3,
+    "pp1024": 2946.78
+  },
+  "bench_promoted_on": {
+    "tg128": 119.03,
+    "pp512": 2404.21,
+    "pp1024": 2981.67
+  }
+}

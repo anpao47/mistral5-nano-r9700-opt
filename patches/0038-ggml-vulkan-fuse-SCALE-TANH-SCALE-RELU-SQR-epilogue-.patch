@@ -1,7 +1,7 @@
 From 1265cdce07bdfa34e9b82f50d763a5b7416a0f83 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 18:59:15 -0500
-Subject: [PATCH 38/48] ggml-vulkan: fuse SCALE+TANH+SCALE+RELU+SQR epilogue
+Subject: [PATCH 38/50] ggml-vulkan: fuse SCALE+TANH+SCALE+RELU+SQR epilogue
  into MUL_MAT_ID coopmat1 prefill (7C-2b)
 
 - Gate behind GGML_VK_DISABLE_MMID_ACT_FUSE=1.

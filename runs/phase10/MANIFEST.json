@@ -1,0 +1,154 @@
+{
+  "phase": 10,
+  "tag": "mistral5-nano-opt9-rc1",
+  "date": "2026-12-21",
+  "llama_cpp_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "llama_cpp_branch": "mistral5-nano-opt9",
+  "llama_cpp_head": "2bc18fcb06de6641e1da361632a065afee978fc6",
+  "llama_cpp_tree_sha": "ab675a239882e49303843fbe1038b0a34d78c6cb",
+  "patch_count": 50,
+  "exact_tree_match": true,
+  "kept_phase10_commits": [
+    {
+      "sha": "e547012238fa7287e6bee9b6c6290cd46414ae2c",
+      "track": "10A",
+      "kill_switch": "GGML_VK_DISABLE_LMHEAD_SCREEN"
+    },
+    {
+      "sha": "2bc18fcb06de6641e1da361632a065afee978fc6",
+      "track": "10C-2",
+      "kill_switch": "GGML_VK_DISABLE_DRAFT_PROXY_HEAD"
+    }
+  ],
+  "reverted_phase10_tracks": [
+    {
+      "track": "10B-2",
+      "verdict": "REVERTED",
+      "reason": "v1 -2.86%, v2 -1.69% (Infinity Cache already absorbs duplicates at T=3..5)"
+    },
+    {
+      "track": "10C-3",
+      "verdict": "REVERTED",
+      "reason": "propose_after -4.48%, adaptive d4 -15.60% to -22.82%"
+    },
+    {
+      "track": "10D",
+      "verdict": "REVERTED",
+      "reason": "PPL +0.0818 (5.6578->5.7396), acc 0.6782->0.6418, s1+reduce sync drains hurt d0/d2"
+    }
+  ],
+  "active_kill_switches_count": 12,
+  "gates": {
+    "gate1_vram_passed": true,
+    "gate1_promoted_2x64k_mib": 31259.4,
+    "gate2_ops_passed": true,
+    "gate2_known_flake_only": true,
+    "gate2_toggles_passed": 12,
+    "gate3_llama_bench": {
+      "stock_ud_iq2xxs": {
+        "d0_pp512": 2443.75,
+        "d0_pp1024": 3044.69,
+        "d0_pp2048": 3067.12,
+        "d0_tg128": 121.35,
+        "d8192_pp512": 2413.1,
+        "d8192_pp1024": 2811.4,
+        "d8192_pp2048": 2758.54,
+        "d8192_tg128": 115.81
+      },
+      "bf16_noiq1s": {
+        "d0_pp512": 2368.66,
+        "d0_pp1024": 2945.3,
+        "d0_pp2048": 2961.9,
+        "d0_tg128": 119.92,
+        "d8192_pp512": 2332.95,
+        "d8192_pp1024": 2725.73,
+        "d8192_pp2048": 2676.29,
+        "d8192_tg128": 114.71
+      }
+    },
+    "gate3_canon5": {
+      "stock_ud_iq2xxs": {
+        "mean_tg_tps": 167.45,
+        "per_prompt_tps": [
+          149.9,
+          171.03,
+          179.76,
+          160.18,
+          176.37
+        ],
+        "acc_rate": 0.659,
+        "peak_vram_mib": 27840.4,
+        "peak_swap_delta_mib": 0.0
+      },
+      "bf16_noiq1s": {
+        "mean_tg_tps": 172.38,
+        "per_prompt_tps": [
+          171.81,
+          184.44,
+          166.61,
+          162.43,
+          176.6
+        ],
+        "acc_rate": 0.6782,
+        "peak_vram_mib": 30209.9,
+        "peak_swap_delta_mib": 0.0
+      }
+    },
+    "gate3_ces_stock_edit_mean_tps": 422.97,
+    "gate3_ces_promoted_edit_mean_tps": 371.8,
+    "gate3_ces_parity_vs_p9": "12/12",
+    "gate3_stock_q10": "10/10 (167.21 mean / 162.65 agg)",
+    "gate3_promoted_qwen4_q10": "10/10 (169.78 mean / 164.79 agg)",
+    "gate3_step1b_16k": "20/20 (162.24 t/s, 695.23 s, trunc=0)",
+    "gate3_spb40": "40/40 (104.20 t/s, 200.81 s, trunc=0)",
+    "gate3_qualify10_1024": "7/10 (169.81 t/s; t07,t09 PASS @ 4096)",
+    "gate4_soak_passed": true,
+    "gate4_soak_duration_s": 3604.4,
+    "gate4_soak_requests": 2521,
+    "gate4_soak_errors": 0,
+    "gate4_soak_drift_pct": -0.262,
+    "gate4_peak_vram_mib": 31285.4
+  },
+  "report": "handoff/PHASE10_REPORT.md",
+  "staged_binary_dir": "builds/mistral5-nano-opt9-rc1/bin (gitignored; llama-swap config.yaml UNAPPLIED)",
+  "external_push": false,
+  "pr_opened": false,
+  "artifacts": [
+    "runs/phase10/gate1/gate1_vram.json",
+    "runs/phase10/gate2/gate2_ops.json",
+    "runs/phase10/gate3/gate3_canon5.json",
+    "runs/phase10/gate3/gate3_llama_bench.json",
+    "runs/phase10/gate3/gate3_promoted_ces.json",
+    "runs/phase10/gate3/gate3_promoted_ces_parity_vs_p9.json",
+    "runs/phase10/gate3/gate3_promoted_hermes.json",
+    "runs/phase10/gate3/gate3_promoted_mc128_itl.json",
+    "runs/phase10/gate3/gate3_promoted_mc64_itl.json",
+    "runs/phase10/gate3/gate3_promoted_qualify10.json",
+    "runs/phase10/gate3/gate3_promoted_qualify10_4096_diag.json",
+    "runs/phase10/gate3/gate3_promoted_qwen4_q10.json",
+    "runs/phase10/gate3/gate3_promoted_spb40.json",
+    "runs/phase10/gate3/gate3_promoted_step1b_16k.json",
+    "runs/phase10/gate3/gate3_promoted_t80_mc32_itl.json",
+    "runs/phase10/gate3/gate3_stock_ces.json",
+    "runs/phase10/gate3/gate3_stock_ces_parity_vs_p9.json",
+    "runs/phase10/gate3/gate3_stock_hermes.json",
+    "runs/phase10/gate3/gate3_stock_mc128_itl.json",
+    "runs/phase10/gate3/gate3_stock_mc64_itl.json",
+    "runs/phase10/gate3/gate3_stock_q10.json",
+    "runs/phase10/gate3/gate3_stock_t80_mc32_itl.json",
+    "runs/phase10/gate3/patch_replay_verify.json",
+    "runs/phase10/gate4/gate4_soak.json",
+    "runs/phase10/profiles/10b1_expert_dedup_profile.json",
+    "runs/phase10/profiles/10c1_rollback_audit.json",
+    "runs/phase10/profiles/10d1_gguf_shapes.json",
+    "runs/phase10/profiles/10d1_relu2_sparsity.json",
+    "runs/phase10/track10a/10a_verify.json",
+    "runs/phase10/track10b/10b2_verify.json",
+    "runs/phase10/track10c/10c2_verify.json",
+    "runs/phase10/track10c/10c3_verify.json",
+    "runs/phase10/track10c/mtp_draft_profile.json",
+    "runs/phase10/track10d/10d1_build.json",
+    "runs/phase10/track10d/10d1_quant_probe.json",
+    "runs/phase10/track10d/10d_verify.json"
+  ]
+}

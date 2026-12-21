@@ -1,7 +1,7 @@
 From bcdb52e460f6800ea3154613505bdd06f832f835 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Mon, 21 Dec 2026 00:23:20 -0500
-Subject: [PATCH 44/48] ggml-vulkan: flush deferred_singles before
+Subject: [PATCH 44/50] ggml-vulkan: flush deferred_singles before
  flops_per_submit and guard submit_node_idx (8A-3 fix)
 
 ---

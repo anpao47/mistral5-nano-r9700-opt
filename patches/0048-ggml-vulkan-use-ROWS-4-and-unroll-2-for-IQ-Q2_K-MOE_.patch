@@ -1,7 +1,7 @@
 From 017e0de755f7b2f1ca152d659163b3f061e125e1 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Mon, 21 Dec 2026 08:15:18 -0500
-Subject: [PATCH 48/48] ggml-vulkan: use ROWS=4 and unroll-2 for IQ/Q2_K
+Subject: [PATCH 48/50] ggml-vulkan: use ROWS=4 and unroll-2 for IQ/Q2_K
  MOE_DOWN_SUM when M%4==0 (9A-2b)
 
 - Gate behind runtime kill switch GGML_VK_DISABLE_MOE_DOWN_OPT=1 and distinct vk_moe_vec_key.down_opt.

@@ -1,7 +1,7 @@
 From 499fb1172caa0544ef452cbe6f03bd499c83cd63 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 23:46:04 -0500
-Subject: [PATCH 42/48] ggml-vulkan: skip read-only weights in hazard tracking
+Subject: [PATCH 42/50] ggml-vulkan: skip read-only weights in hazard tracking
  and defer single compute ops across barriers (8A-3)
 
 - Gate behind GGML_VK_DISABLE_FINE_SYNC=1.
