@@ -1,7 +1,7 @@
 From b0ac7bedb0d9be6b441853afcdfc75753907d563 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 10:09:26 -0500
-Subject: [PATCH 25/46] server: align busy-aware prefill ITL cap to 128 tokens
+Subject: [PATCH 25/48] server: align busy-aware prefill ITL cap to 128 tokens
  and lower EWMA floor (5A-1)
 
 ---
@@ -39,3 +39,6 @@ index a5bbe31b5..3e77315d5 100644
              const double tok_s = std::clamp((double) n_prompt_queued * 1e6 / (double) dt_us, 100.0, 50000.0);
              ewma_prefill_tok_s = 0.7 * ewma_prefill_tok_s + 0.3 * tok_s;
          }
+-- 
+2.53.0
+

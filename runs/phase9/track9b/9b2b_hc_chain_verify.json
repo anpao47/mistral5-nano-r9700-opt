@@ -1,0 +1,122 @@
+{
+  "tbo_on": {
+    "rc": 0,
+    "passed": true,
+    "summary": [
+      "3561/3561 tests passed",
+      "3/3 backends passed"
+    ]
+  },
+  "tbo_off": {
+    "rc": 0,
+    "passed": true,
+    "summary": [
+      "3561/3561 tests passed",
+      "3/3 backends passed"
+    ]
+  },
+  "llama_bench_abba": {
+    "stock": {
+      "off_mean": {
+        "tg128": 121.02,
+        "pp3": 213.99,
+        "pp32": 598.33,
+        "pp512": 2472.68,
+        "pp1024": 3037.44,
+        "pp2048": 3039.41
+      },
+      "on_mean": {
+        "tg128": 121.11,
+        "pp3": 212.56,
+        "pp32": 603.69,
+        "pp512": 2517.34,
+        "pp1024": 3058.02,
+        "pp2048": 3033.66
+      },
+      "delta_pct": {
+        "tg128": 0.07,
+        "pp3": -0.67,
+        "pp32": 0.9,
+        "pp512": 1.81,
+        "pp1024": 0.68,
+        "pp2048": -0.19
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean": {
+        "tg128": 119.9,
+        "pp3": 210.83,
+        "pp32": 573.19,
+        "pp512": 2381.05,
+        "pp1024": 2969.22,
+        "pp2048": 2957.98
+      },
+      "on_mean": {
+        "tg128": 120.03,
+        "pp3": 207.99,
+        "pp32": 578.46,
+        "pp512": 2455.86,
+        "pp1024": 2978.14,
+        "pp2048": 2955.62
+      },
+      "delta_pct": {
+        "tg128": 0.11,
+        "pp3": -1.35,
+        "pp32": 0.92,
+        "pp512": 3.14,
+        "pp1024": 0.3,
+        "pp2048": -0.08
+      }
+    }
+  },
+  "parity": {
+    "stock_d0": "0/5",
+    "stock_d2": "0/5",
+    "bf16_noiq1s_d0": "0/5",
+    "bf16_noiq1s_d2": "0/5"
+  },
+  "canon5_abba": {
+    "stock": {
+      "d0_off": {
+        "tps": 119.06,
+        "acc": 0.0,
+        "peak_vram_mib": 27452.3,
+        "peak_swap_delta_mib": 0.0
+      },
+      "d0_on": {
+        "tps": 119.25,
+        "acc": 0.0,
+        "peak_vram_mib": 27493.1,
+        "peak_swap_delta_mib": 0.0
+      },
+      "d2_off_tps": 149.69,
+      "d2_on_tps": 155.6,
+      "d2_delta_pct": 3.95,
+      "d2_off_acc": 0.6252,
+      "d2_on_acc": 0.6662,
+      "d2_off_vram": 27701.4,
+      "d2_on_vram": 27717.1
+    },
+    "bf16_noiq1s": {
+      "d0_off": {
+        "tps": 118.55,
+        "acc": 0.0,
+        "peak_vram_mib": 30125.3,
+        "peak_swap_delta_mib": 0.0
+      },
+      "d0_on": {
+        "tps": 118.52,
+        "acc": 0.0,
+        "peak_vram_mib": 30094.7,
+        "peak_swap_delta_mib": 0.0
+      },
+      "d2_off_tps": 154.46,
+      "d2_on_tps": 154.67,
+      "d2_delta_pct": 0.14,
+      "d2_off_acc": 0.6744,
+      "d2_on_acc": 0.6697,
+      "d2_off_vram": 30104.7,
+      "d2_on_vram": 30109.5
+    }
+  }
+}

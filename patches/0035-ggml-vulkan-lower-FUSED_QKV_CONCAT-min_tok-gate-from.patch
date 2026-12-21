@@ -1,7 +1,7 @@
 From c58949d8d4725a0b861435eb91da901acd1747dd Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 18:10:38 -0500
-Subject: [PATCH 35/46] ggml-vulkan: lower FUSED_QKV_CONCAT min_tok gate from
+Subject: [PATCH 35/48] ggml-vulkan: lower FUSED_QKV_CONCAT min_tok gate from
  128 to 64 for mc=64 prefill (7A-1)
 
 - Gate behind GGML_VK_DISABLE_QKV_CONCAT_64=1.
@@ -36,3 +36,6 @@ index 689f9212f..23fd63a44 100644
          return false;
      }
      if (m0->src[2] != nullptr || m1->src[2] != nullptr || m2->src[2] != nullptr) {
+-- 
+2.53.0
+

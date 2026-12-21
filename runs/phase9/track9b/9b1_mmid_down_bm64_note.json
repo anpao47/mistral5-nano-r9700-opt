@@ -1,0 +1,14 @@
+{
+  "track": "9B-1",
+  "status": "REVERTED_REGRESSION",
+  "bf16_noiq1s_llama_bench": {
+    "off_bm128_bn32_bk32": {"pp512": "2400ish", "pp1024": 2994.97, "pp2048": 2971.32},
+    "on_bm64_wm32_wn16_128t": {"pp512": 2412.27, "pp1024": 2930.34, "pp2048": 2909.43, "pp1024_delta_pct": -2.16},
+    "on_bm64_wm16_wn16_256t": {"pp512": 2454.24, "pp1024": 2977.90, "pp2048": 2955.97, "pp1024_delta_pct": -0.57}
+  },
+  "pp1024_down_proj_ms": {
+    "off_bm128": {"iq2_s": 51.47, "iq2_xs": 11.39, "iq2_xxs": 16.14, "q2_K": 7.15, "total": 86.15},
+    "on_bm64_wm32": {"iq2_s": 57.92, "iq2_xs": 12.77, "iq2_xxs": 16.42, "q2_K": 7.26, "total": 94.36}
+  },
+  "lesson": "Halving BM 128->64 for MoE down_proj (m=768, k=4096) doubles B-tile global reads and init_iq_shmem LUT copies per expert, outweighing 12 vs 6 M-tiles/expert. BM=128, BN=32, BK=32 remains optimal on RDNA4 Wave32."
+}

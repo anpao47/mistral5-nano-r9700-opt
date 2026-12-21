@@ -1,7 +1,7 @@
 From 6115b5d22206b8f6cebbf75f0d3d7c6108464281 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 14:39:48 -0500
-Subject: [PATCH 34/46] ggml-vulkan: enable chunked BF16 coopmat1 GDN prefill
+Subject: [PATCH 34/48] ggml-vulkan: enable chunked BF16 coopmat1 GDN prefill
  without maintenance1 (nom1_v32, +4.98% pp1024, 51->28.7ms) (6B-3)
 
 ---
@@ -226,3 +226,6 @@ index 3c801606d..65ba18af1 100644
              string_to_spv("gated_delta_net_f32", "gated_delta_net_cm.comp", merge_maps(defines, {{"V", "32"}}), true, true, false, false, acc_suffix + "_v32" + rep_suffix);
              // The whole-head state mirror is too large for shared memory.
              string_to_spv("gated_delta_net_f32", "gated_delta_net_cm.comp", merge_maps(defines, {{"GMEM_MIRROR", "1"}, {"V", "128"}}), true, true, false, false, acc_suffix + "_v128" + rep_suffix);
+-- 
+2.53.0
+

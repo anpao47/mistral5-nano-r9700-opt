@@ -1,0 +1,114 @@
+{
+  "track": "9B-2b",
+  "change": "Pin HC_WRITE_MIX inputs s and u alive past downstream HC_READ_RMS_NORM output(s) via params->add_alloc_dep (GGML_VK_DISABLE_HC_PREFILL_CHAIN=1)",
+  "status": "REVERTED_PARITY_FAIL",
+  "root_cause_of_unfused_ops": "gallocr aliased r1_dst into s (0x1606080 overlapping 0x1a06080); pinning s cleared all 19 r1_s overlaps and exposed r1_dst aliasing u (0x3e06080 overlapping 0x4406080). Pinning both s and u fused 100% of pairs (pp1024: HC_WRITE_MIX 19->0, HC_READ_RMS_NORM 21->1, -562 us HC time; pp3: 20->0, 22->1, -110 us HC time).",
+  "reason_for_revert": "Failed 5/5 bit-exact greedy parity on all 4 configs (stock_d0 0/5, stock_d2 0/5, bf16_d0 0/5, bf16_d2 0/5) and regressed pp3 (-0.67%/-1.35%) and pp2048 (-0.19%/-0.08%), despite gains on pp512 (+1.81%/+3.14%) and pp1024 (+0.68%/+0.30%). Note: lower OFF canon5 in 9b2b_hc_chain_verify.json (149.69/154.46) came from omitting the 'Say ready.' warmup prompt and using tot_tok/tot_ms instead of mean(predicted_per_second).",
+  "rms_norm_reshape_mul_note": "RMS_NORM+RESHAPE+MUL cost is only 0.111 ms at pp3 (0.69%) and 0.155 ms at tg16 (1.63%), and quantize_q8_1_x4 is not separately broken out by GGML_VK_PERF_LOGGER; skipped.",
+  "tbo_passed": true,
+  "llama_bench_abba": {
+    "stock": {
+      "off_mean": {
+        "tg128": 121.02,
+        "pp3": 213.99,
+        "pp32": 598.33,
+        "pp512": 2472.68,
+        "pp1024": 3037.44,
+        "pp2048": 3039.41
+      },
+      "on_mean": {
+        "tg128": 121.11,
+        "pp3": 212.56,
+        "pp32": 603.69,
+        "pp512": 2517.34,
+        "pp1024": 3058.02,
+        "pp2048": 3033.66
+      },
+      "delta_pct": {
+        "tg128": 0.07,
+        "pp3": -0.67,
+        "pp32": 0.9,
+        "pp512": 1.81,
+        "pp1024": 0.68,
+        "pp2048": -0.19
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean": {
+        "tg128": 119.9,
+        "pp3": 210.83,
+        "pp32": 573.19,
+        "pp512": 2381.05,
+        "pp1024": 2969.22,
+        "pp2048": 2957.98
+      },
+      "on_mean": {
+        "tg128": 120.03,
+        "pp3": 207.99,
+        "pp32": 578.46,
+        "pp512": 2455.86,
+        "pp1024": 2978.14,
+        "pp2048": 2955.62
+      },
+      "delta_pct": {
+        "tg128": 0.11,
+        "pp3": -1.35,
+        "pp32": 0.92,
+        "pp512": 3.14,
+        "pp1024": 0.3,
+        "pp2048": -0.08
+      }
+    }
+  },
+  "parity": {
+    "stock_d0": "0/5",
+    "stock_d2": "0/5",
+    "bf16_noiq1s_d0": "0/5",
+    "bf16_noiq1s_d2": "0/5"
+  },
+  "canon5_abba": {
+    "stock": {
+      "d0_off": {
+        "tps": 119.06,
+        "acc": 0.0,
+        "peak_vram_mib": 27452.3,
+        "peak_swap_delta_mib": 0.0
+      },
+      "d0_on": {
+        "tps": 119.25,
+        "acc": 0.0,
+        "peak_vram_mib": 27493.1,
+        "peak_swap_delta_mib": 0.0
+      },
+      "d2_off_tps": 149.69,
+      "d2_on_tps": 155.6,
+      "d2_delta_pct": 3.95,
+      "d2_off_acc": 0.6252,
+      "d2_on_acc": 0.6662,
+      "d2_off_vram": 27701.4,
+      "d2_on_vram": 27717.1
+    },
+    "bf16_noiq1s": {
+      "d0_off": {
+        "tps": 118.55,
+        "acc": 0.0,
+        "peak_vram_mib": 30125.3,
+        "peak_swap_delta_mib": 0.0
+      },
+      "d0_on": {
+        "tps": 118.52,
+        "acc": 0.0,
+        "peak_vram_mib": 30094.7,
+        "peak_swap_delta_mib": 0.0
+      },
+      "d2_off_tps": 154.46,
+      "d2_on_tps": 154.67,
+      "d2_delta_pct": 0.14,
+      "d2_off_acc": 0.6744,
+      "d2_on_acc": 0.6697,
+      "d2_off_vram": 30104.7,
+      "d2_on_vram": 30109.5
+    }
+  },
+  "verify_json": "runs/phase9/track9b/9b2b_hc_chain_verify.json"
+}

@@ -1,7 +1,7 @@
 From 3fc8a1390d5739a9145b70c742c1de9bb0bbedf5 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 19:55:36 -0500
-Subject: [PATCH 12/46] vulkan: Wave32 IQ1_S/IQ2_* MoE down-sum and fused
+Subject: [PATCH 12/48] vulkan: Wave32 IQ1_S/IQ2_* MoE down-sum and fused
  clamped ReLU-sqr up kernels (2C-3)
 
 ---
@@ -683,3 +683,6 @@ index 2ef681be8..f1bf2d258 100644
  #if defined(GGML_VULKAN_INTEGER_DOT_GLSLC_SUPPORT)
      string_to_spv("matvec_midbatch_q8_0_q8_1",   "matvec_midbatch_q8_1.comp", {{"DATA_A_Q8_0", "1"}});
      string_to_spv("matvec_midbatch_q6_k_q8_1",   "matvec_midbatch_q8_1.comp", {{"DATA_A_Q6_K", "1"}});
+-- 
+2.53.0
+

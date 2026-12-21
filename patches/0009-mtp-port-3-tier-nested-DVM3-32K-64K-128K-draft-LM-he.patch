@@ -1,7 +1,7 @@
 From 6250159e1c4cf7e30c355a754d21046c89efaba4 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 18:56:27 -0500
-Subject: [PATCH 09/46] mtp: port 3-tier nested DVM3 (32K/64K/128K) draft
+Subject: [PATCH 09/48] mtp: port 3-tier nested DVM3 (32K/64K/128K) draft
  LM-head for NemoChonk (2B-3)
 
 ---
@@ -586,3 +586,6 @@ index 710fc8650..eb365d375 100644
              slot.stats.n_draft_verif_steps += 1;
  
              auto & n_accepted_per_pos = slot.n_accepted_per_pos;
+-- 
+2.53.0
+

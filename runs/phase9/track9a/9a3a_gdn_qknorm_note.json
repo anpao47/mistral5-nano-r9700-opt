@@ -1,0 +1,16 @@
+{
+  "track": "9A-3a",
+  "status": "REVERTED_PARITY_FAIL",
+  "tbo_on": {"SSM_CONV": "75/75 PASS", "RMS_NORM": "121/121 PASS", "SCALE": "15/15 PASS", "GATED_DELTA_NET": "105/105 PASS"},
+  "perf_logger_pp3_ms": {"off_qkv_plus_qknorm": 0.4399, "on_fused_32of32": 0.1888, "delta_ms": -0.2510},
+  "llama_bench_abba": {
+    "stock": {"tg128_pct": 0.34, "pp1_pct": 1.49, "pp2_pct": 0.41, "pp3_pct": -0.05},
+    "bf16_noiq1s": {"tg128_pct": 0.57, "pp1_pct": 1.03, "pp2_pct": -0.02, "pp3_pct": 0.13}
+  },
+  "parity": {"stock_d0": "0/5", "stock_d2": "0/5", "bf16_d0": "0/5", "bf16_d2": "0/5"},
+  "canon5_abba": {
+    "stock_d2": {"off": 160.53, "on": 154.62, "delta_pct": -3.68, "acc_off": 0.659, "acc_on": 0.5893},
+    "bf16_d2": {"off": 162.01, "on": 157.25, "delta_pct": -2.94, "acc_off": 0.6782, "acc_on": 0.6397}
+  },
+  "lesson": "Fusing silu + per-head RMS_NORM(128) + SCALE inside one shader passed TBO and improved tg128/pp1, but introduced 1-ULP FP32 reassociation/rounding drift (py_quicksort d0 matched 1071/1071 chars, d2 diverged at char 423) that broke 5/5 parity and hurt canon5 MTP acc_rate (-3.68% / -2.94%). Adding GLSL `precise` even shifted OFF's acc_rate (0.6782->0.6447). Reverted cleanly."
+}

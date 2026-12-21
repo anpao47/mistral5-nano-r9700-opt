@@ -1,0 +1,202 @@
+{
+  "kill_switch": "GGML_VK_DISABLE_MMID_W32_OPT",
+  "commit": "8faf211b8a0f4f4b5bc490403871c6bd3dbdd941",
+  "tbo_on": {
+    "MUL_MAT_ID": {
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    }
+  },
+  "tbo_off": {
+    "MUL_MAT_ID": {
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    }
+  },
+  "llama_bench_abba": {
+    "stock": {
+      "off_mean": {
+        "tg128": 120.68,
+        "pp1": 89.91,
+        "pp2": 161.24,
+        "pp3": 211.02
+      },
+      "on_mean": {
+        "tg128": 120.91,
+        "pp1": 89.71,
+        "pp2": 161.97,
+        "pp3": 212.14
+      },
+      "delta_pct": {
+        "tg128": 0.19,
+        "pp1": -0.22,
+        "pp2": 0.45,
+        "pp3": 0.53
+      },
+      "runs": {
+        "off1": {
+          "tg128": 120.79,
+          "pp1": 89.51,
+          "pp2": 160.95,
+          "pp3": 210.76
+        },
+        "on1": {
+          "tg128": 120.84,
+          "pp1": 88.15,
+          "pp2": 161.78,
+          "pp3": 212.23
+        },
+        "on2": {
+          "tg128": 120.97,
+          "pp1": 91.27,
+          "pp2": 162.15,
+          "pp3": 212.05
+        },
+        "off2": {
+          "tg128": 120.57,
+          "pp1": 90.31,
+          "pp2": 161.53,
+          "pp3": 211.28
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean": {
+        "tg128": 119.71,
+        "pp1": 89.98,
+        "pp2": 161.76,
+        "pp3": 212.38
+      },
+      "on_mean": {
+        "tg128": 119.95,
+        "pp1": 90.53,
+        "pp2": 162.42,
+        "pp3": 213.18
+      },
+      "delta_pct": {
+        "tg128": 0.2,
+        "pp1": 0.61,
+        "pp2": 0.41,
+        "pp3": 0.38
+      },
+      "runs": {
+        "off1": {
+          "tg128": 119.73,
+          "pp1": 88.82,
+          "pp2": 161.35,
+          "pp3": 211.88
+        },
+        "on1": {
+          "tg128": 120.14,
+          "pp1": 90.18,
+          "pp2": 162.3,
+          "pp3": 213.12
+        },
+        "on2": {
+          "tg128": 119.77,
+          "pp1": 90.88,
+          "pp2": 162.54,
+          "pp3": 213.24
+        },
+        "off2": {
+          "tg128": 119.68,
+          "pp1": 91.15,
+          "pp2": 162.17,
+          "pp3": 212.87
+        }
+      }
+    }
+  },
+  "canon5_parity": {
+    "stock_d0": {
+      "exact": 5,
+      "total": 5
+    },
+    "stock_d2": {
+      "exact": 5,
+      "total": 5
+    },
+    "bf16_noiq1s_d0": {
+      "exact": 5,
+      "total": 5
+    },
+    "bf16_noiq1s_d2": {
+      "exact": 5,
+      "total": 5
+    }
+  },
+  "canon5_abba": {
+    "stock": {
+      "off_mean_tps": 158.38,
+      "on_mean_tps": 158.95,
+      "delta_pct": 0.36,
+      "runs": {
+        "off1": {
+          "mean_tg_tps": 158.29,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27702.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on1": {
+          "mean_tg_tps": 159.09,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27702.7,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on2": {
+          "mean_tg_tps": 158.81,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27702.7,
+          "peak_swap_delta_mib": 0.0
+        },
+        "off2": {
+          "mean_tg_tps": 158.46,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27702.6,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean_tps": 159.87,
+      "on_mean_tps": 160.43,
+      "delta_pct": 0.35,
+      "runs": {
+        "off1": {
+          "mean_tg_tps": 159.93,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30105.9,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on1": {
+          "mean_tg_tps": 160.62,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30105.4,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on2": {
+          "mean_tg_tps": 160.24,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30101.5,
+          "peak_swap_delta_mib": 0.0
+        },
+        "off2": {
+          "mean_tg_tps": 159.8,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30109.6,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    }
+  }
+}

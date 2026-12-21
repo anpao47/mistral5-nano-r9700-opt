@@ -1,7 +1,7 @@
 From 1a18fe041ca2d18b5e5e218bfccfbfb1690f6aab Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 14:14:47 -0500
-Subject: [PATCH 32/46] ggml-vulkan: add Wave32 128x32x32 narrow-N MUL_MAT_ID
+Subject: [PATCH 32/48] ggml-vulkan: add Wave32 128x32x32 narrow-N MUL_MAT_ID
  tile and select by tokens/expert (+7.05% pp1024, +14.0% pp512) (6B-1)
 
 ---
@@ -99,3 +99,6 @@ index 8dc8b3182..0286ff80d 100644
  
      const uint32_t bn = pipeline->wg_denoms[1];
      const uint64_t max_tiles = ggml_vk_mul_mat_id_max_tiles(n_as, nei0 * nei1, bn);
+-- 
+2.53.0
+

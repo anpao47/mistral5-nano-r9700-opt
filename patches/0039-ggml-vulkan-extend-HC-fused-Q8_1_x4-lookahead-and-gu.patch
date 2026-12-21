@@ -1,7 +1,7 @@
 From 18c2bdfe91f2c70f3b6ca509bf663153a48dc37f Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 19:09:08 -0500
-Subject: [PATCH 39/46] ggml-vulkan: extend HC fused Q8_1_x4 lookahead and
+Subject: [PATCH 39/48] ggml-vulkan: extend HC fused Q8_1_x4 lookahead and
  guard prealloc_y eviction (7B-1b)
 
 ---
@@ -30,3 +30,6 @@ index 806ec8350..854a4a7b2 100644
          if (cn->op == GGML_OP_MUL_MAT) {
              if (ggml_vk_mul_mat_path(ctx, cn) != VK_MUL_MAT_VEC) continue;
              bool qy = false;
+-- 
+2.53.0
+

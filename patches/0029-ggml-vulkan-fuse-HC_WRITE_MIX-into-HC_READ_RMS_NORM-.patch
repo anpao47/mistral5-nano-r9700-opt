@@ -1,7 +1,7 @@
 From 8e3fa573704468295c2a9a6b87cab4c15dfc9d8c Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 10:51:28 -0500
-Subject: [PATCH 29/46] ggml-vulkan: fuse HC_WRITE_MIX into HC_READ_RMS_NORM
+Subject: [PATCH 29/48] ggml-vulkan: fuse HC_WRITE_MIX into HC_READ_RMS_NORM
  (5C-1)
 
 ---
@@ -524,3 +524,6 @@ index 3d7492940..57f8377eb 100644
      string_to_spv("gdp_qkv_conv_silu_f32", "gdp_qkv_conv_silu.comp", {});
      string_to_spv("gdp_gdn_r3_f32", "gdp_gdn_r3.comp", {});
      string_to_spv("mul_mat_vec_id_iq1_s_w32",   "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ1_S", "1"}});
+-- 
+2.53.0
+

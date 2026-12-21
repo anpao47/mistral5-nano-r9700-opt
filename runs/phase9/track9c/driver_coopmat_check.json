@@ -1,0 +1,81 @@
+{
+  "probe_method": "python3 ctypes libvulkan.so.1 (vulkaninfo not installed)",
+  "packages": [
+    "libvulkan1=1.4.341.0-1",
+    "mesa-vulkan-drivers=26.2.4-1ubuntu1~26.04.1"
+  ],
+  "devices": [
+    {
+      "index": 0,
+      "deviceName": "AMD Ryzen 9 9950X 16-Core Processor (RADV RAPHAEL_MENDOCINO)",
+      "vendorID": "0x1002",
+      "deviceID": "0x13c0",
+      "apiVersion": "1.4.354",
+      "driverVersionRaw": 109060100,
+      "driverVersionDecoded": "26.2.4",
+      "driverID": 3,
+      "driverName": "radv",
+      "driverInfo": "Mesa 26.2.4-1ubuntu1~26.04.1",
+      "conformanceVersion": [
+        1,
+        4,
+        5,
+        3
+      ],
+      "cooperative_matrix_extensions": {},
+      "has_VK_KHR_cooperative_matrix": false,
+      "has_VK_EXT_cooperative_matrix_maintenance1": false,
+      "total_device_extensions": 245
+    },
+    {
+      "index": 1,
+      "deviceName": "AMD Radeon AI PRO R9700 (RADV GFX1201)",
+      "vendorID": "0x1002",
+      "deviceID": "0x7551",
+      "apiVersion": "1.4.354",
+      "driverVersionRaw": 109060100,
+      "driverVersionDecoded": "26.2.4",
+      "driverID": 3,
+      "driverName": "radv",
+      "driverInfo": "Mesa 26.2.4-1ubuntu1~26.04.1",
+      "conformanceVersion": [
+        1,
+        4,
+        5,
+        3
+      ],
+      "cooperative_matrix_extensions": {
+        "VK_KHR_cooperative_matrix": 2
+      },
+      "has_VK_KHR_cooperative_matrix": true,
+      "has_VK_EXT_cooperative_matrix_maintenance1": false,
+      "total_device_extensions": 245
+    },
+    {
+      "index": 2,
+      "deviceName": "llvmpipe (LLVM 22.1.2, 256 bits)",
+      "vendorID": "0x10005",
+      "deviceID": "0x0",
+      "apiVersion": "1.4.354",
+      "driverVersionRaw": 109060100,
+      "driverVersionDecoded": "26.2.4",
+      "driverID": 13,
+      "driverName": "llvmpipe",
+      "driverInfo": "Mesa 26.2.4-1ubuntu1~26.04.1 (LLVM 22.1.2)",
+      "conformanceVersion": [
+        1,
+        3,
+        1,
+        1
+      ],
+      "cooperative_matrix_extensions": {
+        "VK_KHR_cooperative_matrix": 2,
+        "VK_NV_cooperative_matrix2": 1
+      },
+      "has_VK_KHR_cooperative_matrix": true,
+      "has_VK_EXT_cooperative_matrix_maintenance1": false,
+      "total_device_extensions": 185
+    }
+  ],
+  "r9700_summary": "gfx1201 (RADV Mesa 26.2.4) exposes VK_KHR_cooperative_matrix v2; VK_EXT_cooperative_matrix_maintenance1 is NOT exposed yet."
+}

@@ -1,7 +1,7 @@
 From b22d29aa3cacd8343f2051b20ec2f6e65c992891 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Mon, 21 Dec 2026 00:05:04 -0500
-Subject: [PATCH 43/46] ggml-vulkan: fuse MoE down-proj router-weight MUL into
+Subject: [PATCH 43/48] ggml-vulkan: fuse MoE down-proj router-weight MUL into
  mul_mm.comp MUL_MAT_ID epilogue (8B-2)
 
 - Gate behind GGML_VK_DISABLE_MMID_DOWN_SUM_PREFILL=1.
@@ -262,3 +262,6 @@ index d3418fea4..05c70930b 100644
                      data_d[row_idx.y * p.batch_stride_d + row_idx.x * p.stride_d + dr + cm_row * TM + store_r] = FLOAT_TO_D(val);
                  }
              }
+-- 
+2.53.0
+

@@ -1,0 +1,10 @@
+{
+  "track": "9A-3b",
+  "status": "REVERTED_NEUTRAL",
+  "sync_counts": {
+    "pp1": {"off": 521, "on": 521},
+    "pp3": {"off": 443, "on": 443},
+    "tg16": {"off": 462, "on": 461}
+  },
+  "finding": "Adding CPY/GET_ROWS/FILL to deferred_singles moved GET_ROWS->CPY (64) to FILL->CPY (32) + GET_ROWS->RMS_NORM (32) with zero net barrier reduction on pp1/pp3 (521/443 unchanged) and -1 on tg16 (462->461). Remaining pp3 barriers are true RAW data dependencies. Reverted cleanly to avoid adding CPY deferral complexity for 0 gain."
+}

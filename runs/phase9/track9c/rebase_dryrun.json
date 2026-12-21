@@ -1,0 +1,48 @@
+{
+  "base_commit": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "branch": "mistral5-nano-opt8",
+  "head_commit": "017e0de755f7b2f1ca152d659163b3f061e125e1",
+  "head_tree": "8fa39b70b7defaf4a348f0a51f5d0cc5504bb8a4",
+  "commit_count": 48,
+  "origin_master": "38551e82b479a0275da98c5593b78124f5cd8593",
+  "origin_master_ahead": 40,
+  "ours_files_count": 58,
+  "upstream_files_count": 174,
+  "overlaps_count": 9,
+  "vulkan_overlaps_count": 0,
+  "overlaps": [
+    "src/llama-context.cpp",
+    "src/llama-cparams.h",
+    "src/llama-graph.cpp",
+    "src/llama-graph.h",
+    "src/llama-model.cpp",
+    "src/llama-model.h",
+    "src/models/models.h",
+    "tests/test-backend-ops/gemm.cpp",
+    "tools/server/server-context.cpp"
+  ],
+  "vulkan_overlaps": [],
+  "rebase_clean": true,
+  "rebase_conflicts": [],
+  "rebase_output": "Rebasing (1/48)\nRebasing (2/48)\nRebasing (3/48)\nRebasing (4/48)\nRebasing (5/48)\nRebasing (6/48)\nRebasing (7/48)\nRebasing (8/48)\nRebasing (9/48)\nRebasing (10/48)\nRebasing (11/48)\nRebasing (12/48)\nRebasing (13/48)\nRebasing (14/48)\nRebasing (15/48)\nRebasing (16/48)\nRebasing (17/48)\nRebasing (18/48)\nRebasing (19/48)\nRebasing (20/48)\nRebasing (21/48)\nRebasing (22/48)\nRebasing (23/48)\nRebasing (24/48)\nRebasing (25/48)\nRebasing (26/48)\nRebasing (27/48)\nRebasing (28/48)\nRebasing (29/48)\nRebasing (30/48)\nRebasing (31/48)\nRebasing (32/48)\nRebasing (33/48)\nRebasing (34/48)\nRebasing (35/48)\nRebasing (36/48)\nRebasing (37/48)\nRebasing (38/48)\nRebasing (39/48)\nRebasing (40/48)\nRebasing (41/48)\nRebasing (42/48)\nRebasing (43/48)\nRebasing (44/48)\nRebasing (45/48)\nRebasing (46/48)\nRebasing (47/48)\nRebasing (48/48)\nSuccessfully rebased and updated detached HEAD.",
+  "upstream_prep_apply_check": {
+    "01_gdn_nom1_coopmat1/0001-ggml-vulkan-gdn-nom1-coopmat1.patch": {
+      "clean": true,
+      "stderr": ""
+    },
+    "02_mmid_small_n_selector/0001-ggml-vulkan-mmid-small-n-tile.patch": {
+      "clean": true,
+      "stderr": ""
+    },
+    "03_mmid_act_epilogue/0001-ggml-vulkan-mmid-act-epilogue.patch": {
+      "clean": true,
+      "stderr": ""
+    },
+    "04_hc_fused_q8_1/0001-ggml-vulkan-hc-fused-q8-1.patch": {
+      "clean": true,
+      "stderr": ""
+    }
+  },
+  "external_push": false,
+  "pr_opened": false
+}

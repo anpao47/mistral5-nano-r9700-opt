@@ -1,7 +1,7 @@
 From b52f967b536495ff0713f6213c496c0ff5fae614 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 18:17:17 -0500
-Subject: [PATCH 01/46] vulkan: add a mul_mat path for very small K (PR #35102
+Subject: [PATCH 01/48] vulkan: add a mul_mat path for very small K (PR #35102
  @ 254503ec4d)
 
 ---
@@ -308,3 +308,6 @@ index fae813b14..ae52f7e78 100644
      // MoE expert projections at decode sizes, 256 experts, 8 used: gate/up [2048 -> 512] and down [512 -> 2048]
      for (int n : {1, 2, 4, 8}) {
          for (ggml_type t : {GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K, GGML_TYPE_IQ4_XS}) {
+-- 
+2.53.0
+

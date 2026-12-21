@@ -1,0 +1,21 @@
+{
+  "track": "9A-2a",
+  "target": "output.weight (MUL_MAT_VEC q5_K m=262144 k=3072)",
+  "baseline_commit": "8faf211b8a0f4f4b5bc490403871c6bd3dbdd941",
+  "status": "ALREADY_SATURATED_NO_CUSTOM_SHADER",
+  "weight_bytes": 553648128,
+  "live_canon5_mtp_verify_n3": {
+    "dispatch_shape": "MUL_MAT_VEC q5_K m=262144 n=3 k=3072",
+    "steady_latency_ms": [1.0239, 1.0262, 1.0267, 1.0278, 1.0282],
+    "mean_latency_ms": 1.0266,
+    "achieved_gbps": 539.3,
+    "pct_of_640_gbps": 84.3
+  },
+  "llama_bench_n1": {
+    "dispatch_shape": "MUL_MAT_VEC q5_K m=262144 n=1 k=3072",
+    "latency_ms": 0.8949,
+    "achieved_gbps": 618.7,
+    "pct_of_640_gbps": 96.7
+  },
+  "finding": "Live MTP verify n=3 already dispatches mul_mat_vecq q5_K with rows=1 (rm_kq_int=1 for i<4 on RDNA4) and MMVQ_USE_HOIST=1, sharing 100% of weight reads across all 3 verify tokens. Only 0.13 ms above the n=1 speed-of-light floor."
+}

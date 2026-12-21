@@ -1,0 +1,137 @@
+{
+  "phase": 9,
+  "tag": "mistral5-nano-opt8-rc1",
+  "date": "2026-12-21",
+  "llama_cpp_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "llama_cpp_branch": "mistral5-nano-opt8",
+  "llama_cpp_head": "017e0de755f7b2f1ca152d659163b3f061e125e1",
+  "llama_cpp_tree_sha": "8fa39b70b7defaf4a348f0a51f5d0cc5504bb8a4",
+  "patch_count": 48,
+  "exact_tree_match": true,
+  "kept_phase9_commits": [
+    {
+      "sha": "d2bd9e5ca",
+      "track": "9A-2b",
+      "kill_switch": "GGML_VK_DISABLE_MMID_W32_OPT"
+    },
+    {
+      "sha": "017e0de75",
+      "track": "9A-2b",
+      "kill_switch": "GGML_VK_DISABLE_MOE_DOWN_OPT"
+    }
+  ],
+  "active_kill_switches_count": 10,
+  "gates": {
+    "gate1_vram_passed": true,
+    "gate2_ops_passed": true,
+    "gate2_known_flake_only": true,
+    "gate2_toggles_passed": 10,
+    "gate3_llama_bench": {
+      "stock_ud_iq2xxs": {
+        "d0_pp512": 2444.53,
+        "d0_pp1024": 3055.55,
+        "d0_pp2048": 3070.04,
+        "d0_tg128": 121.44,
+        "d8192_pp512": 2425.58,
+        "d8192_pp1024": 2808.37,
+        "d8192_pp2048": 2760.69,
+        "d8192_tg128": 115.84
+      },
+      "bf16_noiq1s": {
+        "d0_pp512": 2367.98,
+        "d0_pp1024": 2953.28,
+        "d0_pp2048": 2966.92,
+        "d0_tg128": 120.15,
+        "d8192_pp512": 2335.44,
+        "d8192_pp1024": 2731.29,
+        "d8192_pp2048": 2678.62,
+        "d8192_tg128": 114.72
+      }
+    },
+    "gate3_canon5": {
+      "stock_ud_iq2xxs": {
+        "mean_tg_tps": 160.02,
+        "per_prompt_tps": [
+          145.38,
+          163.13,
+          171.0,
+          151.35,
+          169.24
+        ],
+        "acc_rate": 0.659,
+        "peak_vram_mib": 27702.7,
+        "peak_swap_delta_mib": 0.0
+      },
+      "bf16_noiq1s": {
+        "mean_tg_tps": 161.5,
+        "per_prompt_tps": [
+          164.67,
+          176.06,
+          159.02,
+          140.75,
+          166.98
+        ],
+        "acc_rate": 0.6782,
+        "peak_vram_mib": 30076.5,
+        "peak_swap_delta_mib": 0.0
+      }
+    },
+    "gate4_soak_passed": true,
+    "gate4_soak_requests": 2413,
+    "gate4_soak_drift_pct": -0.256,
+    "gate4_peak_vram_mib": 31147.4
+  },
+  "track9c": {
+    "origin_master": "38551e82b479a0275da98c5593b78124f5cd8593",
+    "rebase_clean": true,
+    "vulkan_overlaps_count": 0,
+    "overlaps_count": 9,
+    "external_push": false,
+    "pr_opened": false
+  },
+  "report": "handoff/PHASE9_REPORT.md",
+  "staged_binary_dir": "builds/mistral5-nano-opt8-rc1/bin (gitignored; llama-swap config.yaml UNAPPLIED)",
+  "artifacts": [
+    "runs/phase9/gate1/gate1_vram.json",
+    "runs/phase9/gate2/gate2_ops.json",
+    "runs/phase9/gate3/gate3_canon5.json",
+    "runs/phase9/gate3/gate3_llama_bench.json",
+    "runs/phase9/gate3/gate3_promoted_ces.json",
+    "runs/phase9/gate3/gate3_promoted_hermes.json",
+    "runs/phase9/gate3/gate3_promoted_mc128_itl.json",
+    "runs/phase9/gate3/gate3_promoted_mc64_itl.json",
+    "runs/phase9/gate3/gate3_promoted_qualify10.json",
+    "runs/phase9/gate3/gate3_promoted_qualify10_4096_diag.json",
+    "runs/phase9/gate3/gate3_promoted_qwen4_q10.json",
+    "runs/phase9/gate3/gate3_promoted_spb40.json",
+    "runs/phase9/gate3/gate3_promoted_step1b_16k.json",
+    "runs/phase9/gate3/gate3_promoted_t80_mc32_itl.json",
+    "runs/phase9/gate3/gate3_stock_ces.json",
+    "runs/phase9/gate3/gate3_stock_hermes.json",
+    "runs/phase9/gate3/gate3_stock_mc128_itl.json",
+    "runs/phase9/gate3/gate3_stock_mc64_itl.json",
+    "runs/phase9/gate3/gate3_stock_q10.json",
+    "runs/phase9/gate3/gate3_stock_t80_mc32_itl.json",
+    "runs/phase9/gate3/patch_replay_verify.json",
+    "runs/phase9/gate4/gate4_soak.json",
+    "runs/phase9/track9a/9a2b_mmid_w32_verify.json",
+    "runs/phase9/track9a/9a2b_moe_down_verify.json",
+    "runs/phase9/track9a/9a3a_gdn_qknorm_note.json",
+    "runs/phase9/track9a/9a3a_gdn_qknorm_verify.json",
+    "runs/phase9/track9a/9a3b_fine_sync_ext_note.json",
+    "runs/phase9/track9a/lm_head_n24_note.json",
+    "runs/phase9/track9a/mmid_w32_sweep.json",
+    "runs/phase9/track9a/mmid_w32_sweep2.json",
+    "runs/phase9/track9a/mmid_w32_sweep3.json",
+    "runs/phase9/track9a/moe_down_sweep.json",
+    "runs/phase9/track9a/verify_profile.json",
+    "runs/phase9/track9b/9b1_mmid_down_bm64_note.json",
+    "runs/phase9/track9b/9b2a_qkv_concat32_note.json",
+    "runs/phase9/track9b/9b2a_qkv_concat32_verify.json",
+    "runs/phase9/track9b/9b2b_hc_chain_verify.json",
+    "runs/phase9/track9b/9b2b_hc_note.json",
+    "runs/phase9/track9c/driver_coopmat_check.json",
+    "runs/phase9/track9c/rebase_dryrun.json",
+    "runs/phase9/track9c/rebase_dryrun.md"
+  ]
+}

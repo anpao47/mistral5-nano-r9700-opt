@@ -1,7 +1,7 @@
 From 7c612d62e74240073dd6434d376fc68b0296fd58 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 10:19:37 -0500
-Subject: [PATCH 28/46] vulkan: enable GGML_OP_SCALE as codegen epilogue anchor
+Subject: [PATCH 28/48] vulkan: enable GGML_OP_SCALE as codegen epilogue anchor
  to fuse clamped ReLU^2 (+4.4% pp) (5B-2)
 
 ---
@@ -56,3 +56,6 @@ index 0313f2fed..14b4e0f80 100644
          idx += num_threads;
      }
  }
+-- 
+2.53.0
+

@@ -1,7 +1,7 @@
 From a8082d2445dac0d6344d3b13cbfdc54bc91b1ca3 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sun, 20 Dec 2026 14:03:25 -0500
-Subject: [PATCH 31/46] server: align busy-aware ITL cap to 64 tokens and widen
+Subject: [PATCH 31/48] server: align busy-aware ITL cap to 64 tokens and widen
  lookup-max to 32 (6A)
 
 ---
@@ -72,3 +72,6 @@ index 3e77315d5..e8ad7a753 100644
              const double tok_s = std::clamp((double) n_prompt_queued * 1e6 / (double) dt_us, 100.0, 50000.0);
              ewma_prefill_tok_s = 0.7 * ewma_prefill_tok_s + 0.3 * tok_s;
          }
+-- 
+2.53.0
+

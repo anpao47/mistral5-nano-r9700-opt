@@ -1,0 +1,256 @@
+{
+  "kill_switch": "GGML_VK_DISABLE_GDN_QK_NORM_FUSE",
+  "commit": "017e0de755f7b2f1ca152d659163b3f061e125e1",
+  "tbo_on": {
+    "SSM_CONV": {
+      "rc": 0,
+      "summary": [
+        "75/75 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "RMS_NORM": {
+      "rc": 0,
+      "summary": [
+        "121/121 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "SCALE": {
+      "rc": 0,
+      "summary": [
+        "15/15 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "GATED_DELTA_NET": {
+      "rc": 0,
+      "summary": [
+        "105/105 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    }
+  },
+  "tbo_off": {
+    "SSM_CONV": {
+      "rc": 0,
+      "summary": [
+        "75/75 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "RMS_NORM": {
+      "rc": 0,
+      "summary": [
+        "121/121 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "SCALE": {
+      "rc": 0,
+      "summary": [
+        "15/15 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "GATED_DELTA_NET": {
+      "rc": 0,
+      "summary": [
+        "105/105 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    }
+  },
+  "llama_bench_abba": {
+    "stock": {
+      "off_mean": {
+        "tg128": 121.59,
+        "pp1": 91.33,
+        "pp2": 164.86,
+        "pp3": 217.94
+      },
+      "on_mean": {
+        "tg128": 122.0,
+        "pp1": 92.69,
+        "pp2": 165.53,
+        "pp3": 217.84
+      },
+      "delta_pct": {
+        "tg128": 0.34,
+        "pp1": 1.49,
+        "pp2": 0.41,
+        "pp3": -0.05
+      },
+      "runs": {
+        "off1": {
+          "tg128": 121.7,
+          "pp1": 92.06,
+          "pp2": 164.3,
+          "pp3": 218.0
+        },
+        "on1": {
+          "tg128": 121.94,
+          "pp1": 91.97,
+          "pp2": 165.59,
+          "pp3": 217.3
+        },
+        "on2": {
+          "tg128": 122.07,
+          "pp1": 93.42,
+          "pp2": 165.48,
+          "pp3": 218.37
+        },
+        "off2": {
+          "tg128": 121.48,
+          "pp1": 90.59,
+          "pp2": 165.41,
+          "pp3": 217.88
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean": {
+        "tg128": 120.37,
+        "pp1": 90.91,
+        "pp2": 165.45,
+        "pp3": 216.56
+      },
+      "on_mean": {
+        "tg128": 121.06,
+        "pp1": 91.85,
+        "pp2": 165.41,
+        "pp3": 216.84
+      },
+      "delta_pct": {
+        "tg128": 0.57,
+        "pp1": 1.03,
+        "pp2": -0.02,
+        "pp3": 0.13
+      },
+      "runs": {
+        "off1": {
+          "tg128": 120.4,
+          "pp1": 90.53,
+          "pp2": 165.45,
+          "pp3": 216.32
+        },
+        "on1": {
+          "tg128": 121.05,
+          "pp1": 91.97,
+          "pp2": 165.41,
+          "pp3": 216.62
+        },
+        "on2": {
+          "tg128": 121.07,
+          "pp1": 91.74,
+          "pp2": 165.41,
+          "pp3": 217.07
+        },
+        "off2": {
+          "tg128": 120.33,
+          "pp1": 91.3,
+          "pp2": 165.46,
+          "pp3": 216.81
+        }
+      }
+    }
+  },
+  "canon5_parity": {
+    "stock_d0": {
+      "exact": 0,
+      "total": 5
+    },
+    "stock_d2": {
+      "exact": 0,
+      "total": 5
+    },
+    "bf16_noiq1s_d0": {
+      "exact": 0,
+      "total": 5
+    },
+    "bf16_noiq1s_d2": {
+      "exact": 0,
+      "total": 5
+    }
+  },
+  "canon5_abba": {
+    "stock": {
+      "off_mean_tps": 160.53,
+      "on_mean_tps": 154.62,
+      "delta_pct": -3.68,
+      "runs": {
+        "off1": {
+          "mean_tg_tps": 160.46,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27702.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on1": {
+          "mean_tg_tps": 154.73,
+          "acc_rate": 0.5893,
+          "peak_vram_mib": 27690.5,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on2": {
+          "mean_tg_tps": 154.51,
+          "acc_rate": 0.5893,
+          "peak_vram_mib": 27690.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "off2": {
+          "mean_tg_tps": 160.59,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27702.6,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    },
+    "bf16_noiq1s": {
+      "off_mean_tps": 162.01,
+      "on_mean_tps": 157.25,
+      "delta_pct": -2.94,
+      "runs": {
+        "off1": {
+          "mean_tg_tps": 162.01,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30106.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on1": {
+          "mean_tg_tps": 157.24,
+          "acc_rate": 0.6397,
+          "peak_vram_mib": 30107.0,
+          "peak_swap_delta_mib": 0.0
+        },
+        "on2": {
+          "mean_tg_tps": 157.25,
+          "acc_rate": 0.6397,
+          "peak_vram_mib": 30105.1,
+          "peak_swap_delta_mib": 0.0
+        },
+        "off2": {
+          "mean_tg_tps": 162.02,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30112.9,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    }
+  }
+}

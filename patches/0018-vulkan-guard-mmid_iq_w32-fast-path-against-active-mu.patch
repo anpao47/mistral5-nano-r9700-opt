@@ -1,7 +1,7 @@
 From 90c8609f0b7784fe8d678f91c4c4d2e13698cad9 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 21:26:55 -0500
-Subject: [PATCH 18/46] vulkan: guard mmid_iq_w32 fast-path against active
+Subject: [PATCH 18/48] vulkan: guard mmid_iq_w32 fast-path against active
  multi-op fusions (2C-3 fix)
 
 ---
@@ -21,3 +21,6 @@ index 184dbbf5d..f75d359d0 100644
          ggml_vk_mmid_iq_w32(ctx, subctx, dst, dst, 0u, 0.0f, 0.0f);
          return;
      }
+-- 
+2.53.0
+
