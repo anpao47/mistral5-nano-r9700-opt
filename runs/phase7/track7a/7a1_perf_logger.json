@@ -1,0 +1,146 @@
+{
+  "off": {
+    "disable_64": true,
+    "lines": {
+      "CONCAT": [
+        "CONCAT: 64 x 21.528 us = 1377.84 us"
+      ],
+      "GDP_PREFILL_CONV_SILU": [
+        "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 18.986 us = 607.56 us"
+      ],
+      "MUL_MAT": [
+        "HC_READ_RMS_NORM MUL_MAT f32 m=1 n=196608 k=3: 22 x 5.783 us = 127.24 us (169.969 GFLOPS/s)",
+        "HC_WRITE_MIX MUL_MAT f32 m=3 n=196608 k=3: 20 x 6.724 us = 134.48 us (438.596 GFLOPS/s)",
+        "HC_WRITE_MIX_READ2_RMS_NORM MUL_MAT f32 m=3 n=196608 k=3: 27 x 9.111 us = 246 us (323.684 GFLOPS/s)",
+        "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=196608 k=3: 25 x 5.707 us = 142.68 us (516.737 GFLOPS/s)",
+        "MUL_MAT f32 m=512 n=64 k=3072: 28 x 27.422 us = 767.84 us (7340.37 GFLOPS/s)",
+        "MUL_MAT iq4_xs m=12288 n=64 k=3072: 1 x 140.8 us = 140.8 us (34311.4 GFLOPS/s)",
+        "MUL_MAT iq4_xs m=3072 n=64 k=12288: 1 x 321.76 us = 321.76 us (15016.3 GFLOPS/s)",
+        "MUL_MAT q4_K m=12288 n=64 k=3072: 3 x 138.24 us = 414.72 us (34946.8 GFLOPS/s)",
+        "MUL_MAT q4_K m=3072 n=64 k=12288: 3 x 241.52 us = 724.56 us (20005.1 GFLOPS/s)",
+        "MUL_MAT q4_K m=9216 n=64 k=3072: 32 x 131.18 us = 4197.76 us (27620.7 GFLOPS/s)",
+        "MUL_MAT q5_K m=3072 n=64 k=1536: 1 x 41.64 us = 41.64 us (14500.1 GFLOPS/s)",
+        "MUL_MAT q5_K m=3072 n=64 k=3072: 32 x 73.398 us = 2348.76 us (16454.8 GFLOPS/s)",
+        "MUL_MAT q5_K m=3072 n=64 k=4096: 36 x 91.67 us = 3300.12 us (17567.5 GFLOPS/s)",
+        "MUL_MAT q5_K m=4096 n=64 k=3072: 36 x 73.995 us = 2663.84 us (21762.8 GFLOPS/s)",
+        "MUL_MAT q5_K m=4608 n=64 k=3072: 32 x 65.475 us = 2095.2 us (27669.3 GFLOPS/s)",
+        "MUL_MAT q6_K m=1536 n=64 k=3072: 32 x 56.451 us = 1806.44 us (10697.4 GFLOPS/s)",
+        "MUL_MAT q6_K m=3072 n=64 k=1536: 31 x 58.661 us = 1818.52 us (10292.6 GFLOPS/s)",
+        "MUL_MAT q8_0 m=128 n=64 k=3072: 8 x 21.415 us = 171.32 us (2349.92 GFLOPS/s)",
+        "MUL_MAT q8_0 m=24 n=64 k=3072: 32 x 21.613 us = 691.64 us (436.558 GFLOPS/s)",
+        "MUL_MAT q8_0 m=256 n=64 k=3072: 16 x 17.76 us = 284.16 us (5667.06 GFLOPS/s)",
+        "MUL_MAT q8_0 m=3072 n=64 k=768: 28 x 28.154 us = 788.32 us (10719.3 GFLOPS/s)",
+        "MUL_MAT q8_0 m=72 n=64 k=3072: 32 x 16.1 us = 515.2 us (1758.2 GFLOPS/s)",
+        "MUL_MAT q8_0 m=768 n=64 k=3072: 28 x 29.565 us = 827.84 us (10212.5 GFLOPS/s)",
+        "MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=64: 13 x 915 us = 11895 us (4400.04 GFLOPS/s)",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=64: 9 x 750.315 us = 6752.84 us (5365.8 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=64: 8 x 1322.79 us = 10582.3 us (3042 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=64: 1 x 747.48 us = 747.48 us (5386.15 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=64: 20 x 689.968 us = 13799.4 us (5832.02 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=64: 5 x 1120 us = 5600 us (3594.68 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 908.16 us = 908.16 us (1773.2 GFLOPS/s)"
+      ],
+      "Total time:": [
+        "Total time: 84879.6 us."
+      ]
+    },
+    "tail": [
+      "MUL_MAT q8_0 m=24 n=64 k=3072: 32 x 21.613 us = 691.64 us (436.558 GFLOPS/s)",
+      "MUL_MAT q8_0 m=256 n=64 k=3072: 16 x 17.76 us = 284.16 us (5667.06 GFLOPS/s)",
+      "MUL_MAT q8_0 m=3072 n=64 k=768: 28 x 28.154 us = 788.32 us (10719.3 GFLOPS/s)",
+      "MUL_MAT q8_0 m=72 n=64 k=3072: 32 x 16.1 us = 515.2 us (1758.2 GFLOPS/s)",
+      "MUL_MAT q8_0 m=768 n=64 k=3072: 28 x 29.565 us = 827.84 us (10212.5 GFLOPS/s)",
+      "MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=64: 13 x 915 us = 11895 us (4400.04 GFLOPS/s)",
+      "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=64: 9 x 750.315 us = 6752.84 us (5365.8 GFLOPS/s)",
+      "MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=64: 8 x 1322.79 us = 10582.3 us (3042 GFLOPS/s)",
+      "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=64: 1 x 747.48 us = 747.48 us (5386.15 GFLOPS/s)",
+      "MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=64: 20 x 689.968 us = 13799.4 us (5832.02 GFLOPS/s)",
+      "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=64: 5 x 1120 us = 5600 us (3594.68 GFLOPS/s)",
+      "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 908.16 us = 908.16 us (1773.2 GFLOPS/s)",
+      "NORM: 8 x 4.715 us = 37.72 us",
+      "PAD: 64 x 10.06 us = 643.88 us",
+      "REPEAT: 1 x 23.6 us = 23.6 us",
+      "RMS_NORM+MUL RMS_NORM(768,64,1,1): 28 x 1.757 us = 49.2 us",
+      "RMS_NORM+RESHAPE+MUL RMS_NORM(64,24,64,1): 32 x 6.34 us = 202.88 us",
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,64): 32 x 6.672 us = 213.52 us",
+      "RMS_NORM+SCALE RMS_NORM(128,24,3,64): 32 x 9.933 us = 317.88 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 60 x 14.955 us = 897.32 us",
+      "SET_ROWS: 16 x 4.742 us = 75.88 us",
+      "SIGMOID: 32 x 4.473 us = 143.16 us",
+      "SILU: 32 x 4.915 us = 157.28 us",
+      "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID: 28 x 6.994 us = 195.84 us",
+      "Total time: 84879.6 us."
+    ]
+  },
+  "on": {
+    "disable_64": false,
+    "lines": {
+      "FUSED_QKV_CONCAT": [
+        "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=64 k=3072: 32 x 222.745 us = 7127.84 us (5422.18 GFLOPS/s)"
+      ],
+      "MUL_MAT": [
+        "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=64 k=3072: 32 x 222.745 us = 7127.84 us (5422.18 GFLOPS/s)",
+        "HC_READ_RMS_NORM MUL_MAT f32 m=1 n=196608 k=3: 22 x 5.747 us = 126.44 us (171.045 GFLOPS/s)",
+        "HC_WRITE_MIX MUL_MAT f32 m=3 n=196608 k=3: 20 x 7.72 us = 154.4 us (382.01 GFLOPS/s)",
+        "HC_WRITE_MIX_READ2_RMS_NORM MUL_MAT f32 m=3 n=196608 k=3: 27 x 8.866 us = 239.4 us (332.608 GFLOPS/s)",
+        "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=196608 k=3: 25 x 5.696 us = 142.4 us (517.753 GFLOPS/s)",
+        "MUL_MAT f32 m=512 n=64 k=3072: 28 x 27.514 us = 770.4 us (7315.97 GFLOPS/s)",
+        "MUL_MAT iq4_xs m=12288 n=64 k=3072: 1 x 149.12 us = 149.12 us (32397.1 GFLOPS/s)",
+        "MUL_MAT iq4_xs m=3072 n=64 k=12288: 1 x 325.64 us = 325.64 us (14837.4 GFLOPS/s)",
+        "MUL_MAT q4_K m=12288 n=64 k=3072: 3 x 141.426 us = 424.28 us (34159.4 GFLOPS/s)",
+        "MUL_MAT q4_K m=3072 n=64 k=12288: 3 x 243.8 us = 731.4 us (19818.1 GFLOPS/s)",
+        "MUL_MAT q5_K m=3072 n=64 k=1536: 1 x 42.52 us = 42.52 us (14200 GFLOPS/s)",
+        "MUL_MAT q5_K m=3072 n=64 k=4096: 36 x 92.443 us = 3327.96 us (17420.6 GFLOPS/s)",
+        "MUL_MAT q5_K m=4096 n=64 k=3072: 36 x 74.762 us = 2691.44 us (21539.6 GFLOPS/s)",
+        "MUL_MAT q6_K m=1536 n=64 k=3072: 32 x 56.868 us = 1819.8 us (10618.9 GFLOPS/s)",
+        "MUL_MAT q6_K m=3072 n=64 k=1536: 31 x 59.387 us = 1841 us (10166.9 GFLOPS/s)",
+        "MUL_MAT q8_0 m=128 n=64 k=3072: 8 x 21.14 us = 169.12 us (2380.49 GFLOPS/s)",
+        "MUL_MAT q8_0 m=24 n=64 k=3072: 32 x 21.17 us = 677.44 us (445.708 GFLOPS/s)",
+        "MUL_MAT q8_0 m=256 n=64 k=3072: 16 x 18.307 us = 292.92 us (5497.58 GFLOPS/s)",
+        "MUL_MAT q8_0 m=3072 n=64 k=768: 28 x 28.43 us = 796.04 us (10615.3 GFLOPS/s)",
+        "MUL_MAT q8_0 m=72 n=64 k=3072: 32 x 16.215 us = 518.88 us (1745.73 GFLOPS/s)",
+        "MUL_MAT q8_0 m=768 n=64 k=3072: 28 x 29.742 us = 832.8 us (10151.7 GFLOPS/s)",
+        "MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=64: 13 x 925.824 us = 12035.7 us (4348.6 GFLOPS/s)",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=64: 9 x 760.408 us = 6843.68 us (5294.57 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=64: 8 x 1330.09 us = 10640.7 us (3025.3 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=64: 1 x 752.16 us = 752.16 us (5352.64 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=64: 20 x 693.348 us = 13867 us (5803.59 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=64: 5 x 1133.29 us = 5666.44 us (3552.53 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 905.76 us = 905.76 us (1777.9 GFLOPS/s)"
+      ],
+      "GDP_PREFILL_CONV_SILU": [
+        "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 18.826 us = 602.44 us"
+      ],
+      "Total time:": [
+        "Total time: 82534.8 us."
+      ]
+    },
+    "tail": [
+      "MUL_MAT q8_0 m=24 n=64 k=3072: 32 x 21.17 us = 677.44 us (445.708 GFLOPS/s)",
+      "MUL_MAT q8_0 m=256 n=64 k=3072: 16 x 18.307 us = 292.92 us (5497.58 GFLOPS/s)",
+      "MUL_MAT q8_0 m=3072 n=64 k=768: 28 x 28.43 us = 796.04 us (10615.3 GFLOPS/s)",
+      "MUL_MAT q8_0 m=72 n=64 k=3072: 32 x 16.215 us = 518.88 us (1745.73 GFLOPS/s)",
+      "MUL_MAT q8_0 m=768 n=64 k=3072: 28 x 29.742 us = 832.8 us (10151.7 GFLOPS/s)",
+      "MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=64: 13 x 925.824 us = 12035.7 us (4348.6 GFLOPS/s)",
+      "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=64: 9 x 760.408 us = 6843.68 us (5294.57 GFLOPS/s)",
+      "MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=64: 8 x 1330.09 us = 10640.7 us (3025.3 GFLOPS/s)",
+      "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=64: 1 x 752.16 us = 752.16 us (5352.64 GFLOPS/s)",
+      "MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=64: 20 x 693.348 us = 13867 us (5803.59 GFLOPS/s)",
+      "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=64: 5 x 1133.29 us = 5666.44 us (3552.53 GFLOPS/s)",
+      "MUL_MAT_VEC q5_K m=262144 n=1 k=3072: 1 x 905.76 us = 905.76 us (1777.9 GFLOPS/s)",
+      "NORM: 8 x 4.695 us = 37.56 us",
+      "PAD: 64 x 10.027 us = 641.76 us",
+      "REPEAT: 1 x 24.28 us = 24.28 us",
+      "RMS_NORM+MUL RMS_NORM(768,64,1,1): 28 x 1.734 us = 48.56 us",
+      "RMS_NORM+RESHAPE+MUL RMS_NORM(64,24,64,1): 32 x 6.471 us = 207.08 us",
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,64): 32 x 6.686 us = 213.96 us",
+      "RMS_NORM+SCALE RMS_NORM(128,24,3,64): 32 x 9.502 us = 304.08 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 60 x 15.1 us = 906 us",
+      "SET_ROWS: 16 x 4.802 us = 76.84 us",
+      "SIGMOID: 32 x 4.66 us = 149.12 us",
+      "SILU: 32 x 4.941 us = 158.12 us",
+      "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID: 28 x 7.022 us = 196.64 us",
+      "Total time: 82534.8 us."
+    ]
+  }
+}

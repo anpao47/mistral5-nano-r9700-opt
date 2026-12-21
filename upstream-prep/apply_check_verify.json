@@ -1,0 +1,35 @@
+{
+  "base_commit": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "upstream_push_performed": false,
+  "github_pr_opened": false,
+  "bundles": {
+    "01_gdn_nom1_coopmat1": {
+      "patch": "upstream-prep/01_gdn_nom1_coopmat1/0001-ggml-vulkan-gdn-nom1-coopmat1.patch",
+      "sha256": "5f4bab98d3d358d08a22312cd994343a7992ce8eea73fc40db62fb3ddff6b0a5",
+      "bytes": 11132,
+      "apply_check": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "ok": true
+      }
+    },
+    "02_mmid_small_n_selector": {
+      "patch": "upstream-prep/02_mmid_small_n_selector/0001-ggml-vulkan-mmid-small-n-tile.patch",
+      "sha256": "f7972bb1afb1ba243de018c525a3cbd6fb5d923fa6b6c8b0bd1443737737099e",
+      "bytes": 6542,
+      "apply_check": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "ok": true
+      }
+    }
+  },
+  "combined_apply_check": {
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "ok": true
+  }
+}

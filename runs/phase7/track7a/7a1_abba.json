@@ -1,0 +1,91 @@
+{
+  "bench_summary": {
+    "pp64": {
+      "off": 925.25,
+      "on": 922.63,
+      "delta_pct": -0.28
+    },
+    "pp1024": {
+      "off": 2885.59,
+      "on": 2906.01,
+      "delta_pct": 0.71
+    },
+    "tg128": {
+      "off": 117.19,
+      "on": 117.18,
+      "delta_pct": -0.01
+    }
+  },
+  "bench_runs": {
+    "A1_OFF": {
+      "pp64": 933.93,
+      "pp64_std": 83.41,
+      "pp1024": 2885.95,
+      "pp1024_std": 83.68,
+      "tg128": 117.39,
+      "tg128_std": 2.51
+    },
+    "B1_ON": {
+      "pp64": 922.1,
+      "pp64_std": 96.69,
+      "pp1024": 2909.98,
+      "pp1024_std": 10.21,
+      "tg128": 117.26,
+      "tg128_std": 2.32
+    },
+    "B2_ON": {
+      "pp64": 923.17,
+      "pp64_std": 96.37,
+      "pp1024": 2902.04,
+      "pp1024_std": 13.52,
+      "tg128": 117.09,
+      "tg128_std": 2.36
+    },
+    "A2_OFF": {
+      "pp64": 916.58,
+      "pp64_std": 91.4,
+      "pp1024": 2885.23,
+      "pp1024_std": 39.11,
+      "tg128": 117.0,
+      "tg128_std": 2.24
+    }
+  },
+  "parity": {
+    "off": {
+      "mean_tg_tps": 150.1,
+      "prompt_n": {
+        "py_quicksort": 27,
+        "json_schema": 46,
+        "code_edit": 91,
+        "cpp_explain": 31,
+        "reasoning_math": 44,
+        "long_n64_check": 96
+      },
+      "peak_vram_mib": 27558.9,
+      "peak_swap_delta_mib": 0.0
+    },
+    "on": {
+      "mean_tg_tps": 149.96,
+      "prompt_n": {
+        "py_quicksort": 27,
+        "json_schema": 46,
+        "code_edit": 91,
+        "cpp_explain": 31,
+        "reasoning_math": 44,
+        "long_n64_check": 96
+      },
+      "peak_vram_mib": 27509.7,
+      "peak_swap_delta_mib": 0.0
+    },
+    "canon5_exact": "4/5",
+    "all_exact": "4/6",
+    "by_prompt": {
+      "py_quicksort": true,
+      "json_schema": true,
+      "code_edit": false,
+      "cpp_explain": true,
+      "reasoning_math": true,
+      "long_n64_check": false
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "model": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+  "duration_s": 3605.3,
+  "target_duration_s": 3600.0,
+  "total_requests": 2386,
+  "error_count": 0,
+  "errors": [],
+  "abort_reason": [],
+  "probe_count": 796,
+  "probe_start_mean_tps": 162.39,
+  "probe_end_mean_tps": 162.08,
+  "drift_pct": -0.191,
+  "peak_vram_mib": 31595.5,
+  "peak_rss_gib": 1.69,
+  "peak_swap_delta_mib": 0.0,
+  "idle_vram_after_mib": 57.1,
+  "max_hwmon": {
+    "edge": 65.0,
+    "junction": 87.0,
+    "mem": 82.0,
+    "PPT": 301.0
+  },
+  "passed": true
+}

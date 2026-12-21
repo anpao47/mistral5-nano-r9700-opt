@@ -1,0 +1,47 @@
+{
+  "status": "reverted_occupancy_regression",
+  "reason": "BK=64 regressed total MUL_MAT_ID +10.1% on stock (163.09 -> 179.53 ms) and +14.2% on BF16NoIQ1S (169.81 -> 193.99 ms) due to LDS jump from ~19-25 KB to ~29-35 KB reducing occupancy on RDNA4. iq2_s jumped +37.3%/+41.2%, iq2_xxs m=4096 jumped +8.7%/+8.4%, iq1_s jumped +6.4%. Only tiny shapes (iq2_xxs m=768 -3.4%/-4.8%, q2_K -2.0%, iq2_xs m=4096 -0.6%/-1.7%) improved (<0.5 ms net).",
+  "test_backend_ops_mul_mat_id": "PASS",
+  "perf_by_quant": {
+    "stock": {
+      "off_bk32": [
+        "MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=1024: 13 x 2488.83 us = 32354.8 us (25882.3 GFLOPS/s)",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 9 x 3082.63 us = 27743.7 us (20896.6 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3921.34 us = 31370.8 us (16418.5 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 1 x 3232.48 us = 3232.48 us (19927.9 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2550.38 us = 51007.5 us (25244.3 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3557.2 us = 17786 us (18108.8 GFLOPS/s)",
+        "Total time: 372163 us."
+      ],
+      "on_bk64": [
+        "MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=1024: 13 x 2649.15 us = 34438.9 us (24316 GFLOPS/s)",
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 9 x 4232.83 us = 38095.5 us (15218.3 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3896.92 us = 31175.4 us (16521.4 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 1 x 3123.08 us = 3123.08 us (20626 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2771.21 us = 55424.1 us (23232.7 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3437.57 us = 17187.8 us (18739 GFLOPS/s)",
+        "Total time: 370981 us."
+      ]
+    },
+    "bf16noiq1s": {
+      "off_bk32": [
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 17 x 3021.63 us = 51367.7 us (21318.5 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3899.01 us = 31192.1 us (16512.5 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 4 x 2891.44 us = 11565.8 us (22278.4 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2513.29 us = 50265.9 us (25616.8 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3545.34 us = 17726.7 us (18169.4 GFLOPS/s)",
+        "MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=1024: 2 x 3848.48 us = 7696.96 us (16738.2 GFLOPS/s)",
+        "Total time: 376929 us."
+      ],
+      "on_bk64": [
+        "MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 17 x 4267.54 us = 72548.2 us (15094.6 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=1024: 8 x 3832.55 us = 30660.4 us (16798.9 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 4 x 2971.19 us = 11884.8 us (21680.4 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=1024: 20 x 2723.6 us = 54472 us (23638.8 GFLOPS/s)",
+        "MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3376.62 us = 16883.1 us (19077.3 GFLOPS/s)",
+        "MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=1024: 2 x 3771.56 us = 7543.12 us (17079.6 GFLOPS/s)",
+        "Total time: 382779 us."
+      ]
+    }
+  }
+}

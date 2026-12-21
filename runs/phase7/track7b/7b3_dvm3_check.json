@@ -1,0 +1,207 @@
+{
+  "config": {
+    "dmax": 2,
+    "p_min": 0.0
+  },
+  "default_mean_tg_tps": 159.58,
+  "coding_mean_tg_tps": 159.55,
+  "delta_pct": -0.02,
+  "runs": {
+    "A1_def": {
+      "tag": "dvm_A1_def",
+      "dmax": 2,
+      "p_min": 0.0,
+      "dvm": "draft_vocab_nemochonk_dvm3_32k_64k_128k.bin",
+      "mean_tg_tps": 159.48,
+      "draft_n": 2147,
+      "draft_n_accepted": 1456,
+      "acc_rate": 0.6782,
+      "per_prompt": {
+        "py_quicksort": {
+          "tg_tps": 163.42,
+          "draft_n": 411,
+          "draft_n_accepted": 311,
+          "acc_rate": 0.7567
+        },
+        "json_schema": {
+          "tg_tps": 172.49,
+          "draft_n": 354,
+          "draft_n_accepted": 258,
+          "acc_rate": 0.7288
+        },
+        "code_edit": {
+          "tg_tps": 157.63,
+          "draft_n": 459,
+          "draft_n_accepted": 293,
+          "acc_rate": 0.6383
+        },
+        "cpp_explain": {
+          "tg_tps": 138.96,
+          "draft_n": 463,
+          "draft_n_accepted": 284,
+          "acc_rate": 0.6134
+        },
+        "reasoning_math": {
+          "tg_tps": 164.88,
+          "draft_n": 460,
+          "draft_n_accepted": 310,
+          "acc_rate": 0.6739
+        }
+      },
+      "peak_vram_mib": 30137.5,
+      "peak_swap_delta_mib": 0.0,
+      "qwen4_qualify10": {
+        "passed": 10,
+        "total": 10,
+        "score": null
+      }
+    },
+    "B1_cod": {
+      "tag": "dvm_B1_cod",
+      "dmax": 2,
+      "p_min": 0.0,
+      "dvm": "draft_vocab_nemochonk_dvm3_coding.bin",
+      "mean_tg_tps": 159.68,
+      "draft_n": 2147,
+      "draft_n_accepted": 1456,
+      "acc_rate": 0.6782,
+      "per_prompt": {
+        "py_quicksort": {
+          "tg_tps": 162.34,
+          "draft_n": 411,
+          "draft_n_accepted": 311,
+          "acc_rate": 0.7567
+        },
+        "json_schema": {
+          "tg_tps": 172.87,
+          "draft_n": 354,
+          "draft_n_accepted": 258,
+          "acc_rate": 0.7288
+        },
+        "code_edit": {
+          "tg_tps": 157.56,
+          "draft_n": 459,
+          "draft_n_accepted": 293,
+          "acc_rate": 0.6383
+        },
+        "cpp_explain": {
+          "tg_tps": 139.77,
+          "draft_n": 463,
+          "draft_n_accepted": 284,
+          "acc_rate": 0.6134
+        },
+        "reasoning_math": {
+          "tg_tps": 165.87,
+          "draft_n": 460,
+          "draft_n_accepted": 310,
+          "acc_rate": 0.6739
+        }
+      },
+      "peak_vram_mib": 30137.5,
+      "peak_swap_delta_mib": 0.0,
+      "qwen4_qualify10": {
+        "passed": 10,
+        "total": 10,
+        "score": null
+      }
+    },
+    "B2_cod": {
+      "tag": "dvm_B2_cod",
+      "dmax": 2,
+      "p_min": 0.0,
+      "dvm": "draft_vocab_nemochonk_dvm3_coding.bin",
+      "mean_tg_tps": 159.41,
+      "draft_n": 2147,
+      "draft_n_accepted": 1456,
+      "acc_rate": 0.6782,
+      "per_prompt": {
+        "py_quicksort": {
+          "tg_tps": 162.74,
+          "draft_n": 411,
+          "draft_n_accepted": 311,
+          "acc_rate": 0.7567
+        },
+        "json_schema": {
+          "tg_tps": 172.85,
+          "draft_n": 354,
+          "draft_n_accepted": 258,
+          "acc_rate": 0.7288
+        },
+        "code_edit": {
+          "tg_tps": 157.75,
+          "draft_n": 459,
+          "draft_n_accepted": 293,
+          "acc_rate": 0.6383
+        },
+        "cpp_explain": {
+          "tg_tps": 138.9,
+          "draft_n": 463,
+          "draft_n_accepted": 284,
+          "acc_rate": 0.6134
+        },
+        "reasoning_math": {
+          "tg_tps": 164.78,
+          "draft_n": 460,
+          "draft_n_accepted": 310,
+          "acc_rate": 0.6739
+        }
+      },
+      "peak_vram_mib": 30137.5,
+      "peak_swap_delta_mib": 0.0,
+      "qwen4_qualify10": {
+        "passed": 10,
+        "total": 10,
+        "score": null
+      }
+    },
+    "A2_def": {
+      "tag": "dvm_A2_def",
+      "dmax": 2,
+      "p_min": 0.0,
+      "dvm": "draft_vocab_nemochonk_dvm3_32k_64k_128k.bin",
+      "mean_tg_tps": 159.69,
+      "draft_n": 2147,
+      "draft_n_accepted": 1456,
+      "acc_rate": 0.6782,
+      "per_prompt": {
+        "py_quicksort": {
+          "tg_tps": 163.61,
+          "draft_n": 411,
+          "draft_n_accepted": 311,
+          "acc_rate": 0.7567
+        },
+        "json_schema": {
+          "tg_tps": 172.27,
+          "draft_n": 354,
+          "draft_n_accepted": 258,
+          "acc_rate": 0.7288
+        },
+        "code_edit": {
+          "tg_tps": 157.21,
+          "draft_n": 459,
+          "draft_n_accepted": 293,
+          "acc_rate": 0.6383
+        },
+        "cpp_explain": {
+          "tg_tps": 139.76,
+          "draft_n": 463,
+          "draft_n_accepted": 284,
+          "acc_rate": 0.6134
+        },
+        "reasoning_math": {
+          "tg_tps": 165.59,
+          "draft_n": 460,
+          "draft_n_accepted": 310,
+          "acc_rate": 0.6739
+        }
+      },
+      "peak_vram_mib": 30137.5,
+      "peak_swap_delta_mib": 0.0,
+      "qwen4_qualify10": {
+        "passed": 10,
+        "total": 10,
+        "score": null
+      }
+    }
+  }
+}

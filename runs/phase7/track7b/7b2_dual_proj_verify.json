@@ -1,0 +1,239 @@
+{
+  "perf": {
+    "-p 1 -n 0": {
+      "off": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 6.426 us = 205.64 us",
+        "MUL_MAT_VEC q4_K m=9216 n=1 k=3072: 32 x 30.983 us = 991.48 us (1827.21 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=1536: 1 x 11.84 us = 11.84 us (796.8 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 13.725 us = 439.2 us (1374.96 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=4096: 36 x 26.705 us = 961.4 us (942.229 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=4608 n=1 k=3072: 32 x 20.505 us = 656.16 us (1380.49 GFLOPS/s)",
+        "Total time: 13941.3 us."
+      ],
+      "on": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 6.065 us = 194.08 us",
+        "MUL_MAT_VEC q4_K m=9216 n=1 k=3072: 32 x 31.066 us = 994.12 us (1822.36 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=1536: 1 x 12.24 us = 12.24 us (770.761 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=4096: 36 x 25.944 us = 934 us (969.871 GFLOPS/s)",
+        "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 29.708 us = 950.68 us (635.21 GFLOPS/s)",
+        "Total time: 13313.4 us."
+      ]
+    },
+    "-p 2 -n 0": {
+      "off": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 5.928 us = 189.72 us",
+        "MUL_MAT_VEC q4_K m=9216 n=2 k=3072: 32 x 31.462 us = 1006.8 us (3598.82 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=2 k=1536: 1 x 14.24 us = 14.24 us (1325.02 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=2 k=3072: 32 x 13.753 us = 440.12 us (2744.17 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=2 k=4096: 36 x 23.123 us = 832.44 us (2176.39 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=4608 n=2 k=3072: 32 x 19.891 us = 636.52 us (2846.17 GFLOPS/s)",
+        "Total time: 14457.1 us."
+      ],
+      "on": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 6 us = 192 us",
+        "MUL_MAT_VEC q4_K m=9216 n=2 k=3072: 32 x 30.94 us = 990.08 us (3659.59 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=2 k=1536: 1 x 14.48 us = 14.48 us (1303.05 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=2 k=4096: 36 x 24.45 us = 880.2 us (2058.3 GFLOPS/s)",
+        "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=2 k=3072: 32 x 29.786 us = 953.16 us (1267.11 GFLOPS/s)",
+        "Total time: 14465.5 us."
+      ]
+    },
+    "-p 3 -n 0": {
+      "off": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 5.971 us = 191.08 us",
+        "MUL_MAT_VEC q4_K m=9216 n=3 k=3072: 32 x 34.65 us = 1108.8 us (4901.64 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=3 k=1536: 1 x 17.56 us = 17.56 us (1611.75 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=3 k=3072: 32 x 15.41 us = 493.12 us (3673.84 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=3 k=4096: 36 x 24.936 us = 897.72 us (3027.2 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=4608 n=3 k=3072: 32 x 22.745 us = 727.84 us (3733.6 GFLOPS/s)",
+        "Total time: 16560.7 us."
+      ],
+      "on": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 6.006 us = 192.2 us",
+        "MUL_MAT_VEC q4_K m=9216 n=3 k=3072: 32 x 37.753 us = 1208.12 us (4498.67 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=3 k=1536: 1 x 17.6 us = 17.6 us (1608.09 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=3 k=4096: 36 x 25.164 us = 905.92 us (2999.8 GFLOPS/s)",
+        "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=3 k=3072: 32 x 31.247 us = 999.92 us (1811.79 GFLOPS/s)",
+        "Total time: 16491.8 us."
+      ]
+    },
+    "-p 0 -n 16": {
+      "off": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 4.973 us = 159.16 us",
+        "MUL_MAT_VEC q4_K m=9216 n=1 k=3072: 32 x 28.972 us = 927.12 us (1954.06 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=1536: 1 x 9.84 us = 9.84 us (958.751 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 13.141 us = 420.52 us (1436.04 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=4096: 36 x 23.454 us = 844.36 us (1072.84 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=4608 n=1 k=3072: 32 x 18.877 us = 604.08 us (1499.51 GFLOPS/s)",
+        "Total time: 10538.5 us."
+      ],
+      "on": [
+        "GDP_QKV_CONV_SILU CONCAT: 32 x 5.472 us = 175.12 us",
+        "MUL_MAT_VEC q4_K m=9216 n=1 k=3072: 32 x 30.192 us = 966.16 us (1875.1 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=1536: 1 x 10.44 us = 10.44 us (903.651 GFLOPS/s)",
+        "MUL_MAT_VEC q5_K m=3072 n=1 k=4096: 36 x 24.742 us = 890.72 us (1017 GFLOPS/s)",
+        "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 28.845 us = 923.04 us (654.231 GFLOPS/s)",
+        "Total time: 11071.7 us."
+      ]
+    }
+  },
+  "bench_summary": {
+    "tg128": {
+      "off": 118.18,
+      "on": 118.72,
+      "delta_pct": 0.46
+    },
+    "pp1": {
+      "off": 89.34,
+      "on": 88.35,
+      "delta_pct": -1.11
+    },
+    "pp2": {
+      "off": 161.37,
+      "on": 162.1,
+      "delta_pct": 0.45
+    },
+    "pp3": {
+      "off": 212.97,
+      "on": 212.53,
+      "delta_pct": -0.21
+    },
+    "pp1024": {
+      "off": 3029.59,
+      "on": 3050.14,
+      "delta_pct": 0.68
+    }
+  },
+  "bench_runs": {
+    "A1_OFF": {
+      "tg128": 118.2,
+      "pp1": 87.94,
+      "pp2": 160.91,
+      "pp3": 212.93,
+      "pp1024": 3015.74
+    },
+    "B1_ON": {
+      "tg128": 118.74,
+      "pp1": 87.75,
+      "pp2": 161.99,
+      "pp3": 212.36,
+      "pp1024": 3051.44
+    },
+    "B2_ON": {
+      "tg128": 118.7,
+      "pp1": 88.96,
+      "pp2": 162.21,
+      "pp3": 212.69,
+      "pp1024": 3048.85
+    },
+    "A2_OFF": {
+      "tg128": 118.16,
+      "pp1": 90.74,
+      "pp2": 161.83,
+      "pp3": 213.0,
+      "pp1024": 3043.43
+    }
+  },
+  "parity_dmax0": {
+    "exact": "5/5",
+    "by_prompt": {
+      "py_quicksort": true,
+      "json_schema": true,
+      "code_edit": true,
+      "cpp_explain": true,
+      "reasoning_math": true
+    },
+    "off": {
+      "mean_tg_tps": 117.92,
+      "acc_rate": null,
+      "peak_vram_mib": 27559.9,
+      "peak_swap_delta_mib": 0.0
+    },
+    "on": {
+      "mean_tg_tps": 118.61,
+      "acc_rate": null,
+      "peak_vram_mib": 27540.6,
+      "peak_swap_delta_mib": 0.0
+    }
+  },
+  "canon5_mtp": {
+    "stock": {
+      "off": 157.86,
+      "on": 158.06,
+      "delta_pct": 0.13,
+      "parity_exact": "5/5",
+      "parity_by_prompt": {
+        "py_quicksort": true,
+        "json_schema": true,
+        "code_edit": true,
+        "cpp_explain": true,
+        "reasoning_math": true
+      },
+      "runs": {
+        "A1_OFF": {
+          "mean_tg_tps": 157.82,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27693.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "B1_ON": {
+          "mean_tg_tps": 157.96,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27980.2,
+          "peak_swap_delta_mib": 0.0
+        },
+        "B2_ON": {
+          "mean_tg_tps": 158.15,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27701.6,
+          "peak_swap_delta_mib": 0.0
+        },
+        "A2_OFF": {
+          "mean_tg_tps": 157.9,
+          "acc_rate": 0.659,
+          "peak_vram_mib": 27693.6,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    },
+    "bf16noiq1s": {
+      "off": 159.09,
+      "on": 159.38,
+      "delta_pct": 0.18,
+      "parity_exact": "5/5",
+      "parity_by_prompt": {
+        "py_quicksort": true,
+        "json_schema": true,
+        "code_edit": true,
+        "cpp_explain": true,
+        "reasoning_math": true
+      },
+      "runs": {
+        "A1_OFF": {
+          "mean_tg_tps": 158.99,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30145.3,
+          "peak_swap_delta_mib": 0.0
+        },
+        "B1_ON": {
+          "mean_tg_tps": 159.39,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30102.4,
+          "peak_swap_delta_mib": 0.0
+        },
+        "B2_ON": {
+          "mean_tg_tps": 159.36,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30113.0,
+          "peak_swap_delta_mib": 0.0
+        },
+        "A2_OFF": {
+          "mean_tg_tps": 159.19,
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30112.1,
+          "peak_swap_delta_mib": 0.0
+        }
+      }
+    }
+  }
+}

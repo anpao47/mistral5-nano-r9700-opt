@@ -1,0 +1,224 @@
+{
+  "phase": 7,
+  "tag": "mistral5-nano-opt6-rc1",
+  "llama_cpp_branch": "mistral5-nano-opt6",
+  "llama_cpp_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "llama_cpp_head": "f1f4fb51fca48d38f985562079474d4d53bc5cf9",
+  "patch_count": 40,
+  "tree_sha": "de1b86a554f15d6a014cf418ac120d6da5075679",
+  "phase7_commits": [
+    "c58949d8d ggml-vulkan: lower FUSED_QKV_CONCAT min_tok gate from 128 to 64 for mc=64 prefill (7A-1)",
+    "8cd6bd351 ggml-vulkan: keep GDP_PREFILL_CONV_SILU inputs alive in graph_optimize to eliminate copyBuffer (7C-1)",
+    "8b811aa5f ggml-vulkan: fuse Q8_1_x4 quantization into HC_WRITE_MIX_READ_RMS_NORM and HC_READ_RMS_NORM for decode (7B-1)",
+    "1265cdce0 ggml-vulkan: fuse SCALE+TANH+SCALE+RELU+SQR epilogue into MUL_MAT_ID coopmat1 prefill (7C-2b)",
+    "18c2bdfe9 ggml-vulkan: extend HC fused Q8_1_x4 lookahead and guard prealloc_y eviction (7B-1b)",
+    "f1f4fb51f ggml-vulkan: fuse GDN Q/V Q5_K decode matvecs into dual-projection kernel (7B-2)"
+  ],
+  "phase7_kill_switches": [
+    "GGML_VK_DISABLE_QKV_CONCAT_64=1",
+    "GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1",
+    "GGML_VK_DISABLE_FUSED_Q8_1=1",
+    "GGML_VK_DISABLE_MMID_ACT_FUSE=1",
+    "GGML_VK_DISABLE_DECODE_MULTI_PROJ=1"
+  ],
+  "promoted_models": {
+    "2x64k_default": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+    "1x256k_longctx": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+    "rollback_anchor": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-MXFP4Edge6.gguf"
+  },
+  "recommended_server_flags": {
+    "batch": 1024,
+    "ubatch": 1024,
+    "prefill_itl_target_ms": 100,
+    "prefill_itl_min_chunk": 64,
+    "spec_draft_n_max": 2,
+    "spec_draft_p_min": 0.0,
+    "spec_mtp_lookup_min": 12,
+    "spec_mtp_lookup_max": 28,
+    "dvm3": "profiles/draft_vocab_nemochonk_dvm3_32k_64k_128k.bin"
+  },
+  "upstream_prep": {
+    "strictly_local": true,
+    "upstream_push_performed": false,
+    "github_pr_opened": false,
+    "verify_json": "upstream-prep/apply_check_verify.json"
+  },
+  "gate_summaries": {
+    "patch_replay": {
+      "tree_sha_exact_match": true,
+      "patch_count": 40
+    },
+    "gate1_vram": {
+      "stock_1x64k": {
+        "fits_32300": true,
+        "peak_vram_mib": 28187.6,
+        "swap_delta_mib": 0.0
+      },
+      "stock_2x64k": {
+        "fits_32300": true,
+        "peak_vram_mib": 28747.1,
+        "swap_delta_mib": 0.0
+      },
+      "stock_1x256k": {
+        "fits_32300": true,
+        "peak_vram_mib": 30732.2,
+        "swap_delta_mib": 0.0
+      },
+      "promoted_1x64k": {
+        "fits_32300": true,
+        "peak_vram_mib": 30563.7,
+        "swap_delta_mib": 0.0
+      },
+      "promoted_2x64k": {
+        "fits_32300": true,
+        "peak_vram_mib": 31123.1,
+        "swap_delta_mib": 0.0
+      },
+      "promoted_1x256k": {
+        "fits_32300": false,
+        "peak_vram_mib": 32616.1,
+        "swap_delta_mib": 0.0
+      }
+    },
+    "gate2_ops": {
+      "tbo_summary": [
+        "28238/28239 tests passed",
+        "2/3 backends passed"
+      ],
+      "known_flake_only": true,
+      "toggle_checks": {
+        "qkv_concat_64_toggle": true,
+        "prefill_conv_nocopy_toggle": true,
+        "mmid_act_fuse_toggle": true,
+        "fused_q8_1_toggle": true,
+        "decode_multi_proj_toggle": true
+      },
+      "all_checks_passed": true
+    },
+    "gate3_llama_bench": {
+      "stock_ud_iq2xxs": {
+        "d0_pp512": 2418.03,
+        "d0_pp1024": 2984.2,
+        "d0_pp2048": 3042.94,
+        "d0_tg128": 118.48,
+        "d8192_pp512": 2393.21,
+        "d8192_pp1024": 2788.69,
+        "d8192_pp2048": 2740.42,
+        "d8192_tg128": 113.33
+      },
+      "bf16_noiq1s": {
+        "d0_pp512": 2347.18,
+        "d0_pp1024": 2930.83,
+        "d0_pp2048": 2944.49,
+        "d0_tg128": 117.36,
+        "d8192_pp512": 2309.85,
+        "d8192_pp1024": 2712.07,
+        "d8192_pp2048": 2667.9,
+        "d8192_tg128": 112.46
+      }
+    },
+    "gate3_canon5": {
+      "stock_ud_iq2xxs": {
+        "mean_tg_tps": 157.24,
+        "per_prompt_tps": [
+          142.47,
+          159.95,
+          168.58,
+          148.93,
+          166.28
+        ],
+        "acc_rate": 0.659,
+        "peak_vram_mib": 27701.8,
+        "peak_swap_delta_mib": 0.0
+      },
+      "bf16_noiq1s": {
+        "mean_tg_tps": 159.46,
+        "per_prompt_tps": [
+          163.3,
+          172.26,
+          157.21,
+          139.46,
+          165.09
+        ],
+        "acc_rate": 0.6782,
+        "peak_vram_mib": 30148.5,
+        "peak_swap_delta_mib": 0.0
+      }
+    },
+    "gate3_quality": {
+      "step1b_16k": "20/20 (0 trunc, 153.02 t/s)",
+      "spb40": "39/40 (planner 20/20, hefix 19/20, 0 trunc, 100.81 t/s)",
+      "qwen4_qualify10_stock": "10/10 (157.52 t/s)",
+      "qwen4_qualify10_promoted": "10/10 (159.92 t/s)",
+      "qualify10_1024": "7/10 (160.34 t/s)",
+      "qualify10_4096": "9/10 (t07=1340 tok PASS, t09=1366 tok PASS, t01=AssertionError)"
+    },
+    "gate4_soak": {
+      "model": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+      "duration_s": 3605.3,
+      "target_duration_s": 3600.0,
+      "total_requests": 2386,
+      "error_count": 0,
+      "errors": [],
+      "abort_reason": [],
+      "probe_count": 796,
+      "probe_start_mean_tps": 162.39,
+      "probe_end_mean_tps": 162.08,
+      "drift_pct": -0.191,
+      "peak_vram_mib": 31595.5,
+      "peak_rss_gib": 1.69,
+      "peak_swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1,
+      "max_hwmon": {
+        "edge": 65.0,
+        "junction": 87.0,
+        "mem": 82.0,
+        "PPT": 301.0
+      },
+      "passed": true
+    }
+  },
+  "artifacts": [
+    "runs/phase7/track7a/7a1_abba.json",
+    "runs/phase7/track7a/7a1_itl_bf16noiq1s_on.json",
+    "runs/phase7/track7a/7a1_itl_stock_off.json",
+    "runs/phase7/track7a/7a1_itl_stock_on.json",
+    "runs/phase7/track7a/7a1_perf_logger.json",
+    "runs/phase7/track7a/7a1_verify_ppl_pp64.json",
+    "runs/phase7/track7a/7a2_stage1_screen.json",
+    "runs/phase7/track7a/track7a_summary.json",
+    "runs/phase7/track7b/7b1_hc_q8_verify.json",
+    "runs/phase7/track7b/7b1b_moe_hc_verify.json",
+    "runs/phase7/track7b/7b2_dual_proj_verify.json",
+    "runs/phase7/track7b/7b3_dvm3_check.json",
+    "runs/phase7/track7b/7b3_mtp_sweep.json",
+    "runs/phase7/track7b/prof_decode_baseline.txt",
+    "runs/phase7/track7c/7c1_verify.json",
+    "runs/phase7/track7c/7c2_perf_all_k64.json",
+    "runs/phase7/track7c/7c2_verify.json",
+    "runs/phase7/track7c/7c2b_itl_bf16noiq1s.json",
+    "runs/phase7/track7c/7c2b_itl_stock.json",
+    "runs/phase7/track7c/7c2b_mmid_act_verify.json",
+    "runs/phase7/track7c/prof_prefill_baseline.txt",
+    "runs/phase7/track7e/gate1_vram.json",
+    "runs/phase7/track7e/gate2_ops.json",
+    "runs/phase7/track7e/gate3_canon5.json",
+    "runs/phase7/track7e/gate3_llama_bench.json",
+    "runs/phase7/track7e/gate3_promoted_ces.json",
+    "runs/phase7/track7e/gate3_promoted_hermes.json",
+    "runs/phase7/track7e/gate3_promoted_mc128_itl.json",
+    "runs/phase7/track7e/gate3_promoted_mc64_itl.json",
+    "runs/phase7/track7e/gate3_promoted_qualify10.json",
+    "runs/phase7/track7e/gate3_promoted_qualify10_4096_diag.json",
+    "runs/phase7/track7e/gate3_promoted_qwen4_q10.json",
+    "runs/phase7/track7e/gate3_promoted_spb40.json",
+    "runs/phase7/track7e/gate3_promoted_step1b_16k.json",
+    "runs/phase7/track7e/gate3_stock_ces.json",
+    "runs/phase7/track7e/gate3_stock_hermes.json",
+    "runs/phase7/track7e/gate3_stock_mc128_itl.json",
+    "runs/phase7/track7e/gate3_stock_mc64_itl.json",
+    "runs/phase7/track7e/gate3_stock_q10.json",
+    "runs/phase7/track7e/gate4_soak.json",
+    "runs/phase7/track7e/patch_replay_verify.json"
+  ]
+}

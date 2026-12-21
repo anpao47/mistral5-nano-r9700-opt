@@ -1,0 +1,359 @@
+{
+  "tbo_returncode": 1,
+  "tbo_summary": [
+    "28238/28239 tests passed",
+    "2/3 backends passed"
+  ],
+  "tbo_fails": [
+    "[SWIGLU] NaN at index 274 (Vulkan1=-nan CPU=-52.000000)   MUL_MAT_ID_SHARED(type=q4_K,n=1,skip=0,type_dst=bf16): \u001b[1;31mFAIL\u001b[0m",
+    "Backend Vulkan1: \u001b[1;31mFAIL\u001b[0m",
+    "\u001b[1;31mFAIL\u001b[0m"
+  ],
+  "known_flake_only": true,
+  "tbo_passed": true,
+  "toggles": {
+    "pp64_on": {
+      "tps": 768.54,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        32,
+        7.121
+      ],
+      "pconv": [
+        32,
+        0.323
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.099
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "q5k_3072": [
+        0,
+        0.0
+      ]
+    },
+    "pp64_disable_qkv_concat_64": {
+      "tps": 736.0,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        32,
+        0.322
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.099
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "q5k_3072": [
+        0,
+        0.0
+      ]
+    },
+    "pp1024_on": {
+      "tps": 3010.77,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        32,
+        46.443
+      ],
+      "pconv": [
+        32,
+        9.01
+      ],
+      "mmid_act_tanh": [
+        32,
+        1.482
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "q5k_3072": [
+        0,
+        0.0
+      ]
+    },
+    "pp1024_disable_prefill_conv_nocopy": {
+      "tps": 2957.98,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        32,
+        46.232
+      ],
+      "pconv": [
+        32,
+        15.408
+      ],
+      "mmid_act_tanh": [
+        32,
+        1.473
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "q5k_3072": [
+        0,
+        0.0
+      ]
+    },
+    "pp1024_disable_mmid_act_fuse": {
+      "tps": 2906.94,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        32,
+        46.188
+      ],
+      "pconv": [
+        32,
+        9.033
+      ],
+      "mmid_act_tanh": [
+        60,
+        16.294
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "q5k_3072": [
+        0,
+        0.0
+      ]
+    },
+    "pp1_on": {
+      "tps": 58.2,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.779
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        32,
+        0.992
+      ],
+      "gdp_qkv": [
+        32,
+        0.252
+      ],
+      "q5k_3072": [
+        69,
+        2.081
+      ]
+    },
+    "pp1_disable_fused_q8_1": {
+      "tps": 58.12,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.791
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        32,
+        1.187
+      ],
+      "gdp_qkv": [
+        32,
+        0.252
+      ],
+      "q5k_3072": [
+        69,
+        2.278
+      ]
+    },
+    "pp1_disable_decode_multi_proj": {
+      "tps": 71.35,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.706
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.189
+      ],
+      "q5k_3072": [
+        69,
+        1.373
+      ]
+    }
+  },
+  "toggle_evidence": {
+    "pp64_on": [
+      "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=64 k=3072: 32 x 222.526 us = 7120.84 us (5427.51 GFLOPS/s)",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 10.088 us = 322.84 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 32 x 3.097 us = 99.12 us",
+      "Total time: 81698 us."
+    ],
+    "pp64_off": [
+      "CONCAT: 64 x 21.806 us = 1395.64 us",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 10.065 us = 322.08 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 32 x 3.103 us = 99.32 us",
+      "Total time: 85323 us."
+    ],
+    "pp1024_on": [
+      "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=1024 k=3072: 32 x 1451.35 us = 46443.2 us (13314.6 GFLOPS/s)",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 281.575 us = 9010.4 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 32 x 46.316 us = 1482.12 us",
+      "Total time: 336586 us."
+    ],
+    "pp1024_nocopy_off": [
+      "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=1024 k=3072: 32 x 1444.76 us = 46232.4 us (13375.4 GFLOPS/s)",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 481.513 us = 15408.4 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 32 x 46.025 us = 1472.8 us",
+      "Total time: 343053 us."
+    ],
+    "pp1024_mmid_act_off": [
+      "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=1024 k=3072: 32 x 1443.38 us = 46188.1 us (13388.2 GFLOPS/s)",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 282.295 us = 9033.44 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 60 x 271.571 us = 16294.3 us",
+      "Total time: 349134 us."
+    ],
+    "pp1_on": [
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 7.886 us = 252.36 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=1 k=3072: 1 x 42.52 us = 42.52 us (1775.29 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=1 k=3072: 3 x 41.013 us = 123.04 us (1840.5 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072: 28 x 21.9 us = 613.2 us (1148.94 GFLOPS/s)",
+      "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 31.013 us = 992.44 us (608.482 GFLOPS/s)",
+      "Total time: 16232.7 us."
+    ],
+    "pp1_q8_off": [
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 7.87 us = 251.84 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=1 k=3072: 1 x 48.48 us = 48.48 us (1557.04 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=1 k=3072: 3 x 46.586 us = 139.76 us (1620.32 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072: 28 x 21.515 us = 602.44 us (1169.46 GFLOPS/s)",
+      "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 37.086 us = 1186.76 us (508.849 GFLOPS/s)",
+      "Total time: 16345 us."
+    ],
+    "pp1_dual_off": [
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 5.893 us = 188.6 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=1 k=3072: 1 x 37.64 us = 37.64 us (2005.45 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=1 k=3072: 3 x 39.306 us = 117.92 us (1920.42 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072: 28 x 19.668 us = 550.72 us (1279.29 GFLOPS/s)",
+      "Total time: 13181.2 us."
+    ]
+  },
+  "toggle_checks": {
+    "qkv_concat_64_toggle": true,
+    "prefill_conv_nocopy_toggle": true,
+    "mmid_act_fuse_toggle": true,
+    "fused_q8_1_toggle": true,
+    "decode_multi_proj_toggle": true
+  },
+  "all_checks_passed": true
+}

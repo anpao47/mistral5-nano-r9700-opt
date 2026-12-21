@@ -1,0 +1,168 @@
+{
+  "track_7a1": {
+    "status": "committed",
+    "commit": "c58949d8d",
+    "toggle": "GGML_VK_DISABLE_QKV_CONCAT_64=1",
+    "perf_logger_pp64_us": {
+      "off": 84879.6,
+      "on": 82534.8,
+      "delta_pct": -2.76
+    },
+    "steady_state_pp64_abba": {
+      "off_avg_ts": 991.19,
+      "on_avg_ts": 1002.09,
+      "avg_delta_pct": 1.1,
+      "off_med_ts": 1018.57,
+      "on_med_ts": 1030.81,
+      "med_delta_pct": 1.2,
+      "off_l10_med_ts": 1023.63,
+      "on_l10_med_ts": 1034.78,
+      "l10_med_delta_pct": 1.09
+    },
+    "kld_vs_b512_4chunk": {
+      "off_rms_dp_pct": 1.646,
+      "on_rms_dp_pct": 1.535
+    },
+    "ppl_b64_10chunk": {
+      "off": 5.6243,
+      "on": 5.6161,
+      "delta": -0.0082
+    },
+    "itl_mc64_stock_p99_ms": {
+      "off": [
+        100.8,
+        100.4
+      ],
+      "on": [
+        100.2,
+        100.2
+      ],
+      "dual_32k_s": [
+        26.701,
+        26.643
+      ]
+    },
+    "itl_mc64_bf16noiq1s_on_p99_ms": [
+      104.4,
+      103.7
+    ]
+  },
+  "track_7a2": {
+    "status": "closed_hold_bf16noiq1s",
+    "decision": "Hold BF16NoIQ1S as promoted model anchor; none of candI/candJ/candK cleared Stage 1 canon5 >= 156 t/s (and candK exceeded 32,000 MiB). Candidate GGUFs deleted.",
+    "stage1_screen": {
+      "anchor_bf16noiq1s": {
+        "model_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+        "size_gib": 27.243,
+        "ppl": 5.6578,
+        "ppl_se": 0.17799,
+        "canon5": {
+          "mean_tg_tps": 157.79,
+          "per_prompt_tps": [
+            162.58,
+            169.88,
+            155.8,
+            137.2,
+            163.48
+          ],
+          "acc_rate": 0.6782,
+          "peak_vram_mib": 30152.9,
+          "peak_swap_delta_mib": 0.0
+        },
+        "vram_2x64k": {
+          "peak_vram_mib": 31120.8,
+          "peak_rss_gib": 1.07,
+          "peak_swap_delta_mib": 0.0,
+          "under_32000": true,
+          "under_32300": true
+        },
+        "delta_ppl_vs_anchor": 0.0,
+        "delta_canon5_pct_vs_anchor": 0.0
+      },
+      "candI": {
+        "model_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S-EdgeIQ3S1.gguf",
+        "size_gib": 27.5,
+        "ppl": 5.654,
+        "ppl_se": 0.1779,
+        "canon5": {
+          "mean_tg_tps": 152.37,
+          "per_prompt_tps": [
+            143.48,
+            164.12,
+            157.6,
+            147.73,
+            148.92
+          ],
+          "acc_rate": 0.6474,
+          "peak_vram_mib": 30365.0,
+          "peak_swap_delta_mib": 0.0
+        },
+        "vram_2x64k": {
+          "peak_vram_mib": 31859.6,
+          "peak_rss_gib": 1.78,
+          "peak_swap_delta_mib": 0.0,
+          "under_32000": true,
+          "under_32300": true
+        },
+        "delta_ppl_vs_anchor": -0.0038,
+        "delta_canon5_pct_vs_anchor": -3.43
+      },
+      "candJ": {
+        "model_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S-EdgeIQ3S2.gguf",
+        "size_gib": 27.758,
+        "ppl": 5.64,
+        "ppl_se": 0.17716,
+        "canon5": {
+          "mean_tg_tps": 154.63,
+          "per_prompt_tps": [
+            161.49,
+            165.47,
+            154.73,
+            148.21,
+            143.23
+          ],
+          "acc_rate": 0.6624,
+          "peak_vram_mib": 30741.7,
+          "peak_swap_delta_mib": 0.0
+        },
+        "vram_2x64k": {
+          "peak_vram_mib": 31650.6,
+          "peak_rss_gib": 1.45,
+          "peak_swap_delta_mib": 0.0,
+          "under_32000": true,
+          "under_32300": true
+        },
+        "delta_ppl_vs_anchor": -0.0178,
+        "delta_canon5_pct_vs_anchor": -2.0
+      },
+      "candK": {
+        "model_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S-MX8.gguf",
+        "size_gib": 27.653,
+        "ppl": 5.6398,
+        "ppl_se": 0.17724,
+        "canon5": {
+          "mean_tg_tps": 153.96,
+          "per_prompt_tps": [
+            149.11,
+            170.94,
+            157.17,
+            133.93,
+            158.65
+          ],
+          "acc_rate": 0.6478,
+          "peak_vram_mib": 30544.8,
+          "peak_swap_delta_mib": 0.0
+        },
+        "vram_2x64k": {
+          "peak_vram_mib": 32015.6,
+          "peak_rss_gib": 1.78,
+          "peak_swap_delta_mib": 0.0,
+          "under_32000": false,
+          "under_32300": true
+        },
+        "delta_ppl_vs_anchor": -0.018,
+        "delta_canon5_pct_vs_anchor": -2.43
+      }
+    }
+  }
+}

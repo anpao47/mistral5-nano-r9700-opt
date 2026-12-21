@@ -1,7 +1,7 @@
 From 2fbfc3369195a71fccae84437db9e95a179e1035 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 18:35:07 -0500
-Subject: [PATCH 06/34] spec-mtp: add batch-aware auto-backoff flags (patch 08)
+Subject: [PATCH 06/40] spec-mtp: add batch-aware auto-backoff flags (patch 08)
 
 ---
  common/arg.cpp         | 20 ++++++++++++++++++++

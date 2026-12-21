@@ -1,7 +1,7 @@
 From e768057fc67615fbca79b852c7f4d918501e6c8d Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 20:10:46 -0500
-Subject: [PATCH 15/34] speculative: port strict prompt-lookup fast-path and
+Subject: [PATCH 15/40] speculative: port strict prompt-lookup fast-path and
  adaptive longctx cap for draft-mtp (06, 2D-1)
 
 ---

@@ -1,7 +1,7 @@
 From 8622441cc6cd1b626f433b4429df4293a253d38b Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 20:01:07 -0500
-Subject: [PATCH 13/34] vulkan: Wave32 decode LIGHTNING_INDEXER for F16/F32
+Subject: [PATCH 13/40] vulkan: Wave32 decode LIGHTNING_INDEXER for F16/F32
  keys (2C-4a)
 
 ---

@@ -1,7 +1,7 @@
 From b7dcbd7ac2e774dc144fb76690380af30e212d42 Mon Sep 17 00:00:00 2001
 From: DISIRI Optimizer <opt@disiri.local>
 Date: Sat, 19 Dec 2026 19:14:09 -0500
-Subject: [PATCH 10/34] vulkan: fuse 3-stream hyper-connection read+RMSNorm and
+Subject: [PATCH 10/40] vulkan: fuse 3-stream hyper-connection read+RMSNorm and
  write+mix (2C-1)
 
 ---
