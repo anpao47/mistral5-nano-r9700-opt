@@ -1,0 +1,147 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": 9,
+  "created_at": "2026-12-21T07:15:00-05:00",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_commit": "0fd8793",
+    "base_tag": "mistral5-nano-opt6-rc1",
+    "main_commit": "4503ac8",
+    "tag": "mistral5-nano-opt7-rc1"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "upstream_base": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+    "base_branch": "mistral5-nano-opt7",
+    "base_head": "8faf211b8a0f4f4b5bc490403871c6bd3dbdd941",
+    "patch_count": 46,
+    "tree_sha": "feddf55530ded69ac43d3af4703467003dd96c73",
+    "target_branch": "mistral5-nano-opt8",
+    "target_tag": "mistral5-nano-opt8-rc1",
+    "phase8_commits": [
+      "a662cfccd35dc6bc4ab2151e482d5ec05ca55f53 ggml-vulkan: fuse GDN Q+K+V (q5_K+q4_K+q5_K) decode matvecs into Wave64 triple-projection kernel (8A-2b)",
+      "499fb1172caa0544ef452cbe6f03bd499c83cd63 ggml-vulkan: skip read-only weights in hazard tracking and defer single compute ops across barriers (8A-3)",
+      "b22d29aa3cacd8343f2051b20ec2f6e65c992891 ggml-vulkan: fuse MoE down-proj router-weight MUL into mul_mm.comp MUL_MAT_ID epilogue (8B-2)",
+      "bcdb52e460f6800ea3154613505bdd06f832f835 ggml-vulkan: flush deferred_singles before flops_per_submit and guard submit_node_idx (8A-3 fix)",
+      "8cd4c22e28f9288ba2d90ad488ead5429250ddfc server: allow --prefill-itl-min-chunk >= 32 and scale ITL alignment to min_chunk (8C-1)",
+      "8faf211b8a0f4f4b5bc490403871c6bd3dbdd941 ggml-vulkan: skip deferring ops while add_rms_partials is active or pending (8A-3 fix 2)"
+    ],
+    "all_kill_switches": [
+      "GGML_VK_DISABLE_QKV_CONCAT_64=1",
+      "GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1",
+      "GGML_VK_DISABLE_FUSED_Q8_1=1",
+      "GGML_VK_DISABLE_MMID_ACT_FUSE=1",
+      "GGML_VK_DISABLE_DECODE_MULTI_PROJ=1",
+      "GGML_VK_DISABLE_DECODE_QKV_TRIPLE=1",
+      "GGML_VK_DISABLE_FINE_SYNC=1",
+      "GGML_VK_DISABLE_MMID_DOWN_SUM_PREFILL=1"
+    ]
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s)",
+    "vulkan_device": "Vulkan1",
+    "ram_gib_usable": 59.2,
+    "vram_ceiling_mib": 32300.0
+  },
+  "live_deployment": {
+    "service": "fleet-inference.service",
+    "listen": "http://<DISIRI_HOST>:8000",
+    "config_path": "/home/<user>/.config/llama-swap/config.yaml",
+    "config_backup_pre_opt7": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt7-rc1",
+    "config_backup_pre_opt6": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt6-rc1",
+    "frozen_live_bins": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt7-rc1/bin",
+    "rollback_bins_opt6": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt6-rc1/bin",
+    "rollback_bins_opt5": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt5-rc1/bin",
+    "models": {
+      "mistral5-nano-coder": {
+        "aliases": ["mistral5_nano_opt7_2x64k", "deep-coder"],
+        "ctx": "2x64K",
+        "model": "BF16NoIQ1S",
+        "prefill_itl_target_ms": 80,
+        "prefill_itl_min_chunk": 32
+      },
+      "mistral5-nano-256k": {
+        "aliases": ["mistral5_nano_opt7_1x256k"],
+        "ctx": "1x256K",
+        "model": "UD-IQ2_XXS",
+        "prefill_itl_target_ms": 80,
+        "prefill_itl_min_chunk": 32
+      }
+    }
+  },
+  "models": {
+    "mistral5_nano_promoted_default": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+    "mistral5_nano_stock_readonly": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+    "mistral5_nano_mxfp4_edge6_phase5_rollback": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-MXFP4Edge6.gguf",
+    "mistral5_nano_mxfp4_source_readonly": "/home/<user>/Models/mistral5-nano/mxfp4/NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "mistral5_nano_mtp_readonly": "/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "mistral5_nano_dvm3": "/home/<user>/Projects/mistral5-nano-r9700-opt/profiles/draft_vocab_nemochonk_dvm3_32k_64k_128k.bin",
+    "custom_quant_output_dir": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus"
+  },
+  "upstream_prep_phase8": {
+    "strictly_local": true,
+    "upstream_push_performed": false,
+    "github_pr_opened": false,
+    "upstream_master_checked": "6a72ead8115d17ffe8d37bd32d49cd1135548f96",
+    "vulkan_file_overlap_count": 0,
+    "verify_json": "upstream-prep/apply_check_verify.json",
+    "rebase_report": "runs/phase8/track8d/rebase_feasibility.md"
+  },
+  "baselines_phase8": {
+    "llama_bench_d0_stock": {
+      "d0_pp512": 2442.74,
+      "d0_pp1024": 3037.21,
+      "d0_pp2048": 3064.48,
+      "d0_tg128": 120.4,
+      "d8192_pp512": 2416.96,
+      "d8192_pp1024": 2800.83,
+      "d8192_pp2048": 2748.2,
+      "d8192_tg128": 114.99
+    },
+    "llama_bench_d0_bf16_noiq1s": {
+      "d0_pp512": 2361.91,
+      "d0_pp1024": 2949.41,
+      "d0_pp2048": 2965.93,
+      "d0_tg128": 119.13,
+      "d8192_pp512": 2339.65,
+      "d8192_pp1024": 2726.12,
+      "d8192_pp2048": 2676.65,
+      "d8192_tg128": 114.3
+    },
+    "canon5_stock": {"mean_tg_tps": 157.95, "acc_rate": 0.659},
+    "canon5_bf16_noiq1s": {"mean_tg_tps": 159.6, "acc_rate": 0.6782},
+    "code_edit_spec_stock_tok_s": 419.65,
+    "code_edit_spec_bf16_tok_s": 380.68,
+    "itl_2x64k_stock_t80_mc32": {"c16_p99_ms": 79.83, "c32_p99_ms": 78.36, "dual_32k_s": 26.014},
+    "itl_2x64k_bf16_t80_mc32": {"c16_p99_ms": 81.88, "c32_p99_ms": 81.26, "dual_32k_s": 26.676},
+    "stock_q10": "10/10",
+    "promoted_qwen4_q10": "10/10",
+    "promoted_step1b_16k_tg_tps": 153.19,
+    "promoted_spb40": "40/40",
+    "promoted_qualify10_1024": "7/10",
+    "promoted_qualify10_4096_diag": {"t01_merge_intervals": false, "t07_expr_eval": true, "t09_math_modexp": true},
+    "gate1_vram_mib": {"stock_1x64k": 28188.7, "stock_2x64k": 28748.2, "stock_1x256k": 30732.2, "promoted_1x64k": 30564.8, "promoted_2x64k": 31124.3, "promoted_1x256k_info": 32616.1},
+    "gate2_tbo": "28239/28239 PASS, rc=0, 0 failures, 8/8 toggles PASS",
+    "gate4_soak": {"duration_s": 3605.0, "total_requests": 2387, "error_count": 0, "drift_pct": -0.074, "peak_vram_mib": 31595.4, "peak_swap_delta_mib": 0.0, "idle_after_mib": 57.1}
+  },
+  "do_not_retry": [
+    "Phase 4 4A: GDP_GDN_R3 live MTP replay unlock (dmax=2 -0.25%, dmax=3 -0.76%, 0/5 parity)",
+    "Phase 5 5B-1: mul_mmq_cm1 INT8 WMMA for IQ2_*/IQ1_S (+0.43%/+0.50% pp, 0/5 parity drift)",
+    "Phase 5 5B-3a: concat_i128 uvec4 (neutral, HBM bandwidth bound)",
+    "Phase 5 5B-3b: branchless packed16 IQ2_* in mul_mm_funcs.glsl (-1.5% VGPR pressure)",
+    "Phase 5 5D: BF16->MXFP4->IQ2_S/IQ2_XS double-quant (PPL 3.0497 -> 3.2788/3.3033)",
+    "Phase 6 6B-1: BM=32 (32x16) and BN=16 (64x16/128x16) MUL_MAT_ID tiles",
+    "Phase 6 6B-3: nom1_v16_w64 (61.24 ms) and nom1_v32_w32 (Wave32 failed ops)",
+    "Phase 6 6C-1a: rows=2/4 on stock mul_mat_vec_q*_q8_1 and DMMV_WG_SIZE_LARGE (tg128 ~113.4)",
+    "Phase 6 6C-1b: matvec_midbatch_q8_1 q4_K/q5_K/q6_K n=1..4 (96 vs 48 VGPRs, broke fusion)",
+    "Phase 7 7A-2: candI/candJ/candK grafts on BF16NoIQ1S (lowered canon5 MTP acc 0.6782 -> 0.6474-0.6624; candK >32000 MiB)",
+    "Phase 7 7C-2: BK=64 MUL_MAT_ID coopmat1 (LDS >32 KB on RDNA4 Wave32 128x32, regressed +10.1% stock / +14.2% BF16NoIQ1S)",
+    "Phase 7 7B-3: MTP dmax=3 (149.05-149.44 t/s, acc 0.5423 vs dmax=2 159.15 t/s, acc 0.6782) and coding-calibrated DVM3 (-0.02%)",
+    "Phase 8 8A-2a: batch-shared mmid_iq_w32 n=2..4 (pp2 -3.86%/-4.00%, pp3 -7.85%/-7.65%, canon5 d2 -3.08%/-3.03%)",
+    "Phase 8 8B-1: BK=32 quad-shared subgroupShuffle + f16vec4 IQ unpack (pp1024 -18.31% stock / -16.62% BF16)",
+    "Phase 8 8B-1b: subgroup controlBarrier in mul_mm.comp store epilogue (pp1024 -10.74%/-9.43%, pp2048 -11.32%/-9.78%)"
+  ]
+}
