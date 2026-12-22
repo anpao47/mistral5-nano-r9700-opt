@@ -1,0 +1,44 @@
+From 330156d268e85d2ac1036405f5f0c73dece92a8a Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 10:09:26 -0500
+Subject: [PATCH 25/52] server: align busy-aware prefill ITL cap to 128 tokens
+ and lower EWMA floor (5A-1)
+
+---
+ tools/server/server-context.cpp | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index ce5f03bd2..e77f52248 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -4399,7 +4399,7 @@ private:
+         int32_t n_batch_prompt_limit = n_batch;
+         if (has_decoding_slots && params_base.prefill_itl_target_ms > 0) {
+             int32_t cap = (int32_t) (ewma_prefill_tok_s * (params_base.prefill_itl_target_ms / 1000.0));
+-            cap = (cap / 256) * 256;
++            cap = (cap / 128) * 128;
+             const int32_t min_chunk = std::min(params_base.prefill_itl_min_chunk, n_batch);
+             cap = std::clamp(cap, min_chunk, n_batch);
+             // Keep total batch aligned to cap (avoiding a stray 2nd ubatch) while guaranteeing forward progress
+@@ -5400,7 +5400,7 @@ private:
+             }
+         }
+ 
+-        if (n_prompt_in_view >= 256 && n_decode_in_view > 0 && has_output) {
++        if (n_prompt_in_view >= 64 && n_decode_in_view > 0 && has_output) {
+             const int64_t dt_us = ggml_time_us() - t_decode_start;
+             if (dt_us > 1000) {
+                 const double tok_s = std::clamp((double) n_prompt_in_view * 1e6 / (double) dt_us, 100.0, 50000.0);
+@@ -5748,7 +5748,7 @@ private:
+             return;
+         }
+         const int64_t dt_us = ggml_time_us() - t_prompt_start;
+-        if (n_prompt_queued >= 256 && dt_us > 1000) {
++        if (n_prompt_queued >= 128 && dt_us > 1000) {
+             const double tok_s = std::clamp((double) n_prompt_queued * 1e6 / (double) dt_us, 100.0, 50000.0);
+             ewma_prefill_tok_s = 0.7 * ewma_prefill_tok_s + 0.3 * tok_s;
+         }
+-- 
+2.53.0
+

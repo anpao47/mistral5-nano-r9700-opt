@@ -1,0 +1,72 @@
+From 6c0a1e95ac796498b69770dc0c6158ccd0a260e9 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 10:09:26 -0500
+Subject: [PATCH 27/52] server: enforce reasoning_effort fallback and zero
+ reasoning budget when enable_thinking=false (5A-3)
+
+---
+ tools/server/server-common.cpp | 32 ++++++++++++++++++++++++++++++--
+ 1 file changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/tools/server/server-common.cpp b/tools/server/server-common.cpp
+index 6ccf52007..07d42400f 100644
+--- a/tools/server/server-common.cpp
++++ b/tools/server/server-common.cpp
+@@ -1724,6 +1724,22 @@ json oaicompat_chat_params_parse(
+         }
+     }
+ 
++    // When thinking is disabled via enable_thinking=false (or reasoning_effort="none"/"off")
++    // and the chat template does not accept "none"/"off" but exposes effort levels (e.g. NemoChonk
++    // uses reasoning_effort in ["low","high","max"] and defaults to "high"), fall back to the
++    // lowest supported effort level so the template does not force high reasoning.
++    if (!inputs.enable_thinking &&
++        inputs.chat_template_kwargs.find("reasoning_effort") == inputs.chat_template_kwargs.end() &&
++        caps.contains("reasoning_effort_levels")) {
++        const auto levels = caps.at("reasoning_effort_levels").get<std::vector<std::string>>();
++        for (const char * cand : { "none", "off", "low" }) {
++            if (std::find(levels.begin(), levels.end(), cand) != levels.end()) {
++                inputs.chat_template_kwargs["reasoning_effort"] = json(cand).dump();
++                break;
++            }
++        }
++    }
++
+     inputs.force_pure_content = opt.force_pure_content;
+ 
+     // Apply chat template to the list of messages
+@@ -1736,9 +1752,21 @@ json oaicompat_chat_params_parse(
+ 
+     // Reasoning budget: pass parameters through to sampling layer
+     {
++        const bool has_explicit_budget =
++            body.contains("reasoning_budget_tokens") || body.contains("thinking_budget_tokens");
+         int reasoning_budget = json_value(body, "reasoning_budget_tokens",
+                                json_value(body, "thinking_budget_tokens", -1));
+-        if (reasoning_budget == -1) {
++        std::string reasoning_budget_msg = json_value(body, "reasoning_budget_message", opt.reasoning_budget_message);
++
++        if (!has_explicit_budget && !inputs.enable_thinking) {
++            // Enforce zero reasoning tokens when thinking is explicitly disabled, so models whose
++            // chat template ignores enable_thinking=false (e.g. NemoChonk) immediately close any
++            // thinking block without injecting a budget-exhausted message.
++            reasoning_budget = 0;
++            if (!body.contains("reasoning_budget_message")) {
++                reasoning_budget_msg.clear();
++            }
++        } else if (reasoning_budget == -1) {
+             reasoning_budget = opt.reasoning_budget;
+         }
+ 
+@@ -1746,7 +1774,7 @@ json oaicompat_chat_params_parse(
+             llama_params["reasoning_budget_tokens"] = reasoning_budget;
+             llama_params["reasoning_budget_start_tag"] = out_session.thinking_start_tag();
+             llama_params["reasoning_budget_end_tags"] = out_session.thinking_end_tags();
+-            llama_params["reasoning_budget_message"] = json_value(body, "reasoning_budget_message", opt.reasoning_budget_message);
++            llama_params["reasoning_budget_message"] = reasoning_budget_msg;
+             llama_params["reasoning_control"] = json_value(body, "reasoning_control", false);
+         }
+     }
+-- 
+2.53.0
+

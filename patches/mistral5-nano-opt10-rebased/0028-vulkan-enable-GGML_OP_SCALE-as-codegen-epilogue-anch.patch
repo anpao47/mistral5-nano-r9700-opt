@@ -1,0 +1,61 @@
+From 917b9e7722f6854479fcb5c09e5bf7da1a30e582 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 10:19:37 -0500
+Subject: [PATCH 28/52] vulkan: enable GGML_OP_SCALE as codegen epilogue anchor
+ to fuse clamped ReLU^2 (+4.4% pp) (5B-2)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp   | 6 ++++++
+ ggml/src/ggml-vulkan/vulkan-shaders/scale.comp | 5 ++++-
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+index 25de43cce..77a50350f 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+@@ -1379,6 +1379,11 @@ static vk_epilogue_anchor_info ggml_vk_epilogue_anchor(ggml_backend_vk_context *
+             return { ggml_vk_use_mul_mat_vec_id(cgraph, i) && scale_folded(node->src[3]) ? sizeof(vk_mat_vec_id_push_constants) : 0, 6 };
+         case GGML_OP_UNARY:
+             return { f32 ? sizeof(vk_op_unary_push_constants) : 0, 2 };
++        case GGML_OP_SCALE: {
++            static const bool disable_scale_epilogue = getenv("GGML_VK_DISABLE_SCALE_EPILOGUE") != nullptr &&
++                                                         std::strcmp(getenv("GGML_VK_DISABLE_SCALE_EPILOGUE"), "0") != 0;
++            return { (!disable_scale_epilogue && f32) ? sizeof(vk_op_unary_push_constants) : 0, 2 };
++        }
+         case GGML_OP_ROPE:
+             return { f32 ? sizeof(vk_op_rope_push_constants) : 0, 5 };
+         case GGML_OP_RMS_NORM:
+@@ -1464,6 +1469,7 @@ static bool ggml_vk_epilogue_overlaps_ok(const ggml_tensor * anchor, vk_epilogue
+     auto anchor_reads_elementwise = [&](int s) {
+         switch (anchor->op) {
+             case GGML_OP_UNARY:
++            case GGML_OP_SCALE:
+             case GGML_OP_RMS_NORM:
+             case GGML_OP_ROPE:
+                 return s == 0;
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/scale.comp b/ggml/src/ggml-vulkan/vulkan-shaders/scale.comp
+index 0313f2fed..14b4e0f80 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/scale.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/scale.comp
+@@ -3,6 +3,9 @@
+ #include "types.glsl"
+ #include "generic_unary_head.glsl"
+ 
++#define STORE_DEFAULT(idx, v) data_d[get_doffset() + dst_idx(idx)] = FLOAT_TO_D(v)
++#include "store_hook.glsl"
++
+ const uint num_threads = 128;
+ 
+ layout(local_size_x = num_threads, local_size_y = 1, local_size_z = 1) in;
+@@ -18,7 +21,7 @@ void main() {
+             continue;
+         }
+ 
+-        data_d[get_doffset() + dst_idx(idx)] = FLOAT_TO_D(A_TO_FLOAT(data_a[get_aoffset() + src0_idx(idx)]) * FLOAT_TYPE(p.param1) + FLOAT_TYPE(p.param2));
++        store_result(idx, A_TO_FLOAT(data_a[get_aoffset() + src0_idx(idx)]) * p.param1 + p.param2);
+         idx += num_threads;
+     }
+ }
+-- 
+2.53.0
+

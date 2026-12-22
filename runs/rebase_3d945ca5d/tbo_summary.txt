@@ -1,0 +1,20 @@
+=== SUMMARIES ===
+28382/28382 tests passed
+3/3 backends passed
+=== FAIL LINES (0) ===
+=== TAIL ===
+  PAD(type=f32,ne_a=[11,22,33,44],lp0=0,rp0=2,lp1=0,rp1=4,lp2=0,rp2=6,lp3=0,rp3=8,tfrm=2,circular=1): OK
+  CROSS_ENTROPY_LOSS(type=f32,ne=[10,5,4,3],non_cont=0): OK
+  CROSS_ENTROPY_LOSS(type=f32,ne=[30000,1,1,1],non_cont=0): OK
+  CROSS_ENTROPY_LOSS(type=f32,ne=[10,5,1,1],non_cont=1): not supported [Vulkan1] 
+  CROSS_ENTROPY_LOSS(type=f32,ne=[30000,2,1,1],non_cont=1): not supported [Vulkan1] 
+  CROSS_ENTROPY_LOSS_BACK(type=f32,ne=[10,5,4,3]): OK
+  CROSS_ENTROPY_LOSS_BACK(type=f32,ne=[30000,1,1,1]): OK
+  OPT_STEP_ADAMW(type=f32,ne=[10,5,4,3]): OK
+  OPT_STEP_SGD(type=f32,ne=[10,5,4,3]): OK
+  28382/28382 tests passed
+  Backend Vulkan1: OK
+Backend 3/3: CPU
+  Skipping
+3/3 backends passed
+OK

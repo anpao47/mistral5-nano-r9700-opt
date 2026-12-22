@@ -1,0 +1,122 @@
+From 878ea0edce9af10bb0244ef78ffb6b9b3d424d36 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sat, 19 Dec 2026 18:49:41 -0500
+Subject: [PATCH 07/52] nemochonk: borrow target token_embd and output for
+ external MTP (2B-1)
+
+---
+ common/speculative.cpp   |  4 ++++
+ include/llama.h          |  3 +++
+ src/llama-model-loader.h |  2 ++
+ src/llama-model.cpp      |  3 ++-
+ src/llama.cpp            |  1 +
+ src/models/nemochonk.cpp | 14 ++++++++++++--
+ 6 files changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index 58cdce746..e99c032bb 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -3317,6 +3317,10 @@ common_speculative_init_result::common_speculative_init_result(
+ 
+     if (spec_mtp) {
+         cparams.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
++        const char * share_env = std::getenv("LLAMA_MTP_SHARE_WEIGHTS");
++        if (has_draft && model_tgt && (share_env == nullptr || std::strcmp(share_env, "0") != 0)) {
++            mparams.shared_model = model_tgt;
++        }
+     }
+ 
+     // the draft context holds as many tokens per sequence as the target context
+diff --git a/include/llama.h b/include/llama.h
+index ad6da2f12..e72b5f539 100644
+--- a/include/llama.h
++++ b/include/llama.h
+@@ -359,6 +359,9 @@ extern "C" {
+         // override key-value pairs of the model meta data
+         const struct llama_model_kv_override * kv_overrides;
+ 
++        // optional model to borrow shared immutable tensors (e.g. token_embd / output) for external MTP
++        const struct llama_model * shared_model;
++
+         // Keep the booleans together to avoid misalignment during copy-by-value.
+         bool vocab_only;      // only load the vocabulary, no weights
+         bool check_tensors;   // validate model tensor data
+diff --git a/src/llama-model-loader.h b/src/llama-model-loader.h
+index 4fce1ea67..109e4fe39 100644
+--- a/src/llama-model-loader.h
++++ b/src/llama-model-loader.h
+@@ -82,6 +82,8 @@ struct llama_model_loader {
+     bool check_tensors;
+     bool no_alloc;
+     bool load_mtp;
++    bool allow_partial = false;
++    const struct llama_model * shared_model = nullptr;
+ 
+     // handle TENSOR_READ_LAZY
+     // use case: keep PLE / engrams embd tensors on disk, read them on demand
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index ceeb7f200..61805b2a2 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2029,7 +2029,7 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+         post_arch_tensors(ml);
+     }
+ 
+-    ml.done_getting_tensors();
++    ml.done_getting_tensors(ml.allow_partial);
+ 
+     if (per_layer_tok_embd && ml.lazy.has(per_layer_tok_embd)) {
+         LLAMA_LOG_INFO("%s: enabling prefetch for '%s'\n", __func__, per_layer_tok_embd->name);
+@@ -3306,6 +3306,7 @@ llama_model_params llama_model_default_params() {
+         /*.progress_callback           =*/ nullptr,
+         /*.progress_callback_user_data =*/ nullptr,
+         /*.kv_overrides                =*/ nullptr,
++        /*.shared_model                =*/ nullptr,
+         /*.vocab_only                  =*/ false,
+         /*.check_tensors               =*/ false,
+         /*.use_extra_bufts             =*/ true,
+diff --git a/src/llama.cpp b/src/llama.cpp
+index cee6a7dc4..37539854d 100644
+--- a/src/llama.cpp
++++ b/src/llama.cpp
+@@ -320,6 +320,7 @@ static std::pair<int, llama_model *> llama_model_load(struct gguf_context * meta
+             params.check_tensors, params.no_alloc, params.load_mtp, params.kv_overrides, params.tensor_buft_overrides);
+ 
+         ml.lazy.mode = params.lazy_mode;
++        ml.shared_model = params.shared_model;
+ 
+         ml.print_info();
+         std::unique_ptr<llama_model> model_ptr(llama_model_create(ml, params));
+diff --git a/src/models/nemochonk.cpp b/src/models/nemochonk.cpp
+index d0b4950a1..0e4c950a9 100644
+--- a/src/models/nemochonk.cpp
++++ b/src/models/nemochonk.cpp
+@@ -86,12 +86,22 @@ void llama_model_nemochonk::load_arch_tensors(llama_model_loader & ml) {
+ 
+     const int64_t n_stream = hparams.dsv4_hc_mult;
+ 
+-    tok_embd     = create_tensor(tn(LLM_TENSOR_TOKEN_EMBD,   "weight"), {n_embd, n_vocab}, 0);
+-    output       = create_tensor(tn(LLM_TENSOR_OUTPUT,       "weight"), {n_embd, n_vocab}, 0);
+     const auto nf = nextn_flags(ml);
+     if (nf.trunk && !ml.load_mtp) {
+         throw std::runtime_error("load the NemoChonk MTP head as a draft model");
+     }
++    if (nf.trunk && ml.shared_model && ml.shared_model->tok_embd && ml.shared_model->output &&
++        ml.shared_model->tok_embd->ne[0] == n_embd && ml.shared_model->tok_embd->ne[1] == n_vocab &&
++        ml.shared_model->output->ne[0] == n_embd && ml.shared_model->output->ne[1] == n_vocab) {
++        tok_embd = ml.shared_model->tok_embd;
++        output   = ml.shared_model->output;
++        ml.allow_partial = true;
++        LLAMA_LOG_INFO("%s: borrowing target token_embd (%s) and output (%s) for external MTP\n",
++                __func__, ggml_type_name(tok_embd->type), ggml_type_name(output->type));
++    } else {
++        tok_embd = create_tensor(tn(LLM_TENSOR_TOKEN_EMBD, "weight"), {n_embd, n_vocab}, 0);
++        output   = create_tensor(tn(LLM_TENSOR_OUTPUT,     "weight"), {n_embd, n_vocab}, 0);
++    }
+     if (!nf.trunk) {
+         output_norm  = create_tensor(tn(LLM_TENSOR_OUTPUT_NORM,  "weight"), {n_embd}, 0);
+         hc_head_read = create_tensor(tn(LLM_TENSOR_HC_HEAD_READ, "weight"), {n_stream}, 0);
+-- 
+2.53.0
+

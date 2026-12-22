@@ -1,0 +1,474 @@
+From 6a6a53c4dbf6e79532291016e25e02aef1b55369 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Mon, 21 Dec 2026 14:38:48 -0500
+Subject: [PATCH 50/52] ggml-vulkan: add Infinity-Cache-resident 2-bit proxy
+ draft head for MTP DVM3 Q5_K (10C-2)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp  |  13 ++
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |  19 +++
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 115 +++++++++++++++
+ .../vulkan-shaders/draft_proxy_matvec_q2.comp |  86 +++++++++++
+ .../vulkan-shaders/draft_proxy_pack_q5_k.comp | 135 ++++++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   2 +
+ 6 files changed, 370 insertions(+)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/draft_proxy_matvec_q2.comp
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/draft_proxy_pack_q5_k.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp b/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp
+index 523670c65..c74b2bafa 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp
+@@ -277,6 +277,19 @@ void ggml_vk_destroy_buffer(vk_buffer& buf) {
+                 }
+             }
+         }
++        {
++            std::lock_guard<std::mutex> lock(buf->device->draft_proxy_mutex);
++            auto & v = buf->device->draft_proxy_shadows;
++            for (auto it = v.begin(); it != v.end(); ) {
++                if (it->key.src_buf_ptr == raw_ptr) {
++                    if (it->quants) to_free.push_back(std::move(it->quants));
++                    if (it->scales) to_free.push_back(std::move(it->scales));
++                    it = v.erase(it);
++                } else {
++                    ++it;
++                }
++            }
++        }
+         for (auto & b : to_free) {
+             ggml_vk_destroy_buffer(b);
+         }
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 35bb0770d..3fbba0f44 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -994,6 +994,8 @@ struct vk_device_struct {
+     vk_pipeline pipeline_lmhead_screen_topb;
+     vk_pipeline pipeline_lmhead_screen_refine_q5_k;
+     vk_pipeline pipeline_lmhead_screen_argmax;
++    vk_pipeline pipeline_draft_proxy_pack_q5_k;
++    vk_pipeline pipeline_draft_proxy_matvec_q2;
+     vk_pipeline pipeline_quantize_q8_1_bf16_x4; // bf16 activations input
+     std::array<vk_pipeline, 2> pipeline_quantize_f8_e4m3_f32;
+     std::array<vk_pipeline, 2> pipeline_quantize_f8_e4m3_f16;
+@@ -1266,6 +1268,23 @@ struct vk_device_struct {
+     std::mutex lmhead_screen_mutex;
+     std::vector<lmhead_screen_shadow_entry> lmhead_screen_shadows;
+ 
++    struct draft_proxy_shadow_key {
++        const void * src_buf_ptr;
++        size_t src_offset;
++        uint32_t proxy_rows;
++        uint32_t ncols;
++        bool operator==(const draft_proxy_shadow_key & o) const {
++            return src_buf_ptr == o.src_buf_ptr && src_offset == o.src_offset && proxy_rows == o.proxy_rows && ncols == o.ncols;
++        }
++    };
++    struct draft_proxy_shadow_entry {
++        draft_proxy_shadow_key key;
++        vk_buffer quants;
++        vk_buffer scales;
++    };
++    std::mutex draft_proxy_mutex;
++    std::vector<draft_proxy_shadow_entry> draft_proxy_shadows;
++
+     std::unique_ptr<vk_memory_logger> memory_logger;
+ 
+     ~vk_device_struct();
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 36b11a950..f89a2a71e 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4396,6 +4396,19 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             "main", 2, 2 * sizeof(uint32_t),
+             {1, 1, 1}, {}, 1, true, true);
+     }
++    if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
++        device->subgroup_size_control && device->subgroup_min_size <= 32u && device->subgroup_max_size >= 32u) {
++        ggml_vk_create_pipeline(device, device->pipeline_draft_proxy_pack_q5_k,
++            "draft_proxy_pack_q5_k",
++            draft_proxy_pack_q5_k_len, draft_proxy_pack_q5_k_data,
++            "main", 3, 3 * sizeof(uint32_t),
++            {1, 1, 1}, {}, 1, true);
++        ggml_vk_create_pipeline(device, device->pipeline_draft_proxy_matvec_q2,
++            "draft_proxy_matvec_q2",
++            draft_proxy_matvec_q2_len, draft_proxy_matvec_q2_data,
++            "main", 4, 6 * sizeof(uint32_t),
++            {1, 1, 1}, {}, 1, true, true, 32u);
++    }
+ 
+     ggml_vk_create_pipeline(device, device->pipeline_fused_prob_sampler_f32, "fused_prob_sampler_f32",
+         fused_prob_sampler_f32_len, fused_prob_sampler_f32_data, "main", 7,
+@@ -12038,6 +12051,95 @@ static void ggml_vk_lmhead_screen_argmax(ggml_backend_vk_context * ctx, vk_conte
+     }
+ }
+ 
++static uint32_t ggml_vk_draft_proxy_rows() {
++    static const uint32_t rows = []() -> uint32_t {
++        const char * env = std::getenv("GGML_VK_DRAFT_PROXY_ROWS");
++        uint32_t r = 32768u;
++        if (env && *env) {
++            const long v = std::strtol(env, nullptr, 10);
++            if (v > 0) {
++                r = (uint32_t) std::clamp<long>(v, 1024L, 32768L);
++            }
++        }
++        r = (r / 128u) * 128u;
++        return std::max<uint32_t>(128u, r);
++    }();
++    return rows;
++}
++
++static bool ggml_vk_try_draft_proxy_q5_k(ggml_backend_vk_context * ctx, vk_context & subctx,
++                                         const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst) {
++    static const bool disabled = std::getenv("GGML_VK_DISABLE_DRAFT_PROXY_HEAD") != nullptr;
++    if (disabled || !ctx->device->pipeline_draft_proxy_pack_q5_k || !ctx->device->pipeline_draft_proxy_matvec_q2) {
++        return false;
++    }
++    if (src0->type != GGML_TYPE_Q5_K || src1->type != GGML_TYPE_F32 || dst->type != GGML_TYPE_F32) {
++        return false;
++    }
++    if (src0->ne[0] != 3072 || src0->ne[1] != 32768 || src0->ne[2] != 1 || src0->ne[3] != 1 ||
++        src1->ne[1] != 1 || src1->ne[2] != 1 || src1->ne[3] != 1) {
++        return false;
++    }
++    if (!ggml_vk_dim01_contiguous(src0) || !ggml_vk_dim01_contiguous(src1) || !ggml_vk_dim01_contiguous(dst) ||
++        get_misalign_bytes(ctx, src1) % 16 != 0) {
++        return false;
++    }
++    if (std::strcmp(src0->name, "mtp.output_pruned_32k.weight") != 0) {
++        return false;
++    }
++
++    const uint32_t M = (uint32_t) src0->ne[1];
++    const uint32_t K = (uint32_t) src0->ne[0];
++    const uint32_t proxy_rows = std::min(ggml_vk_draft_proxy_rows(), M);
++    const uint32_t n_groups = K / 128u;
++
++    vk_subbuffer b_src0 = ggml_vk_tensor_subbuffer(ctx, src0, true);
++    vk_device_struct::draft_proxy_shadow_key key { b_src0.buffer.get(), (size_t) b_src0.offset, proxy_rows, K };
++    vk_buffer quants_buf, scales_buf;
++    bool need_pack = false;
++    {
++        std::lock_guard<std::mutex> lock(ctx->device->draft_proxy_mutex);
++        for (const auto & e : ctx->device->draft_proxy_shadows) {
++            if (e.key == key) {
++                quants_buf = e.quants;
++                scales_buf = e.scales;
++                break;
++            }
++        }
++        if (!quants_buf) {
++            const size_t n_g = (size_t) proxy_rows * n_groups;
++            quants_buf = ggml_vk_create_buffer_device(ctx->device, n_g * 8u * sizeof(uint32_t));
++            scales_buf = ggml_vk_create_buffer_device(ctx->device, n_g * 4u); // f16vec2
++            ctx->device->draft_proxy_shadows.push_back({ key, quants_buf, scales_buf });
++            need_pack = true;
++        }
++    }
++
++    if (need_pack) {
++        vk_pipeline p_pack = ctx->device->pipeline_draft_proxy_pack_q5_k;
++        ggml_pipeline_request_descriptor_sets(ctx, p_pack, 1);
++        const std::array<uint32_t, 3> pc_pack = { proxy_rows, K, n_groups };
++        ggml_vk_dispatch_pipeline(ctx, subctx, p_pack,
++            { b_src0, vk_subbuffer{ quants_buf, 0, quants_buf->size }, vk_subbuffer{ scales_buf, 0, scales_buf->size } },
++            pc_pack, { CEIL_DIV(proxy_rows, 128u), K / 256u, 1u });
++        ggml_vk_sync_buffers(ctx, subctx);
++    }
++
++    vk_pipeline p_mv = ctx->device->pipeline_draft_proxy_matvec_q2;
++    ggml_pipeline_request_descriptor_sets(ctx, p_mv, 1);
++    vk_subbuffer b_src1 = ggml_vk_tensor_subbuffer(ctx, src1, true);
++    vk_subbuffer b_dst  = ggml_vk_tensor_subbuffer(ctx, dst, true);
++    const std::array<uint32_t, 6> pc_mv = {
++        M, proxy_rows, K, n_groups,
++        (uint32_t) (get_misalign_bytes(ctx, src1) / 16),
++        (uint32_t) (get_misalign_bytes(ctx, dst) / sizeof(float)),
++    };
++    ggml_vk_dispatch_pipeline(ctx, subctx, p_mv,
++        { vk_subbuffer{ quants_buf, 0, quants_buf->size }, vk_subbuffer{ scales_buf, 0, scales_buf->size }, b_src1, b_dst },
++        pc_mv, { CEIL_DIV(M, 16u), 1u, 1u });
++    return true;
++}
++
+ static int ggml_vk_mmid_iq_w32_idx(ggml_type type) {
+     switch (type) {
+         case GGML_TYPE_IQ1_S:   return 0;
+@@ -12633,6 +12735,11 @@ void ggml_vk_mul_mat(ggml_backend_vk_context * ctx, vk_context& subctx, const st
+             break;
+         }
+         case VK_MUL_MAT_VEC:
++            if (ctx->num_additional_fused_ops == 0 && !ctx->epilogue &&
++                ggml_vk_try_draft_proxy_q5_k(ctx, subctx, src0, src1, dst)) {
++                folded = false;
++                break;
++            }
+             ggml_vk_mul_mat_vec_q_f16(ctx, subctx, cgraph, node_idx);
+             folded = ggml_vk_mat_vec_folds_weight_scale(dst->src[2]);
+             break;
+@@ -24914,6 +25021,14 @@ vk_device_struct::~vk_device_struct() {
+         }
+         lmhead_screen_shadows.clear();
+     }
++    {
++        std::lock_guard<std::mutex> lock(draft_proxy_mutex);
++        for (auto & e : draft_proxy_shadows) {
++            ggml_vk_destroy_buffer(e.quants);
++            ggml_vk_destroy_buffer(e.scales);
++        }
++        draft_proxy_shadows.clear();
++    }
+ 
+     if (compute_queue) compute_queue->cmd_pool.destroy(device);
+     if (transfer_queue) transfer_queue->cmd_pool.destroy(device);
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/draft_proxy_matvec_q2.comp b/ggml/src/ggml-vulkan/vulkan-shaders/draft_proxy_matvec_q2.comp
+new file mode 100644
+index 000000000..a2249d184
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/draft_proxy_matvec_q2.comp
+@@ -0,0 +1,86 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : enable
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++// Wave32 Infinity-Cache-resident 2-bit asymmetric proxy matvec (Track 10C-2 v2).
++// No LDS copy, no barrier: 4 rows/subgroup * 4 subgroups/WG = 16 rows/WG, vec4 L0-cached x reuse.
++layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
++
++const uint ROWS_PER_SG = 4u;
++
++layout(binding = 0, std430) readonly  buffer Q { uint    quants[]; };
++layout(binding = 1, std430) readonly  buffer S { f16vec2 scales[]; };
++layout(binding = 2, std430) readonly  buffer B { vec4    data_b4[]; };
++layout(binding = 3, std430) writeonly buffer D { float   data_d[]; };
++
++layout(push_constant) uniform parameter {
++    uint M;
++    uint proxy_rows;
++    uint K;
++    uint n_groups;
++    uint b4_off;
++    uint d_off;
++} p;
++
++void main() {
++    const uint sg   = gl_SubgroupID;
++    const uint lane = gl_SubgroupInvocationID;
++    const uint r0   = (gl_WorkGroupID.x * 4u + sg) * ROWS_PER_SG;
++    if (r0 >= p.M) {
++        return;
++    }
++    if (r0 >= p.proxy_rows) {
++        if (lane < ROWS_PER_SG && r0 + lane < p.M) {
++            data_d[p.d_off + r0 + lane] = -1e30;
++        }
++        return;
++    }
++
++    const uint sub_g = lane >> 3u;
++    const uint word  = lane & 7u;
++    const uint ng    = p.n_groups;
++
++    float acc[ROWS_PER_SG];
++    [[unroll]] for (uint rr = 0u; rr < ROWS_PER_SG; ++rr) {
++        acc[rr] = 0.0;
++    }
++
++    const uint b_lane = p.b4_off + sub_g * 32u + word * 4u;
++    for (uint g0 = 0u; g0 < ng; g0 += 4u) {
++        const uint g = g0 + sub_g;
++        const uint bi = b_lane + g0 * 32u;
++        const vec4 x0 = data_b4[bi + 0u];
++        const vec4 x1 = data_b4[bi + 1u];
++        const vec4 x2 = data_b4[bi + 2u];
++        const vec4 x3 = data_b4[bi + 3u];
++        const float s_x = dot(x0 + x1 + x2 + x3, vec4(1.0));
++
++        [[unroll]] for (uint rr = 0u; rr < ROWS_PER_SG; ++rr) {
++            const uint r = r0 + rr;
++            if (r < p.proxy_rows) {
++                const uint sg_idx = r * ng + g;
++                const f16vec2 dm = scales[sg_idx];
++                const uint pk = quants[sg_idx * 8u + word];
++                const vec4 q0 = vec4(float((pk >>  0u) & 3u), float((pk >>  2u) & 3u), float((pk >>  4u) & 3u), float((pk >>  6u) & 3u));
++                const vec4 q1 = vec4(float((pk >>  8u) & 3u), float((pk >> 10u) & 3u), float((pk >> 12u) & 3u), float((pk >> 14u) & 3u));
++                const vec4 q2 = vec4(float((pk >> 16u) & 3u), float((pk >> 18u) & 3u), float((pk >> 20u) & 3u), float((pk >> 22u) & 3u));
++                const vec4 q3 = vec4(float((pk >> 24u) & 3u), float((pk >> 26u) & 3u), float((pk >> 28u) & 3u), float((pk >> 30u) & 3u));
++                const float s_q = dot(fma(q0, x0, fma(q1, x1, fma(q2, x2, q3 * x3))), vec4(1.0));
++                acc[rr] = fma(float(dm.x), s_q, fma(float(dm.y), s_x, acc[rr]));
++            }
++        }
++    }
++
++    [[unroll]] for (uint rr = 0u; rr < ROWS_PER_SG; ++rr) {
++        const float res = subgroupAdd(acc[rr]);
++        const uint r = r0 + rr;
++        if (lane == 0u && r < p.M) {
++            data_d[p.d_off + r] = (r < p.proxy_rows) ? res : -1e30;
++        }
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/draft_proxy_pack_q5_k.comp b/ggml/src/ggml-vulkan/vulkan-shaders/draft_proxy_pack_q5_k.comp
+new file mode 100644
+index 000000000..3a92d8ebb
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/draft_proxy_pack_q5_k.comp
+@@ -0,0 +1,135 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : enable
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_8bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
++
++#include "types.glsl"
++
++// Packs Q5_K rows of mtp.output_pruned_32k.weight into Infinity-Cache-resident
++// asymmetric 2-bit per-128-col proxy format (Track 10C-2):
++//   32,768 rows * 24 groups * 8 u32  = 24.00 MiB quants
++//   32,768 rows * 24 groups * f16v2  =  3.00 MiB scales
++//   Total = 27.00 MiB (13.50 MiB for 16,384 rows), vs 66 MiB Q5_K.
++layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
++
++layout(binding = 0) readonly  buffer A { block_q5_K data_a[]; };
++layout(binding = 1) writeonly buffer Q { uint quants[]; };
++layout(binding = 2) writeonly buffer S { f16vec2 scales[]; };
++
++layout(push_constant) uniform parameter {
++    uint proxy_rows;
++    uint ncols;
++    uint n_groups;
++} p;
++
++void get_q5k_d_m(const uint ib, const uint is, const float dall, const float dmin, out float d1, out float m1, out float d2, out float m2) {
++    uint scidx0 = (is < 4u) ? is : (is + 4u);
++    uint scidx1 = (is < 4u) ? is : (is - 4u);
++    uint scidxmask1 = (is < 4u) ? 0x30u : 0xC0u;
++    uint scidxshift1 = (is < 4u) ? 0u : 2u;
++    uint mbidx0 = is + 4u;
++    uint mbidx1 = (is < 4u) ? (is + 4u) : is;
++    uint mbidxmask0 = (is < 4u) ? 0xFu : 0xF0u;
++    uint mbidxshift0 = (is < 4u) ? 0u : 4u;
++    uint mbidxmask1 = (is < 4u) ? 0x30u : 0xC0u;
++    uint mbidxshift1 = (is < 4u) ? 0u : 2u;
++
++    uint sc = (uint(data_a[ib].scales[scidx0]) & 0xFu) | ((uint(data_a[ib].scales[scidx1]) & scidxmask1) >> scidxshift1);
++    uint mbyte = ((uint(data_a[ib].scales[mbidx0]) & mbidxmask0) >> mbidxshift0) | ((uint(data_a[ib].scales[mbidx1]) & mbidxmask1) >> mbidxshift1);
++    d1 = dall * float(sc);
++    m1 = dmin * float(mbyte);
++
++    scidx0 = (is < 4u) ? (is + 1u) : (is + 5u);
++    scidx1 = (is < 4u) ? (is + 1u) : (is - 3u);
++    mbidx0 = is + 5u;
++    mbidx1 = (is < 4u) ? (is + 5u) : (is + 1u);
++
++    sc = (uint(data_a[ib].scales[scidx0]) & 0xFu) | ((uint(data_a[ib].scales[scidx1]) & scidxmask1) >> scidxshift1);
++    mbyte = ((uint(data_a[ib].scales[mbidx0]) & mbidxmask0) >> mbidxshift0) | ((uint(data_a[ib].scales[mbidx1]) & mbidxmask1) >> mbidxshift1);
++    d2 = dall * float(sc);
++    m2 = dmin * float(mbyte);
++}
++
++void main() {
++    const uint row = gl_WorkGroupID.x * 128u + gl_LocalInvocationID.x;
++    const uint sb  = gl_WorkGroupID.y;
++    if (row >= p.proxy_rows) {
++        return;
++    }
++
++    const uint n_sb = p.ncols / 256u;
++    const uint ib   = row * n_sb + sb;
++    const float dall = float(data_a[ib].dm.x);
++    const float dmin = float(data_a[ib].dm.y);
++
++    [[unroll]] for (uint half_idx = 0u; half_idx < 2u; ++half_idx) {
++        // Pass 1: compute min/max over 128 weights in this half super-block.
++        float wmin =  1e30;
++        float wmax = -1e30;
++        [[unroll]] for (uint j = 0u; j < 2u; ++j) {
++            const uint il = half_idx * 2u + j;
++            const uint is = 2u * il;
++            float d1, m1, d2, m2;
++            get_q5k_d_m(ib, is, dall, dmin, d1, m1, d2, m2);
++            const uint hm1 = 1u << (2u * il);
++            const uint hm2 = 1u << (2u * il + 1u);
++            const uint qs_base = 32u * il;
++            [[unroll]] for (uint c = 0u; c < 32u; ++c) {
++                const uint qb = uint(data_a[ib].qs[qs_base + c]);
++                const uint hb = uint(data_a[ib].qh[c]);
++                const float v1 = d1 * float((qb & 0xFu) + (((hb & hm1) != 0u) ? 16u : 0u)) - m1;
++                const float v2 = d2 * float((qb >> 4u)  + (((hb & hm2) != 0u) ? 16u : 0u)) - m2;
++                wmin = min(wmin, min(v1, v2));
++                wmax = max(wmax, max(v1, v2));
++            }
++        }
++
++        const float span      = wmax - wmin;
++        const float scale     = (span > 0.0) ? (span * (1.0 / 3.0)) : 0.0;
++        const float inv_scale = (span > 0.0) ? (3.0 / span) : 0.0;
++
++        const uint g = sb * 2u + half_idx;
++        const uint sg_idx = row * p.n_groups + g;
++        const uint q_base = sg_idx * 8u;
++        scales[sg_idx] = f16vec2(float16_t(scale), float16_t(wmin));
++
++        // Pass 2: quantize and pack 128 weights into 8 uint32 words (16 x 2-bit each).
++        [[unroll]] for (uint j = 0u; j < 2u; ++j) {
++            const uint il = half_idx * 2u + j;
++            const uint is = 2u * il;
++            float d1, m1, d2, m2;
++            get_q5k_d_m(ib, is, dall, dmin, d1, m1, d2, m2);
++            const uint hm1 = 1u << (2u * il);
++            const uint hm2 = 1u << (2u * il + 1u);
++            const uint qs_base = 32u * il;
++
++            uint w_lo0 = 0u;
++            uint w_lo1 = 0u;
++            uint w_hi0 = 0u;
++            uint w_hi1 = 0u;
++            [[unroll]] for (uint c = 0u; c < 32u; ++c) {
++                const uint qb = uint(data_a[ib].qs[qs_base + c]);
++                const uint hb = uint(data_a[ib].qh[c]);
++                const float v1 = d1 * float((qb & 0xFu) + (((hb & hm1) != 0u) ? 16u : 0u)) - m1;
++                const float v2 = d2 * float((qb >> 4u)  + (((hb & hm2) != 0u) ? 16u : 0u)) - m2;
++                const uint q1 = clamp(uint(round((v1 - wmin) * inv_scale)), 0u, 3u);
++                const uint q2 = clamp(uint(round((v2 - wmin) * inv_scale)), 0u, 3u);
++                const uint sh = 2u * (c & 15u);
++                if (c < 16u) {
++                    w_lo0 |= q1 << sh;
++                    w_hi0 |= q2 << sh;
++                } else {
++                    w_lo1 |= q1 << sh;
++                    w_hi1 |= q2 << sh;
++                }
++            }
++            quants[q_base + j * 4u + 0u] = w_lo0;
++            quants[q_base + j * 4u + 1u] = w_lo1;
++            quants[q_base + j * 4u + 2u] = w_hi0;
++            quants[q_base + j * 4u + 3u] = w_hi1;
++        }
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 316c169c2..967ab5928 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -737,6 +737,8 @@ void process_shaders() {
+     string_to_spv("lmhead_screen_topb",        "lmhead_screen_topb.comp",        {});
+     string_to_spv("lmhead_screen_refine_q5_k", "lmhead_screen_refine_q5_k.comp", {});
+     string_to_spv("lmhead_screen_argmax",      "lmhead_screen_argmax.comp",      {});
++    string_to_spv("draft_proxy_pack_q5_k",     "draft_proxy_pack_q5_k.comp",     {});
++    string_to_spv("draft_proxy_matvec_q2",     "draft_proxy_matvec_q2.comp",     {});
+     string_to_spv("quantize_q8_1_subgroup", "quantize_q8_1.comp", {{"USE_SUBGROUPS", "1"}});
+ 
+     string_to_spv("quantize_q8_1_x4", "quantize_q8_1.comp", {{"QBLOCK_X4", "1"}});
+-- 
+2.53.0
+
