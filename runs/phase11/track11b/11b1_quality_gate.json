@@ -1,0 +1,16 @@
+{
+  "candidate": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S-SparseW2-11B.gguf",
+  "plan": "24 IQ2_S + 4 IQ3_XXS (blk.3,4,5,7), +-1e-7f dither, col_norm2 imatrix",
+  "baseline_bf16": {
+    "ppl": 5.6578,
+    "acc_rate": 0.6782,
+    "canon5_d2_tps": 186.46
+  },
+  "ppl_sparse": {
+    "ppl": 5.7315,
+    "se": 0.18257,
+    "idle_after_mib": 57.1
+  },
+  "quality_gate_passed": false,
+  "reason": "PPL 5.7315 > 5.70 (target <= 5.67)"
+}

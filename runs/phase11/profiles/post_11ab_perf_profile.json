@@ -1,0 +1,1437 @@
+{
+  "model": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+  "timestamp": "2026-12-21T19:06:38-0500",
+  "results": {
+    "d0_greedy": {
+      "name": "d0_greedy",
+      "dmax": 0,
+      "req_extra": {
+        "temperature": 0.0
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 41,
+        "prompt_ms": 638.285,
+        "prompt_per_token_ms": 15.567926829268291,
+        "prompt_per_second": 64.23462873167944,
+        "predicted_n": 64,
+        "predicted_ms": 1097.958,
+        "predicted_per_token_ms": 17.427904761904763,
+        "predicted_per_second": 57.37924401479838
+      },
+      "peak_vram_mib": 30081.7,
+      "idle_after_mib": 57.1,
+      "total_blocks": 67,
+      "lmhead_screen_calls": 64,
+      "full_q5k_262k_calls": 1,
+      "summary": {
+        "n_blocks": 66,
+        "mean_step_us": 16683.98,
+        "mean_step_ms": 16.684,
+        "top_ops": [
+          {
+            "op": "MUL_MAT_VEC",
+            "count_per_step": 173.23,
+            "us_per_step": 2907.2,
+            "pct_of_step": 17.43
+          },
+          {
+            "op": "SET_ROWS",
+            "count_per_step": 24.0,
+            "us_per_step": 2285.71,
+            "pct_of_step": 13.7
+          },
+          {
+            "op": "MUL_MAT_VEC_TRIPLE",
+            "count_per_step": 31.52,
+            "us_per_step": 1780.43,
+            "pct_of_step": 10.67
+          },
+          {
+            "op": "MUL_MAT",
+            "count_per_step": 22.61,
+            "us_per_step": 1551.8,
+            "pct_of_step": 9.3
+          },
+          {
+            "op": "MMID_IQ_W32_RELU_SQR",
+            "count_per_step": 27.58,
+            "us_per_step": 1293.7,
+            "pct_of_step": 7.75
+          },
+          {
+            "op": "MOE_DOWN_SUM",
+            "count_per_step": 27.58,
+            "us_per_step": 1056.4,
+            "pct_of_step": 6.33
+          },
+          {
+            "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+            "count_per_step": 31.52,
+            "us_per_step": 669.48,
+            "pct_of_step": 4.01
+          },
+          {
+            "op": "MMID_PREFILL_MUL",
+            "count_per_step": 0.42,
+            "us_per_step": 658.57,
+            "pct_of_step": 3.95
+          },
+          {
+            "op": "MMID_PREFILL_RELU_SQR",
+            "count_per_step": 0.42,
+            "us_per_step": 643.73,
+            "pct_of_step": 3.86
+          },
+          {
+            "op": "MUL_MAT+SILU",
+            "count_per_step": 31.52,
+            "us_per_step": 436.27,
+            "pct_of_step": 2.61
+          },
+          {
+            "op": "RMS_NORM+SCALE",
+            "count_per_step": 64.0,
+            "us_per_step": 376.58,
+            "pct_of_step": 2.26
+          },
+          {
+            "op": "PAD",
+            "count_per_step": 62.08,
+            "us_per_step": 350.63,
+            "pct_of_step": 2.1
+          },
+          {
+            "op": "LMHEAD_SCREEN_ARGMAX",
+            "count_per_step": 0.97,
+            "us_per_step": 301.95,
+            "pct_of_step": 1.81
+          },
+          {
+            "op": "MUL_MAT+ADD",
+            "count_per_step": 27.58,
+            "us_per_step": 294.03,
+            "pct_of_step": 1.76
+          },
+          {
+            "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+            "count_per_step": 28.0,
+            "us_per_step": 227.34,
+            "pct_of_step": 1.36
+          },
+          {
+            "op": "CPY",
+            "count_per_step": 32.98,
+            "us_per_step": 209.71,
+            "pct_of_step": 1.26
+          },
+          {
+            "op": "MUL_MAT+SIGMOID",
+            "count_per_step": 31.52,
+            "us_per_step": 189.55,
+            "pct_of_step": 1.14
+          },
+          {
+            "op": "MUL_MAT+ADD+SOFTPLUS+MUL",
+            "count_per_step": 31.52,
+            "us_per_step": 188.89,
+            "pct_of_step": 1.13
+          },
+          {
+            "op": "GDP_QKV_CONV_SILU",
+            "count_per_step": 31.52,
+            "us_per_step": 184.9,
+            "pct_of_step": 1.11
+          },
+          {
+            "op": "MUL",
+            "count_per_step": 32.0,
+            "us_per_step": 183.07,
+            "pct_of_step": 1.1
+          },
+          {
+            "op": "RMS_NORM+RESHAPE+MUL",
+            "count_per_step": 32.0,
+            "us_per_step": 182.93,
+            "pct_of_step": 1.1
+          },
+          {
+            "op": "HC_WRITE_MIX_READ2_RMS_NORM",
+            "count_per_step": 27.95,
+            "us_per_step": 144.05,
+            "pct_of_step": 0.86
+          },
+          {
+            "op": "HC_WRITE_MIX_READ_RMS_NORM",
+            "count_per_step": 43.14,
+            "us_per_step": 117.56,
+            "pct_of_step": 0.7
+          },
+          {
+            "op": "GATED_DELTA_NET",
+            "count_per_step": 31.03,
+            "us_per_step": 117.33,
+            "pct_of_step": 0.7
+          },
+          {
+            "op": "FLASH_ATTN_EXT",
+            "count_per_step": 8.0,
+            "us_per_step": 100.68,
+            "pct_of_step": 0.6
+          }
+        ],
+        "top_details": [
+          {
+            "name": "SET_ROWS",
+            "count_per_step": 24.0,
+            "us_per_step": 2285.71,
+            "pct_of_step": 13.7
+          },
+          {
+            "name": "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=1 k=3072",
+            "count_per_step": 30.55,
+            "us_per_step": 1706.88,
+            "pct_of_step": 10.23
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=3072 n=1 k=4096",
+            "count_per_step": 34.36,
+            "us_per_step": 878.53,
+            "pct_of_step": 5.27
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512",
+            "count_per_step": 19.09,
+            "us_per_step": 856.44,
+            "pct_of_step": 5.13
+          },
+          {
+            "name": "MUL_MAT q5_K m=4608 n=37 k=3072",
+            "count_per_step": 0.48,
+            "us_per_step": 765.82,
+            "pct_of_step": 4.59
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512",
+            "count_per_step": 16.23,
+            "us_per_step": 568.87,
+            "pct_of_step": 3.41
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072",
+            "count_per_step": 26.73,
+            "us_per_step": 490.25,
+            "pct_of_step": 2.94
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=256 n=1 k=3072",
+            "count_per_step": 15.27,
+            "us_per_step": 448.46,
+            "pct_of_step": 2.69
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=512 n=1 k=3072",
+            "count_per_step": 26.73,
+            "us_per_step": 417.19,
+            "pct_of_step": 2.5
+          },
+          {
+            "name": "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=1 k=3072",
+            "count_per_step": 30.55,
+            "us_per_step": 416.79,
+            "pct_of_step": 2.5
+          },
+          {
+            "name": "MUL_MAT_VEC q6_K m=3072 n=1 k=1536",
+            "count_per_step": 29.59,
+            "us_per_step": 381.6,
+            "pct_of_step": 2.29
+          },
+          {
+            "name": "PAD",
+            "count_per_step": 62.08,
+            "us_per_step": 350.63,
+            "pct_of_step": 2.1
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512",
+            "count_per_step": 7.64,
+            "us_per_step": 329.27,
+            "pct_of_step": 1.97
+          },
+          {
+            "name": "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=37",
+            "count_per_step": 0.12,
+            "us_per_step": 327.8,
+            "pct_of_step": 1.96
+          },
+          {
+            "name": "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=37",
+            "count_per_step": 0.3,
+            "us_per_step": 315.93,
+            "pct_of_step": 1.89
+          },
+          {
+            "name": "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072",
+            "count_per_step": 0.97,
+            "us_per_step": 301.95,
+            "pct_of_step": 1.81
+          },
+          {
+            "name": "MMID_PREFILL_MUL MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=37",
+            "count_per_step": 0.26,
+            "us_per_step": 293.92,
+            "pct_of_step": 1.76
+          },
+          {
+            "name": "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768",
+            "count_per_step": 26.73,
+            "us_per_step": 279.92,
+            "pct_of_step": 1.68
+          },
+          {
+            "name": "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID",
+            "count_per_step": 28.0,
+            "us_per_step": 227.34,
+            "pct_of_step": 1.36
+          },
+          {
+            "name": "MMID_PREFILL_MUL MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=37",
+            "count_per_step": 0.03,
+            "us_per_step": 211.85,
+            "pct_of_step": 1.27
+          },
+          {
+            "name": "CPY",
+            "count_per_step": 32.98,
+            "us_per_step": 209.71,
+            "pct_of_step": 1.26
+          },
+          {
+            "name": "MUL_MAT q5_K m=3072 n=37 k=3072",
+            "count_per_step": 0.48,
+            "us_per_step": 199.22,
+            "pct_of_step": 1.19
+          },
+          {
+            "name": "GDP_QKV_CONV_SILU CONCAT",
+            "count_per_step": 31.52,
+            "us_per_step": 184.9,
+            "pct_of_step": 1.11
+          },
+          {
+            "name": "MUL_MAT+ADD+SOFTPLUS+MUL MUL_MAT_VEC q8_0 m=24 n=1 k=3072",
+            "count_per_step": 30.55,
+            "us_per_step": 183.45,
+            "pct_of_step": 1.1
+          },
+          {
+            "name": "MUL",
+            "count_per_step": 32.0,
+            "us_per_step": 183.07,
+            "pct_of_step": 1.1
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,3,1)",
+            "count_per_step": 30.55,
+            "us_per_step": 183.02,
+            "pct_of_step": 1.1
+          },
+          {
+            "name": "MUL_MAT+SIGMOID MUL_MAT_VEC q8_0 m=72 n=1 k=3072",
+            "count_per_step": 30.55,
+            "us_per_step": 182.91,
+            "pct_of_step": 1.1
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=768 n=1 k=3072",
+            "count_per_step": 26.73,
+            "us_per_step": 181.57,
+            "pct_of_step": 1.09
+          },
+          {
+            "name": "RMS_NORM+RESHAPE+MUL RMS_NORM(64,24,1,1)",
+            "count_per_step": 30.55,
+            "us_per_step": 175.36,
+            "pct_of_step": 1.05
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,1,1)",
+            "count_per_step": 30.55,
+            "us_per_step": 175.16,
+            "pct_of_step": 1.05
+          }
+        ]
+      }
+    },
+    "d0_sampled": {
+      "name": "d0_sampled",
+      "dmax": 0,
+      "req_extra": {
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 40
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 41,
+        "prompt_ms": 655.6,
+        "prompt_per_token_ms": 15.990243902439024,
+        "prompt_per_second": 62.53813300793166,
+        "predicted_n": 64,
+        "predicted_ms": 1121.097,
+        "predicted_per_token_ms": 17.795190476190477,
+        "predicted_per_second": 56.19495904457866
+      },
+      "peak_vram_mib": 30110.5,
+      "idle_after_mib": 57.1,
+      "total_blocks": 67,
+      "lmhead_screen_calls": 128,
+      "full_q5k_262k_calls": 1,
+      "summary": {
+        "n_blocks": 66,
+        "mean_step_us": 17057.04,
+        "mean_step_ms": 17.057,
+        "top_ops": [
+          {
+            "op": "MUL_MAT_VEC",
+            "count_per_step": 173.23,
+            "us_per_step": 4988.19,
+            "pct_of_step": 29.24
+          },
+          {
+            "op": "MUL_MAT_VEC_TRIPLE",
+            "count_per_step": 31.52,
+            "us_per_step": 1779.7,
+            "pct_of_step": 10.43
+          },
+          {
+            "op": "MUL_MAT",
+            "count_per_step": 22.61,
+            "us_per_step": 1547.71,
+            "pct_of_step": 9.07
+          },
+          {
+            "op": "MMID_IQ_W32_RELU_SQR",
+            "count_per_step": 27.58,
+            "us_per_step": 1270.02,
+            "pct_of_step": 7.45
+          },
+          {
+            "op": "MOE_DOWN_SUM",
+            "count_per_step": 27.58,
+            "us_per_step": 1061.69,
+            "pct_of_step": 6.22
+          },
+          {
+            "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+            "count_per_step": 31.52,
+            "us_per_step": 670.6,
+            "pct_of_step": 3.93
+          },
+          {
+            "op": "MMID_PREFILL_MUL",
+            "count_per_step": 0.42,
+            "us_per_step": 657.05,
+            "pct_of_step": 3.85
+          },
+          {
+            "op": "MMID_PREFILL_RELU_SQR",
+            "count_per_step": 0.42,
+            "us_per_step": 647.18,
+            "pct_of_step": 3.79
+          },
+          {
+            "op": "SET_ROWS",
+            "count_per_step": 24.0,
+            "us_per_step": 450.62,
+            "pct_of_step": 2.64
+          },
+          {
+            "op": "MUL_MAT+SILU",
+            "count_per_step": 31.52,
+            "us_per_step": 434.1,
+            "pct_of_step": 2.54
+          },
+          {
+            "op": "LMHEAD_SCREEN_TOPK",
+            "count_per_step": 0.97,
+            "us_per_step": 394.66,
+            "pct_of_step": 2.31
+          },
+          {
+            "op": "RMS_NORM+SCALE",
+            "count_per_step": 64.0,
+            "us_per_step": 373.01,
+            "pct_of_step": 2.19
+          },
+          {
+            "op": "PAD",
+            "count_per_step": 62.08,
+            "us_per_step": 351.23,
+            "pct_of_step": 2.06
+          },
+          {
+            "op": "MUL_MAT+ADD",
+            "count_per_step": 27.58,
+            "us_per_step": 293.09,
+            "pct_of_step": 1.72
+          },
+          {
+            "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+            "count_per_step": 28.0,
+            "us_per_step": 228.11,
+            "pct_of_step": 1.34
+          },
+          {
+            "op": "CPY",
+            "count_per_step": 32.98,
+            "us_per_step": 207.41,
+            "pct_of_step": 1.22
+          },
+          {
+            "op": "RMS_NORM+RESHAPE+MUL",
+            "count_per_step": 32.0,
+            "us_per_step": 183.83,
+            "pct_of_step": 1.08
+          },
+          {
+            "op": "GDP_QKV_CONV_SILU",
+            "count_per_step": 31.52,
+            "us_per_step": 183.18,
+            "pct_of_step": 1.07
+          },
+          {
+            "op": "MUL_MAT+ADD+SOFTPLUS+MUL",
+            "count_per_step": 31.52,
+            "us_per_step": 181.09,
+            "pct_of_step": 1.06
+          },
+          {
+            "op": "MUL",
+            "count_per_step": 32.0,
+            "us_per_step": 181.06,
+            "pct_of_step": 1.06
+          },
+          {
+            "op": "MUL_MAT+SIGMOID",
+            "count_per_step": 31.52,
+            "us_per_step": 179.2,
+            "pct_of_step": 1.05
+          },
+          {
+            "op": "HC_WRITE_MIX_READ2_RMS_NORM",
+            "count_per_step": 27.95,
+            "us_per_step": 143.82,
+            "pct_of_step": 0.84
+          },
+          {
+            "op": "HC_WRITE_MIX_READ_RMS_NORM",
+            "count_per_step": 43.14,
+            "us_per_step": 117.63,
+            "pct_of_step": 0.69
+          },
+          {
+            "op": "GATED_DELTA_NET",
+            "count_per_step": 31.03,
+            "us_per_step": 113.13,
+            "pct_of_step": 0.66
+          },
+          {
+            "op": "FLASH_ATTN_EXT",
+            "count_per_step": 8.0,
+            "us_per_step": 104.6,
+            "pct_of_step": 0.61
+          }
+        ],
+        "top_details": [
+          {
+            "name": "MUL_MAT_VEC q8_0 m=768 n=4 k=3072",
+            "count_per_step": 0.42,
+            "us_per_step": 2433.61,
+            "pct_of_step": 14.27
+          },
+          {
+            "name": "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=1 k=3072",
+            "count_per_step": 30.55,
+            "us_per_step": 1705.97,
+            "pct_of_step": 10.0
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=3072 n=1 k=4096",
+            "count_per_step": 34.36,
+            "us_per_step": 881.89,
+            "pct_of_step": 5.17
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512",
+            "count_per_step": 19.09,
+            "us_per_step": 847.64,
+            "pct_of_step": 4.97
+          },
+          {
+            "name": "MUL_MAT q5_K m=4608 n=37 k=3072",
+            "count_per_step": 0.48,
+            "us_per_step": 762.4,
+            "pct_of_step": 4.47
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512",
+            "count_per_step": 16.23,
+            "us_per_step": 580.33,
+            "pct_of_step": 3.4
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072",
+            "count_per_step": 26.73,
+            "us_per_step": 491.34,
+            "pct_of_step": 2.88
+          },
+          {
+            "name": "SET_ROWS",
+            "count_per_step": 24.0,
+            "us_per_step": 450.62,
+            "pct_of_step": 2.64
+          },
+          {
+            "name": "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=1 k=3072",
+            "count_per_step": 30.55,
+            "us_per_step": 418.74,
+            "pct_of_step": 2.45
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=512 n=1 k=3072",
+            "count_per_step": 26.73,
+            "us_per_step": 416.12,
+            "pct_of_step": 2.44
+          },
+          {
+            "name": "LMHEAD_SCREEN_TOPK MUL_MAT_VEC q5_K m=262144 n=1 k=3072",
+            "count_per_step": 0.97,
+            "us_per_step": 394.66,
+            "pct_of_step": 2.31
+          },
+          {
+            "name": "MUL_MAT_VEC q6_K m=3072 n=1 k=1536",
+            "count_per_step": 29.59,
+            "us_per_step": 383.62,
+            "pct_of_step": 2.25
+          },
+          {
+            "name": "PAD",
+            "count_per_step": 62.08,
+            "us_per_step": 351.23,
+            "pct_of_step": 2.06
+          },
+          {
+            "name": "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=37",
+            "count_per_step": 0.12,
+            "us_per_step": 330.57,
+            "pct_of_step": 1.94
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512",
+            "count_per_step": 7.64,
+            "us_per_step": 329.77,
+            "pct_of_step": 1.93
+          },
+          {
+            "name": "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=37",
+            "count_per_step": 0.3,
+            "us_per_step": 316.6,
+            "pct_of_step": 1.86
+          },
+          {
+            "name": "MMID_PREFILL_MUL MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=37",
+            "count_per_step": 0.26,
+            "us_per_step": 293.1,
+            "pct_of_step": 1.72
+          },
+          {
+            "name": "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768",
+            "count_per_step": 26.73,
+            "us_per_step": 280.36,
+            "pct_of_step": 1.64
+          },
+          {
+            "name": "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID",
+            "count_per_step": 28.0,
+            "us_per_step": 228.11,
+            "pct_of_step": 1.34
+          },
+          {
+            "name": "MMID_PREFILL_MUL MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=37",
+            "count_per_step": 0.03,
+            "us_per_step": 210.28,
+            "pct_of_step": 1.23
+          },
+          {
+            "name": "CPY",
+            "count_per_step": 32.98,
+            "us_per_step": 207.41,
+            "pct_of_step": 1.22
+          },
+          {
+            "name": "MUL_MAT q5_K m=3072 n=37 k=3072",
+            "count_per_step": 0.48,
+            "us_per_step": 199.79,
+            "pct_of_step": 1.17
+          },
+          {
+            "name": "GDP_QKV_CONV_SILU CONCAT",
+            "count_per_step": 31.52,
+            "us_per_step": 183.18,
+            "pct_of_step": 1.07
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=768 n=1 k=3072",
+            "count_per_step": 26.73,
+            "us_per_step": 182.47,
+            "pct_of_step": 1.07
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,3,1)",
+            "count_per_step": 30.55,
+            "us_per_step": 181.84,
+            "pct_of_step": 1.07
+          },
+          {
+            "name": "MUL",
+            "count_per_step": 32.0,
+            "us_per_step": 181.06,
+            "pct_of_step": 1.06
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=4096 n=1 k=3072",
+            "count_per_step": 7.64,
+            "us_per_step": 179.25,
+            "pct_of_step": 1.05
+          },
+          {
+            "name": "RMS_NORM+RESHAPE+MUL RMS_NORM(64,24,1,1)",
+            "count_per_step": 30.55,
+            "us_per_step": 177.25,
+            "pct_of_step": 1.04
+          },
+          {
+            "name": "MUL_MAT+ADD+SOFTPLUS+MUL MUL_MAT_VEC q8_0 m=24 n=1 k=3072",
+            "count_per_step": 30.55,
+            "us_per_step": 176.39,
+            "pct_of_step": 1.03
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,1,1)",
+            "count_per_step": 30.55,
+            "us_per_step": 173.92,
+            "pct_of_step": 1.02
+          }
+        ]
+      }
+    },
+    "d2_greedy_mtp": {
+      "name": "d2_greedy_mtp",
+      "dmax": 2,
+      "req_extra": {
+        "temperature": 0.0
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 41,
+        "prompt_ms": 582.076,
+        "prompt_per_token_ms": 14.196975609756098,
+        "prompt_per_second": 70.43753736625457,
+        "predicted_n": 128,
+        "predicted_ms": 1773.399,
+        "predicted_per_token_ms": 13.963771653543306,
+        "predicted_per_second": 71.61388948567131,
+        "draft_n": 107,
+        "draft_n_accepted": 79
+      },
+      "peak_vram_mib": 30203.9,
+      "idle_after_mib": 57.1,
+      "total_blocks": 195,
+      "lmhead_screen_calls": 208,
+      "full_q5k_262k_calls": 0,
+      "summary": {
+        "target_verify": {
+          "n_blocks": 48,
+          "mean_step_us": 19534.27,
+          "mean_step_ms": 19.534,
+          "top_ops": [
+            {
+              "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+              "count_per_step": 32.0,
+              "us_per_step": 3305.87,
+              "pct_of_step": 16.92
+            },
+            {
+              "op": "MMID_IQ_W32_RELU_SQR",
+              "count_per_step": 28.0,
+              "us_per_step": 2985.48,
+              "pct_of_step": 15.28
+            },
+            {
+              "op": "MUL_MAT_VEC",
+              "count_per_step": 168.17,
+              "us_per_step": 2769.63,
+              "pct_of_step": 14.18
+            },
+            {
+              "op": "MOE_DOWN_SUM",
+              "count_per_step": 28.0,
+              "us_per_step": 2751.45,
+              "pct_of_step": 14.09
+            },
+            {
+              "op": "MUL_MAT_VEC_TRIPLE",
+              "count_per_step": 32.0,
+              "us_per_step": 1998.11,
+              "pct_of_step": 10.23
+            },
+            {
+              "op": "GET_ROWS",
+              "count_per_step": 97.0,
+              "us_per_step": 610.23,
+              "pct_of_step": 3.12
+            },
+            {
+              "op": "MUL_MAT+SILU",
+              "count_per_step": 32.0,
+              "us_per_step": 537.26,
+              "pct_of_step": 2.75
+            },
+            {
+              "op": "GATED_DELTA_NET",
+              "count_per_step": 32.0,
+              "us_per_step": 479.58,
+              "pct_of_step": 2.46
+            },
+            {
+              "op": "CPY",
+              "count_per_step": 128.0,
+              "us_per_step": 416.44,
+              "pct_of_step": 2.13
+            },
+            {
+              "op": "MUL_MAT+ADD",
+              "count_per_step": 28.0,
+              "us_per_step": 409.14,
+              "pct_of_step": 2.09
+            },
+            {
+              "op": "LMHEAD_SCREEN_ARGMAX",
+              "count_per_step": 1.0,
+              "us_per_step": 385.86,
+              "pct_of_step": 1.98
+            },
+            {
+              "op": "PAD",
+              "count_per_step": 64.0,
+              "us_per_step": 368.43,
+              "pct_of_step": 1.89
+            },
+            {
+              "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+              "count_per_step": 28.0,
+              "us_per_step": 320.96,
+              "pct_of_step": 1.64
+            },
+            {
+              "op": "GDP_QKV_CONV_SILU",
+              "count_per_step": 32.0,
+              "us_per_step": 192.61,
+              "pct_of_step": 0.99
+            },
+            {
+              "op": "MUL_MAT+ADD+SOFTPLUS+MUL",
+              "count_per_step": 32.0,
+              "us_per_step": 192.0,
+              "pct_of_step": 0.98
+            },
+            {
+              "op": "MUL_MAT+SIGMOID",
+              "count_per_step": 32.0,
+              "us_per_step": 190.41,
+              "pct_of_step": 0.97
+            },
+            {
+              "op": "RMS_NORM+SCALE",
+              "count_per_step": 32.0,
+              "us_per_step": 189.43,
+              "pct_of_step": 0.97
+            },
+            {
+              "op": "RMS_NORM+SCALE+RESHAPE+[CPY;x]",
+              "count_per_step": 32.0,
+              "us_per_step": 187.01,
+              "pct_of_step": 0.96
+            },
+            {
+              "op": "CONT",
+              "count_per_step": 32.0,
+              "us_per_step": 185.04,
+              "pct_of_step": 0.95
+            },
+            {
+              "op": "MUL",
+              "count_per_step": 32.0,
+              "us_per_step": 180.9,
+              "pct_of_step": 0.93
+            },
+            {
+              "op": "HC_WRITE_MIX_READ2_RMS_NORM",
+              "count_per_step": 27.0,
+              "us_per_step": 145.05,
+              "pct_of_step": 0.74
+            },
+            {
+              "op": "SET_ROWS",
+              "count_per_step": 25.0,
+              "us_per_step": 119.62,
+              "pct_of_step": 0.61
+            },
+            {
+              "op": "RMS_NORM+RESHAPE+MUL",
+              "count_per_step": 32.0,
+              "us_per_step": 113.04,
+              "pct_of_step": 0.58
+            },
+            {
+              "op": "HC_WRITE_MIX_READ_RMS_NORM",
+              "count_per_step": 41.67,
+              "us_per_step": 111.97,
+              "pct_of_step": 0.57
+            },
+            {
+              "op": "MUL_MAT",
+              "count_per_step": 23.83,
+              "us_per_step": 107.1,
+              "pct_of_step": 0.55
+            }
+          ],
+          "top_details": [
+            {
+              "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=3 k=3072",
+              "count_per_step": 2.88,
+              "us_per_step": 2581.64,
+              "pct_of_step": 13.22
+            },
+            {
+              "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3",
+              "count_per_step": 19.17,
+              "us_per_step": 2034.57,
+              "pct_of_step": 10.42
+            },
+            {
+              "name": "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=3 k=3072",
+              "count_per_step": 30.67,
+              "us_per_step": 1901.79,
+              "pct_of_step": 9.74
+            },
+            {
+              "name": "MOE_DOWN_SUM MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=3",
+              "count_per_step": 16.29,
+              "us_per_step": 1574.62,
+              "pct_of_step": 8.06
+            },
+            {
+              "name": "MUL_MAT_VEC q5_K m=3072 n=3 k=4096",
+              "count_per_step": 34.5,
+              "us_per_step": 888.51,
+              "pct_of_step": 4.55
+            },
+            {
+              "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3",
+              "count_per_step": 7.67,
+              "us_per_step": 826.66,
+              "pct_of_step": 4.23
+            },
+            {
+              "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072",
+              "count_per_step": 26.83,
+              "us_per_step": 637.67,
+              "pct_of_step": 3.26
+            },
+            {
+              "name": "GET_ROWS",
+              "count_per_step": 97.0,
+              "us_per_step": 610.23,
+              "pct_of_step": 3.12
+            },
+            {
+              "name": "MUL_MAT_VEC q6_K m=3072 n=3 k=1536",
+              "count_per_step": 29.71,
+              "us_per_step": 521.72,
+              "pct_of_step": 2.67
+            },
+            {
+              "name": "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072",
+              "count_per_step": 30.67,
+              "us_per_step": 514.3,
+              "pct_of_step": 2.63
+            },
+            {
+              "name": "GATED_DELTA_NET",
+              "count_per_step": 32.0,
+              "us_per_step": 479.58,
+              "pct_of_step": 2.46
+            },
+            {
+              "name": "MOE_DOWN_SUM MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3",
+              "count_per_step": 4.79,
+              "us_per_step": 467.98,
+              "pct_of_step": 2.4
+            },
+            {
+              "name": "MUL_MAT_VEC f32 m=512 n=3 k=3072",
+              "count_per_step": 26.83,
+              "us_per_step": 457.38,
+              "pct_of_step": 2.34
+            },
+            {
+              "name": "CPY",
+              "count_per_step": 128.0,
+              "us_per_step": 416.44,
+              "pct_of_step": 2.13
+            },
+            {
+              "name": "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=3 k=768",
+              "count_per_step": 26.83,
+              "us_per_step": 391.92,
+              "pct_of_step": 2.01
+            },
+            {
+              "name": "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072",
+              "count_per_step": 0.96,
+              "us_per_step": 373.33,
+              "pct_of_step": 1.91
+            },
+            {
+              "name": "PAD",
+              "count_per_step": 64.0,
+              "us_per_step": 368.43,
+              "pct_of_step": 1.89
+            },
+            {
+              "name": "MOE_DOWN_SUM MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3",
+              "count_per_step": 3.83,
+              "us_per_step": 367.37,
+              "pct_of_step": 1.88
+            },
+            {
+              "name": "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID",
+              "count_per_step": 28.0,
+              "us_per_step": 320.96,
+              "pct_of_step": 1.64
+            },
+            {
+              "name": "MUL_MAT_VEC q8_0 m=768 n=3 k=3072",
+              "count_per_step": 26.83,
+              "us_per_step": 229.02,
+              "pct_of_step": 1.17
+            },
+            {
+              "name": "MOE_DOWN_SUM MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=3",
+              "count_per_step": 1.92,
+              "us_per_step": 224.19,
+              "pct_of_step": 1.15
+            },
+            {
+              "name": "GDP_QKV_CONV_SILU SSM_CONV",
+              "count_per_step": 32.0,
+              "us_per_step": 192.61,
+              "pct_of_step": 0.99
+            },
+            {
+              "name": "CONT",
+              "count_per_step": 32.0,
+              "us_per_step": 185.04,
+              "pct_of_step": 0.95
+            },
+            {
+              "name": "MUL_MAT+ADD+SOFTPLUS+MUL MUL_MAT_VEC q8_0 m=24 n=3 k=3072",
+              "count_per_step": 30.67,
+              "us_per_step": 183.8,
+              "pct_of_step": 0.94
+            },
+            {
+              "name": "MUL_MAT+SIGMOID MUL_MAT_VEC q8_0 m=72 n=3 k=3072",
+              "count_per_step": 30.67,
+              "us_per_step": 182.56,
+              "pct_of_step": 0.93
+            },
+            {
+              "name": "RMS_NORM+SCALE RMS_NORM(128,24,1,3)",
+              "count_per_step": 30.67,
+              "us_per_step": 181.43,
+              "pct_of_step": 0.93
+            },
+            {
+              "name": "MUL",
+              "count_per_step": 32.0,
+              "us_per_step": 180.9,
+              "pct_of_step": 0.93
+            },
+            {
+              "name": "RMS_NORM+SCALE+RESHAPE+[CPY;x] RMS_NORM(128,24,3,3)",
+              "count_per_step": 30.67,
+              "us_per_step": 178.84,
+              "pct_of_step": 0.92
+            },
+            {
+              "name": "MUL_MAT_VEC q5_K m=4096 n=3 k=3072",
+              "count_per_step": 7.67,
+              "us_per_step": 160.17,
+              "pct_of_step": 0.82
+            },
+            {
+              "name": "MUL_MAT_VEC q4_K m=3072 n=3 k=12288",
+              "count_per_step": 2.88,
+              "us_per_step": 144.07,
+              "pct_of_step": 0.74
+            }
+          ]
+        },
+        "mtp_draft": {
+          "n_blocks": 146,
+          "mean_step_us": 6500.67,
+          "mean_step_ms": 6.501,
+          "top_ops": [
+            {
+              "op": "MUL_MAT_VEC",
+              "count_per_step": 4.62,
+              "us_per_step": 3392.47,
+              "pct_of_step": 52.19
+            },
+            {
+              "op": "MUL_MAT",
+              "count_per_step": 6.14,
+              "us_per_step": 988.01,
+              "pct_of_step": 15.2
+            },
+            {
+              "op": "FLASH_ATTN_EXT",
+              "count_per_step": 0.75,
+              "us_per_step": 761.77,
+              "pct_of_step": 11.72
+            },
+            {
+              "op": "MMID_PREFILL_MUL",
+              "count_per_step": 0.38,
+              "us_per_step": 415.75,
+              "pct_of_step": 6.4
+            },
+            {
+              "op": "MMID_PREFILL_RELU_SQR",
+              "count_per_step": 0.38,
+              "us_per_step": 390.36,
+              "pct_of_step": 6.0
+            },
+            {
+              "op": "LMHEAD_SCREEN_TOPK",
+              "count_per_step": 0.55,
+              "us_per_step": 219.26,
+              "pct_of_step": 3.37
+            },
+            {
+              "op": "LMHEAD_SCREEN_TOPK_SEL",
+              "count_per_step": 0.55,
+              "us_per_step": 43.4,
+              "pct_of_step": 0.67
+            },
+            {
+              "op": "RMS_NORM+MUL",
+              "count_per_step": 4.93,
+              "us_per_step": 30.69,
+              "pct_of_step": 0.47
+            },
+            {
+              "op": "MUL_MAT_ID+SCALE+TANH+SCALE+RELU+SQR",
+              "count_per_step": 0.64,
+              "us_per_step": 27.51,
+              "pct_of_step": 0.42
+            },
+            {
+              "op": "MOE_DOWN_SUM",
+              "count_per_step": 0.64,
+              "us_per_step": 24.78,
+              "pct_of_step": 0.38
+            },
+            {
+              "op": "GATED_DELTA_NET",
+              "count_per_step": 0.44,
+              "us_per_step": 23.8,
+              "pct_of_step": 0.37
+            },
+            {
+              "op": "MUL_MAT+ADD",
+              "count_per_step": 0.64,
+              "us_per_step": 18.31,
+              "pct_of_step": 0.28
+            },
+            {
+              "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+              "count_per_step": 0.64,
+              "us_per_step": 17.14,
+              "pct_of_step": 0.26
+            },
+            {
+              "op": "GET_ROWS",
+              "count_per_step": 3.06,
+              "us_per_step": 14.14,
+              "pct_of_step": 0.22
+            },
+            {
+              "op": "CONCAT",
+              "count_per_step": 0.66,
+              "us_per_step": 12.76,
+              "pct_of_step": 0.2
+            },
+            {
+              "op": "MUL_MAT+RESHAPE+VIEW+SET_ROWS",
+              "count_per_step": 1.95,
+              "us_per_step": 11.53,
+              "pct_of_step": 0.18
+            },
+            {
+              "op": "CPY",
+              "count_per_step": 2.41,
+              "us_per_step": 11.17,
+              "pct_of_step": 0.17
+            },
+            {
+              "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+              "count_per_step": 1.03,
+              "us_per_step": 9.58,
+              "pct_of_step": 0.15
+            },
+            {
+              "op": "MUL+ADD+RESHAPE+VIEW+SET_ROWS",
+              "count_per_step": 0.99,
+              "us_per_step": 8.49,
+              "pct_of_step": 0.13
+            },
+            {
+              "op": "PAD",
+              "count_per_step": 0.98,
+              "us_per_step": 8.01,
+              "pct_of_step": 0.12
+            },
+            {
+              "op": "MUL_MAT+ADD+ADD",
+              "count_per_step": 0.64,
+              "us_per_step": 7.41,
+              "pct_of_step": 0.11
+            },
+            {
+              "op": "FILL",
+              "count_per_step": 1.1,
+              "us_per_step": 6.46,
+              "pct_of_step": 0.1
+            },
+            {
+              "op": "RMS_NORM+MUL+CONCAT",
+              "count_per_step": 0.99,
+              "us_per_step": 5.43,
+              "pct_of_step": 0.08
+            },
+            {
+              "op": "CONT",
+              "count_per_step": 0.66,
+              "us_per_step": 5.07,
+              "pct_of_step": 0.08
+            },
+            {
+              "op": "TOP_K",
+              "count_per_step": 0.1,
+              "us_per_step": 4.72,
+              "pct_of_step": 0.07
+            }
+          ],
+          "top_details": [
+            {
+              "name": "MUL_MAT_VEC q8_0 m=3072 n=1 k=4096",
+              "count_per_step": 0.64,
+              "us_per_step": 1701.06,
+              "pct_of_step": 26.17
+            },
+            {
+              "name": "MUL_MAT_VEC q8_0 m=3072 n=2 k=4096",
+              "count_per_step": 0.01,
+              "us_per_step": 1260.01,
+              "pct_of_step": 19.38
+            },
+            {
+              "name": "FLASH_ATTN_EXT dst(256,16,2,1),  q(256,2,16,1),  k(256,256,1,1),  v(256,256,1,1),  m(256,2,1,1)",
+              "count_per_step": 0.01,
+              "us_per_step": 751.74,
+              "pct_of_step": 11.56
+            },
+            {
+              "name": "MUL_MAT q5_K m=4608 n=37 k=3072",
+              "count_per_step": 0.22,
+              "us_per_step": 389.48,
+              "pct_of_step": 5.99
+            },
+            {
+              "name": "LMHEAD_SCREEN_TOPK MUL_MAT_VEC q5_K m=262144 n=1 k=3072",
+              "count_per_step": 0.55,
+              "us_per_step": 219.26,
+              "pct_of_step": 3.37
+            },
+            {
+              "name": "MUL_MAT_VEC q8_0 m=3072 n=2 k=6144",
+              "count_per_step": 0.01,
+              "us_per_step": 176.83,
+              "pct_of_step": 2.72
+            },
+            {
+              "name": "MUL_MAT_VEC q8_0 m=3072 n=4 k=6144",
+              "count_per_step": 0.01,
+              "us_per_step": 172.2,
+              "pct_of_step": 2.65
+            },
+            {
+              "name": "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=37",
+              "count_per_step": 0.05,
+              "us_per_step": 148.68,
+              "pct_of_step": 2.29
+            },
+            {
+              "name": "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=37",
+              "count_per_step": 0.14,
+              "us_per_step": 141.62,
+              "pct_of_step": 2.18
+            },
+            {
+              "name": "MMID_PREFILL_MUL MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=37",
+              "count_per_step": 0.12,
+              "us_per_step": 132.37,
+              "pct_of_step": 2.04
+            },
+            {
+              "name": "MMID_PREFILL_MUL MUL_MAT_ID q2_K m=768 n=10 k=4096 n_expert=512 batch=37",
+              "count_per_step": 0.01,
+              "us_per_step": 96.5,
+              "pct_of_step": 1.48
+            },
+            {
+              "name": "MUL_MAT q5_K m=3072 n=37 k=3072",
+              "count_per_step": 0.22,
+              "us_per_step": 90.68,
+              "pct_of_step": 1.39
+            },
+            {
+              "name": "MUL_MAT q8_0 m=256 n=37 k=3072",
+              "count_per_step": 0.12,
+              "us_per_step": 81.27,
+              "pct_of_step": 1.25
+            },
+            {
+              "name": "MMID_PREFILL_MUL MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=15",
+              "count_per_step": 0.12,
+              "us_per_step": 70.85,
+              "pct_of_step": 1.09
+            },
+            {
+              "name": "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=15",
+              "count_per_step": 0.14,
+              "us_per_step": 66.85,
+              "pct_of_step": 1.03
+            },
+            {
+              "name": "MUL_MAT iq4_xs m=12288 n=37 k=3072",
+              "count_per_step": 0.01,
+              "us_per_step": 46.18,
+              "pct_of_step": 0.71
+            },
+            {
+              "name": "MUL_MAT q5_K m=4096 n=37 k=3072",
+              "count_per_step": 0.25,
+              "us_per_step": 45.67,
+              "pct_of_step": 0.7
+            },
+            {
+              "name": "LMHEAD_SCREEN_TOPK_SEL TOP_K K=10 (262144,1,1,1)",
+              "count_per_step": 0.55,
+              "us_per_step": 43.4,
+              "pct_of_step": 0.67
+            },
+            {
+              "name": "MUL_MAT q8_0 m=3072 n=15 k=6144",
+              "count_per_step": 0.01,
+              "us_per_step": 43.23,
+              "pct_of_step": 0.66
+            },
+            {
+              "name": "MMID_PREFILL_MUL MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=37",
+              "count_per_step": 0.03,
+              "us_per_step": 42.69,
+              "pct_of_step": 0.66
+            },
+            {
+              "name": "MUL_MAT q4_K m=9216 n=37 k=3072",
+              "count_per_step": 0.22,
+              "us_per_step": 38.38,
+              "pct_of_step": 0.59
+            },
+            {
+              "name": "MMID_PREFILL_RELU_SQR MUL_MAT_ID iq2_xs m=4096 n=10 k=768 n_expert=512 batch=15",
+              "count_per_step": 0.05,
+              "us_per_step": 33.21,
+              "pct_of_step": 0.51
+            },
+            {
+              "name": "MUL_MAT q5_K m=3072 n=37 k=4096",
+              "count_per_step": 0.25,
+              "us_per_step": 28.59,
+              "pct_of_step": 0.44
+            },
+            {
+              "name": "MMID_PREFILL_MUL MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=37",
+              "count_per_step": 0.03,
+              "us_per_step": 26.53,
+              "pct_of_step": 0.41
+            },
+            {
+              "name": "MUL_MAT_ID+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_ID_VEC mxfp4 m=4096 n=10 k=768 n_expert=512",
+              "count_per_step": 0.64,
+              "us_per_step": 26.46,
+              "pct_of_step": 0.41
+            },
+            {
+              "name": "MUL_MAT q4_K m=9216 n=15 k=3072",
+              "count_per_step": 0.22,
+              "us_per_step": 24.47,
+              "pct_of_step": 0.38
+            },
+            {
+              "name": "GATED_DELTA_NET",
+              "count_per_step": 0.44,
+              "us_per_step": 23.8,
+              "pct_of_step": 0.37
+            },
+            {
+              "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC mxfp4 m=768 n=10 k=4096 n_expert=512",
+              "count_per_step": 0.64,
+              "us_per_step": 23.77,
+              "pct_of_step": 0.37
+            },
+            {
+              "name": "MMID_PREFILL_MUL MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=15",
+              "count_per_step": 0.03,
+              "us_per_step": 21.57,
+              "pct_of_step": 0.33
+            },
+            {
+              "name": "MUL_MAT_VEC q8_0 m=3072 n=1 k=6144",
+              "count_per_step": 0.64,
+              "us_per_step": 20.32,
+              "pct_of_step": 0.31
+            }
+          ]
+        }
+      }
+    }
+  }
+}

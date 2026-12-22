@@ -1,0 +1,235 @@
+{
+  "out_path": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S-SparseW2-11B.gguf",
+  "size_bytes": 30333567520,
+  "size_gib": 28.25,
+  "total_dead_cols": 1272835,
+  "w2_plan": {
+    "3": "IQ3_XXS",
+    "4": "IQ3_XXS",
+    "5": "IQ3_XXS",
+    "7": "IQ3_XXS",
+    "8": "IQ2_S",
+    "9": "IQ2_S",
+    "10": "IQ2_S",
+    "12": "IQ2_S",
+    "13": "IQ2_S",
+    "14": "IQ2_S",
+    "15": "IQ2_S",
+    "17": "IQ2_S",
+    "18": "IQ2_S",
+    "19": "IQ2_S",
+    "20": "IQ2_S",
+    "22": "IQ2_S",
+    "23": "IQ2_S",
+    "24": "IQ2_S",
+    "25": "IQ2_S",
+    "27": "IQ2_S",
+    "28": "IQ2_S",
+    "29": "IQ2_S",
+    "30": "IQ2_S",
+    "32": "IQ2_S",
+    "33": "IQ2_S",
+    "34": "IQ2_S",
+    "36": "IQ2_S",
+    "37": "IQ2_S"
+  },
+  "elapsed_s": 310.2,
+  "layers": [
+    {
+      "blk": 3,
+      "w2_type": "IQ3_XXS",
+      "dead_cols": 379214,
+      "w1_bytes": 465567744,
+      "w2_bytes": 616562688
+    },
+    {
+      "blk": 4,
+      "w2_type": "IQ3_XXS",
+      "dead_cols": 126360,
+      "w1_bytes": 415236096,
+      "w2_bytes": 616562688
+    },
+    {
+      "blk": 5,
+      "w2_type": "IQ3_XXS",
+      "dead_cols": 186342,
+      "w1_bytes": 465567744,
+      "w2_bytes": 616562688
+    },
+    {
+      "blk": 7,
+      "w2_type": "IQ3_XXS",
+      "dead_cols": 206850,
+      "w1_bytes": 465567744,
+      "w2_bytes": 616562688
+    },
+    {
+      "blk": 8,
+      "w2_type": "IQ2_S",
+      "dead_cols": 64112,
+      "w1_bytes": 465567744,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 9,
+      "w2_type": "IQ2_S",
+      "dead_cols": 55629,
+      "w1_bytes": 465567744,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 10,
+      "w2_type": "IQ2_S",
+      "dead_cols": 136019,
+      "w1_bytes": 465567744,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 12,
+      "w2_type": "IQ2_S",
+      "dead_cols": 39736,
+      "w1_bytes": 465567744,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 13,
+      "w2_type": "IQ2_S",
+      "dead_cols": 10038,
+      "w1_bytes": 465567744,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 14,
+      "w2_type": "IQ2_S",
+      "dead_cols": 18768,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 15,
+      "w2_type": "IQ2_S",
+      "dead_cols": 10489,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 17,
+      "w2_type": "IQ2_S",
+      "dead_cols": 4484,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 18,
+      "w2_type": "IQ2_S",
+      "dead_cols": 8023,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 19,
+      "w2_type": "IQ2_S",
+      "dead_cols": 3925,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 20,
+      "w2_type": "IQ2_S",
+      "dead_cols": 10520,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 22,
+      "w2_type": "IQ2_S",
+      "dead_cols": 3255,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 23,
+      "w2_type": "IQ2_S",
+      "dead_cols": 403,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 24,
+      "w2_type": "IQ2_S",
+      "dead_cols": 345,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 25,
+      "w2_type": "IQ2_S",
+      "dead_cols": 1664,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 27,
+      "w2_type": "IQ2_S",
+      "dead_cols": 2265,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 28,
+      "w2_type": "IQ2_S",
+      "dead_cols": 642,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 29,
+      "w2_type": "IQ2_S",
+      "dead_cols": 638,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 30,
+      "w2_type": "IQ2_S",
+      "dead_cols": 180,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 32,
+      "w2_type": "IQ2_S",
+      "dead_cols": 487,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 33,
+      "w2_type": "IQ2_S",
+      "dead_cols": 160,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 34,
+      "w2_type": "IQ2_S",
+      "dead_cols": 533,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 36,
+      "w2_type": "IQ2_S",
+      "dead_cols": 507,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    },
+    {
+      "blk": 37,
+      "w2_type": "IQ2_S",
+      "dead_cols": 1247,
+      "w1_bytes": 415236096,
+      "w2_bytes": 515899392
+    }
+  ]
+}

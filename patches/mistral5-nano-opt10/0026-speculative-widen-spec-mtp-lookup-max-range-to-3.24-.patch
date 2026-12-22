@@ -1,0 +1,45 @@
+From 7fff4726bcc27f1b217185399611d8f560a4537f Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 10:09:26 -0500
+Subject: [PATCH 26/52] speculative: widen --spec-mtp-lookup-max range to 3..24
+ (5A-2)
+
+---
+ common/arg.cpp  | 6 +++---
+ common/common.h | 2 +-
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/common/arg.cpp b/common/arg.cpp
+index 6b47112de..1921c7b25 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -4351,10 +4351,10 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+     ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_LOOKUP, LLAMA_EXAMPLE_SERVER, LLAMA_EXAMPLE_CLI}).set_env("LLAMA_ARG_SPEC_MTP_LOOKUP_MIN"));
+     add_opt(common_arg(
+         {"--spec-mtp-lookup-max"}, "N",
+-        string_format("maximum draft tokens emitted per prompt-lookup hit before draft-mtp (3..15, default: %d)", params.speculative.draft.mtp_lookup_max),
++        string_format("maximum draft tokens emitted per prompt-lookup hit before draft-mtp (3..24, default: %d)", params.speculative.draft.mtp_lookup_max),
+         [](common_params & params, int value) {
+-            if (value < 3 || value > 15) {
+-                throw std::invalid_argument("invalid value (must be in 3..15)");
++            if (value < 3 || value > 24) {
++                throw std::invalid_argument("invalid value (must be in 3..24)");
+             }
+             params.speculative.draft.mtp_lookup_max = value;
+         }
+diff --git a/common/common.h b/common/common.h
+index 14213cf5c..8c4a5c028 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -351,7 +351,7 @@ struct common_params_speculative_draft {
+     int32_t n_max = 3; // maximum number of tokens to draft during speculative decoding
+     int32_t n_min = 0; // minimum number of draft tokens to use for speculative decoding
+     int32_t mtp_lookup_min = 12;    // min exact trailing token match for prompt-lookup fast-path before draft-mtp (0 = off)
+-    int32_t mtp_lookup_max = 14;    // max draft tokens emitted per prompt-lookup hit before draft-mtp (3..15)
++    int32_t mtp_lookup_max = 14;    // max draft tokens emitted per prompt-lookup hit before draft-mtp (3..24)
+     int32_t longctx_pos    = 24576; // context position threshold to cap MTP draft length (0 = disabled)
+     int32_t longctx_n      = 2;     // capped MTP draft length when pos >= longctx_pos (clamped to 1..n_max)
+     int32_t batch_slots    = 2;     // active decoding slot threshold above which MTP caps draft length (0 = disabled)
+-- 
+2.53.0
+

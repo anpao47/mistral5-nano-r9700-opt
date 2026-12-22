@@ -1,0 +1,229 @@
+{
+  "base_commit": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+  "branch": "mistral5-nano-opt10",
+  "head_commit": "e232dd09f97c1db8b724d3656a131e4c865cbeb0",
+  "origin_master_commit": "3d945ca5dfb54a7ba332aece425646ee7706e50d",
+  "upstream_commits_ahead": 61,
+  "total_patches": 52,
+  "sequential_clean_applied": 1,
+  "first_sequential_conflict": {
+    "patch": "0002-model-pass-indexer_top_k-as-n_kv_max-for-NemoChonk-P.patch",
+    "files": [
+      "src/llama-graph.cpp",
+      "src/llama-graph.h",
+      "src/models/nemochonk.cpp"
+    ],
+    "err": "ama-graph.cpp\nAuto-merging src/llama-graph.h\nCONFLICT (content): Merge conflict in src/llama-graph.h\nAuto-merging src/models/nemochonk.cpp\nCONFLICT (content): Merge conflict in src/models/nemochonk.cpp\nPatch failed at 0001 model: pass indexer_top_k as n_kv_max for NemoChonk (PR #35176 @ 8874766a40)"
+  },
+  "individual_apply_check_conflicts_count": 41,
+  "individual_apply_check_conflicts": [
+    {
+      "patch": "0001-vulkan-add-a-mul_mat-path-for-very-small-K-PR-35102-.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-common.h:148",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-common.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:253",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0002-model-pass-indexer_top_k-as-n_kv_max-for-NemoChonk-P.patch",
+      "err": [
+        "error: patch failed: src/llama-graph.cpp:3579",
+        "error: src/llama-graph.cpp: patch does not apply",
+        "error: patch failed: src/llama-graph.h:1422",
+        "error: src/llama-graph.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0008-nemochonk-KV-only-MTP-catch-up-and-host-bubble-trims.patch",
+      "err": [
+        "error: patch failed: src/models/models.h:1781",
+        "error: src/models/models.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0010-vulkan-fuse-3-stream-hyper-connection-read-RMSNorm-a.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:1388",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:972",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0012-vulkan-Wave32-IQ1_S-IQ2_-MoE-down-sum-and-fused-clam.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:1408",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:974",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0014-vulkan-fused-single-WG-probabilistic-sampler-0039-2C.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:1427",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:973",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0015-speculative-port-strict-prompt-lookup-fast-path-and-.patch",
+      "err": [
+        "error: patch failed: common/arg.cpp:4339",
+        "error: common/arg.cpp: patch does not apply",
+        "error: patch failed: common/common.h:350",
+        "error: common/common.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0016-sampling-port-GPU-assisted-lossless-grammar-sampling.patch",
+      "err": [
+        "error: patch failed: common/sampling.cpp:664",
+        "error: common/sampling.cpp: patch does not apply",
+        "error: patch failed: src/llama-context.cpp:1406",
+        "error: src/llama-context.cpp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0018-vulkan-guard-mmid_iq_w32-fast-path-against-active-mu.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan.cpp:11678",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan.cpp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0019-vulkan-fuse-NemoChonk-GDP-QKV-concat-conv-state-SSM_.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:1427",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:975",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0020-vulkan-add-Wave32-fused-Householder-r-3-GDP_GDN_R3-k.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:1451",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:976",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0021-sampling-keep-backend-sampling-active-with-reasoning.patch",
+      "err": [
+        "error: patch failed: common/sampling.cpp:781",
+        "error: common/sampling.cpp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0022-vulkan-2-pass-parallel-argmax_f32-for-large-vocab-ro.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:1505",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0023-vulkan-unlock-32-32-GDP_QKV_CONV_SILU-on-live-MTP-re.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan.cpp:9891",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan.cpp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0024-vulkan-unroll-HC_READ_RMS_NORM-for-n_embd-3072-603-3.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:975",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan.cpp:4337",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan.cpp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0025-server-align-busy-aware-prefill-ITL-cap-to-128-token.patch",
+      "err": [
+        "error: patch failed: tools/server/server-context.cpp:4399",
+        "error: tools/server/server-context.cpp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0026-speculative-widen-spec-mtp-lookup-max-range-to-3.24-.patch",
+      "err": [
+        "error: patch failed: common/arg.cpp:4351",
+        "error: common/arg.cpp: patch does not apply",
+        "error: patch failed: common/common.h:351",
+        "error: common/common.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0029-ggml-vulkan-fuse-HC_WRITE_MIX-into-HC_READ_RMS_NORM-.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:1427",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:976",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0030-ggml-vulkan-fuse-GDP-Q-K-V-MUL_MAT-CONCAT-on-prefill.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:1628",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan.cpp:10519",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan.cpp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0031-server-align-busy-aware-ITL-cap-to-64-tokens-and-wid.patch",
+      "err": [
+        "error: patch failed: common/arg.cpp:4351",
+        "error: common/arg.cpp: patch does not apply",
+        "error: patch failed: common/common.h:351",
+        "error: common/common.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0032-ggml-vulkan-add-Wave32-128x32x32-narrow-N-MUL_MAT_ID.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan.cpp:11619",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan.cpp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0033-ggml-vulkan-fuse-prefill-CONCAT-state-store-SSM_CONV.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:1469",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h: patch does not apply",
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan-types.h:978",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan-types.h: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0034-ggml-vulkan-enable-chunked-BF16-coopmat1-GDN-prefill.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/vulkan-shaders/gated_delta_net_cm.comp:452",
+        "error: ggml/src/ggml-vulkan/vulkan-shaders/gated_delta_net_cm.comp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0035-ggml-vulkan-lower-FUSED_QKV_CONCAT-min_tok-gate-from.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan.cpp:10785",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan.cpp: patch does not apply"
+      ]
+    },
+    {
+      "patch": "0036-ggml-vulkan-keep-GDP_PREFILL_CONV_SILU-inputs-alive-.patch",
+      "err": [
+        "error: patch failed: ggml/src/ggml-vulkan/ggml-vulkan.cpp:21561",
+        "error: ggml/src/ggml-vulkan/ggml-vulkan.cpp: patch does not apply"
+      ]
+    }
+  ],
+  "read_only": true,
+  "pushes_performed": 0,
+  "prs_opened": 0
+}

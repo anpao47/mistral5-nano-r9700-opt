@@ -1,0 +1,14 @@
+{
+  "n_steps": 245,
+  "m_target": 8192,
+  "top1_match_pct": 100.0,
+  "top40_recall_pct": 99.9592,
+  "top64_recall_pct": 99.9681,
+  "missed_top64": 5,
+  "missed_top40": 4,
+  "max_abs_logit_err": 0.0,
+  "kl_mean_t06_k64": 2.809e-05,
+  "kl_mean_t07_k64": 6.745e-05,
+  "kl_mean_t06_k40": 7.4e-07,
+  "kl_mean_t07_k40": 3.68e-06
+}

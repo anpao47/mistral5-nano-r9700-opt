@@ -1,0 +1,553 @@
+From 8b811aa5fcc86340acbbed272d82a5565452695e Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 18:41:18 -0500
+Subject: [PATCH 37/52] ggml-vulkan: fuse Q8_1_x4 quantization into
+ HC_WRITE_MIX_READ_RMS_NORM and HC_READ_RMS_NORM for decode (7B-1)
+
+- Gate behind GGML_VK_DISABLE_FUSED_Q8_1=1.
+- Fuses bit-exact subgroupClustered Q8_1_x4 quantization into dead sh_ns/sh_q8 LDS in hc_write_mix_read_rms_norm.comp and hc_read_rms_norm_1024.comp for n_tokens in [1,4] when the next consumer uses Q8_1_x4 matvec, populating ctx->prealloc_y and skipping quantize_q8_1_x4 + its internal barrier.
+- test-backend-ops (RMS_NORM, MUL_MAT): PASS.
+- Bit-exact greedy parity: 5/5 at dmax=0 and 5/5 at dmax=2 (stock and BF16NoIQ1S).
+- Warm ABBA (-r 5, stock): tg128 +0.88% (116.94->117.97), pp1 +2.86% (87.53->90.03), pp2 +1.34% (159.26->161.40), pp3 +1.28% (210.00->212.69), pp1024 +0.55% (2934.5->2950.7).
+- Warm canon5 ABBA: dmax=0 116.83->118.02 (+1.02%), stock dmax=2 155.90->157.04 (+0.73%), BF16NoIQ1S dmax=2 158.31->159.19 (+0.56%).
+- Perf-logger: tg16 10,715.4 -> 10,520.4 us (-195 us/tok, -1.82%), pp1 16,574.4 -> 15,371.3 us (-1.20 ms).
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |   2 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 107 ++++++++++++-
+ .../vulkan-shaders/hc_read_rms_norm.comp      |   2 +
+ .../vulkan-shaders/hc_read_rms_norm_1024.comp |  93 ++++++++++--
+ .../hc_write_mix_read_rms_norm.comp           | 142 +++++++++++++++---
+ 5 files changed, 301 insertions(+), 45 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index 54d61efa2..672b17039 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -1425,6 +1425,7 @@ struct vk_op_hc_read_rms_norm_push_constants {
+     uint32_t w_off;
+     uint32_t nw_off;
+     uint32_t d_off;
++    uint32_t write_q8;
+ };
+ 
+ struct vk_op_hc_write_mix_read_rms_norm_push_constants {
+@@ -1443,6 +1444,7 @@ struct vk_op_hc_write_mix_read_rms_norm_push_constants {
+     uint32_t rw2_off;
+     uint32_t nw2_off;
+     uint32_t d2_off;
++    uint32_t q8_target;
+ };
+ 
+ struct vk_op_gdp_qkv_conv_silu_push_constants {
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index e630d794c..e4aaca74e 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4352,15 +4352,15 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         sizeof(vk_op_hc_write_mix_push_constants), {256, 1, 1}, {}, 1, true);
+     if (device->subgroup_arithmetic && device->subgroup_require_full_support) {
+         ggml_vk_create_pipeline(device, device->pipeline_hc_read_rms_norm_f32, "hc_read_rms_norm_f32",
+-            hc_read_rms_norm_f32_len, hc_read_rms_norm_f32_data, "main", 4,
++            hc_read_rms_norm_f32_len, hc_read_rms_norm_f32_data, "main", 5,
+             sizeof(vk_op_hc_read_rms_norm_push_constants), {1, 1, 1}, {}, 1, true, true);
+         if (device->properties.limits.maxComputeWorkGroupInvocations >= 1024u) {
+             ggml_vk_create_pipeline(device, device->pipeline_hc_read_rms_norm_1024_f32, "hc_read_rms_norm_1024_f32",
+-                hc_read_rms_norm_1024_f32_len, hc_read_rms_norm_1024_f32_data, "main", 4,
++                hc_read_rms_norm_1024_f32_len, hc_read_rms_norm_1024_f32_data, "main", 5,
+                 sizeof(vk_op_hc_read_rms_norm_push_constants), {1, 1, 1}, {}, 1, true, true);
+         }
+         ggml_vk_create_pipeline(device, device->pipeline_hc_write_mix_read_rms_norm_f32, "hc_write_mix_read_rms_norm_f32",
+-            hc_write_mix_read_rms_norm_f32_len, hc_write_mix_read_rms_norm_f32_data, "main", 11,
++            hc_write_mix_read_rms_norm_f32_len, hc_write_mix_read_rms_norm_f32_data, "main", 12,
+             sizeof(vk_op_hc_write_mix_read_rms_norm_push_constants), {1, 1, 1}, {}, 1, true, true);
+     }
+     ggml_vk_create_pipeline(device, device->pipeline_gdp_qkv_conv_silu_f32, "gdp_qkv_conv_silu_f32",
+@@ -10574,6 +10574,26 @@ static void ggml_vk_gdp_gdn_r3(
+     }, pc, { 24u, 1u, 64u });
+ }
+ 
++static bool ggml_vk_hc_consumer_uses_q8_1(ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int start_k, const ggml_tensor * target) {
++    if (!target || target->type != GGML_TYPE_F32 || !ggml_is_contiguous(target) || target->ne[0] != 3072) {
++        return false;
++    }
++    const int lim = std::min(cgraph->n_nodes, start_k + 12);
++    for (int k = start_k; k < lim; ++k) {
++        const ggml_tensor * cn = cgraph->nodes[k];
++        if (!cn || (cn->op != GGML_OP_MUL_MAT && cn->op != GGML_OP_MUL_MAT_ID)) continue;
++        if (cn->src[1] != target || !cn->src[0] || !ggml_is_quantized(cn->src[0]->type)) continue;
++        if (cn->op == GGML_OP_MUL_MAT) {
++            if (ggml_vk_mul_mat_path(ctx, cn) != VK_MUL_MAT_VEC) continue;
++            bool qy = false;
++            ggml_vk_mat_vec_pipeline(ctx, cn, false, qy);
++            return qy;
++        }
++        return false;
++    }
++    return false;
++}
++
+ static void ggml_vk_hc_read_rms_norm(ggml_backend_vk_context * ctx, vk_context & subctx, const ggml_cgraph * cgraph, int node_idx) {
+     const ggml_tensor * mm  = cgraph->nodes[node_idx];
+     const ggml_tensor * rn  = cgraph->nodes[node_idx + 2];
+@@ -10585,26 +10605,59 @@ static void ggml_vk_hc_read_rms_norm(ggml_backend_vk_context * ctx, vk_context &
+     std::memcpy(&eps, rn->op_params, sizeof(float));
+ 
+     static const bool hc_opt_disabled = std::getenv("GGML_VK_DISABLE_HC_OPT") != nullptr;
++    static const bool disable_fused_q8 = std::getenv("GGML_VK_DISABLE_FUSED_Q8_1") != nullptr;
+     vk_pipeline pipe = (!hc_opt_disabled && dst->ne[0] == 3072 && ctx->device->pipeline_hc_read_rms_norm_1024_f32)
+         ? ctx->device->pipeline_hc_read_rms_norm_1024_f32
+         : ctx->device->pipeline_hc_read_rms_norm_f32;
++
++    const int64_t n_tokens = dst->ne[1];
++    const bool q8_cap = !disable_fused_q8 &&
++        pipe == ctx->device->pipeline_hc_read_rms_norm_1024_f32 &&
++        n_tokens >= 1 && n_tokens <= 4 &&
++        ctx->device->pipeline_quantize_q8_1_x4 != nullptr &&
++        ctx->device->subgroup_clustered && ctx->device->subgroup_require_full_support &&
++        ctx->device->subgroup_size >= 8 && (ctx->device->subgroup_size % 8) == 0;
++    const bool write_q8 = q8_cap && ggml_vk_hc_consumer_uses_q8_1(ctx, cgraph, node_idx + 4, dst);
++
++    vk_subbuffer d_Q8 = ggml_vk_tensor_subbuffer(ctx, dst, true);
++    if (write_q8) {
++        const size_t q8_sz = (size_t) n_tokens * 24u * 144u;
++        if (ctx->prealloc_size_y < q8_sz) {
++            ctx->prealloc_size_y = q8_sz;
++            ggml_vk_preallocate_buffers(ctx, subctx);
++        }
++        if (ctx->prealloc_y_need_sync) {
++            ggml_vk_sync_buffers(ctx, subctx);
++        }
++        d_Q8 = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
++    }
++
+     ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+ 
+     const vk_op_hc_read_rms_norm_push_constants pc = {
+         (uint32_t) dst->ne[0],
+-        (uint32_t) dst->ne[1],
++        (uint32_t) n_tokens,
+         eps,
+         (uint32_t) (get_misalign_bytes(ctx, s)   / sizeof(float)),
+         (uint32_t) (get_misalign_bytes(ctx, w)   / sizeof(float)),
+         (uint32_t) (get_misalign_bytes(ctx, nw)  / sizeof(float)),
+         (uint32_t) (get_misalign_bytes(ctx, dst) / sizeof(float)),
++        write_q8 ? 1u : 0u,
+     };
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipe, {
+         ggml_vk_tensor_subbuffer(ctx, s, true),
+         ggml_vk_tensor_subbuffer(ctx, w, true),
+         ggml_vk_tensor_subbuffer(ctx, nw, true),
+         ggml_vk_tensor_subbuffer(ctx, dst, true),
+-    }, pc, { (uint32_t) dst->ne[1], 1u, 1u });
++        d_Q8,
++    }, pc, { (uint32_t) n_tokens, 1u, 1u });
++
++    if (write_q8) {
++        ctx->prealloc_y_last_pipeline_used = ctx->device->pipeline_quantize_q8_1_x4.get();
++        ctx->prealloc_y_last_tensor_used = dst;
++        ctx->prealloc_y_last_k_padded = false;
++        ctx->prealloc_y_need_sync = true;
++    }
+ }
+ 
+ static void ggml_vk_hc_write_mix(ggml_backend_vk_context * ctx, vk_context & subctx, const ggml_cgraph * cgraph, int node_idx) {
+@@ -10748,11 +10801,42 @@ static void ggml_vk_hc_write_mix_read_rms_norm(ggml_backend_vk_context * ctx, vk
+         std::memcpy(&eps2, r2_rn->op_params, sizeof(float));
+     }
+ 
++    static const bool disable_fused_q8 = std::getenv("GGML_VK_DISABLE_FUSED_Q8_1") != nullptr;
++    const int64_t n_tokens = r1_dst->ne[1];
++    uint32_t q8_target = 0u;
++    ggml_tensor * q8_dst_t = nullptr;
++    if (!disable_fused_q8 && n_tokens >= 1 && n_tokens <= 4 &&
++        ctx->device->pipeline_quantize_q8_1_x4 != nullptr &&
++        ctx->device->subgroup_clustered && ctx->device->subgroup_require_full_support &&
++        ctx->device->subgroup_size >= 8 && (ctx->device->subgroup_size % 8) == 0) {
++        const int look_start = node_idx + ctx->num_additional_fused_ops + 1;
++        if (ggml_vk_hc_consumer_uses_q8_1(ctx, cgraph, look_start, r1_dst)) {
++            q8_target = 1u;
++            q8_dst_t = r1_dst;
++        } else if (has_r2 && ggml_vk_hc_consumer_uses_q8_1(ctx, cgraph, look_start, r2_dst)) {
++            q8_target = 2u;
++            q8_dst_t = r2_dst;
++        }
++    }
++
++    vk_subbuffer d_Q8 = ggml_vk_tensor_subbuffer(ctx, r1_dst, true);
++    if (q8_target != 0u) {
++        const size_t q8_sz = (size_t) n_tokens * 24u * 144u;
++        if (ctx->prealloc_size_y < q8_sz) {
++            ctx->prealloc_size_y = q8_sz;
++            ggml_vk_preallocate_buffers(ctx, subctx);
++        }
++        if (ctx->prealloc_y_need_sync) {
++            ggml_vk_sync_buffers(ctx, subctx);
++        }
++        d_Q8 = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
++    }
++
+     vk_pipeline pipe = ctx->device->pipeline_hc_write_mix_read_rms_norm_f32;
+     ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+ 
+     const vk_op_hc_write_mix_read_rms_norm_push_constants pc = {
+-        (uint32_t) r1_dst->ne[1],
++        (uint32_t) n_tokens,
+         has_r2 ? 1u : 0u,
+         eps1,
+         eps2,
+@@ -10767,6 +10851,7 @@ static void ggml_vk_hc_write_mix_read_rms_norm(ggml_backend_vk_context * ctx, vk
+         (uint32_t) (get_misalign_bytes(ctx, rw2)    / sizeof(float)),
+         (uint32_t) (get_misalign_bytes(ctx, nw2)    / sizeof(float)),
+         (uint32_t) (get_misalign_bytes(ctx, r2_dst) / sizeof(float)),
++        q8_target,
+     };
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipe, {
+         ggml_vk_tensor_subbuffer(ctx, s,      true),
+@@ -10780,7 +10865,15 @@ static void ggml_vk_hc_write_mix_read_rms_norm(ggml_backend_vk_context * ctx, vk
+         ggml_vk_tensor_subbuffer(ctx, rw2,    true),
+         ggml_vk_tensor_subbuffer(ctx, nw2,    true),
+         ggml_vk_tensor_subbuffer(ctx, r2_dst, true),
+-    }, pc, { (uint32_t) r1_dst->ne[1], 1u, 1u });
++        d_Q8,
++    }, pc, { (uint32_t) n_tokens, 1u, 1u });
++
++    if (q8_target != 0u) {
++        ctx->prealloc_y_last_pipeline_used = ctx->device->pipeline_quantize_q8_1_x4.get();
++        ctx->prealloc_y_last_tensor_used = q8_dst_t;
++        ctx->prealloc_y_last_k_padded = false;
++        ctx->prealloc_y_need_sync = true;
++    }
+ }
+ 
+ static bool ggml_vk_can_fuse_qkv_concat(const ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int i, bool require_alloc = true) {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm.comp b/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm.comp
+index 00fadd473..7b4783092 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm.comp
+@@ -17,12 +17,14 @@ layout(push_constant) uniform Parameters {
+     uint  w_off;
+     uint  nw_off;
+     uint  d_off;
++    uint  write_q8;
+ };
+ 
+ layout(binding = 0, std430) readonly  buffer StreamsBuf { float data_s[];  };
+ layout(binding = 1, std430) readonly  buffer WBuf       { float data_w[];  };
+ layout(binding = 2, std430) readonly  buffer NormWBuf   { float data_nw[]; };
+ layout(binding = 3, std430) writeonly buffer DstBuf     { float data_d[];  };
++layout(binding = 4, std430) writeonly buffer Q8DstBuf   { uint  data_q8[]; };
+ 
+ shared float sg_sum[16];
+ 
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm_1024.comp b/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm_1024.comp
+index 245fe5a04..fde67c3df 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm_1024.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm_1024.comp
+@@ -1,12 +1,23 @@
+ #version 450
+ 
++#extension GL_EXT_control_flow_attributes : require
+ #extension GL_KHR_shader_subgroup_basic : enable
+ #extension GL_KHR_shader_subgroup_arithmetic : enable
++#extension GL_KHR_shader_subgroup_clustered : enable
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int8 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
+ 
+-// Bit-exact unrolled 256-thread HC_READ_RMS_NORM for n_embd == 3072.
+-// Keeps identical subgroupAdd summation order and float rounding as hc_read_rms_norm.comp while eliminating vals[16] scratch spill.
++// Bit-exact unrolled 256-thread HC_READ_RMS_NORM for n_embd == 3072,
++// with optional fused Q8_1_x4 quantization (bit-exact to quantize_q8_1.comp).
+ layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+ 
++struct hc_block_q8_1_x4 {
++    f16vec2 ds[4];
++    int32_t qs[32];
++};
++
+ layout(push_constant) uniform Parameters {
+     uint  n_embd;
+     uint  n_tokens;
+@@ -15,14 +26,17 @@ layout(push_constant) uniform Parameters {
+     uint  w_off;
+     uint  nw_off;
+     uint  d_off;
++    uint  write_q8;
+ };
+ 
+ layout(binding = 0, std430) readonly  buffer StreamsBuf { float data_s[];  };
+ layout(binding = 1, std430) readonly  buffer WBuf       { float data_w[];  };
+ layout(binding = 2, std430) readonly  buffer NormWBuf   { float data_nw[]; };
+ layout(binding = 3, std430) writeonly buffer DstBuf     { float data_d[];  };
++layout(binding = 4, std430) writeonly buffer Q8DstBuf   { hc_block_q8_1_x4 data_q8[]; };
+ 
+ shared float sg_sum[16];
++shared float sh_q8[3072];
+ 
+ void main() {
+     const uint t = gl_WorkGroupID.x;
+@@ -72,16 +86,67 @@ void main() {
+     const float inv_rms = inversesqrt(total_sq / float(n_embd) + eps);
+     const uint db = d_off + base + tid;
+     const uint nb = nw_off + tid;
+-    data_d[db +  0u*256u] = v0 * inv_rms * data_nw[nb +  0u*256u];
+-    data_d[db +  1u*256u] = v1 * inv_rms * data_nw[nb +  1u*256u];
+-    data_d[db +  2u*256u] = v2 * inv_rms * data_nw[nb +  2u*256u];
+-    data_d[db +  3u*256u] = v3 * inv_rms * data_nw[nb +  3u*256u];
+-    data_d[db +  4u*256u] = v4 * inv_rms * data_nw[nb +  4u*256u];
+-    data_d[db +  5u*256u] = v5 * inv_rms * data_nw[nb +  5u*256u];
+-    data_d[db +  6u*256u] = v6 * inv_rms * data_nw[nb +  6u*256u];
+-    data_d[db +  7u*256u] = v7 * inv_rms * data_nw[nb +  7u*256u];
+-    data_d[db +  8u*256u] = v8 * inv_rms * data_nw[nb +  8u*256u];
+-    data_d[db +  9u*256u] = v9 * inv_rms * data_nw[nb +  9u*256u];
+-    data_d[db + 10u*256u] = vA * inv_rms * data_nw[nb + 10u*256u];
+-    data_d[db + 11u*256u] = vB * inv_rms * data_nw[nb + 11u*256u];
++    float o0 = v0 * inv_rms * data_nw[nb +  0u*256u];
++    float o1 = v1 * inv_rms * data_nw[nb +  1u*256u];
++    float o2 = v2 * inv_rms * data_nw[nb +  2u*256u];
++    float o3 = v3 * inv_rms * data_nw[nb +  3u*256u];
++    float o4 = v4 * inv_rms * data_nw[nb +  4u*256u];
++    float o5 = v5 * inv_rms * data_nw[nb +  5u*256u];
++    float o6 = v6 * inv_rms * data_nw[nb +  6u*256u];
++    float o7 = v7 * inv_rms * data_nw[nb +  7u*256u];
++    float o8 = v8 * inv_rms * data_nw[nb +  8u*256u];
++    float o9 = v9 * inv_rms * data_nw[nb +  9u*256u];
++    float oA = vA * inv_rms * data_nw[nb + 10u*256u];
++    float oB = vB * inv_rms * data_nw[nb + 11u*256u];
++
++    data_d[db +  0u*256u] = o0;
++    data_d[db +  1u*256u] = o1;
++    data_d[db +  2u*256u] = o2;
++    data_d[db +  3u*256u] = o3;
++    data_d[db +  4u*256u] = o4;
++    data_d[db +  5u*256u] = o5;
++    data_d[db +  6u*256u] = o6;
++    data_d[db +  7u*256u] = o7;
++    data_d[db +  8u*256u] = o8;
++    data_d[db +  9u*256u] = o9;
++    data_d[db + 10u*256u] = oA;
++    data_d[db + 11u*256u] = oB;
++
++    if (write_q8 != 0u) {
++        sh_q8[tid +  0u*256u] = o0;
++        sh_q8[tid +  1u*256u] = o1;
++        sh_q8[tid +  2u*256u] = o2;
++        sh_q8[tid +  3u*256u] = o3;
++        sh_q8[tid +  4u*256u] = o4;
++        sh_q8[tid +  5u*256u] = o5;
++        sh_q8[tid +  6u*256u] = o6;
++        sh_q8[tid +  7u*256u] = o7;
++        sh_q8[tid +  8u*256u] = o8;
++        sh_q8[tid +  9u*256u] = o9;
++        sh_q8[tid + 10u*256u] = oA;
++        sh_q8[tid + 11u*256u] = oB;
++        barrier();
++
++        const uint iqs = tid & 7u;
++        const uint blk_base = tid >> 3u;
++        [[unroll]] for (uint pass = 0u; pass < 3u; ++pass) {
++            const uint b_tok = pass * 32u + blk_base;
++            const uint s_idx = b_tok * 32u + iqs * 4u;
++            vec4 vals = vec4(sh_q8[s_idx], sh_q8[s_idx + 1u], sh_q8[s_idx + 2u], sh_q8[s_idx + 3u]);
++            const vec4 av = abs(vals);
++            const float tmax = max(max(av.x, av.y), max(av.z, av.w));
++            const float amax = subgroupClusteredMax(tmax, 8);
++            const float d = amax / 127.0;
++            const float d_inv = d != 0.0 ? 1.0 / d : 0.0;
++            vals = round(vals * d_inv);
++            const uint ib = t * 96u + b_tok;
++            const uint ibx4_o = ib >> 2u;
++            const uint ibx4_i = ib & 3u;
++            data_q8[ibx4_o].qs[ibx4_i * 8u + iqs] = pack32(i8vec4(round(vals)));
++            const float sum = subgroupClusteredAdd(vals.x + vals.y + vals.z + vals.w, 8);
++            if (iqs == 0u) {
++                data_q8[ibx4_o].ds[ibx4_i] = f16vec2(vec2(d, sum * d));
++            }
++        }
++    }
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/hc_write_mix_read_rms_norm.comp b/ggml/src/ggml-vulkan/vulkan-shaders/hc_write_mix_read_rms_norm.comp
+index 8e296663f..9fa25dfec 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/hc_write_mix_read_rms_norm.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/hc_write_mix_read_rms_norm.comp
+@@ -1,7 +1,18 @@
+ #version 450
+ 
++#extension GL_EXT_control_flow_attributes : require
+ #extension GL_KHR_shader_subgroup_basic : enable
+ #extension GL_KHR_shader_subgroup_arithmetic : enable
++#extension GL_KHR_shader_subgroup_clustered : enable
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int8 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
++
++struct hc_block_q8_1_x4 {
++    f16vec2 ds[4];
++    int32_t qs[32];
++};
+ 
+ // Fused 3-stream hyper-connection write+mix chained directly into 1 or 2 HC_READ_RMS_NORM
+ // ops (n_embd == 3072). Stages mixed streams in LDS so all reads of s/u finish before any
+@@ -26,6 +37,7 @@ layout(push_constant) uniform Parameters {
+     uint  rw2_off;
+     uint  nw2_off;
+     uint  d2_off;
++    uint  q8_target;
+ };
+ 
+ layout(binding = 0,  std430) readonly  buffer StreamsBuf { float data_s[];   };
+@@ -39,6 +51,7 @@ layout(binding = 7,  std430) writeonly buffer Dst1Buf    { float data_d1[];  };
+ layout(binding = 8,  std430) readonly  buffer RW2Buf     { float data_rw2[]; };
+ layout(binding = 9,  std430) readonly  buffer NW2Buf     { float data_nw2[]; };
+ layout(binding = 10, std430) writeonly buffer Dst2Buf    { float data_d2[];  };
++layout(binding = 11, std430) writeonly buffer Q8DstBuf   { hc_block_q8_1_x4 data_q8[]; };
+ 
+ shared float sg_sum1[16];
+ shared float sg_sum2[16];
+@@ -167,18 +180,46 @@ void main() {
+     const float inv_rms1 = inversesqrt(total_sq1 / 3072.0 + eps1);
+     const uint db1 = d1_off + base + tid;
+     const uint nb1 = nw1_off + tid;
+-    data_d1[db1 +  0u*256u] = v1_0 * inv_rms1 * data_nw1[nb1 +  0u*256u];
+-    data_d1[db1 +  1u*256u] = v1_1 * inv_rms1 * data_nw1[nb1 +  1u*256u];
+-    data_d1[db1 +  2u*256u] = v1_2 * inv_rms1 * data_nw1[nb1 +  2u*256u];
+-    data_d1[db1 +  3u*256u] = v1_3 * inv_rms1 * data_nw1[nb1 +  3u*256u];
+-    data_d1[db1 +  4u*256u] = v1_4 * inv_rms1 * data_nw1[nb1 +  4u*256u];
+-    data_d1[db1 +  5u*256u] = v1_5 * inv_rms1 * data_nw1[nb1 +  5u*256u];
+-    data_d1[db1 +  6u*256u] = v1_6 * inv_rms1 * data_nw1[nb1 +  6u*256u];
+-    data_d1[db1 +  7u*256u] = v1_7 * inv_rms1 * data_nw1[nb1 +  7u*256u];
+-    data_d1[db1 +  8u*256u] = v1_8 * inv_rms1 * data_nw1[nb1 +  8u*256u];
+-    data_d1[db1 +  9u*256u] = v1_9 * inv_rms1 * data_nw1[nb1 +  9u*256u];
+-    data_d1[db1 + 10u*256u] = v1_A * inv_rms1 * data_nw1[nb1 + 10u*256u];
+-    data_d1[db1 + 11u*256u] = v1_B * inv_rms1 * data_nw1[nb1 + 11u*256u];
++    float o1_0 = v1_0 * inv_rms1 * data_nw1[nb1 +  0u*256u];
++    float o1_1 = v1_1 * inv_rms1 * data_nw1[nb1 +  1u*256u];
++    float o1_2 = v1_2 * inv_rms1 * data_nw1[nb1 +  2u*256u];
++    float o1_3 = v1_3 * inv_rms1 * data_nw1[nb1 +  3u*256u];
++    float o1_4 = v1_4 * inv_rms1 * data_nw1[nb1 +  4u*256u];
++    float o1_5 = v1_5 * inv_rms1 * data_nw1[nb1 +  5u*256u];
++    float o1_6 = v1_6 * inv_rms1 * data_nw1[nb1 +  6u*256u];
++    float o1_7 = v1_7 * inv_rms1 * data_nw1[nb1 +  7u*256u];
++    float o1_8 = v1_8 * inv_rms1 * data_nw1[nb1 +  8u*256u];
++    float o1_9 = v1_9 * inv_rms1 * data_nw1[nb1 +  9u*256u];
++    float o1_A = v1_A * inv_rms1 * data_nw1[nb1 + 10u*256u];
++    float o1_B = v1_B * inv_rms1 * data_nw1[nb1 + 11u*256u];
++
++    data_d1[db1 +  0u*256u] = o1_0;
++    data_d1[db1 +  1u*256u] = o1_1;
++    data_d1[db1 +  2u*256u] = o1_2;
++    data_d1[db1 +  3u*256u] = o1_3;
++    data_d1[db1 +  4u*256u] = o1_4;
++    data_d1[db1 +  5u*256u] = o1_5;
++    data_d1[db1 +  6u*256u] = o1_6;
++    data_d1[db1 +  7u*256u] = o1_7;
++    data_d1[db1 +  8u*256u] = o1_8;
++    data_d1[db1 +  9u*256u] = o1_9;
++    data_d1[db1 + 10u*256u] = o1_A;
++    data_d1[db1 + 11u*256u] = o1_B;
++
++    if (q8_target == 1u) {
++        sh_ns[tid +  0u*256u] = o1_0;
++        sh_ns[tid +  1u*256u] = o1_1;
++        sh_ns[tid +  2u*256u] = o1_2;
++        sh_ns[tid +  3u*256u] = o1_3;
++        sh_ns[tid +  4u*256u] = o1_4;
++        sh_ns[tid +  5u*256u] = o1_5;
++        sh_ns[tid +  6u*256u] = o1_6;
++        sh_ns[tid +  7u*256u] = o1_7;
++        sh_ns[tid +  8u*256u] = o1_8;
++        sh_ns[tid +  9u*256u] = o1_9;
++        sh_ns[tid + 10u*256u] = o1_A;
++        sh_ns[tid + 11u*256u] = o1_B;
++    }
+ 
+     if (has_r2 != 0u) {
+         float total_sq2 = 0.0;
+@@ -188,17 +229,70 @@ void main() {
+         const float inv_rms2 = inversesqrt(total_sq2 / 3072.0 + eps2);
+         const uint db2 = d2_off + base + tid;
+         const uint nb2 = nw2_off + tid;
+-        data_d2[db2 +  0u*256u] = v2_0 * inv_rms2 * data_nw2[nb2 +  0u*256u];
+-        data_d2[db2 +  1u*256u] = v2_1 * inv_rms2 * data_nw2[nb2 +  1u*256u];
+-        data_d2[db2 +  2u*256u] = v2_2 * inv_rms2 * data_nw2[nb2 +  2u*256u];
+-        data_d2[db2 +  3u*256u] = v2_3 * inv_rms2 * data_nw2[nb2 +  3u*256u];
+-        data_d2[db2 +  4u*256u] = v2_4 * inv_rms2 * data_nw2[nb2 +  4u*256u];
+-        data_d2[db2 +  5u*256u] = v2_5 * inv_rms2 * data_nw2[nb2 +  5u*256u];
+-        data_d2[db2 +  6u*256u] = v2_6 * inv_rms2 * data_nw2[nb2 +  6u*256u];
+-        data_d2[db2 +  7u*256u] = v2_7 * inv_rms2 * data_nw2[nb2 +  7u*256u];
+-        data_d2[db2 +  8u*256u] = v2_8 * inv_rms2 * data_nw2[nb2 +  8u*256u];
+-        data_d2[db2 +  9u*256u] = v2_9 * inv_rms2 * data_nw2[nb2 +  9u*256u];
+-        data_d2[db2 + 10u*256u] = v2_A * inv_rms2 * data_nw2[nb2 + 10u*256u];
+-        data_d2[db2 + 11u*256u] = v2_B * inv_rms2 * data_nw2[nb2 + 11u*256u];
++        float o2_0 = v2_0 * inv_rms2 * data_nw2[nb2 +  0u*256u];
++        float o2_1 = v2_1 * inv_rms2 * data_nw2[nb2 +  1u*256u];
++        float o2_2 = v2_2 * inv_rms2 * data_nw2[nb2 +  2u*256u];
++        float o2_3 = v2_3 * inv_rms2 * data_nw2[nb2 +  3u*256u];
++        float o2_4 = v2_4 * inv_rms2 * data_nw2[nb2 +  4u*256u];
++        float o2_5 = v2_5 * inv_rms2 * data_nw2[nb2 +  5u*256u];
++        float o2_6 = v2_6 * inv_rms2 * data_nw2[nb2 +  6u*256u];
++        float o2_7 = v2_7 * inv_rms2 * data_nw2[nb2 +  7u*256u];
++        float o2_8 = v2_8 * inv_rms2 * data_nw2[nb2 +  8u*256u];
++        float o2_9 = v2_9 * inv_rms2 * data_nw2[nb2 +  9u*256u];
++        float o2_A = v2_A * inv_rms2 * data_nw2[nb2 + 10u*256u];
++        float o2_B = v2_B * inv_rms2 * data_nw2[nb2 + 11u*256u];
++
++        data_d2[db2 +  0u*256u] = o2_0;
++        data_d2[db2 +  1u*256u] = o2_1;
++        data_d2[db2 +  2u*256u] = o2_2;
++        data_d2[db2 +  3u*256u] = o2_3;
++        data_d2[db2 +  4u*256u] = o2_4;
++        data_d2[db2 +  5u*256u] = o2_5;
++        data_d2[db2 +  6u*256u] = o2_6;
++        data_d2[db2 +  7u*256u] = o2_7;
++        data_d2[db2 +  8u*256u] = o2_8;
++        data_d2[db2 +  9u*256u] = o2_9;
++        data_d2[db2 + 10u*256u] = o2_A;
++        data_d2[db2 + 11u*256u] = o2_B;
++
++        if (q8_target == 2u) {
++            sh_ns[tid +  0u*256u] = o2_0;
++            sh_ns[tid +  1u*256u] = o2_1;
++            sh_ns[tid +  2u*256u] = o2_2;
++            sh_ns[tid +  3u*256u] = o2_3;
++            sh_ns[tid +  4u*256u] = o2_4;
++            sh_ns[tid +  5u*256u] = o2_5;
++            sh_ns[tid +  6u*256u] = o2_6;
++            sh_ns[tid +  7u*256u] = o2_7;
++            sh_ns[tid +  8u*256u] = o2_8;
++            sh_ns[tid +  9u*256u] = o2_9;
++            sh_ns[tid + 10u*256u] = o2_A;
++            sh_ns[tid + 11u*256u] = o2_B;
++        }
++    }
++
++    if (q8_target != 0u) {
++        barrier();
++        const uint iqs = tid & 7u;
++        const uint blk_base = tid >> 3u;
++        [[unroll]] for (uint pass = 0u; pass < 3u; ++pass) {
++            const uint b_tok = pass * 32u + blk_base;
++            const uint s_idx = b_tok * 32u + iqs * 4u;
++            vec4 vals = vec4(sh_ns[s_idx], sh_ns[s_idx + 1u], sh_ns[s_idx + 2u], sh_ns[s_idx + 3u]);
++            const vec4 av = abs(vals);
++            const float tmax = max(max(av.x, av.y), max(av.z, av.w));
++            const float amax = subgroupClusteredMax(tmax, 8);
++            const float d = amax / 127.0;
++            const float d_inv = d != 0.0 ? 1.0 / d : 0.0;
++            vals = round(vals * d_inv);
++            const uint ib = t * 96u + b_tok;
++            const uint ibx4_o = ib >> 2u;
++            const uint ibx4_i = ib & 3u;
++            data_q8[ibx4_o].qs[ibx4_i * 8u + iqs] = pack32(i8vec4(round(vals)));
++            const float sum = subgroupClusteredAdd(vals.x + vals.y + vals.z + vals.w, 8);
++            if (iqs == 0u) {
++                data_q8[ibx4_o].ds[ibx4_i] = f16vec2(vec2(d, sum * d));
++            }
++        }
+     }
+ }
+-- 
+2.53.0
+

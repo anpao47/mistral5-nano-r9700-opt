@@ -1,0 +1,90 @@
+{
+  "phase": 11,
+  "tag": "mistral5-nano-opt10-rc1",
+  "date": "2026-12-22",
+  "host": "disiri",
+  "device": "Vulkan1 (AMD Radeon AI PRO R9700, gfx1201, 32624 MiB GDDR6, 64 MiB Infinity Cache)",
+  "llama_cpp": {
+    "branch": "mistral5-nano-opt10",
+    "base_commit": "a5377922fc65d365f423e58a6999dbbfddbda2bd",
+    "parent_branch_commit": "2bc18fcb06de6641e1da361632a065afee978fc6",
+    "head_commit": "e232dd09f97c1db8b724d3656a131e4c865cbeb0",
+    "tree_sha": "4acb41be867555703219992f3b6899116e8fcae2",
+    "patch_count": 52,
+    "patches_dir": "patches/mistral5-nano-opt10/",
+    "git_am_3way_tree_match": true,
+    "upstream_pushes": 0,
+    "prs_opened": 0
+  },
+  "staged_build": {
+    "path": "builds/mistral5-nano-opt10-rc1/bin/",
+    "live_config_applied": false
+  },
+  "tracks": {
+    "11A": {
+      "status": "kept",
+      "commit": "e71b41644",
+      "kill_switch": "GGML_VK_DISABLE_LMHEAD_SCREEN_SAMPLED",
+      "artifacts": ["runs/phase11/track11a/11a_kl_recall.json", "runs/phase11/track11a/11a_verify.json", "runs/phase11/track11a/11a_qwen4_q10.json"],
+      "metrics": {"top1_pct": 100.0, "top64_recall_pct": 99.9681, "kl_t06_k64": 2.809e-5, "kl_t07_k64": 6.745e-5, "d0_sampled_delta_pct": "+6.96/+7.13", "d2_sampled_delta_pct": "+11.45/+11.44", "d2_greedy_delta_pct": "+7.49/+8.02"}
+    },
+    "11B": {
+      "status": "reverted_quality_gate_failed",
+      "artifact": "runs/phase11/track11b/11b1_quality_gate.json",
+      "ppl_sparse": 5.7315,
+      "ppl_baseline_bf16": 5.6578
+    },
+    "11C-1": {
+      "status": "kept",
+      "commit": "e232dd09f",
+      "kill_switch": "GGML_VK_DISABLE_GDN_PAD_FUSE",
+      "artifact": "runs/phase11/track11c/11c1_verify.json",
+      "metrics": {"stock_d0_delta_pct": 1.42, "promoted_d0_delta_pct": 1.45, "stock_d2_delta_pct": -0.11, "promoted_d2_delta_pct": -0.01, "parity": "5/5 all"}
+    },
+    "11C-2": {
+      "status": "reverted_neutral_negative",
+      "artifact": "runs/phase11/track11c/11c2_verify.json"
+    },
+    "11C-3": {
+      "status": "no_change_needed",
+      "note": "post_11ab_perf_profile.json showed 0 64K/32K draft escalations in top ops; 262K already accelerated by 11A"
+    },
+    "11D": {
+      "status": "completed_read_only",
+      "artifact": "runs/phase11/track11d/rebase_dryrun.json",
+      "origin_master": "3d945ca5dfb54a7ba332aece425646ee7706e50d",
+      "upstream_commits_ahead": 61,
+      "first_conflict": "0002-model-pass-indexer_top_k-as-n_kv_max-for-NemoChonk-P.patch"
+    }
+  },
+  "gates": {
+    "gate1_vram": {"artifact": "runs/phase11/gate1/gate1_vram.json", "all_required_passed": true, "max_required_vram_mib": 31720.5, "swap_delta_mib": 0.0, "idle_mib": 57.1},
+    "gate2_ops": {"artifact": "runs/phase11/gate2/gate2_ops.json", "tbo_passed": true, "tbo_score": "28238/28239", "known_flake_only": true, "strict_toggles_passed": "13/14", "fine_sync_note": "tg128 r5 -0.09% noise"},
+    "gate3_suite": {
+      "canon5_d2_greedy_tps": {"stock": 178.93, "bf16_noiq1s": 185.37},
+      "canon5_d2_sampled_tps": {"stock": 167.02, "bf16_noiq1s": 171.97},
+      "ces_parity_vs_p9_p10": "12/12 SHA-256 bit-exact",
+      "itl_2x64k_t80_mc32_p99_ms": {"stock": [79.22, 77.87], "bf16_noiq1s": [81.5, 81.09]},
+      "stock_q10": "10/10 (180.37 t/s)",
+      "qwen4_q10": "10/10 (183.88 t/s)",
+      "step1b_16k": "20/20 (172.71 t/s, trunc=0)",
+      "spb40": "39/40 (111.03 t/s, trunc=0, Python_32 single sampled fail)",
+      "qualify10_1024": "7/10 (181.07 t/s; t07,t09 PASS @ 4096)",
+      "profile": "runs/phase11/profiles/post_opt10_perf_profile.json"
+    },
+    "gate4_soak": {
+      "artifact": "runs/phase11/gate4/gate4_soak.json",
+      "duration_s": 3604.7,
+      "total_requests": 2654,
+      "error_count": 0,
+      "peak_vram_mib": 31409.9,
+      "peak_swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1,
+      "drift_pct_cold_to_steady": -0.896,
+      "drift_pct_steady_302_to_3352s": -0.14,
+      "raw_passed_flag": false,
+      "raw_flag_reason": "abs(drift_pct) 0.896 >= 0.5 due to cold-boot 186.45 to 86C steady-state 184.78 thermal settle"
+    }
+  },
+  "report": "handoff/PHASE11_REPORT.md"
+}
