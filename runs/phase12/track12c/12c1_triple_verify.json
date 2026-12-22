@@ -1,0 +1,287 @@
+{
+  "tbo": {
+    "ON": {
+      "ok": true,
+      "summary": "3695/3695 tests passed",
+      "rc": 0
+    },
+    "TRIPLE_OFF": {
+      "ok": true,
+      "summary": "3695/3695 tests passed",
+      "rc": 0
+    },
+    "MULTI_OFF": {
+      "ok": true,
+      "summary": "3695/3695 tests passed",
+      "rc": 0
+    }
+  },
+  "perf": {
+    "n_blocks": 51,
+    "mean_step_us": 15376.12,
+    "triple": {
+      "cnt": 32.0,
+      "us": 2045.32
+    },
+    "dual": {
+      "cnt": 0,
+      "us": 0
+    },
+    "mul_mat_vec": {
+      "cnt": 168.16,
+      "us": 2725.71
+    },
+    "gdp_qkv_conv": {
+      "cnt": 32.0,
+      "us": 75.66
+    },
+    "timings": {
+      "cache_n": 14,
+      "prompt_n": 27,
+      "prompt_ms": 125.757,
+      "prompt_per_token_ms": 4.657666666666667,
+      "prompt_per_second": 214.69977814356258,
+      "predicted_n": 128,
+      "predicted_ms": 1071.238,
+      "predicted_per_token_ms": 8.434944881889765,
+      "predicted_per_second": 118.5544202128752,
+      "draft_n": 106,
+      "draft_n_accepted": 79
+    }
+  },
+  "abba": {
+    "promoted_d0_greedy": {
+      "off_tps": 133.05,
+      "on_tps": 133.76,
+      "delta_pct": 0.54,
+      "off_acc": 0.0,
+      "on_acc": 0.0,
+      "parity": "5/5",
+      "exact": 5,
+      "total": 5,
+      "swap_max_delta": 0.0,
+      "runs": {
+        "OFF_1": {
+          "tps": 133.26,
+          "acc": 0.0,
+          "tok": 1280.0,
+          "dn": 0.0,
+          "da": 0.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_1": {
+          "tps": 133.81,
+          "acc": 0.0,
+          "tok": 1280.0,
+          "dn": 0.0,
+          "da": 0.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_2": {
+          "tps": 133.71,
+          "acc": 0.0,
+          "tok": 1280.0,
+          "dn": 0.0,
+          "da": 0.0,
+          "swap_delta_mib": 0.0
+        },
+        "OFF_2": {
+          "tps": 132.83,
+          "acc": 0.0,
+          "tok": 1280.0,
+          "dn": 0.0,
+          "da": 0.0,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d2_greedy": {
+      "off_tps": 174.94,
+      "on_tps": 177.1,
+      "delta_pct": 1.23,
+      "off_acc": 0.6791,
+      "on_acc": 0.6791,
+      "parity": "5/5",
+      "exact": 5,
+      "total": 5,
+      "swap_max_delta": 0.0,
+      "runs": {
+        "OFF_1": {
+          "tps": 175.56,
+          "acc": 0.6791,
+          "tok": 1280.0,
+          "dn": 1100.0,
+          "da": 747.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_1": {
+          "tps": 177.13,
+          "acc": 0.6791,
+          "tok": 1280.0,
+          "dn": 1100.0,
+          "da": 747.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_2": {
+          "tps": 177.07,
+          "acc": 0.6791,
+          "tok": 1280.0,
+          "dn": 1100.0,
+          "da": 747.0,
+          "swap_delta_mib": 0.0
+        },
+        "OFF_2": {
+          "tps": 174.33,
+          "acc": 0.6791,
+          "tok": 1280.0,
+          "dn": 1100.0,
+          "da": 747.0,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d2_sampled": {
+      "off_tps": 166.65,
+      "on_tps": 166.75,
+      "delta_pct": 0.06,
+      "off_acc": 0.6068,
+      "on_acc": 0.6068,
+      "parity": "5/5",
+      "exact": 5,
+      "total": 5,
+      "swap_max_delta": 0.0,
+      "runs": {
+        "OFF_1": {
+          "tps": 166.39,
+          "acc": 0.6068,
+          "tok": 1280.0,
+          "dn": 1175.0,
+          "da": 713.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_1": {
+          "tps": 166.86,
+          "acc": 0.6068,
+          "tok": 1280.0,
+          "dn": 1175.0,
+          "da": 713.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_2": {
+          "tps": 166.63,
+          "acc": 0.6068,
+          "tok": 1280.0,
+          "dn": 1175.0,
+          "da": 713.0,
+          "swap_delta_mib": 0.0
+        },
+        "OFF_2": {
+          "tps": 166.91,
+          "acc": 0.6068,
+          "tok": 1280.0,
+          "dn": 1175.0,
+          "da": 713.0,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "stock_d2_greedy": {
+      "off_tps": 173.83,
+      "on_tps": 173.49,
+      "delta_pct": -0.2,
+      "off_acc": 0.65,
+      "on_acc": 0.65,
+      "parity": "5/5",
+      "exact": 5,
+      "total": 5,
+      "swap_max_delta": 0.0,
+      "runs": {
+        "OFF_1": {
+          "tps": 173.89,
+          "acc": 0.65,
+          "tok": 1280.0,
+          "dn": 1140.0,
+          "da": 741.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_1": {
+          "tps": 173.29,
+          "acc": 0.65,
+          "tok": 1280.0,
+          "dn": 1140.0,
+          "da": 741.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_2": {
+          "tps": 173.68,
+          "acc": 0.65,
+          "tok": 1280.0,
+          "dn": 1140.0,
+          "da": 741.0,
+          "swap_delta_mib": 0.0
+        },
+        "OFF_2": {
+          "tps": 173.78,
+          "acc": 0.65,
+          "tok": 1280.0,
+          "dn": 1140.0,
+          "da": 741.0,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "stock_d2_sampled": {
+      "off_tps": 158.18,
+      "on_tps": 156.64,
+      "delta_pct": -0.97,
+      "off_acc": 0.5868,
+      "on_acc": 0.5868,
+      "parity": "5/5",
+      "exact": 5,
+      "total": 5,
+      "swap_max_delta": 0.0,
+      "runs": {
+        "OFF_1": {
+          "tps": 158.3,
+          "acc": 0.5868,
+          "tok": 1280.0,
+          "dn": 1181.0,
+          "da": 693.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_1": {
+          "tps": 155.09,
+          "acc": 0.5868,
+          "tok": 1280.0,
+          "dn": 1181.0,
+          "da": 693.0,
+          "swap_delta_mib": 0.0
+        },
+        "ON_2": {
+          "tps": 158.2,
+          "acc": 0.5868,
+          "tok": 1280.0,
+          "dn": 1181.0,
+          "da": 693.0,
+          "swap_delta_mib": 0.0
+        },
+        "OFF_2": {
+          "tps": 158.06,
+          "acc": 0.5868,
+          "tok": 1280.0,
+          "dn": 1181.0,
+          "da": 693.0,
+          "swap_delta_mib": 0.0
+        }
+      }
+    }
+  },
+  "np2": {
+    "off_tps": 93.73,
+    "on_tps": 93.79,
+    "off_acc": 0.6241,
+    "on_acc": 0.6241,
+    "parity": "4/4",
+    "swap_delta_max": 0.0
+  }
+}

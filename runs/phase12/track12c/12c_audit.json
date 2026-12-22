@@ -1,0 +1,277 @@
+{
+  "track_12c1_triple_qkv": {
+    "decision": "KEPT",
+    "commit": "52722ff12",
+    "root_cause": "Replay nodes shifted q/k/v 67..69 nodes before ge.anchor_idx, exceeding hardcoded 64-node lookback in ggml_vk_build_triple_qkv_plan and ggml_vk_build_dual_q5k_plan.",
+    "fix": "Widen lookback from 64 to 256 in both planners (existing kill switches GGML_VK_DISABLE_DECODE_QKV_TRIPLE=1 and GGML_VK_DISABLE_DECODE_MULTI_PROJ=1 gate it).",
+    "tbo": {
+      "ON": {
+        "ok": true,
+        "summary": "3695/3695 tests passed",
+        "rc": 0
+      },
+      "TRIPLE_OFF": {
+        "ok": true,
+        "summary": "3695/3695 tests passed",
+        "rc": 0
+      },
+      "MULTI_OFF": {
+        "ok": true,
+        "summary": "3695/3695 tests passed",
+        "rc": 0
+      }
+    },
+    "perf": {
+      "n_blocks": 51,
+      "mean_step_us": 15376.12,
+      "triple": {
+        "cnt": 32.0,
+        "us": 2045.32
+      },
+      "dual": {
+        "cnt": 0,
+        "us": 0
+      },
+      "mul_mat_vec": {
+        "cnt": 168.16,
+        "us": 2725.71
+      },
+      "gdp_qkv_conv": {
+        "cnt": 32.0,
+        "us": 75.66
+      },
+      "timings": {
+        "cache_n": 14,
+        "prompt_n": 27,
+        "prompt_ms": 125.757,
+        "prompt_per_token_ms": 4.657666666666667,
+        "prompt_per_second": 214.69977814356258,
+        "predicted_n": 128,
+        "predicted_ms": 1071.238,
+        "predicted_per_token_ms": 8.434944881889765,
+        "predicted_per_second": 118.5544202128752,
+        "draft_n": 106,
+        "draft_n_accepted": 79
+      }
+    },
+    "abba_summary": {
+      "promoted_d0_greedy": {
+        "off_tps": 133.05,
+        "on_tps": 133.76,
+        "delta_pct": 0.54,
+        "off_acc": 0.0,
+        "on_acc": 0.0,
+        "parity": "5/5",
+        "exact": 5,
+        "total": 5,
+        "swap_max_delta": 0.0
+      },
+      "promoted_d2_greedy": {
+        "off_tps": 174.94,
+        "on_tps": 177.1,
+        "delta_pct": 1.23,
+        "off_acc": 0.6791,
+        "on_acc": 0.6791,
+        "parity": "5/5",
+        "exact": 5,
+        "total": 5,
+        "swap_max_delta": 0.0
+      },
+      "promoted_d2_sampled": {
+        "off_tps": 166.65,
+        "on_tps": 166.75,
+        "delta_pct": 0.06,
+        "off_acc": 0.6068,
+        "on_acc": 0.6068,
+        "parity": "5/5",
+        "exact": 5,
+        "total": 5,
+        "swap_max_delta": 0.0
+      },
+      "stock_d2_greedy": {
+        "off_tps": 173.83,
+        "on_tps": 173.49,
+        "delta_pct": -0.2,
+        "off_acc": 0.65,
+        "on_acc": 0.65,
+        "parity": "5/5",
+        "exact": 5,
+        "total": 5,
+        "swap_max_delta": 0.0
+      },
+      "stock_d2_sampled": {
+        "off_tps": 158.18,
+        "on_tps": 156.64,
+        "delta_pct": -0.97,
+        "off_acc": 0.5868,
+        "on_acc": 0.5868,
+        "parity": "5/5",
+        "exact": 5,
+        "total": 5,
+        "swap_max_delta": 0.0
+      }
+    },
+    "np2": {
+      "off_tps": 93.73,
+      "on_tps": 93.79,
+      "off_acc": 0.6241,
+      "on_acc": 0.6241,
+      "parity": "4/4",
+      "swap_delta_max": 0.0
+    }
+  },
+  "track_12c2_probe_a_gdn_lanes": {
+    "decision": "REVERTED",
+    "reason": "d2 max GDN_PAD_FUSED saving was -48.5 us/step (591.15 -> 542.68 us at sg=64, lanes=32; total step -23.5 us = 0.15%), below keep threshold (>= +0.4% or >= 60 us/step), while d0 regressed >2x (94.98 -> 206.70 us at lanes=32, 195.55 us at lanes=16).",
+    "sweep": {
+      "d2_sweep": [
+        {
+          "sg_req": null,
+          "lanes_req": null,
+          "dmax": 2,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=64 lanes=8 cols=8 rows=16",
+          "tps": 118.04,
+          "prof": {
+            "n": 64,
+            "gdn_step_us": 591.15,
+            "gdn_call_med_us": 19.14,
+            "step_us": 15320.12
+          },
+          "parity_p0": true
+        },
+        {
+          "sg_req": 64,
+          "lanes_req": 16,
+          "dmax": 2,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=64 lanes=16 cols=4 rows=8",
+          "tps": 111.89,
+          "prof": {
+            "n": 68,
+            "gdn_step_us": 544.37,
+            "gdn_call_med_us": 17.71,
+            "step_us": 15328.9
+          },
+          "parity_p0": true
+        },
+        {
+          "sg_req": 64,
+          "lanes_req": 32,
+          "dmax": 2,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=64 lanes=32 cols=2 rows=4",
+          "tps": 113.33,
+          "prof": {
+            "n": 68,
+            "gdn_step_us": 542.68,
+            "gdn_call_med_us": 17.74,
+            "step_us": 15296.58
+          },
+          "parity_p0": true
+        },
+        {
+          "sg_req": 64,
+          "lanes_req": 64,
+          "dmax": 2,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=64 lanes=64 cols=1 rows=2",
+          "tps": 115.81,
+          "prof": {
+            "n": 65,
+            "gdn_step_us": 766.32,
+            "gdn_call_med_us": 24.69,
+            "step_us": 15512.44
+          },
+          "parity_p0": true
+        },
+        {
+          "sg_req": 32,
+          "lanes_req": 8,
+          "dmax": 2,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=32 lanes=8 cols=4 rows=16",
+          "tps": 119.13,
+          "prof": {
+            "n": 64,
+            "gdn_step_us": 588.92,
+            "gdn_call_med_us": 19.02,
+            "step_us": 15281.14
+          },
+          "parity_p0": true
+        },
+        {
+          "sg_req": 32,
+          "lanes_req": 16,
+          "dmax": 2,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=32 lanes=16 cols=2 rows=8",
+          "tps": 112.56,
+          "prof": {
+            "n": 68,
+            "gdn_step_us": 556.46,
+            "gdn_call_med_us": 18.16,
+            "step_us": 15342.52
+          },
+          "parity_p0": true
+        },
+        {
+          "sg_req": 32,
+          "lanes_req": 32,
+          "dmax": 2,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=32 lanes=32 cols=1 rows=4",
+          "tps": 111.58,
+          "prof": {
+            "n": 68,
+            "gdn_step_us": 760.07,
+            "gdn_call_med_us": 24.66,
+            "step_us": 15533.48
+          },
+          "parity_p0": true
+        }
+      ],
+      "d0_check": [
+        {
+          "sg_req": null,
+          "lanes_req": null,
+          "dmax": 0,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=64 lanes=8 cols=8 rows=16",
+          "tps": 78.81,
+          "prof": {
+            "n": 171,
+            "gdn_step_us": 94.98,
+            "gdn_call_med_us": 2.98,
+            "step_us": 10515.06
+          },
+          "parity_p0": true
+        },
+        {
+          "sg_req": 64,
+          "lanes_req": 32,
+          "dmax": 0,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=64 lanes=32 cols=2 rows=4",
+          "tps": 78.53,
+          "prof": {
+            "n": 171,
+            "gdn_step_us": 206.7,
+            "gdn_call_med_us": 6.47,
+            "step_us": 10536.39
+          },
+          "parity_p0": true
+        },
+        {
+          "sg_req": 64,
+          "lanes_req": 16,
+          "dmax": 0,
+          "cfg_line": "[GDN_CFG] dev_sg=64 min=32 max=64 ctrl=1 use_sg=64 lanes=16 cols=4 rows=8",
+          "tps": 78.51,
+          "prof": {
+            "n": 171,
+            "gdn_step_us": 195.55,
+            "gdn_call_med_us": 6.16,
+            "step_us": 10548.01
+          },
+          "parity_p0": true
+        }
+      ]
+    }
+  },
+  "track_12c2_probe_b_mmid_moe_audit": {
+    "decision": "NO_CHANGE",
+    "summary": "Read-only audit confirmed mul_mat_vec_id_iq_w32.comp (MMID_IQ_W32_RELU_SQR: 2879.7 us / 18.64%) and mul_mat_vec_moe.comp (MOE_DOWN_SUM: 2627.6 us / 17.01%) already run RDNA4-tuned Wave32 ROWS=4, UNROLL_NB3=1 and down_opt r4u2 pipelines. Remaining candidate ideas (batch-shared acc_b[4], BK=32/64, BM=32/64, nom1_v16/v32, sparse ReLU^2 double-quant, verify-window expert dedup) are explicitly in do_not_retry. No speculative shader rewrite warranted."
+  }
+}

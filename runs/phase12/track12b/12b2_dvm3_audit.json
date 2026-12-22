@@ -1,0 +1,71 @@
+{
+  "py_quicksort": {
+    "draft_blocks": 182,
+    "tiers": {
+      "262K_screen": 107,
+      "proxy_or_other": 61,
+      "32K": 14
+    },
+    "esc_262k_pct": 58.8,
+    "acc": 0.7313
+  },
+  "json_schema": {
+    "draft_blocks": 238,
+    "tiers": {
+      "262K_screen": 44,
+      "proxy_or_other": 80,
+      "64K": 114
+    },
+    "esc_262k_pct": 18.5,
+    "acc": 0.5096
+  },
+  "code_edit": {
+    "draft_blocks": 213,
+    "tiers": {
+      "262K_screen": 135,
+      "proxy_or_other": 72,
+      "32K": 6
+    },
+    "esc_262k_pct": 63.4,
+    "acc": 0.6286
+  },
+  "cpp_explain": {
+    "draft_blocks": 191,
+    "tiers": {
+      "262K_screen": 111,
+      "proxy_or_other": 64,
+      "64K": 16
+    },
+    "esc_262k_pct": 58.1,
+    "acc": 0.6786
+  },
+  "reasoning_math": {
+    "draft_blocks": 175,
+    "tiers": {
+      "262K_screen": 96,
+      "proxy_or_other": 59,
+      "64K": 20
+    },
+    "esc_262k_pct": 54.9,
+    "acc": 0.6972
+  },
+  "cjk_zh": {
+    "draft_blocks": 235,
+    "tiers": {
+      "262K_screen": 156,
+      "proxy_or_other": 79
+    },
+    "esc_262k_pct": 66.4,
+    "acc": 0.4848
+  },
+  "code_rust": {
+    "draft_blocks": 221,
+    "tiers": {
+      "262K_screen": 123,
+      "proxy_or_other": 74,
+      "64K": 24
+    },
+    "esc_262k_pct": 55.7,
+    "acc": 0.589
+  }
+}

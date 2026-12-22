@@ -1,0 +1,109 @@
+{
+  "task": "t07_expr_eval",
+  "max_tokens": 4096,
+  "conclusion": "NO_BUG_IN_12A",
+  "root_cause": "Removing 96x GET_ROWS/step via gathered=false in Track 12A (55607ea9c) unlocked 6 additional valid HC_WRITE_MIX_READ_RMS_NORM fusions (25->31, HC_WRITE_MIX 20->14, HC_READ_RMS_NORM 22->16). Those fused kernels change FP32 rounding by ~1e-7 ULP, shifting the greedy tiebreak at char 428 on t07_expr_eval@4096 (while flipping t01_merge_intervals@1024 FAIL->PASS, improving Qualify10@1024 7/10->8/10, and passing t09_math_modexp@4096). With GGML_VK_DISABLE_GRAPH_OPTIMIZE=1 equalizing fusions, ALL_12A and OFF_12A are bit-exact over 2451 tokens.",
+  "bisect_results": {
+    "opt10_rc1": {
+      "passed": true,
+      "pred_n": 1340,
+      "sha16": "1cb57a9d0e76b1a7"
+    },
+    "opt11_default": {
+      "passed": false,
+      "pred_n": 2146,
+      "sha16": "756ed3472eb6f49b",
+      "err": "IndexError: list index out of range"
+    },
+    "ALL_OFF_P12": {
+      "passed": true,
+      "pred_n": 1340,
+      "sha16": "1cb57a9d0e76b1a7"
+    },
+    "NO_GATHER": {
+      "passed": true,
+      "pred_n": 1340,
+      "sha16": "1cb57a9d0e76b1a7"
+    },
+    "ONLY_STATE": {
+      "passed": true,
+      "pred_n": 1340,
+      "sha16": "1cb57a9d0e76b1a7"
+    },
+    "ONLY_STORE": {
+      "passed": true,
+      "pred_n": 1340,
+      "sha16": "1cb57a9d0e76b1a7"
+    },
+    "NO_STATE": {
+      "passed": false,
+      "pred_n": 2146,
+      "sha16": "756ed3472eb6f49b"
+    },
+    "NO_STORE": {
+      "passed": false,
+      "pred_n": 2146,
+      "sha16": "756ed3472eb6f49b"
+    },
+    "ONLY_GATHER": {
+      "passed": false,
+      "pred_n": 2146,
+      "sha16": "756ed3472eb6f49b"
+    },
+    "NO_12B": {
+      "passed": false,
+      "pred_n": 2146,
+      "sha16": "756ed3472eb6f49b"
+    },
+    "NO_12C1": {
+      "passed": false,
+      "pred_n": 2146,
+      "sha16": "756ed3472eb6f49b"
+    },
+    "PAD_FUSE_OFF": {
+      "passed": false,
+      "pred_n": 2146,
+      "sha16": "756ed3472eb6f49b"
+    },
+    "FINE_SYNC_OFF": {
+      "passed": false,
+      "pred_n": 2146,
+      "sha16": "756ed3472eb6f49b"
+    },
+    "PERF_SYNC_ALL": {
+      "passed": false,
+      "pred_n": 2146,
+      "sha16": "756ed3472eb6f49b"
+    },
+    "ONLY_GATHER+NO_OPT": {
+      "passed": true,
+      "pred_n": 2451,
+      "sha16": "068d7c250a2a5961"
+    },
+    "ALL_12A+NO_OPT": {
+      "passed": true,
+      "pred_n": 2451,
+      "sha16": "068d7c250a2a5961"
+    },
+    "OFF_12A+NO_OPT": {
+      "passed": true,
+      "pred_n": 2451,
+      "sha16": "068d7c250a2a5961"
+    }
+  },
+  "first_diff_char": 428,
+  "fusion_diff_prefill": {
+    "HC_WRITE_MIX_READ_RMS_NORM": {
+      "OFF_12A": 25,
+      "ALL_12A": 31
+    },
+    "HC_WRITE_MIX": {
+      "OFF_12A": 20,
+      "ALL_12A": 14
+    },
+    "HC_READ_RMS_NORM": {
+      "OFF_12A": 22,
+      "ALL_12A": 16
+    }
+  }
+}

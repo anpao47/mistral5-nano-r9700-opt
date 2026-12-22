@@ -1,0 +1,42 @@
+{
+  "checked_at": "2026-12-22T15:30:00Z",
+  "base_sha": "3d945ca5dfb54a7ba332aece425646ee7706e50d",
+  "origin_master_sha": "c755a7284",
+  "new_commits_count": 31,
+  "external_pushes": 0,
+  "prs_opened": 0,
+  "decision": "stay_on_3d945ca5d_for_phase12",
+  "rationale": "Keep patch base deterministic for Phase 12E certification; flag high-value upstream Vulkan commits for Phase 13 rebase.",
+  "notable_vulkan_commits": [
+    {
+      "sha": "869eb9625",
+      "pr": 34419,
+      "title": "vulkan: faster get_rows for short rows",
+      "relevance": "High for Qwen4/long-context QSA (+5.7% at 131K on RTX 5090); minor on NemoChonk post-12A (only 1 GET_ROWS/step left)."
+    },
+    {
+      "sha": "477ff0439",
+      "pr": 35044,
+      "title": "vulkan: fix partial KV tiles in the coopmat1 flip flash attention",
+      "relevance": "Medium (correctness hardening for non-32-aligned KV on coopmat1 flip shader)."
+    },
+    {
+      "sha": "7ce5c6d4c",
+      "pr": 35448,
+      "title": "vulkan: keep views before their readers when placing an epilogue",
+      "relevance": "Medium (meta-backend ordering hygiene)."
+    },
+    {
+      "sha": "a2f6dc2ca",
+      "pr": 35202,
+      "title": "vulkan: add missing copy sync",
+      "relevance": "Low/Medium (1-line ggml_vk_sync_buffers before ggml_vk_buffer_copy_async)."
+    },
+    {
+      "sha": "eab7ba7ff",
+      "pr": 34494,
+      "title": "vulkan : enable multi_add fusion without RTE fp16 support",
+      "relevance": "Low (R9700 already has RTE fp16)."
+    }
+  ]
+}

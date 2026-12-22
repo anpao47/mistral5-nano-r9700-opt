@@ -1,0 +1,101 @@
+{
+  "release": "mistral5-nano-opt11-rc1",
+  "phase": 12,
+  "date": "2026-12-22",
+  "host": "DISIRI",
+  "device": "Vulkan1 (AMD Radeon AI PRO R9700, gfx1201)",
+  "upstream_base": "3d945ca5dfb54a7ba332aece425646ee7706e50d",
+  "llama_cpp_branch": "mistral5-nano-opt11",
+  "llama_cpp_head": "52722ff1239938b370da335c42046778b3de1d3c",
+  "llama_cpp_tree_sha": "8ea580e7b34b573d890dfdf4cdbadb5d4ff78301",
+  "fallback_branch": {
+    "name": "mistral5-nano-opt10",
+    "sha": "e232dd09f97c1db8b724d3656a131e4c865cbeb0"
+  },
+  "phase12_commits": {
+    "12A": "55607ea9c",
+    "12B": "9ae89e6c8",
+    "12C-1": "52722ff12"
+  },
+  "patches": {
+    "dir": "patches/mistral5-nano-opt11",
+    "count": 55,
+    "git_am_3way_tree_match": true
+  },
+  "frozen_binaries": {
+    "path": "builds/mistral5-nano-opt11-rc1/bin",
+    "file_count": 135,
+    "version_commit": "52722ff12"
+  },
+  "live_config_modified": false,
+  "gates": {
+    "gate1_vram": {
+      "path": "runs/phase12/gate1/gate1_vram.json",
+      "all_required_passed": true,
+      "max_required_mib": 31720.5,
+      "swap_delta_mib": 0.0
+    },
+    "gate2_tbo": {
+      "path": "runs/phase12/gate2/gate2_ops.json",
+      "summary": "28382/28382 tests passed, 3/3 backends passed",
+      "fails": 0,
+      "phase12_switches_passed": true,
+      "recheck_path": "runs/phase12/gate2/gate2_toggle_recheck.json"
+    },
+    "gate2b_abba": {
+      "path": "runs/phase12/gate2/gate2_abba_vs_opt10.json",
+      "cells_positive": "8/8",
+      "parity": "8/8 (5/5 each)",
+      "swap_delta_mib": 0.0
+    },
+    "gate3_suite": {
+      "canon5": "runs/phase12/gate3/gate3_canon5.json",
+      "llama_bench": "runs/phase12/gate3/gate3_llama_bench.json",
+      "stock_ces": "runs/phase12/gate3/gate3_stock_ces.json",
+      "promoted_ces": "runs/phase12/gate3/gate3_promoted_ces.json",
+      "ces_sha256_parity": "12/12",
+      "stock_q10": "10/10",
+      "qwen4_q10": "10/10",
+      "step1b_16k": "20/20 (trunc=0, 178.75 t/s)",
+      "spb40": "39/40 (trunc=0, 113.21 t/s)",
+      "qualify10_1024": "8/10 (187.52 t/s)",
+      "qualify10_4096_diag": "runs/phase12/gate3/gate3_promoted_qualify10_4096_diag.json",
+      "t07_bisect": "runs/phase12/gate3/gate3_t07_bisect.json",
+      "thinking_check": {
+        "path": "runs/phase12/gate3/gate3_thinking_check.json",
+        "passed": true
+      }
+    },
+    "gate4_soak": {
+      "path": "runs/phase12/gate4/gate4_soak.json",
+      "passed": true,
+      "duration_s": 3603.6,
+      "total_requests": 2711,
+      "error_count": 0,
+      "drift_pct": -0.224,
+      "peak_vram_mib": 31458.3,
+      "peak_swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1
+    }
+  },
+  "artifacts": {
+    "track12a": "runs/phase12/track12a/12a_verify.json",
+    "track12b": [
+      "runs/phase12/track12b/12b1_kl_sweep.json",
+      "runs/phase12/track12b/12b_verify.json",
+      "runs/phase12/track12b/12b2_dvm3_audit.json",
+      "runs/phase12/track12b/12b2_hysteresis_abba.json"
+    ],
+    "track12c": [
+      "runs/phase12/track12c/12c1_triple_verify.json",
+      "runs/phase12/track12c/12c2_gdn_sweep.json",
+      "runs/phase12/track12c/12c_audit.json"
+    ],
+    "track12d": "runs/phase12/track12d/upstream_check.json",
+    "profiles": [
+      "runs/phase12/profiles/post_12ab_steady_profile.json",
+      "runs/phase12/profiles/post_opt11_steady_profile.json"
+    ]
+  },
+  "report": "handoff/PHASE12_REPORT.md"
+}
