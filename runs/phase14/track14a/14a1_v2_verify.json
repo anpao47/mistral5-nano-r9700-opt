@@ -1,0 +1,113 @@
+{
+  "track": "14A-1",
+  "d2_prof_us": {
+    "before": 292.21,
+    "after": 175.94
+  },
+  "tbo": {
+    "ON": {
+      "MUL_MAT": {
+        "ok": true,
+        "summary": "3698/3698 tests passed"
+      },
+      "SIGMOID": {
+        "ok": true,
+        "summary": "29/29 tests passed"
+      },
+      "SOFTPLUS": {
+        "ok": true,
+        "summary": "29/29 tests passed"
+      }
+    },
+    "OFF": {
+      "MUL_MAT": {
+        "ok": true,
+        "summary": "3698/3698 tests passed"
+      },
+      "SIGMOID": {
+        "ok": true,
+        "summary": "29/29 tests passed"
+      },
+      "SOFTPLUS": {
+        "ok": true,
+        "summary": "29/29 tests passed"
+      }
+    }
+  },
+  "abba_vs_opt12": {
+    "promoted_d0_greedy": {
+      "opt12_tps": 136.0,
+      "new_tps": 136.07,
+      "delta_pct": 0.05,
+      "parity": "5/5",
+      "acc_opt12": null,
+      "acc_new": null,
+      "swap_delta_mib": 0.0,
+      "legs": {
+        "A1": {
+          "tps": 136.13,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "tps": 136.15,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "tps": 136.0,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "tps": 135.88,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "stock_d0_greedy": {
+      "opt12_tps": 136.76,
+      "new_tps": 136.91,
+      "delta_pct": 0.11,
+      "parity": "5/5",
+      "acc_opt12": null,
+      "acc_new": null,
+      "swap_delta_mib": 0.0,
+      "legs": {
+        "A1": {
+          "tps": 136.84,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "tps": 136.9,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "tps": 136.92,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "tps": 136.69,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d2_greedy_prev": {
+      "opt12_tps": 179.55,
+      "new_tps": 179.97,
+      "delta_pct": 0.24,
+      "parity": "5/5"
+    },
+    "stock_d2_greedy_prev": {
+      "opt12_tps": 175.91,
+      "new_tps": 176.42,
+      "delta_pct": 0.29,
+      "parity": "5/5"
+    }
+  }
+}

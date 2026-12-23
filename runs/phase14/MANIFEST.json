@@ -1,0 +1,140 @@
+{
+  "release": "mistral5-nano-opt13-rc1",
+  "phase": 14,
+  "date": "2026-12-23",
+  "host": "DISIRI",
+  "device": "Vulkan1 (AMD Radeon AI PRO R9700, gfx1201)",
+  "upstream_base": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+  "upstream_origin_master_checked": {
+    "sha": "b580dc116",
+    "commits_ahead": 4,
+    "rebase_needed": false,
+    "summary": "3 OpenCL commits (#35030, #35535, #35542) + 1 CUDA/HIP FP8 commit (#33149); 0 Vulkan/GDN/MoE/FA/speculative changes"
+  },
+  "llama_cpp_branch": "mistral5-nano-opt13",
+  "llama_cpp_head": "3c756a2a371937cdab99b15857c99bd8959da57f",
+  "llama_cpp_tree_sha": "0d8b91b8a7e7073d722adae360b04c1db9eb6d46",
+  "fallback_branch": {
+    "name": "mistral5-nano-opt12",
+    "sha": "0da4e9859a81e3f7ab3b4744c372a66013028ea5"
+  },
+  "phase14_commits": {
+    "14A-1": "6c1455fa8",
+    "14A-3": "4a1a7c6ef",
+    "14A-4": "3c756a2a3"
+  },
+  "kill_switches_count": 21,
+  "new_phase14_kill_switches": [
+    "GGML_VK_DISABLE_TOPK_SEL_BATCH=1",
+    "GGML_VK_DISABLE_TOPK_MOE_OPT=1"
+  ],
+  "patches": {
+    "dir": "patches/mistral5-nano-opt13",
+    "count": 60,
+    "git_am_3way_tree_match": true
+  },
+  "frozen_binaries": {
+    "path": "builds/mistral5-nano-opt13-rc1/bin",
+    "file_count": 135,
+    "version_commit": "3c756a2a3"
+  },
+  "live_config_modified": false,
+  "external_pushes": 0,
+  "prs_opened": 0,
+  "gates": {
+    "gate1_vram": {
+      "path": "runs/phase14/gate1/gate1_vram.json",
+      "all_required_passed": true,
+      "max_required_mib": 31275.7,
+      "swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1
+    },
+    "gate2_tbo": {
+      "path": "runs/phase14/gate2/gate2_ops.json",
+      "summary": "28574/28574 tests passed, 3/3 backends passed",
+      "fails": 0,
+      "kill_switches_passed": "21/21",
+      "all_checks_passed": true
+    },
+    "gate2b_abba": {
+      "path": "runs/phase14/gate2/gate2_abba_vs_opt12.json",
+      "d2_cells_positive": "4/4 (+0.10% to +0.53%)",
+      "all_cells_delta_range_pct": "-0.08% to +0.53%",
+      "parity": "8/8 (5/5 each)",
+      "swap_delta_mib": 0.0
+    },
+    "gate3_suite": {
+      "canon5": "runs/phase14/gate3/gate3_canon5.json",
+      "llama_bench": "runs/phase14/gate3/gate3_llama_bench.json",
+      "stock_ces": "runs/phase14/gate3/gate3_stock_ces.json",
+      "promoted_ces": "runs/phase14/gate3/gate3_promoted_ces.json",
+      "stock_ces_parity": "runs/phase14/gate3/gate3_stock_ces_parity_vs_p13.json",
+      "promoted_ces_parity": "runs/phase14/gate3/gate3_promoted_ces_parity_vs_p13.json",
+      "ces_sha256_parity": "12/12",
+      "stock_q10": "10/10 (191.30 mean / 186.84 agg)",
+      "qwen4_q10": "10/10 (193.67 mean / 188.20 agg)",
+      "step1b_16k": "20/20 (trunc=0, 181.92 t/s)",
+      "spb40": "39/40 (trunc=0, 113.70 t/s; planner 20/20, hefix 19/20)",
+      "qualify10_1024": "8/10 (191.86 t/s; t09 PASS @ 4096)",
+      "qualify10_4096_diag": "runs/phase14/gate3/gate3_promoted_qualify10_4096_diag.json",
+      "thinking_check": {
+        "path": "runs/phase14/gate3/gate3_thinking_check.json",
+        "passed": true
+      },
+      "itl_and_hermes": [
+        "runs/phase14/gate3/gate3_stock_t80_mc32_itl.json",
+        "runs/phase14/gate3/gate3_stock_mc64_itl.json",
+        "runs/phase14/gate3/gate3_stock_mc128_itl.json",
+        "runs/phase14/gate3/gate3_stock_hermes.json",
+        "runs/phase14/gate3/gate3_promoted_t80_mc32_itl.json",
+        "runs/phase14/gate3/gate3_promoted_mc64_itl.json",
+        "runs/phase14/gate3/gate3_promoted_mc128_itl.json",
+        "runs/phase14/gate3/gate3_promoted_hermes.json"
+      ]
+    },
+    "gate4_soak": {
+      "path": "runs/phase14/gate4/gate4_soak.json",
+      "passed": true,
+      "duration_s": 3604.5,
+      "total_requests": 2760,
+      "error_count": 0,
+      "probe_start_mean_tps": 195.03,
+      "probe_end_mean_tps": 194.85,
+      "drift_pct": -0.092,
+      "peak_vram_mib": 31645.3,
+      "peak_rss_gib": 3.1,
+      "peak_swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1,
+      "max_hwmon": {
+        "edge": 63.0,
+        "junction": 86.0,
+        "mem": 80.0,
+        "PPT": 292.0
+      }
+    }
+  },
+  "artifacts": {
+    "track14a": [
+      "runs/phase14/track14a/14a1_verify.json",
+      "runs/phase14/track14a/14a1_v2_verify.json",
+      "runs/phase14/track14a/14a2_verify.json",
+      "runs/phase14/track14a/14a2_v2_wave32.json",
+      "runs/phase14/track14a/14a3_verify.json",
+      "runs/phase14/track14a/14a4_topk_moe_verify.json"
+    ],
+    "track14b": [
+      "runs/phase14/track14b/14b1_f16router_verify.json",
+      "runs/phase14/track14b/14b2a_densetrim_v1_verify.json",
+      "runs/phase14/track14b/14b2_ablation.json",
+      "runs/phase14/track14b/14b2_cand_bd_bcd.json"
+    ],
+    "track14c": [
+      "runs/phase14/track14c/14c1_dvm3_skip_mid_audit.json",
+      "runs/phase14/track14c/14c2_adaptive_d3_sweep.json"
+    ],
+    "profiles": [
+      "runs/phase14/profiles/post_opt13_steady_profile.json"
+    ]
+  },
+  "report": "handoff/PHASE14_REPORT.md"
+}

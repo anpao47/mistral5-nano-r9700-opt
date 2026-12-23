@@ -1,0 +1,56 @@
+From 025cbababb610313d6bd4b5270c8bc0645e00110 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sat, 19 Dec 2026 23:37:24 -0500
+Subject: [PATCH 20/60] sampling: keep --backend-sampling active with
+ --reasoning-budget until FORCING (3A-2)
+
+---
+ common/sampling.cpp | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/common/sampling.cpp b/common/sampling.cpp
+index 7e313ae70..fdc33cc45 100644
+--- a/common/sampling.cpp
++++ b/common/sampling.cpp
+@@ -570,8 +570,8 @@ struct common_sampler * common_sampler_init(
+         params.backend_sampling = false;
+     }
+ 
+-    if (rbudget && params.backend_sampling) {
+-        LOG_WRN("%s: backend sampling is not compatible with reasoning budget, disabling\n", __func__);
++    if (rbudget && params.backend_sampling && params.n_probs > 0) {
++        LOG_WRN("%s: backend sampling with reasoning budget and n_probs > 0 is not supported, disabling\n", __func__);
+ 
+         params.backend_sampling = false;
+     }
+@@ -781,11 +781,11 @@ llama_token common_sampler_sample(struct common_sampler * gsmpl, struct llama_co
+             }
+             LOG_DBG("%s: Backend sampler selected token: '%d'. Will not run any CPU samplers\n", __func__, id);
+ 
+-            GGML_ASSERT(!gsmpl->rbudget && "using reasoning budget in combination with backend sampling is not supported");
+-
++            const bool rbudget_forcing = rbudget &&
++                common_reasoning_budget_get_state(rbudget) == REASONING_BUDGET_FORCING;
+             const bool need_grmr = grammar_should_apply(gsmpl);
+-            bool accept_backend = !need_grmr;
+-            if (need_grmr && !grammar_first) {
++            bool accept_backend = !rbudget_forcing && !need_grmr;
++            if (!rbudget_forcing && need_grmr && !grammar_first) {
+                 llama_token_data       single_token_data       = { id, 1.0f, 0.0f };
+                 llama_token_data_array single_token_data_array = { &single_token_data, 1, -1, false };
+                 llama_sampler_apply(grmr, &single_token_data_array);
+@@ -811,9 +811,9 @@ llama_token common_sampler_sample(struct common_sampler * gsmpl, struct llama_co
+                 return id;
+             }
+ 
+-            // Grammar rejected the backend-sampled token (or grammar_first=true):
++            // Reasoning-budget forcing or grammar rejected the backend-sampled token (or grammar_first=true):
+             // Run exact lossless fallback via lazy single-row D2H from GPU t_logits.
+-            if (gsmpl->is_pure_greedy) {
++            if (!rbudget_forcing && gsmpl->is_pure_greedy) {
+                 llama_token topk_id = LLAMA_TOKEN_NULL;
+                 if (gsmpl->sample_greedy_grammar_topk(ctx, idx, topk_id)) {
+                     return topk_id;
+-- 
+2.53.0
+

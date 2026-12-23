@@ -1,0 +1,37 @@
+{
+  "n_tensors": 160,
+  "saved_mib": 176.2,
+  "ppl_base": 7.3552,
+  "ppl_cand": {
+    "ppl": 7.4181,
+    "se": 0.24152
+  },
+  "ppl_delta": 0.0629,
+  "d0_greedy": {
+    "base_tps": 137.16,
+    "cand_tps": 143.23,
+    "delta_pct": 4.43,
+    "acc_base": null,
+    "acc_cand": null,
+    "vram_base": 30149.7,
+    "vram_cand": 29932.7
+  },
+  "d2_greedy": {
+    "base_tps": 169.82,
+    "cand_tps": 186.46,
+    "delta_pct": 9.8,
+    "acc_base": 0.6616,
+    "acc_cand": 0.6264,
+    "vram_base": 30273.8,
+    "vram_cand": 30102.8
+  },
+  "d2_sampled": {
+    "base_tps": 164.02,
+    "cand_tps": 173.59,
+    "delta_pct": 5.84,
+    "acc_base": 0.6315,
+    "acc_cand": 0.612,
+    "vram_base": 30302.3,
+    "vram_cand": 30119.6
+  }
+}

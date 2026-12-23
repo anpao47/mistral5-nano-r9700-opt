@@ -1,0 +1,446 @@
+From 98b9c0a03ca3a6e3631d5bfbe0f55d6c7a574f09 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 19:41:31 -0500
+Subject: [PATCH 39/60] ggml-vulkan: fuse GDN Q/V Q5_K decode matvecs into
+ dual-projection kernel (7B-2)
+
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |   9 +
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   1 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 207 ++++++++++++++++++
+ .../mul_mat_vecq_dual_q5_k.comp               | 141 ++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 5 files changed, 359 insertions(+)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq_dual_q5_k.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index 672b17039..3319ad7e4 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -79,6 +79,15 @@ struct vk_op_mul_mat_scale_push_constants {
+     uint32_t activation_stride;
+ };
+ 
++struct vk_mat_vec_dual_q5_k_push_constants {
++    uint32_t ncols;
++    uint32_t nrows0;
++    uint32_t nrows1;
++    uint32_t batch_stride_b;
++    uint32_t batch_stride_d0;
++    uint32_t batch_stride_d1;
++};
++
+ struct vk_mat_vec_push_constants {
+     uint32_t ncols;
+     uint32_t stride_a;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index b13106927..e91f922ee 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -993,6 +993,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_matvec_midbatch_q6_k_q8_1[3];
+     vk_pipeline pipeline_matvec_midbatch_q5_k_q8_1[3];
+     vk_pipeline pipeline_matvec_midbatch_iq4_xs_q8_1[3];
++    vk_pipeline pipeline_mul_mat_vecq_dual_q5_k_f32[4];
+     vk_pipeline pipeline_quantize_q8_1_bf16_x4; // bf16 activations input
+     std::array<vk_pipeline, 2> pipeline_quantize_f8_e4m3_f32;
+     std::array<vk_pipeline, 2> pipeline_quantize_f8_e4m3_f16;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index be1ea1420..0226be9e0 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4419,6 +4419,16 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         }
+     }
+ #endif
++    if (device->integer_dot_signed && device->subgroup_arithmetic && device->subgroup_require_full_support) {
++        const uint32_t sg_sz = (device->vendor_id == VK_VENDOR_ID_INTEL && device->subgroup_size_control) ? device->subgroup_min_size : device->subgroup_size;
++        for (uint32_t nc = 1u; nc <= 4u; ++nc) {
++            ggml_vk_create_pipeline(device, device->pipeline_mul_mat_vecq_dual_q5_k_f32[nc - 1u],
++                ("mul_mat_vecq_dual_q5_k_c" + std::to_string(nc)).c_str(),
++                mul_mat_vecq_dual_q5_k_f32_len, mul_mat_vecq_dual_q5_k_f32_data,
++                "main", 5, sizeof(vk_mat_vec_dual_q5_k_push_constants),
++                {1, 1, 1}, {sg_sz, nc}, 1, true, true, sg_sz);
++        }
++    }
+ 
+     ggml_vk_create_pipeline(device, device->pipeline_fused_prob_sampler_f32, "fused_prob_sampler_f32",
+         fused_prob_sampler_f32_len, fused_prob_sampler_f32_data, "main", 7,
+@@ -10197,6 +10207,145 @@ static void ggml_vk_gdp_qkv_conv_silu(
+ }
+ 
+ 
++struct vk_dual_q5k_entry {
++    int q_idx = -1;
++    int v_idx = -1;
++    ggml_tensor * q_mm = nullptr;
++    ggml_tensor * v_mm = nullptr;
++};
++
++static void ggml_vk_build_dual_q5k_plan(
++        const ggml_backend_vk_context * ctx,
++        const ggml_cgraph * cgraph,
++        const std::vector<vk_gdp_qkv_conv_entry> & gdp_entries,
++        std::vector<uint8_t> & skip_nodes,
++        std::vector<int> & plan_idx,
++        std::vector<vk_dual_q5k_entry> & entries) {
++    static const bool disabled = std::getenv("GGML_VK_DISABLE_DECODE_MULTI_PROJ") != nullptr;
++    if (disabled || ctx->device->disable_fusion || !ctx->device->pipeline_mul_mat_vecq_dual_q5_k_f32[0]) {
++        return;
++    }
++    for (const auto & ge : gdp_entries) {
++        if (!ge.q_mm || !ge.v_mm) continue;
++        ggml_tensor * q = const_cast<ggml_tensor *>(ge.q_mm);
++        ggml_tensor * v = const_cast<ggml_tensor *>(ge.v_mm);
++        if (q->op != GGML_OP_MUL_MAT || v->op != GGML_OP_MUL_MAT) continue;
++        if (q->type != GGML_TYPE_F32 || v->type != GGML_TYPE_F32) continue;
++        if (!q->src[0] || !v->src[0] || !q->src[1] || q->src[1] != v->src[1]) continue;
++        if (q->src[2] != nullptr || v->src[2] != nullptr) continue;
++        if (q->src[0]->type != GGML_TYPE_Q5_K || v->src[0]->type != GGML_TYPE_Q5_K) continue;
++        if (q->src[1]->type != GGML_TYPE_F32) continue;
++        const int64_t ncols = q->src[0]->ne[0];
++        const int64_t n_tok = q->ne[1];
++        if (n_tok < 1 || n_tok > 4 || v->ne[1] != n_tok) continue;
++        if (ncols <= 0 || (ncols % 256) != 0 || v->src[0]->ne[0] != ncols) continue;
++        if (q->ne[2] != 1 || q->ne[3] != 1 || v->ne[2] != 1 || v->ne[3] != 1) continue;
++        if (q->src[0]->ne[2] != 1 || q->src[0]->ne[3] != 1 || v->src[0]->ne[2] != 1 || v->src[0]->ne[3] != 1) continue;
++        if (q->src[1]->ne[2] != 1 || q->src[1]->ne[3] != 1) continue;
++        if (!ggml_is_contiguous(q->src[0]) || !ggml_is_contiguous(v->src[0]) ||
++            !ggml_is_contiguous(q->src[1]) || !ggml_is_contiguous(q) || !ggml_is_contiguous(v)) continue;
++        if (!ggml_vk_should_use_mmvq(ctx->device, q->src[0]->ne[1], n_tok, ncols, GGML_TYPE_Q5_K) ||
++            !ggml_vk_should_use_mmvq(ctx->device, v->src[0]->ne[1], n_tok, ncols, GGML_TYPE_Q5_K)) continue;
++        if (!ctx->device->pipeline_mul_mat_vecq_dual_q5_k_f32[n_tok - 1]) continue;
++
++        int q_idx = -1, v_idx = -1;
++        const int search_end = std::min(cgraph->n_nodes, ge.anchor_idx);
++        for (int k = std::max(0, ge.anchor_idx - 64); k < search_end; ++k) {
++            if (cgraph->nodes[k] == q) q_idx = k;
++            if (cgraph->nodes[k] == v) v_idx = k;
++        }
++        if (q_idx < 0 || v_idx < 0 || q_idx >= v_idx) continue;
++        if (skip_nodes[q_idx] || skip_nodes[v_idx] || plan_idx[q_idx] >= 0 || plan_idx[v_idx] >= 0) continue;
++
++        bool hazard = false;
++        for (int k = q_idx + 1; k < v_idx; ++k) {
++            if (skip_nodes[k]) continue;
++            const ggml_tensor * mid = cgraph->nodes[k];
++            if (mid == q->src[1] || mid == v) { hazard = true; break; }
++            for (int si = 0; si < GGML_MAX_SRC; ++si) {
++                if (mid->src[si] == q) { hazard = true; break; }
++            }
++            if (hazard) break;
++        }
++        if (hazard) continue;
++
++        // Ensure subbuffer offsets are aligned (required since shader has no element offset).
++        if (get_misalign_bytes(const_cast<ggml_backend_vk_context *>(ctx), q->src[0]) != 0 ||
++            get_misalign_bytes(const_cast<ggml_backend_vk_context *>(ctx), v->src[0]) != 0 ||
++            get_misalign_bytes(const_cast<ggml_backend_vk_context *>(ctx), q->src[1]) != 0 ||
++            get_misalign_bytes(const_cast<ggml_backend_vk_context *>(ctx), q) != 0 ||
++            get_misalign_bytes(const_cast<ggml_backend_vk_context *>(ctx), v) != 0) continue;
++
++        const int ei = (int) entries.size();
++        entries.push_back({ q_idx, v_idx, q, v });
++        plan_idx[q_idx] = ei;
++        skip_nodes[v_idx] = 1;
++    }
++}
++
++static void ggml_vk_dual_q5k(ggml_backend_vk_context * ctx, vk_context & subctx, const vk_dual_q5k_entry & e) {
++    const ggml_tensor * a0 = e.q_mm->src[0];
++    const ggml_tensor * a1 = e.v_mm->src[0];
++    const ggml_tensor * src1 = e.q_mm->src[1];
++    const uint32_t ncols = (uint32_t) a0->ne[0];
++    const uint32_t nrows0 = (uint32_t) a0->ne[1];
++    const uint32_t nrows1 = (uint32_t) a1->ne[1];
++    const uint32_t n_tok = (uint32_t) e.q_mm->ne[1];
++
++    vk_pipeline to_q8_1 = ggml_vk_get_quantize_pipeline(ctx, GGML_TYPE_Q8_1, src1->type);
++    GGML_ASSERT(to_q8_1 != nullptr);
++    const uint64_t y_ne = ggml_nelements(src1);
++    const uint64_t y_sz = ggml_vk_align_size(y_ne, 128) * ggml_type_size(GGML_TYPE_Q8_1) / ggml_blck_size(GGML_TYPE_Q8_1);
++    if (ctx->prealloc_size_y < y_sz) {
++        ctx->prealloc_size_y = y_sz;
++        ggml_vk_preallocate_buffers(ctx, subctx);
++    }
++
++    vk_subbuffer d_X0 = ggml_vk_tensor_subbuffer(ctx, a0);
++    vk_subbuffer d_X1 = ggml_vk_tensor_subbuffer(ctx, a1);
++    vk_subbuffer d_Qy = ggml_vk_tensor_subbuffer(ctx, src1);
++    vk_subbuffer d_Y  = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
++    vk_subbuffer d_D0 = ggml_vk_tensor_subbuffer(ctx, e.q_mm, true);
++    vk_subbuffer d_D1 = ggml_vk_tensor_subbuffer(ctx, e.v_mm, true);
++
++    if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
++        ctx->prealloc_y_last_tensor_used != src1 ||
++        ctx->prealloc_y_last_k_padded) {
++        if (ctx->prealloc_y_need_sync) {
++            ggml_vk_sync_buffers(ctx, subctx);
++        }
++        ggml_pipeline_request_descriptor_sets(ctx, to_q8_1, 1);
++        ggml_vk_quantize_q8_1(ctx, subctx, d_Qy, d_Y, y_ne, src1->type);
++        ctx->prealloc_y_last_pipeline_used = to_q8_1.get();
++        ctx->prealloc_y_last_tensor_used = src1;
++        ctx->prealloc_y_last_k_padded = false;
++        ggml_vk_sync_buffers(ctx, subctx);
++    }
++
++    vk_pipeline pipe = ctx->device->pipeline_mul_mat_vecq_dual_q5_k_f32[n_tok - 1];
++    GGML_ASSERT(pipe != nullptr);
++    ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
++
++    const vk_mat_vec_dual_q5_k_push_constants pc = {
++        ncols,
++        nrows0,
++        nrows1,
++        ncols,
++        nrows0,
++        nrows1,
++    };
++    const uint32_t total_rows = nrows0 + nrows1;
++    const uint32_t max_gx = ctx->device->properties.limits.maxComputeWorkGroupCount[0];
++    uint32_t gx = total_rows;
++    uint32_t gz = 1u;
++    if (gx > max_gx) {
++        gz = 64u;
++        gx = CEIL_DIV(gx, gz);
++    }
++    ggml_vk_dispatch_pipeline(ctx, subctx, pipe, { d_X0, d_Y, d_D0, d_X1, d_D1 }, pc, { gx, 1u, gz });
++    ctx->prealloc_y_need_sync = true;
++}
++
+ struct vk_gdp_prefill_conv_entry {
+     int anchor_idx = -1;
+     uint32_t mode = 0; // 0 = CPY, 1 = SET_ROWS
+@@ -21238,11 +21387,69 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+     std::vector<int> vk_pconv_plan_idx(cgraph->n_nodes, -1);
+     std::vector<vk_gdp_prefill_conv_entry> vk_pconv_entries;
+     ggml_vk_build_gdp_prefill_conv_plan(ctx, cgraph, vk_gdp_skip, vk_pconv_plan_idx, vk_pconv_entries);
++    std::vector<int> vk_dual_q5k_plan_idx(cgraph->n_nodes, -1);
++    std::vector<vk_dual_q5k_entry> vk_dual_q5k_entries;
++    ggml_vk_build_dual_q5k_plan(ctx, cgraph, vk_gdp_entries, vk_gdp_skip, vk_dual_q5k_plan_idx, vk_dual_q5k_entries);
+ 
+     for (int i = 0; i < cgraph->n_nodes; i++) {
+         if (vk_gdp_skip[i]) {
+             continue;
+         }
++        if (vk_dual_q5k_plan_idx[i] >= 0) {
++            const vk_dual_q5k_entry & de = vk_dual_q5k_entries[vk_dual_q5k_plan_idx[i]];
++            vk_context cc = ggml_vk_get_compute_ctx(ctx);
++            if (first_node_in_batch) {
++                submit_node_idx = i;
++                ctx->tensor_ctxs[i] = cc;
++            }
++            bool need_sync = false;
++            const ggml_tensor * g_in[] = { de.q_mm->src[0], de.q_mm->src[1], de.v_mm->src[0] };
++            const ggml_tensor * g_out[] = { de.q_mm, de.v_mm };
++            for (const ggml_tensor * inp : g_in) {
++                if (!inp) continue;
++                for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
++                    if (ggml_vk_tensors_overlap(inp, w, false)) { need_sync = true; break; }
++                }
++                if (need_sync) break;
++            }
++            if (!need_sync) {
++                for (const ggml_tensor * out : g_out) {
++                    if (!out) continue;
++                    for (const ggml_tensor * r : ctx->unsynced_nodes_read) {
++                        if (ggml_vk_tensors_overlap(out, r, false)) { need_sync = true; break; }
++                    }
++                    if (need_sync) break;
++                    for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
++                        if (ggml_vk_tensors_overlap(out, w, false)) { need_sync = true; break; }
++                    }
++                    if (need_sync) break;
++                }
++            }
++            if (need_sync) {
++                ctx->unsynced_nodes_written.clear();
++                ctx->unsynced_nodes_written_expensive.clear();
++                ctx->unsynced_nodes_read.clear();
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            for (const ggml_tensor * inp : g_in) {
++                if (inp) ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++            }
++            for (const ggml_tensor * out : g_out) {
++                if (out) ctx->unsynced_nodes_written.push_back(const_cast<ggml_tensor *>(out));
++            }
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                ctx->query_nodes[ctx->query_idx] = cgraph->nodes[i];
++                ctx->query_fusion_names[ctx->query_idx] = "MUL_MAT_VEC_DUAL q5_K";
++            }
++            ggml_vk_dual_q5k(ctx, cc, de);
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                cc->s->buffer->buf.writeTimestamp(vk::PipelineStageFlagBits::eAllCommands, ctx->query_pool, ctx->query_idx++);
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            ++submitted_nodes;
++            first_node_in_batch = false;
++            continue;
++        }
+         if (vk_pconv_plan_idx[i] >= 0) {
+             const vk_gdp_prefill_conv_entry & pe = vk_pconv_entries[vk_pconv_plan_idx[i]];
+             vk_context cc = ggml_vk_get_compute_ctx(ctx);
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq_dual_q5_k.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq_dual_q5_k.comp
+new file mode 100644
+index 000000000..a8f561dcd
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq_dual_q5_k.comp
+@@ -0,0 +1,141 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : enable
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_8bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
++#extension GL_EXT_integer_dot_product : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++#include "types.glsl"
++
++#define K_PER_ITER 16
++#define QUANT_K_Q5K 256
++
++layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
++layout(constant_id = 0) const uint BLOCK_SIZE = 64;
++layout(constant_id = 1) const uint NUM_COLS = 1;
++
++layout(binding = 0) readonly buffer A0 { block_q5_K_packed32 data_a0[]; };
++layout(binding = 1) readonly buffer B  { block_q8_1_x4 data_b[]; };
++layout(binding = 2) writeonly buffer D0 { float data_d0[]; };
++layout(binding = 3) readonly buffer A1 { block_q5_K_packed32 data_a1[]; };
++layout(binding = 4) writeonly buffer D1 { float data_d1[]; };
++
++layout(push_constant) uniform parameter {
++    uint ncols;
++    uint nrows0;
++    uint nrows1;
++    uint batch_stride_b;
++    uint batch_stride_d0;
++    uint batch_stride_d1;
++} p;
++
++struct a_tile_q5k {
++    i32vec4 qs;
++    vec2 dm_scale;
++};
++
++#define DEFINE_COMPUTE_PATH(SUFFIX, BUF_A, BUF_D, STRIDE_D) \
++a_tile_q5k load_a_tile_##SUFFIX(const uint ib_a, const uint iqs_in) { \
++    const uint iqs = iqs_in * 4u; \
++    const uint ib_k = ib_a / 8u; \
++    const uint iqs_k = (ib_a % 8u) * 8u + iqs; \
++    const uint qs_idx = (iqs_k / 16u) * 8u + (iqs_k % 8u); \
++    const uint qs_shift = ((iqs_k % 16u) / 8u) * 4u; \
++    const uint qh_idx = iqs; \
++    const uint qh_shift = iqs_k / 8u; \
++    const i32vec4 qs = i32vec4( \
++        ((BUF_A[ib_k].qs[qs_idx     ] >> qs_shift) & 0x0F0F0F0F) | (((BUF_A[ib_k].qh[qh_idx     ] >> qh_shift) & 0x01010101) << 4), \
++        ((BUF_A[ib_k].qs[qs_idx + 1u] >> qs_shift) & 0x0F0F0F0F) | (((BUF_A[ib_k].qh[qh_idx + 1u] >> qh_shift) & 0x01010101) << 4), \
++        ((BUF_A[ib_k].qs[qs_idx + 2u] >> qs_shift) & 0x0F0F0F0F) | (((BUF_A[ib_k].qh[qh_idx + 2u] >> qh_shift) & 0x01010101) << 4), \
++        ((BUF_A[ib_k].qs[qs_idx + 3u] >> qs_shift) & 0x0F0F0F0F) | (((BUF_A[ib_k].qh[qh_idx + 3u] >> qh_shift) & 0x01010101) << 4)); \
++    const uint is = iqs_k / 8u; \
++    const uvec3 scales = uvec3(BUF_A[ib_k].scales[0], BUF_A[ib_k].scales[1], BUF_A[ib_k].scales[2]); \
++    const uint scalesoffs = (is & 3u) * 8u; \
++    const uint scidx0 = (is < 4u) ? 0u : 2u; \
++    const uint scidxshift0 = scalesoffs; \
++    const uint scidxshift1 = (is < 4u) ? scalesoffs : scalesoffs + 2u; \
++    const uint mbidx0 = (is < 4u) ? 1u : 2u; \
++    const uint mbidxshift0 = (is < 4u) ? scalesoffs : scalesoffs + 4u; \
++    const uint mbidxshift1 = (is < 4u) ? scalesoffs : scalesoffs + 2u; \
++    const uint8_t sc    = uint8_t(((scales[scidx0] >> scidxshift0) & 0xFu) | ((scales[0] >> scidxshift1) & 0x30u)); \
++    const uint8_t mbyte = uint8_t(((scales[mbidx0] >> mbidxshift0) & 0xFu) | ((scales[1] >> mbidxshift1) & 0x30u)); \
++    const vec2 dm_scale = vec2(BUF_A[ib_k].dm) * vec2(u8vec2(sc, mbyte)); \
++    return a_tile_q5k(qs, dm_scale); \
++} \
++void iter_##SUFFIX(inout float temp[NUM_COLS], const uint row, const uint col, const uint b_qs_idx) { \
++    const uint a_block_idx = (row * p.ncols + col) / QUANT_K_Q8_1; \
++    const a_tile_q5k t = load_a_tile_##SUFFIX(a_block_idx, b_qs_idx); \
++    [[unroll]] for (uint j = 0u; j < NUM_COLS; ++j) { \
++        const uint b_block_idx = (j * p.batch_stride_b + col) / QUANT_K_Q8_1; \
++        const uint bo = b_block_idx / 4u; \
++        const uint bi = b_block_idx % 4u; \
++        const vec2 b_ds = vec2(data_b[bo].ds[bi]); \
++        int32_t q_sum = 0; \
++        q_sum += dotPacked4x8EXT(t.qs.x, data_b[bo].qs[bi * 8u + b_qs_idx * 4u     ]); \
++        q_sum += dotPacked4x8EXT(t.qs.y, data_b[bo].qs[bi * 8u + b_qs_idx * 4u + 1u]); \
++        q_sum += dotPacked4x8EXT(t.qs.z, data_b[bo].qs[bi * 8u + b_qs_idx * 4u + 2u]); \
++        q_sum += dotPacked4x8EXT(t.qs.w, data_b[bo].qs[bi * 8u + b_qs_idx * 4u + 3u]); \
++        temp[j] += b_ds.x * t.dm_scale.x * float(q_sum) - t.dm_scale.y * (b_ds.y * 0.5); \
++    } \
++} \
++void compute_##SUFFIX(const uint row, const uint tid) { \
++    float temp[NUM_COLS]; \
++    [[unroll]] for (uint j = 0u; j < NUM_COLS; ++j) { \
++        temp[j] = 0.0; \
++    } \
++    const uint col_stride = K_PER_ITER * BLOCK_SIZE; \
++    uint num_iters = p.ncols / col_stride; \
++    if (num_iters * col_stride + K_PER_ITER * tid < p.ncols) { \
++        num_iters++; \
++    } \
++    const uint b_qs_idx = tid & 1u; \
++    uint col = tid * K_PER_ITER; \
++    while (num_iters >= 4u) { \
++        [[unroll]] for (uint k = 0u; k < 4u; ++k) { \
++            iter_##SUFFIX(temp, row, col, b_qs_idx); \
++            col += col_stride; \
++        } \
++        num_iters -= 4u; \
++    } \
++    if (num_iters >= 2u) { \
++        iter_##SUFFIX(temp, row, col, b_qs_idx); \
++        col += col_stride; \
++        iter_##SUFFIX(temp, row, col, b_qs_idx); \
++        col += col_stride; \
++        num_iters -= 2u; \
++    } \
++    if (num_iters > 0u) { \
++        iter_##SUFFIX(temp, row, col, b_qs_idx); \
++    } \
++    [[unroll]] for (uint j = 0u; j < NUM_COLS; ++j) { \
++        temp[j] = subgroupAdd(temp[j]); \
++    } \
++    if (tid < NUM_COLS) { \
++        float v = 0.0; \
++        [[unroll]] for (uint jj = 0u; jj < NUM_COLS; ++jj) { \
++            if (jj == tid) { \
++                v = temp[jj]; \
++            } \
++        } \
++        BUF_D[tid * STRIDE_D + row] = v; \
++    } \
++}
++
++DEFINE_COMPUTE_PATH(a0, data_a0, data_d0, p.batch_stride_d0)
++DEFINE_COMPUTE_PATH(a1, data_a1, data_d1, p.batch_stride_d1)
++
++void main() {
++    const uint wg_row = gl_WorkGroupID.x + gl_NumWorkGroups.x * gl_WorkGroupID.z;
++    const uint tid = gl_LocalInvocationID.x;
++    if (wg_row < p.nrows0) {
++        compute_a0(wg_row, tid);
++    } else {
++        const uint row1 = wg_row - p.nrows0;
++        if (row1 < p.nrows1) {
++            compute_a1(row1, tid);
++        }
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 397c3a611..f1642651f 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -793,6 +793,7 @@ void process_shaders() {
+     string_to_spv("matvec_midbatch_q5_k_q8_1",   "matvec_midbatch_q8_1.comp", {{"DATA_A_Q5_K", "1"}});
+     string_to_spv("matvec_midbatch_iq4_xs_q8_1", "matvec_midbatch_q8_1.comp", {{"DATA_A_IQ4_XS", "1"}});
+ #endif
++    string_to_spv("mul_mat_vecq_dual_q5_k_f32", "mul_mat_vecq_dual_q5_k.comp", {});
+     string_to_spv("quantize_q8_1_subgroup", "quantize_q8_1.comp", {{"USE_SUBGROUPS", "1"}});
+ 
+     string_to_spv("quantize_q8_1_x4", "quantize_q8_1.comp", {{"QBLOCK_X4", "1"}});
+-- 
+2.53.0
+

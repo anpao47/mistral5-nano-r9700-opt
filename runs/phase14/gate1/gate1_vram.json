@@ -1,0 +1,91 @@
+{
+  "itl_target_ms": 80,
+  "itl_min_chunk": 32,
+  "cases": {
+    "stock_1x64k": {
+      "ctx": 65536,
+      "np": 1,
+      "batch": 1024,
+      "model": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+      "required": true,
+      "ok": true,
+      "pred_n": 32,
+      "peak_vram_mib": 28340.1,
+      "peak_rss_gib": 0.92,
+      "peak_swap_delta_mib": 0.0,
+      "fits_32300": true,
+      "idle_vram_after_mib": 57.1
+    },
+    "stock_2x64k": {
+      "ctx": 131072,
+      "np": 2,
+      "batch": 1024,
+      "model": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+      "required": true,
+      "ok": true,
+      "pred_n": 32,
+      "peak_vram_mib": 29344.1,
+      "peak_rss_gib": 1.18,
+      "peak_swap_delta_mib": 0.0,
+      "fits_32300": true,
+      "idle_vram_after_mib": 57.1
+    },
+    "stock_1x256k": {
+      "ctx": 262144,
+      "np": 1,
+      "batch": 1024,
+      "model": "/home/<user>/Models/mistral5-nano/ud-iq2-xxs/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+      "required": true,
+      "ok": true,
+      "pred_n": 32,
+      "peak_vram_mib": 30856.0,
+      "peak_rss_gib": 1.44,
+      "peak_swap_delta_mib": 0.0,
+      "fits_32300": true,
+      "idle_vram_after_mib": 57.1
+    },
+    "promoted_1x64k": {
+      "ctx": 65536,
+      "np": 1,
+      "batch": 1024,
+      "model": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+      "required": true,
+      "ok": true,
+      "pred_n": 32,
+      "peak_vram_mib": 30716.3,
+      "peak_rss_gib": 1.5,
+      "peak_swap_delta_mib": 0.0,
+      "fits_32300": true,
+      "idle_vram_after_mib": 57.1
+    },
+    "promoted_2x64k": {
+      "ctx": 131072,
+      "np": 2,
+      "batch": 1024,
+      "model": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+      "required": true,
+      "ok": true,
+      "pred_n": 32,
+      "peak_vram_mib": 31275.7,
+      "peak_rss_gib": 1.18,
+      "peak_swap_delta_mib": 0.0,
+      "fits_32300": true,
+      "idle_vram_after_mib": 57.1
+    },
+    "promoted_1x256k": {
+      "ctx": 262144,
+      "np": 1,
+      "batch": 1024,
+      "model": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+      "required": false,
+      "ok": true,
+      "pred_n": 32,
+      "peak_vram_mib": 32616.1,
+      "peak_rss_gib": 1.76,
+      "peak_swap_delta_mib": 0.0,
+      "fits_32300": false,
+      "idle_vram_after_mib": 57.1
+    }
+  },
+  "all_required_passed": true
+}
