@@ -1,0 +1,258 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": 14,
+  "created_at": "2026-12-22T20:02:00-05:00",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_tag": "mistral5-nano-opt12-rc1"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "old_upstream_base": "3d945ca5dfb54a7ba332aece425646ee7706e50d",
+    "upstream_base": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+    "base_branch": "mistral5-nano-opt12",
+    "base_head": "0da4e9859a81e3f7ab3b4744c372a66013028ea5",
+    "patch_count": 57,
+    "patches_dir": "patches/mistral5-nano-opt12/",
+    "tree_sha": "89ac47d5c9e6ade87e897aa65137a845f3cdd3c5",
+    "pre_rebase_backup_branch": "mistral5-nano-opt12-pre-rebase",
+    "pre_rebase_backup_head": "65cbabcd6f2e9ea45b22c67ae9dcc5ab03269a99",
+    "fallback_branch": "mistral5-nano-opt11",
+    "fallback_head": "52722ff1239938b370da335c42046778b3de1d3c",
+    "target_branch": "mistral5-nano-opt13",
+    "target_tag": "mistral5-nano-opt13-rc1",
+    "phase13_commits": [
+      "831f0bb07 ggml-vulkan: fuse GDN w_a + w_b q8_0 projections with split epilogues (13C-1)",
+      "ce59de60a ggml-vulkan: fuse GDN post-recurrence CONT+MUL+RMS_NORM+MUL epilogue and O(1) planner use-counts (13C-2)",
+      "0da4e9859 ggml-vulkan: align GDN_WAB_FUSED (Wave64 F32/Q8_1) and GDN_POST_EPILOGUE (Wave64) for bit-exact parity (13C-3)"
+    ],
+    "all_kill_switches": [
+      "GGML_VK_DISABLE_QKV_CONCAT_64=1",
+      "GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1",
+      "GGML_VK_DISABLE_FUSED_Q8_1=1",
+      "GGML_VK_DISABLE_MMID_ACT_FUSE=1",
+      "GGML_VK_DISABLE_DECODE_MULTI_PROJ=1",
+      "GGML_VK_DISABLE_DECODE_QKV_TRIPLE=1",
+      "GGML_VK_DISABLE_FINE_SYNC=1",
+      "GGML_VK_DISABLE_MMID_DOWN_SUM_PREFILL=1",
+      "GGML_VK_DISABLE_MMID_W32_OPT=1",
+      "GGML_VK_DISABLE_MOE_DOWN_OPT=1",
+      "GGML_VK_DISABLE_LMHEAD_SCREEN=1",
+      "GGML_VK_DISABLE_DRAFT_PROXY_HEAD=1",
+      "GGML_VK_DISABLE_LMHEAD_SCREEN_SAMPLED=1",
+      "GGML_VK_DISABLE_GDN_PAD_FUSE=1",
+      "GGML_VK_DISABLE_GDN_REPLAY_FUSE=1",
+      "GGML_VK_DISABLE_LMHEAD_SCREEN_TOPK_OPT=1",
+      "GGML_VK_LMHEAD_SCREEN_DRAFT_ROWS=8192",
+      "GGML_VK_DISABLE_GDN_WAB_FUSE=1",
+      "GGML_VK_DISABLE_GDN_EPILOGUE_FUSE=1"
+    ],
+    "planned_phase14_kill_switches": [
+      "GGML_VK_DISABLE_QK_RMS_DUAL=1",
+      "GGML_VK_DISABLE_TOPK_SEL_BATCH=1",
+      "GGML_VK_DISABLE_DVM3_SKIP_MID=1",
+      "GGML_VK_DISABLE_ADAPTIVE_D3=1"
+    ]
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s, 64 MiB Infinity Cache)",
+    "vulkan_device": "Vulkan1",
+    "amdgpu_runpm_rule": "/etc/udev/rules.d/91-disiri-r9700-no-runpm.rules (card1 power/control=on, runtime_status=active)",
+    "ram_gib_usable": 59.2,
+    "vram_ceiling_mib": 32300.0
+  },
+  "live_deployment": {
+    "service": "fleet-inference.service",
+    "service_scope": "systemd --user",
+    "listen": "http://<DISIRI_HOST>:8000",
+    "config_path": "/home/<user>/.config/llama-swap/config.yaml",
+    "live_release": "mistral5-nano-opt12-rc1",
+    "config_backup_pre_opt12": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt12-rc1",
+    "config_backup_pre_opt11": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt11-rc1",
+    "config_backup_pre_opt10": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt10-rc1",
+    "config_backup_pre_opt9": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt9-rc1",
+    "config_backup_pre_opt7": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt7-rc1",
+    "config_backup_pre_opt6": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt6-rc1",
+    "config_backup_pre_opt5": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt5-rc1",
+    "frozen_live_bins_opt12": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt12-rc1/bin",
+    "rollback_bins_opt11": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt11-rc1/bin",
+    "promotion_smoke_2026_12_22": {
+      "mistral5_nano_coder": {
+        "binary_ok": true,
+        "warm_greedy_tps": 138.2,
+        "warm_greedy_draft_acc": "146/220",
+        "sampled_tps": 171.75,
+        "sampled_draft_acc": "139/235",
+        "enable_thinking_false": {
+          "has_reasoning": false,
+          "content": "4",
+          "finish_reason": "stop"
+        },
+        "vram_mib": 31375.3,
+        "swap_delta_mib": 0.0
+      },
+      "mistral5_nano_256k": {
+        "binary_ok": true,
+        "first_greedy_tps": 106.81,
+        "warm_greedy_tps": 180.37,
+        "first_draft_acc": "138/236",
+        "warm_draft_acc": "138/236",
+        "vram_mib": 29854.3,
+        "swap_delta_mib": 0.0
+      },
+      "idle_vram_after_mib": 57.1,
+      "swap_used_after_mib": 0.0
+    }
+  },
+  "certified_phase13_baseline": {
+    "llama_bench_d0": {
+      "stock_pp1124": 3052.16,
+      "stock_tg128": 125.6,
+      "bf16_pp1124": 2991.11,
+      "bf16_tg128": 124.46
+    },
+    "llama_bench_d8192": {
+      "stock_pp1124": 2777.41,
+      "stock_tg128": 120.34,
+      "bf16_pp1124": 2729.13,
+      "bf16_tg128": 119.66
+    },
+    "canon5_d2_greedy": {
+      "stock": 186.85,
+      "bf16_noiq1s": 193.75,
+      "acc_stock": 0.659,
+      "acc_promoted": 0.6782
+    },
+    "canon5_d0_sampled": {
+      "stock": 133.43,
+      "bf16_noiq1s": 132.7
+    },
+    "canon5_d2_sampled": {
+      "stock": 174.52,
+      "bf16_noiq1s": 179.86,
+      "acc_stock": 0.6217,
+      "acc_promoted": 0.6432
+    },
+    "gate2b_abba_vs_opt11_pct": {
+      "stock_d0_greedy": 1.89,
+      "stock_d0_sampled": 1.74,
+      "stock_d2_greedy": 1.69,
+      "stock_d2_sampled": 1.14,
+      "promoted_d0_greedy": 2.03,
+      "promoted_d0_sampled": 1.73,
+      "promoted_d2_greedy": 0.83,
+      "promoted_d2_sampled": 1.49
+    },
+    "code_edit_spec": {
+      "stock": 422.44,
+      "bf16_noiq1s": 370.48,
+      "parity": "12/12"
+    },
+    "stock_q10": "10/10 (190.66 mean / 185.82 agg)",
+    "qwen4_q10": "10/10 (192.72 mean / 187.32 agg)",
+    "step1b_16k": "20/20 (181.56 t/s, trunc=0)",
+    "spb40": "40/40 (113.25 t/s, trunc=0)",
+    "qualify10_1024": "8/10 (191.58 t/s; t09 PASS @ 4096)",
+    "tbo_vulkan1": "28574/28574 (3/3 backends, 0 failures)",
+    "gate1_max_required_vram_mib": 31720.2,
+    "gate4_soak_60m": {
+      "duration_s": 3603.9,
+      "requests": 2749,
+      "errors": 0,
+      "drift_pct": -0.216,
+      "peak_vram_mib": 31488.3,
+      "swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1,
+      "max_hwmon": {
+        "edge": 63.0,
+        "junction": 86.0,
+        "mem": 80.0,
+        "PPT": 293.0
+      }
+    }
+  },
+  "steady_state_d2_profile_opt12": {
+    "source": "runs/phase13/profiles/post_opt12_steady_profile.json",
+    "target_verify_n3_blocks": 51,
+    "target_verify_n3_mean_us": 14600.55,
+    "draft_step_blocks": 156,
+    "draft_step_mean_us": 424.81,
+    "d2_sampled_target_verify_n3_mean_us": 15138.62,
+    "d0_greedy_mean_us": 10018.02,
+    "d0_sampled_mean_us": 10287.76,
+    "q4_k_m12288_n3_med_us": 49.67,
+    "top_target_ops_us": {
+      "MMID_IQ_W32_RELU_SQR": 2862.85,
+      "MOE_DOWN_SUM": 2646.83,
+      "MUL_MAT_VEC": 2584.61,
+      "MUL_MAT_VEC_TRIPLE": 2019.67,
+      "MUL_MAT_SCALE_TANH_RELU_SQR": 845.27,
+      "MUL_MAT_SILU_Q6K": 527.86,
+      "MUL_MAT_VEC_Q6K_3072x1536": 519.15,
+      "GDN_PAD_FUSED": 472.16,
+      "MUL_MAT_ADD": 395.3,
+      "LMHEAD_SCREEN_ARGMAX": 384.68,
+      "MUL_MAT_VEC_F32_ROUTER": 364.37,
+      "TOPK_MOE_SIGMOID_NORM_BIAS": 308.05,
+      "GDN_WAB_FUSED": 292.21,
+      "RMS_NORM_SCALE": 283.32,
+      "HC_WRITE_MIX_READ2_RMS_NORM": 140.38,
+      "SET_ROWS": 115.16,
+      "HC_WRITE_MIX_READ_RMS_NORM": 108.39,
+      "GDN_REPLAY_STORE": 72.11,
+      "GDN_POST_EPILOGUE": 60.46
+    },
+    "d2_sampled_topk_sel_us": 148.32
+  },
+  "tracks": [
+    "14A-1: Fix GDN_WAB_FUSED d2 Q8_1 prealloc_y cache reuse & WG occupancy (292.21 us -> ~120-150 us, est ~140-170 us/step, bit-exact)",
+    "14A-2: Dual Q+K RMS_NORM+SCALE fusion (278.40 us budget -> est ~60-100 us/step, bit-exact, GGML_VK_DISABLE_QK_RMS_DUAL=1)",
+    "14A-3: Non-in-place scratch-buffered n=3 LMHEAD_SCREEN_TOPK_SEL batching (148.32 us d2_sampled -> est ~80-100 us/step, GGML_VK_DISABLE_TOPK_SEL_BATCH=1)",
+    "14B-1: F16 MoE router storage (ffn_gate_inp.weight) on new GGUF variant (364.37 us d2 / 410.81 us d0 -> est ~170-190 us/step, -88 MiB VRAM)",
+    "14B-2: Selective dense q6_K/q5_K->q4_K/iq4_xs + middle-layer IQ2_S audit on new GGUF variant (est +4%-7%, unlocks BF16NoIQ1S 1x256K < 32300 MiB)",
+    "14C-1: DVM3 proxy->262K_screen policy audit (skipping pruned 32K/64K tiers, GGML_VK_DISABLE_DVM3_SKIP_MID=1)",
+    "14C-2: Confidence-gated adaptive speculative depth d=2->d=3 (p1/p2 threshold sweep, GGML_VK_DISABLE_ADAPTIVE_D3=1)",
+    "14D: Upstream llama.cpp delta check / rebase (cbe12fcef+, read-only fetch, 0 external pushes/PRs)",
+    "14E: Certification Gates 1-4 (incl. detached 60-min soak & all 19+ kill switches), patch export + tree-SHA verify, stage opt13-rc1, tag & push"
+  ],
+  "do_not_retry": [
+    "4A: GDP_GDN_R3 live MTP replay unlock",
+    "5B-1: mul_mmq_cm1 INT8 WMMA for IQ2_*/IQ1_S",
+    "5B-3a: concat_i128 uvec4",
+    "5B-3b: branchless packed16 IQ2_*",
+    "5D: BF16->MXFP4->IQ2_S/XS double-quant",
+    "6B-1: BM=32 / BN=16 MUL_MAT_ID tiles",
+    "6B-3: nom1_v16_w64 / v32_w32",
+    "6C-1a: rows=2/4 on stock mul_mat_vec_q*_q8_1",
+    "6C-1b: matvec_midbatch_q8_1 n=1..4",
+    "7A-2: candI/J/K grafts on BF16NoIQ1S",
+    "7C-2: BK=64 MUL_MAT_ID coopmat1",
+    "7B-3: fixed MTP dmax=3 / coding-calibrated DVM3",
+    "8A-2a: batch-shared mmid_iq_w32 with acc_b[4] VGPR bloat",
+    "8B-1: BK=32 quad-shared IQ* unpack",
+    "8B-1b: subgroup controlBarrier in mul_mm.comp store epilogue",
+    "9A-2a: custom lm_head n=2..4 q5_K weight-sharing matvec (already 84.3% peak)",
+    "9A-3b: deferred_singles extension for CPY/GET_ROWS/FILL",
+    "9A-3a: Q+K RMS_NORM(128)+SCALE fused into gdp_qkv_conv_silu.comp",
+    "9B-1: BM=64,BN=32,BK=32 coopmat1 down_proj tile",
+    "9B-2a: FUSED_QKV_CONCAT min_tok 64->32",
+    "9B-2b: HC_WRITE_MIX s+u lifetime pin for n_tokens>1",
+    "10B-2: On-device verify-window expert deduplication v1/v2 (Infinity Cache already absorbs duplicates at T=3..5; -2.86% / -1.69%)",
+    "10C-1: Full-accept verify rollback skip (already a no-op under rs_replay=true, n_rs_seq=28)",
+    "10C-3: Hybrid MTP + SuffixDrafter::propose_after (-4.48%) and adaptive depth d4 (-15.60% to -22.82%)",
+    "10D-v1: Sparse ReLU^2 w2 using MXFP4 double-quant with uniform all-ones imatrix (PPL +0.0818, acc -0.0364) and 2-stage KSPLIT=8 s1+reduce (56 extra drains/step)",
+    "11B: Sparse ReLU^2 w2 on IQ2_S/IQ3_XXS with col_norm2 imatrix + +-1e-7f dither (PPL 5.7315 vs 5.6578 baseline, +0.0737; upstream ffn_down_exps is native MXFP4, no BF16 source)",
+    "11C-2: DMMV_WG_SIZE_LARGE FP32 router matvec (+0.03% d0 with 0/5 parity, -1.04% d2)",
+    "12A-sub: compact_out + CONT reorder pull in ggml_vk_graph_optimize (1/2 parity, acc 0.6816->0.6309)",
+    "12B-sub: DVM3 oov128 >= 2 hysteresis keeping unscreened 128K tier (d2_sampled -0.37%, acc 0.6068->0.6049)",
+    "12C-2: GDN_PAD_FUSED global lanes_per_column=16/32 (d2 max -48.5 us / net -23.5 us, d0 regressed >2x: 94.98->206.70 us)",
+    "13A: RDNA4 q6_K mmvq (Q8_1) (0/5-2/5 parity, d0 877->957 us, d2 1061->1095 us) and barrier-free FP32 direct scales (only -32 us/step)",
+    "13B: Single-dispatch FP32 router + TOPK_MOE atomic-last-WG (G=64/128/256/512 all stalled by coherent/memoryBarrierBuffer/atomicAdd; ABBA -1.01% to -1.95%)",
+    "13D-1: M_draft=512 (neutral -0.26% to +0.23%) and DVM3 drop-128K cooldown (severe acc drop across all 7 prompts: mean 0.5849->0.5138-0.5493, py_quicksort -0.105)",
+    "13D-2A-inplace: In-place batched n=3 LMHEAD_SCREEN_TOPK_SEL (gallocr aliases topk_vals_out[1] and [2] at offset 38144)",
+    "13D-2B: rep=1-only lanes_per_column=32 subgroup=64 for S_V=64 on AMD (GDN_PAD_FUSED only -6.91 us; ABBA stock_d2 -0.08%, promoted_d2 +0.15%)"
+  ]
+}
