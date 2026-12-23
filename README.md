@@ -10,7 +10,7 @@ Optimization, heterogeneous MoE serving, and certification campaign for running 
 * **Live endpoints (`llama-swap`):**
   * `mistral5-nano-coder` (alias `mistral5_nano_opt14_2x64k`, `deep-coder`): `BF16NoIQ1S` `2×64K`, `MXFP4` MTP `d=2`, DVM3, `--prefill-itl-target-ms 80 --prefill-itl-min-chunk 32` (live smoke: greedy **`176.70 t/s`**, sampled **`178.54 t/s`**, `31,317.9 MiB` VRAM, `0.0 MiB` swap)
   * `mistral5-nano-256k` (alias `mistral5_nano_opt14_1x256k`): `stock UD-IQ2_XXS` `1×256K`, `MXFP4` MTP `d=2`, DVM3 (live smoke: warm greedy **`183.98 t/s`**, `29,849.4 MiB` VRAM, `0.0 MiB` swap)
-* **Optional vision recipe (unapplied, verified in 15A-3):** `stock UD-IQ2_XXS` + `mmproj-F16.gguf` (`1×64K`, no MTP, `30,144.0 MiB` VRAM, `0.0` swap) — see [PHASE15_REPORT.md](handoff/PHASE15_REPORT.md).
+  * `mistral5-nano-vision` (alias `mistral5_nano_opt14_vision_1x64k`): `stock UD-IQ2_XXS` + `mmproj-F16.gguf` `1×64K`, no MTP (live smoke: `"The left half is red, and the right half is blue."`, `740.9 ms` prompt, `31.33 t/s`, `30,144.0 MiB` VRAM, `0.0 MiB` swap)
 * **Docs:** [PHASE15_REPORT.md](handoff/PHASE15_REPORT.md) · [MANIFEST.json](runs/phase15/MANIFEST.json) · [PHASE14_REPORT.md](handoff/PHASE14_REPORT.md)
 
 ### Certified Phase 15 Results (`opt14-rc1` vs `opt13-rc1`)
