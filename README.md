@@ -2,36 +2,37 @@
 
 Optimization, heterogeneous MoE serving, and certification campaign for running **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** on **DISIRI** (AMD Radeon AI PRO R9700, `Vulkan1`, `gfx1201`), combining lessons learned from [`qwen4-35b-a3b-r9700-opt`](https://github.com/anpao47/qwen4-35b-a3b-r9700-opt) and [`DISIRI_strata_qwen3.8-flash-next`](https://github.com/anpao47/DISIRI_strata_qwen3.8-flash-next).
 
-## Current Live Release — `mistral5-nano-opt13-rc1` (LIVE)
+## Current Live Release — `mistral5-nano-opt14-rc1` (LIVE — Production Baseline)
 
-* **Status:** **LIVE** on DISIRI (`fleet-inference.service` @ `http://<DISIRI_HOST>:8000`, `config.yaml.bak-pre-opt13-rc1` intact)
-* **`llama.cpp` branch / patches:** `mistral5-nano-opt13` @ `3c756a2a3` — **60 patches** off upstream `origin/master @ cbe12fcef` (`patches/mistral5-nano-opt13/`, verified **60/60 clean `git am --3way` tree-SHA match**: `0d8b91b8a7e7073d722adae360b04c1db9eb6d46`)
-* **Fallback branch:** `mistral5-nano-opt12` @ `0da4e9859` (off `cbe12fcef`)
+* **Status:** **LIVE** on DISIRI (`fleet-inference.service` @ `http://<DISIRI_HOST>:8000`, `config.yaml.bak-pre-opt14-rc1` intact). Campaign frozen as a stable production baseline after 15 phases (`~88%` of `target_verify(n=3)` at physical GDDR6 weight-bandwidth limit).
+* **`llama.cpp` branch / patches:** `mistral5-nano-opt14` @ `3ef90f100` — **61 patches** off upstream `origin/master @ cbe12fcef` (`patches/mistral5-nano-opt14/`, verified **61/61 clean `git am --3way` tree-SHA match**: `799fc9c1a70ed6bc967689e49bf069d13ed705ab`)
+* **Fallback branches:** `mistral5-nano-opt13` @ `3c756a2a3` · `mistral5-nano-opt12` @ `0da4e9859` (off `cbe12fcef`)
 * **Live endpoints (`llama-swap`):**
-  * `mistral5-nano-coder` (alias `mistral5_nano_opt13_2x64k`, `deep-coder`): `BF16NoIQ1S` `2×64K`, `MXFP4` MTP `d=2`, DVM3, `--prefill-itl-target-ms 80 --prefill-itl-min-chunk 32` (`31,371.0 MiB` live VRAM, `0.0 MiB` swap)
-  * `mistral5-nano-256k` (alias `mistral5_nano_opt13_1x256k`): `stock UD-IQ2_XXS` `1×256K`, `MXFP4` MTP `d=2`, DVM3 (`29,881.0 MiB` live VRAM, `0.0 MiB` swap)
-* **Docs:** [PHASE14_REPORT.md](handoff/PHASE14_REPORT.md) · [MANIFEST.json](runs/phase14/MANIFEST.json) · [PHASE15_HANDOFF.md](handoff/phase15-unsloth-mtp-iq3-graft-q8-gdn-moe-handoff/PHASE15_HANDOFF.md)
+  * `mistral5-nano-coder` (alias `mistral5_nano_opt14_2x64k`, `deep-coder`): `BF16NoIQ1S` `2×64K`, `MXFP4` MTP `d=2`, DVM3, `--prefill-itl-target-ms 80 --prefill-itl-min-chunk 32` (live smoke: greedy **`176.70 t/s`**, sampled **`178.54 t/s`**, `31,317.9 MiB` VRAM, `0.0 MiB` swap)
+  * `mistral5-nano-256k` (alias `mistral5_nano_opt14_1x256k`): `stock UD-IQ2_XXS` `1×256K`, `MXFP4` MTP `d=2`, DVM3 (live smoke: warm greedy **`183.98 t/s`**, `29,849.4 MiB` VRAM, `0.0 MiB` swap)
+* **Optional vision recipe (unapplied, verified in 15A-3):** `stock UD-IQ2_XXS` + `mmproj-F16.gguf` (`1×64K`, no MTP, `30,144.0 MiB` VRAM, `0.0` swap) — see [PHASE15_REPORT.md](handoff/PHASE15_REPORT.md).
+* **Docs:** [PHASE15_REPORT.md](handoff/PHASE15_REPORT.md) · [MANIFEST.json](runs/phase15/MANIFEST.json) · [PHASE14_REPORT.md](handoff/PHASE14_REPORT.md)
 
-### Certified Phase 14 Results (`opt13-rc1` vs `opt12-rc1`)
+### Certified Phase 15 Results (`opt14-rc1` vs `opt13-rc1`)
 
-| Benchmark | `opt12-rc1` (Phase 13) | `opt13-rc1` (Phase 14, LIVE) | Delta |
+| Benchmark | `opt13-rc1` (Phase 14) | `opt14-rc1` (Phase 15, LIVE) | Delta |
 | :--- | :---: | :---: | :---: |
-| `GDN_WAB_FUSED` (`d0` / `d2_greedy` / `d2_sampled`) | `216.54 / 292.21 / 319.88 us` | **`122.77 / 179.61 / 177.90 us`** | **`-43.3% / -38.5% / -44.4%`** |
-| `TOPK_MOE_SIGMOID_NORM_BIAS` (`d0` / `d2_greedy`) | `225.80 / 308.05 us` | **`183.58 / 268.72 us`** | **`-18.7% / -12.8%`** |
-| `LMHEAD_SCREEN_TOPK` + `TOPK_SEL` (`d2_sampled` A/B) | `649.36 us` | **`546.44 us`** | **`-102.92 us (-15.8%)`** |
-| `llama-bench` `d0` `tg128` (stock / `BF16NoIQ1S`) | `125.60 / 124.46` | **`125.49 / 124.71`** | **`-0.09% / +0.20%`** |
-| `llama-bench` `d0` `pp1124` (stock / `BF16NoIQ1S`) | `3,052.16 / 2,991.11` | **`3,049.35 / 2,985.64`** | Neutral |
-| `canon5 d2` greedy (stock / `BF16NoIQ1S`) | `186.85 / 193.75 t/s` | **`187.83 / 193.75 t/s`** (`acc 0.6590 / 0.6782`) | **`+0.52%` stock / parity** |
-| `canon5` sampled `d2` (stock / `BF16NoIQ1S`) | `174.52 / 179.86 t/s` | **`175.75 / 180.76 t/s`** (`acc 0.6217 / 0.6432`) | **`+0.70% / +0.50%`** |
-| Gate 2b warm ABBA vs `opt12-rc1` (8 cells) | — | **`+0.10%` to `+0.53%` on `4/4` `d2`** | **`8/8` (`5/5` bit-exact, `0.0` swap)** |
-| `code_edit_spec` (stock / `BF16NoIQ1S`) | `422.44 / 370.48 t/s` | **`422.76 / 371.16 t/s`** | **`12/12` SHA-256 bit-exact** |
-| `stock_q10` / `qwen4_q10` | `10/10 (190.66)` / `10/10 (192.72)` | **`10/10 (191.30)` / `10/10 (193.67)`** | PASS (`+0.34% / +0.49%`) |
-| `Step 1B 16K` | `20/20 (181.56, trunc=0)` | **`20/20 (181.92, trunc=0)`** | PASS (`+0.20%`) |
-| `spb40` (`rb8192, c=2`) | `40/40 (113.25, trunc=0)` | **`39/40 (113.70, trunc=0)`** | PASS (`+0.40%`) |
-| `Qualify10 @ 1024` | `8/10 (191.58)` | **`8/10 (191.86)`** (`t09 PASS @ 4096`) | PASS (`+0.15%`) |
-| `test-backend-ops -b Vulkan1` | `28,574/28,574` | **`28,574/28,574` (`3/3`, `0` fail)** | PASS (`21/21` kill switches) |
-| Gate 1 max required VRAM | `31,720.2 MiB / 0.0 swap` | **`31,275.7 MiB / 0.0 swap`** | PASS (`-444.5 MiB`, `< 32,300 MiB`) |
-| Gate 4 60-min soak | `2,749 req, 0 err, -0.216%` | **`2,760 req, 0 err, -0.092%, 31,645.3 MiB`** | PASS (`0.0` swap, idle `57.1 MiB`) |
+| `d0_greedy` steady step | `10,158.0 us` | **`10,111.9 us`** | `-0.45%` |
+| `d2_greedy` `target_verify(n=3)` | `14,696.04 us` | **`14,677.83 us`** | `-18.21 us` (`MOE_DOWN_SUM` `tok`-first) |
+| `llama-bench` `d0` `pp1124 / tg128` (stock) | `3,049.35 / 125.49` | **`3,062.77 / 125.76`** | **`+0.44% / +0.22%`** |
+| `llama-bench` `d0` `pp1124 / tg128` (`BF16NoIQ1S`) | `2,985.64 / 124.71` | **`2,987.94 / 124.70`** | `+0.08% / -0.01%` |
+| `llama-bench` `d8192` `pp1124 / tg128` (`BF16NoIQ1S`) | `2,728.44 / 117.93` | **`2,730.96 / 119.23`** | **`+0.09% / +1.10%`** |
+| `canon5 d2` greedy (stock / `BF16NoIQ1S`) | `187.83 / 193.75 t/s` | **`188.15 / 194.32 t/s`** (`acc 0.6590 / 0.6782`) | **`+0.17% / +0.29%`** |
+| `canon5` sampled `d2` (stock / `BF16NoIQ1S`) | `175.75 / 180.76 t/s` | **`175.38 / 181.20 t/s`** (`acc 0.6217 / 0.6432`) | `-0.21% / +0.24%` |
+| Gate 2b warm ABBA vs `opt13-rc1` (8 cells) | — | **`stock_d2_g +0.40%`, `bf16_d2_g +0.14%`** | **`8/8` (`5/5` bit-exact, `0.0` swap)** |
+| `code_edit_spec` (stock / `BF16NoIQ1S`) | `422.76 / 371.16 t/s` | **`421.06 / 370.72 t/s`** | **`12/12` SHA-256 bit-exact vs P14** |
+| `stock_q10` / `qwen4_q10` | `10/10 (191.30)` / `10/10 (193.67)` | **`10/10 (191.02)` / `10/10 (193.96)`** | PASS (`186.60 / 188.50` agg) |
+| `Step 1B 16K` | `20/20 (181.92, trunc=0)` | **`20/20 (182.22, trunc=0)`** | PASS (`+0.16%`) |
+| `spb40` (`rb8192, c=2`) | `39/40 (113.70, trunc=0)` | **`40/40 (113.38, trunc=0)`** | **PASS (`planner 20/20, hefix 20/20`)** |
+| `Qualify10 @ 1024` | `8/10 (191.86)` | **`8/10 (192.17)`** (`t09 PASS @ 4096`) | PASS (`+0.16%`) |
+| `test-backend-ops -b Vulkan1` | `28,574/28,574` | **`28,574/28,574` (`3/3`, `0` fail)** | PASS (`22/22` TBO kill switches) |
+| Gate 1 max required VRAM | `31,275.7 MiB / 0.0 swap` | **`31,720.2 MiB / 0.0 swap`** | PASS (`< 32,300 MiB`, idle `57.1 MiB`) |
+| Gate 4 60-min soak | `2,760 req, 0 err, -0.092%` | **`2,761 req, 0 err, -0.475%, 31,671.9 MiB`** | PASS (`0.0` swap, idle `57.1 MiB`) |
 
 ## Target Hardware (`DISIRI`)
 
