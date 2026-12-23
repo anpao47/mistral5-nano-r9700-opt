@@ -1,0 +1,253 @@
+{
+  "prof": {
+    "d0_off": {
+      "n_blocks": 143,
+      "mean_step_us": 10275.1,
+      "epi_total_us": 179.64,
+      "ops": {
+        "RMS_NORM+RESHAPE+MUL RMS_NORM(64,24,1,1)": {
+          "cnt": 31.55,
+          "us": 177.75
+        },
+        "RMS_NORM+RESHAPE+MUL RMS_NORM(64,24,2,1)": {
+          "cnt": 0.45,
+          "us": 1.89
+        }
+      }
+    },
+    "d0_on": {
+      "n_blocks": 143,
+      "mean_step_us": 10117.59,
+      "epi_total_us": 180.26,
+      "ops": {
+        "GDN_POST_EPILOGUE MUL": {
+          "cnt": 31.55,
+          "us": 178.37
+        },
+        "RMS_NORM+RESHAPE+MUL RMS_NORM(64,24,2,1)": {
+          "cnt": 0.45,
+          "us": 1.89
+        }
+      }
+    },
+    "d2_off": {
+      "n_blocks": 53,
+      "mean_step_us": 15127.06,
+      "epi_total_us": 103.34,
+      "ops": {
+        "RMS_NORM+RESHAPE+MUL RMS_NORM(64,24,3,1)": {
+          "cnt": 32.0,
+          "us": 103.34
+        }
+      }
+    },
+    "d2_on": {
+      "n_blocks": 53,
+      "mean_step_us": 14856.9,
+      "epi_total_us": 62.08,
+      "ops": {
+        "GDN_POST_EPILOGUE MUL": {
+          "cnt": 32.0,
+          "us": 62.08
+        }
+      }
+    }
+  },
+  "tbo": {
+    "ON": {
+      "GATED_DELTA_NET": {
+        "ok": true,
+        "summary": "105/105 tests passed",
+        "rc": 0
+      },
+      "RMS_NORM": {
+        "ok": true,
+        "summary": "121/121 tests passed",
+        "rc": 0
+      },
+      "MUL": {
+        "ok": true,
+        "summary": "149/149 tests passed",
+        "rc": 0
+      },
+      "CONT": {
+        "ok": true,
+        "summary": "92/92 tests passed",
+        "rc": 0
+      }
+    },
+    "OFF": {
+      "GATED_DELTA_NET": {
+        "ok": true,
+        "summary": "105/105 tests passed",
+        "rc": 0
+      },
+      "RMS_NORM": {
+        "ok": true,
+        "summary": "121/121 tests passed",
+        "rc": 0
+      },
+      "MUL": {
+        "ok": true,
+        "summary": "149/149 tests passed",
+        "rc": 0
+      },
+      "CONT": {
+        "ok": true,
+        "summary": "92/92 tests passed",
+        "rc": 0
+      }
+    }
+  },
+  "abba": {
+    "stock_d0_greedy": {
+      "off_tps": 135.19,
+      "on_tps": 136.55,
+      "delta_pct": 1.01,
+      "parity": "1/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 1,
+        "pos": 229,
+        "off": "s e.g. Paris France 2.1? Population city proper ~2.1 million",
+        "on": "s e.g. Paris France population 2.1? City proper 2.1 million,"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 135.47,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 136.64,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 136.46,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 134.9,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "stock_d2_greedy": {
+      "off_tps": 177.84,
+      "on_tps": 182.96,
+      "delta_pct": 2.88,
+      "parity": "0/5",
+      "acc_off": 0.6551,
+      "acc_on": 0.6337,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 714,
+        "off": "\n    Time complexity: O(n log n).\"\"\"\n    if len(items) <= 1:",
+        "on": "\n    Time complexity is O(n log n).\"\"\"\n    if len(items) <= "
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 177.72,
+          "acc": 0.6551,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 183.01,
+          "acc": 0.6337,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 182.92,
+          "acc": 0.6337,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 177.97,
+          "acc": 0.6551,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d0_greedy": {
+      "off_tps": 134.11,
+      "on_tps": 135.51,
+      "delta_pct": 1.05,
+      "parity": "2/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 1,
+        "pos": 562,
+        "off": " array. I can output numbers. Perhaps capitals: Paris, Berli",
+        "on": " array. I can output:\n[\n {\"city\":\"Paris\",\"country\":\"France\","
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 134.12,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 135.48,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 135.54,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 134.09,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d2_greedy": {
+      "off_tps": 181.5,
+      "on_tps": 175.91,
+      "delta_pct": -3.08,
+      "parity": "1/5",
+      "acc_off": 0.6379,
+      "acc_on": 0.6472,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 1,
+        "pos": 59,
+        "off": "generate JSON array of 6 European capitals keys city country",
+        "on": "generate JSON array 6 European capitals keys city country po"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 181.8,
+          "acc": 0.6379,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 176.46,
+          "acc": 0.6472,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 175.36,
+          "acc": 0.6472,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 181.19,
+          "acc": 0.6379,
+          "swap_delta_mib": 0.0
+        }
+      }
+    }
+  },
+  "np2_parity": "1/2"
+}

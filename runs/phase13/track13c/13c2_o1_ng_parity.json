@@ -1,0 +1,174 @@
+{
+  "parity": "5/5",
+  "acc_off": 0.658,
+  "acc_on": 0.658,
+  "off_tps": 165.43,
+  "on_tps": 165.0,
+  "delta_pct": -0.26,
+  "legs": {
+    "A1": {
+      "mean_tps": 165.52,
+      "acc": 0.658,
+      "rows": [
+        {
+          "name": "py_quicksort",
+          "tps": 167.55,
+          "ms": 1521.9,
+          "acc": 157,
+          "dn": 208
+        },
+        {
+          "name": "json_schema",
+          "tps": 160.28,
+          "ms": 1590.9,
+          "acc": 136,
+          "dn": 238
+        },
+        {
+          "name": "code_edit",
+          "tps": 147.08,
+          "ms": 1733.8,
+          "acc": 151,
+          "dn": 210
+        },
+        {
+          "name": "cpp_explain",
+          "tps": 168.17,
+          "ms": 1516.3,
+          "acc": 142,
+          "dn": 235
+        },
+        {
+          "name": "reasoning_math",
+          "tps": 184.51,
+          "ms": 1382.0,
+          "acc": 151,
+          "dn": 229
+        }
+      ]
+    },
+    "B1": {
+      "mean_tps": 164.96,
+      "acc": 0.658,
+      "rows": [
+        {
+          "name": "py_quicksort",
+          "tps": 167.66,
+          "ms": 1521.0,
+          "acc": 157,
+          "dn": 208
+        },
+        {
+          "name": "json_schema",
+          "tps": 160.07,
+          "ms": 1593.0,
+          "acc": 136,
+          "dn": 238
+        },
+        {
+          "name": "code_edit",
+          "tps": 146.78,
+          "ms": 1737.3,
+          "acc": 151,
+          "dn": 210
+        },
+        {
+          "name": "cpp_explain",
+          "tps": 167.16,
+          "ms": 1525.5,
+          "acc": 142,
+          "dn": 235
+        },
+        {
+          "name": "reasoning_math",
+          "tps": 183.15,
+          "ms": 1392.3,
+          "acc": 151,
+          "dn": 229
+        }
+      ]
+    },
+    "B2": {
+      "mean_tps": 165.03,
+      "acc": 0.658,
+      "rows": [
+        {
+          "name": "py_quicksort",
+          "tps": 168.24,
+          "ms": 1515.7,
+          "acc": 157,
+          "dn": 208
+        },
+        {
+          "name": "json_schema",
+          "tps": 159.99,
+          "ms": 1593.8,
+          "acc": 136,
+          "dn": 238
+        },
+        {
+          "name": "code_edit",
+          "tps": 146.58,
+          "ms": 1739.7,
+          "acc": 151,
+          "dn": 210
+        },
+        {
+          "name": "cpp_explain",
+          "tps": 167.55,
+          "ms": 1521.9,
+          "acc": 142,
+          "dn": 235
+        },
+        {
+          "name": "reasoning_math",
+          "tps": 182.79,
+          "ms": 1395.0,
+          "acc": 151,
+          "dn": 229
+        }
+      ]
+    },
+    "A2": {
+      "mean_tps": 165.34,
+      "acc": 0.658,
+      "rows": [
+        {
+          "name": "py_quicksort",
+          "tps": 168.49,
+          "ms": 1513.5,
+          "acc": 157,
+          "dn": 208
+        },
+        {
+          "name": "json_schema",
+          "tps": 159.38,
+          "ms": 1600.0,
+          "acc": 136,
+          "dn": 238
+        },
+        {
+          "name": "code_edit",
+          "tps": 146.56,
+          "ms": 1739.9,
+          "acc": 151,
+          "dn": 210
+        },
+        {
+          "name": "cpp_explain",
+          "tps": 168.96,
+          "ms": 1509.3,
+          "acc": 142,
+          "dn": 235
+        },
+        {
+          "name": "reasoning_math",
+          "tps": 183.33,
+          "ms": 1390.9,
+          "acc": 151,
+          "dn": 229
+        }
+      ]
+    }
+  }
+}

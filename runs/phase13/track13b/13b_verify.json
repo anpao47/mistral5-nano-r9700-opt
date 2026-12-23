@@ -1,0 +1,257 @@
+{
+  "prof": {
+    "d0_off": {
+      "n_blocks": 143,
+      "mean_step_us": 10460.46,
+      "router_topk_total_us": 631.67,
+      "ops": {
+        "MUL_MAT_VEC f32 m=512 n=1 k=3072": {
+          "cnt": 27.61,
+          "us": 390.1
+        },
+        "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID": {
+          "cnt": 28.0,
+          "us": 234.15
+        },
+        "MUL_MAT_VEC f32 m=512 n=2 k=3072": {
+          "cnt": 0.39,
+          "us": 7.42
+        }
+      }
+    },
+    "d0_on": {
+      "n_blocks": 143,
+      "mean_step_us": 10589.93,
+      "router_topk_total_us": 795.13,
+      "ops": {
+        "ROUTER_TOPK_MOE SIGMOID": {
+          "cnt": 28.0,
+          "us": 795.13
+        }
+      }
+    },
+    "d2_off": {
+      "n_blocks": 51,
+      "mean_step_us": 15437.6,
+      "router_topk_total_us": 790.22,
+      "ops": {
+        "MUL_MAT_VEC f32 m=512 n=3 k=3072": {
+          "cnt": 28.0,
+          "us": 473.03
+        },
+        "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID": {
+          "cnt": 28.0,
+          "us": 317.19
+        }
+      }
+    },
+    "d2_on": {
+      "n_blocks": 53,
+      "mean_step_us": 15469.23,
+      "router_topk_total_us": 768.25,
+      "ops": {
+        "ROUTER_TOPK_MOE SIGMOID": {
+          "cnt": 28.0,
+          "us": 768.25
+        }
+      }
+    }
+  },
+  "tbo": {
+    "ON": {
+      "MUL_MAT": {
+        "ok": true,
+        "summary": "3695/3695 tests passed",
+        "rc": 0
+      },
+      "SIGMOID": {
+        "ok": true,
+        "summary": "29/29 tests passed",
+        "rc": 0
+      },
+      "ARGSORT": {
+        "ok": true,
+        "summary": "101/101 tests passed",
+        "rc": 0
+      },
+      "TOP_K": {
+        "ok": true,
+        "summary": "534/534 tests passed",
+        "rc": 0
+      }
+    },
+    "OFF": {
+      "MUL_MAT": {
+        "ok": true,
+        "summary": "3695/3695 tests passed",
+        "rc": 0
+      },
+      "SIGMOID": {
+        "ok": true,
+        "summary": "29/29 tests passed",
+        "rc": 0
+      },
+      "ARGSORT": {
+        "ok": true,
+        "summary": "101/101 tests passed",
+        "rc": 0
+      },
+      "TOP_K": {
+        "ok": true,
+        "summary": "534/534 tests passed",
+        "rc": 0
+      }
+    }
+  },
+  "abba": {
+    "stock_d0_greedy": {
+      "off_tps": 134.19,
+      "on_tps": 132.41,
+      "delta_pct": -1.33,
+      "parity": "0/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 714,
+        "off": "\n    Time complexity is O(n log n).\"\"\"\n    if len(items) <= ",
+        "on": "\n    Time complexity: O(n log n).\"\"\"\n    if len(items) <= 1:"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 134.4,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 132.5,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 132.32,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 133.99,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "stock_d2_greedy": {
+      "off_tps": 173.8,
+      "on_tps": 170.41,
+      "delta_pct": -1.95,
+      "parity": "0/5",
+      "acc_off": 0.65,
+      "acc_on": 0.637,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 714,
+        "off": "\n    Time complexity: O(n log n).\"\"\"\n    if len(items) <= 1:",
+        "on": "\n    Time complexity is O(n log n).\"\"\"\n    if len(items) <= "
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 173.4,
+          "acc": 0.65,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 169.6,
+          "acc": 0.637,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 171.22,
+          "acc": 0.637,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 174.2,
+          "acc": 0.65,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d0_greedy": {
+      "off_tps": 132.93,
+      "on_tps": 131.43,
+      "delta_pct": -1.13,
+      "parity": "1/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 423,
+        "off": "rge sort likely list sorting. Could implement recursive merg",
+        "on": "rge sort likely list[int] -> list[int], perhaps generic? Con"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 132.78,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 131.44,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 131.41,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 133.07,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d2_greedy": {
+      "off_tps": 177.04,
+      "on_tps": 175.25,
+      "delta_pct": -1.01,
+      "parity": "1/5",
+      "acc_off": 0.6791,
+      "acc_on": 0.673,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 423,
+        "off": "rge sort likely list sorting. Could implement recursive merg",
+        "on": "rge sort likely list[int] -> list[int], perhaps generic? Con"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 176.61,
+          "acc": 0.6791,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 174.83,
+          "acc": 0.673,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 175.67,
+          "acc": 0.673,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 177.47,
+          "acc": 0.6791,
+          "swap_delta_mib": 0.0
+        }
+      }
+    }
+  },
+  "np2_parity": "0/2"
+}

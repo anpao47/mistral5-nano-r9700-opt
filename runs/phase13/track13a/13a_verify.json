@@ -1,0 +1,242 @@
+{
+  "tbo": {
+    "ON": {
+      "ok": true,
+      "summary": "3695/3695 tests passed",
+      "rc": 0
+    },
+    "OFF": {
+      "ok": true,
+      "summary": "3695/3695 tests passed",
+      "rc": 0
+    }
+  },
+  "prof": {
+    "d0_off": {
+      "n_blocks": 143,
+      "mean_step_us": 10546.96,
+      "q6_k_total_us": 877.38,
+      "q6_k_ops": {
+        "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=1 k=3072": {
+          "cnt": 31.55,
+          "us": 438.59
+        },
+        "MUL_MAT_VEC q6_K m=3072 n=1 k=1536": {
+          "cnt": 30.57,
+          "us": 424.13
+        },
+        "MUL_MAT_VEC q6_K m=3072 n=2 k=1536": {
+          "cnt": 0.43,
+          "us": 8.03
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=2 k=3072": {
+          "cnt": 0.45,
+          "us": 6.63
+        }
+      }
+    },
+    "d0_on": {
+      "n_blocks": 143,
+      "mean_step_us": 10680.33,
+      "q6_k_total_us": 957.38,
+      "q6_k_ops": {
+        "MUL_MAT_VEC q6_K m=3072 n=1 k=1536": {
+          "cnt": 30.57,
+          "us": 493.45
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=1 k=3072": {
+          "cnt": 31.55,
+          "us": 446.91
+        },
+        "MUL_MAT_VEC q6_K m=3072 n=2 k=1536": {
+          "cnt": 0.43,
+          "us": 10.79
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=2 k=3072": {
+          "cnt": 0.45,
+          "us": 6.23
+        }
+      }
+    },
+    "d2_off": {
+      "n_blocks": 51,
+      "mean_step_us": 15532.37,
+      "q6_k_total_us": 1060.62,
+      "q6_k_ops": {
+        "MUL_MAT_VEC q6_K m=3072 n=3 k=1536": {
+          "cnt": 31.0,
+          "us": 537.01
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072": {
+          "cnt": 32.0,
+          "us": 523.61
+        }
+      }
+    },
+    "d2_on": {
+      "n_blocks": 54,
+      "mean_step_us": 15494.8,
+      "q6_k_total_us": 1094.54,
+      "q6_k_ops": {
+        "MUL_MAT_VEC q6_K m=3072 n=3 k=1536": {
+          "cnt": 31.0,
+          "us": 612.8
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072": {
+          "cnt": 32.0,
+          "us": 481.74
+        }
+      }
+    }
+  },
+  "abba": {
+    "stock_d0_greedy": {
+      "off_tps": 134.16,
+      "on_tps": 132.45,
+      "delta_pct": -1.27,
+      "parity": "1/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 714,
+        "off": "\n    Time complexity is O(n log n).\"\"\"\n    if len(items) <= ",
+        "on": "\n    Time complexity: O(n log n).\"\"\"\n    if len(items) <= 1:"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 134.43,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 132.57,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 132.33,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 133.88,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "stock_d2_greedy": {
+      "off_tps": 175.36,
+      "on_tps": 180.68,
+      "delta_pct": 3.03,
+      "parity": "1/5",
+      "acc_off": 0.65,
+      "acc_on": 0.6379,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 1,
+        "pos": 229,
+        "off": "s e.g. Paris France 2.1? Population city proper ~2.1 million",
+        "on": "s e.g. Paris France population 2.1? City proper 2.1 million,"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 175.44,
+          "acc": 0.65,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 181.0,
+          "acc": 0.6379,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 180.35,
+          "acc": 0.6379,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 175.27,
+          "acc": 0.65,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d0_greedy": {
+      "off_tps": 132.97,
+      "on_tps": 131.59,
+      "delta_pct": -1.03,
+      "parity": "0/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 639,
+        "off": "yping import TypeVar, Sequence? Simpler:\n\nfrom typing import",
+        "on": "yping import TypeVar? Simpler:\n\ndef merge_sort(items: list[i"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 132.94,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 131.53,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 131.65,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 132.99,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d2_greedy": {
+      "off_tps": 175.58,
+      "on_tps": 171.54,
+      "delta_pct": -2.3,
+      "parity": "2/5",
+      "acc_off": 0.6791,
+      "acc_on": 0.6452,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 423,
+        "off": "rge sort likely list sorting. Could implement recursive merg",
+        "on": "rge sort likely list[int] -> list[int], perhaps generic? Con"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 174.51,
+          "acc": 0.6791,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 171.14,
+          "acc": 0.6452,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 171.95,
+          "acc": 0.6452,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 176.65,
+          "acc": 0.6791,
+          "swap_delta_mib": 0.0
+        }
+      }
+    }
+  }
+}

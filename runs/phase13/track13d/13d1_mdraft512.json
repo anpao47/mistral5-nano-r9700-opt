@@ -1,0 +1,34 @@
+{
+  "stock_d2_greedy": {
+    "m1024_tps": 182.42,
+    "m512_tps": 182.75,
+    "delta_pct": 0.18,
+    "acc_1024": 0.6337,
+    "acc_512": 0.6337,
+    "parity": "5/5"
+  },
+  "stock_d2_sampled": {
+    "m1024_tps": 165.8,
+    "m512_tps": 165.37,
+    "delta_pct": -0.26,
+    "acc_1024": 0.5815,
+    "acc_512": 0.5815,
+    "parity": "5/5"
+  },
+  "promoted_d2_greedy": {
+    "m1024_tps": 175.41,
+    "m512_tps": 175.64,
+    "delta_pct": 0.13,
+    "acc_1024": 0.6472,
+    "acc_512": 0.6452,
+    "parity": "5/5"
+  },
+  "promoted_d2_sampled": {
+    "m1024_tps": 165.33,
+    "m512_tps": 165.72,
+    "delta_pct": 0.23,
+    "acc_1024": 0.5739,
+    "acc_512": 0.5739,
+    "parity": "5/5"
+  }
+}

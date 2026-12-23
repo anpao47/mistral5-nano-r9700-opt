@@ -1,0 +1,78 @@
+From ee53e735ddc5e7a31c28baa4f66e14d415dda2d1 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 18:28:04 -0500
+Subject: [PATCH 35/57] ggml-vulkan: keep GDP_PREFILL_CONV_SILU inputs alive in
+ graph_optimize to eliminate copyBuffer (7C-1)
+
+- Gate behind GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1.
+- Adds params->add_alloc_dep(qkv_rsh/c_in_raw/conv_w, dep_anchor) matching GDP_QKV_CONV_SILU so gallocr never aliases qkv_in with mixed_dst, avoiding e.use_tmp copyBuffer and both transfer barriers across 32 layers.
+- Perf-logger (-p 1024, warm): GDP_PREFILL_CONV_SILU 15.371 -> 9.021 ms (-6.35 ms, -41.3%); total 354.10 -> 347.30 ms (-6.81 ms).
+- Warm ABBA (-r 5, stock UD-IQ2_XXS): pp512 +1.14% (2409->2437), pp1024 +2.00% (2886->2944), pp2048 +1.94% (2865->2921), tg128 -0.02%.
+- test-backend-ops (SSM_CONV, CONCAT): PASS. Greedy parity: 6/6 exact (incl. 119-tok prompt).
+- Peak VRAM (>3K prefill): BF16NoIQ1S 2x64K 31,203.7 MiB, stock 1x256K 30,678.6 MiB (0.0 MiB swap).
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 48 ++++++++++++++++++++++++++++
+ 1 file changed, 48 insertions(+)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index a58bd9471..5f96ddf98 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -21892,6 +21892,54 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+         }
+     }
+ 
++    // Keep GDP_PREFILL_CONV_SILU inputs alive through its final output so gallocr never aliases qkv_in with mixed_dst (7C-1).
++    if (std::getenv("GGML_VK_DISABLE_PREFILL_CONV_FUSE") == nullptr &&
++        std::getenv("GGML_VK_DISABLE_PREFILL_CONV_NOCOPY") == nullptr &&
++        !ctx->device->disable_fusion &&
++        ctx->device->pipeline_gdp_prefill_conv_silu_f32) {
++        for (int ssm_i = 0; ssm_i + 1 < graph->n_nodes; ++ssm_i) {
++            ggml_tensor * ssm = graph->nodes[ssm_i];
++            if (ssm->op != GGML_OP_SSM_CONV || ssm->type != GGML_TYPE_F32) continue;
++            ggml_tensor * silu = graph->nodes[ssm_i + 1];
++            if (silu->op != GGML_OP_UNARY || ggml_get_unary_op(silu) != GGML_UNARY_OP_SILU ||
++                silu->src[0] != ssm || ggml_node_get_use_count(graph, ssm_i) != 1) continue;
++            ggml_tensor * conv_w = ssm->src[1];
++            ggml_tensor * conv_in = ssm->src[0];
++            if (!conv_w || conv_w->type != GGML_TYPE_F32 || conv_w->ne[0] != 4 || conv_w->ne[1] != 16896) continue;
++            const int64_t t = silu->ne[1];
++            const int64_t s = silu->ne[2];
++            if (t < 32 || s != 1 || silu->ne[3] != 1) continue;
++            if (!conv_in || conv_in->op != GGML_OP_CONCAT || conv_in->type != GGML_TYPE_F32) continue;
++            if (conv_in->ne[0] != 3 + t || conv_in->ne[1] != 16896 || conv_in->ne[2] != s) continue;
++            if (ggml_get_op_params_i32(conv_in, 0) != 0) continue;
++            ggml_tensor * cs_rsh = conv_in->src[0];
++            ggml_tensor * tr = conv_in->src[1];
++            if (!cs_rsh || !tr || tr->op != GGML_OP_TRANSPOSE) continue;
++            if (cs_rsh->op != GGML_OP_RESHAPE || cs_rsh->ne[0] != 3 || cs_rsh->ne[1] != 16896 || cs_rsh->ne[2] != s) continue;
++            ggml_tensor * c_in_raw = cs_rsh->src[0];
++            ggml_tensor * qkv_rsh = tr->src[0];
++            if (!c_in_raw || !qkv_rsh || qkv_rsh->type != GGML_TYPE_F32 ||
++                qkv_rsh->ne[0] != 16896 || qkv_rsh->ne[1] != t || qkv_rsh->ne[2] != s) continue;
++            int last_out_i = ssm_i + 1;
++            for (int k = ssm_i + 2; k < std::min(graph->n_nodes, ssm_i + 6); ++k) {
++                ggml_tensor * n = graph->nodes[k];
++                if (n->op == GGML_OP_CONT && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
++                    n->src[0]->src[0] == silu && n->type == GGML_TYPE_F32 &&
++                    n->src[0]->ne[0] == 64 && n->src[0]->ne[1] == 24 && n->src[0]->ne[2] == 3 && n->src[0]->ne[3] == t &&
++                    n->src[0]->view_offs == 12288 * sizeof(float) &&
++                    n->ne[0] == 64 && n->ne[1] == 24 && n->ne[2] == 3 * t && n->ne[3] == 1) {
++                    last_out_i = k;
++                    break;
++                }
++            }
++            ggml_tensor * dep_anchor = (last_out_i + 1 < graph->n_nodes) ? graph->nodes[last_out_i + 1] : graph->nodes[last_out_i];
++            ggml_tensor * deps[] = { qkv_rsh, c_in_raw, conv_w };
++            for (ggml_tensor * d : deps) {
++                if (d) params->add_alloc_dep(params->user_data, d, dep_anchor);
++            }
++        }
++    }
++
+     // Keep GDP_GDN_R3 inputs alive through its final output node so gallocr does not alias PAD/state buffers.
+     if (std::getenv("GGML_VK_DISABLE_GDP_GDN_FUSE") == nullptr &&
+         !ctx->device->disable_fusion &&
+-- 
+2.53.0
+

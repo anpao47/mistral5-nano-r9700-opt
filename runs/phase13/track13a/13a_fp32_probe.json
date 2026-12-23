@@ -1,0 +1,90 @@
+{
+  "baseline_d0_off": {
+    "q6_k_total_us": 877.38,
+    "wo_us": 424.13,
+    "wg_silu_us": 438.59,
+    "step_us": 10546.96
+  },
+  "baseline_d2_off": {
+    "q6_k_total_us": 1060.62,
+    "wo_us": 537.01,
+    "wg_silu_us": 523.61,
+    "step_us": 15532.37
+  },
+  "probe_d0": {
+    "n_blocks": 143,
+    "mean_step_us": 10411.84,
+    "q6_k_total_us": 845.23,
+    "q6_k_ops": {
+      "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=1 k=3072": {
+        "cnt": 31.55,
+        "us": 454.73
+      },
+      "MUL_MAT_VEC q6_K m=3072 n=1 k=1536": {
+        "cnt": 30.57,
+        "us": 376.11
+      },
+      "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=2 k=3072": {
+        "cnt": 0.45,
+        "us": 7.25
+      },
+      "MUL_MAT_VEC q6_K m=3072 n=2 k=1536": {
+        "cnt": 0.43,
+        "us": 7.14
+      }
+    }
+  },
+  "probe_d2": {
+    "n_blocks": 51,
+    "mean_step_us": 15350.94,
+    "q6_k_total_us": 1028.26,
+    "q6_k_ops": {
+      "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072": {
+        "cnt": 32.0,
+        "us": 516.43
+      },
+      "MUL_MAT_VEC q6_K m=3072 n=3 k=1536": {
+        "cnt": 31.0,
+        "us": 511.83
+      }
+    }
+  },
+  "probe_wg_large_d0": {
+    "n_blocks": 143,
+    "mean_step_us": 10609.27,
+    "q6_k_total_us": 820.81,
+    "q6_k_ops": {
+      "MUL_MAT_VEC q6_K m=3072 n=1 k=1536": {
+        "cnt": 30.57,
+        "us": 409.06
+      },
+      "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=1 k=3072": {
+        "cnt": 31.55,
+        "us": 392.97
+      },
+      "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=2 k=3072": {
+        "cnt": 0.45,
+        "us": 10.52
+      },
+      "MUL_MAT_VEC q6_K m=3072 n=2 k=1536": {
+        "cnt": 0.43,
+        "us": 8.26
+      }
+    }
+  },
+  "probe_wg_large_d2": {
+    "n_blocks": 53,
+    "mean_step_us": 15747.32,
+    "q6_k_total_us": 1073.86,
+    "q6_k_ops": {
+      "MUL_MAT_VEC q6_K m=3072 n=3 k=1536": {
+        "cnt": 31.0,
+        "us": 568.69
+      },
+      "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072": {
+        "cnt": 32.0,
+        "us": 505.17
+      }
+    }
+  }
+}

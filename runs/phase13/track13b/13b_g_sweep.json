@@ -1,0 +1,68 @@
+{
+  "d0_g128": {
+    "n_blocks": 143,
+    "mean_step_us": 10691.17,
+    "router_topk_total_us": 1015.45,
+    "ops": {
+      "ROUTER_TOPK_MOE SIGMOID": {
+        "cnt": 28.0,
+        "us": 1015.45
+      }
+    }
+  },
+  "d2_g128": {
+    "n_blocks": 53,
+    "mean_step_us": 15986.32,
+    "router_topk_total_us": 1320.91,
+    "ops": {
+      "ROUTER_TOPK_MOE SIGMOID": {
+        "cnt": 28.0,
+        "us": 1320.91
+      }
+    }
+  },
+  "d0_g256": {
+    "n_blocks": 143,
+    "mean_step_us": 10453.7,
+    "router_topk_total_us": 787.42,
+    "ops": {
+      "ROUTER_TOPK_MOE SIGMOID": {
+        "cnt": 28.0,
+        "us": 787.42
+      }
+    }
+  },
+  "d2_g256": {
+    "n_blocks": 53,
+    "mean_step_us": 15713.97,
+    "router_topk_total_us": 1073.56,
+    "ops": {
+      "ROUTER_TOPK_MOE SIGMOID": {
+        "cnt": 28.0,
+        "us": 1073.56
+      }
+    }
+  },
+  "d0_g512": {
+    "n_blocks": 143,
+    "mean_step_us": 10450.28,
+    "router_topk_total_us": 780.28,
+    "ops": {
+      "ROUTER_TOPK_MOE SIGMOID": {
+        "cnt": 28.0,
+        "us": 780.28
+      }
+    }
+  },
+  "d2_g512": {
+    "n_blocks": 53,
+    "mean_step_us": 15783.68,
+    "router_topk_total_us": 1066.68,
+    "ops": {
+      "ROUTER_TOPK_MOE SIGMOID": {
+        "cnt": 28.0,
+        "us": 1066.68
+      }
+    }
+  }
+}

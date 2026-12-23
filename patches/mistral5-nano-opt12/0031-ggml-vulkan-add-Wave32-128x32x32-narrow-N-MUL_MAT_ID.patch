@@ -1,0 +1,104 @@
+From 3c348ee60802a43012fb5e569b4046b9d0509eac Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 14:14:47 -0500
+Subject: [PATCH 31/57] ggml-vulkan: add Wave32 128x32x32 narrow-N MUL_MAT_ID
+ tile and select by tokens/expert (+7.05% pp1024, +14.0% pp512) (6B-1)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 45 ++++++++++++++++++++--------
+ 1 file changed, 33 insertions(+), 12 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index bd4dbfa43..29fefb2c7 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -3085,7 +3085,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             const bool first_call = vec.empty();
+             for (size_t i = 0; i < tile_configs.size(); i++) {
+                 const auto& tc = tile_configs[i];
+-                if (tc.narrow_n_max != 0 && (key.mul_mat_id || device->disable_narrow_mul_mat)) {
++                if (tc.narrow_n_max != 0 && device->disable_narrow_mul_mat) {
+                     continue;
+                 }
+ 
+@@ -3169,16 +3169,15 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         return result;
+     };
+ 
+-    auto add_narrow_n_cm1_tile = [&](std::vector<vk_tile_config>& configs, ggml_type type, uint32_t bn) {
+-        constexpr uint32_t bm = 32, bk = 32;
++    auto add_narrow_n_cm1_tile = [&](std::vector<vk_tile_config>& configs, ggml_type type, uint32_t bm, uint32_t bn, bool is_id, uint32_t narrow_max, uint32_t bk = 32, uint32_t force_wm = 0, uint32_t force_wn = 0) {
+         const uint32_t tm = device->coopmat_m, tn = device->coopmat_n, tk = device->coopmat_k;
+ 
+         const bool rdna = device->architecture == AMD_RDNA3 || device->architecture == AMD_RDNA4;
+         const uint32_t base_subgroup_size = rdna && device->subgroup_size_control ? device->subgroup_min_size : mul_mat_subgroup_size;
+         const uint32_t subgroup_size = std::max(base_subgroup_size, tm);
+ 
+-        const uint32_t wm = subgroup_size > 32 ? 32 : 16;
+-        const uint32_t wn = std::min(bn, subgroup_size > 64 ? 32u : 16u);
++        const uint32_t wm = force_wm ? force_wm : ((bm >= 128 && subgroup_size == 32) ? 64u : ((bm >= 64 && subgroup_size == 32) ? 32u : (subgroup_size > 32 ? 32u : 16u)));
++        const uint32_t wn = force_wn ? force_wn : std::min(bn, subgroup_size > 64 ? 32u : 16u);
+         const uint32_t subgroup_count = (bm / wm) * (bn / wn);
+         const uint32_t workgroup_size = subgroup_count * subgroup_size;
+ 
+@@ -3205,16 +3204,34 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         }
+ 
+         const std::vector<uint32_t> wt = {workgroup_size, bm, bn, bk, wm, wn, 2, tm, tn, tk, subgroup_size};
+-        if (ggml_vk_matmul_shmem_support(device, wt, false, type)) {
+-            configs.push_back({wt, {bm, bn, 1}, bk, bn});
++        if (ggml_vk_matmul_shmem_support(device, wt, is_id, type)) {
++            configs.push_back({wt, {bm, bn, 1}, bk, narrow_max});
+         }
+     };
++    const bool mmid_small_n_enabled = std::getenv("GGML_VK_DISABLE_MMID_SMALL_N") == nullptr;
+     auto add_narrow_n_cm1 = [&](std::vector<vk_tile_config>& configs, ggml_type type, bool is_id) {
+-        if (is_id || configs.empty()) {
++        if (configs.empty()) {
+             return;
+         }
+-        add_narrow_n_cm1_tile(configs, type, 16);
+-        add_narrow_n_cm1_tile(configs, type, 32);
++        if (is_id) {
++            if (!mmid_small_n_enabled) {
++                return;
++            }
++            const bool is_mmid_small_n_type =
++                type == GGML_TYPE_IQ1_S || type == GGML_TYPE_IQ1_M ||
++                type == GGML_TYPE_IQ2_XXS || type == GGML_TYPE_IQ2_XS || type == GGML_TYPE_IQ2_S ||
++                type == GGML_TYPE_IQ3_XXS || type == GGML_TYPE_IQ3_S ||
++                type == GGML_TYPE_IQ4_NL || type == GGML_TYPE_IQ4_XS ||
++                type == GGML_TYPE_MXFP4 || type == GGML_TYPE_Q2_K;
++            if (!is_mmid_small_n_type) {
++                return;
++            }
++            // Optimal RDNA4 Wave32 tile for low tokens-per-expert MoE prefill (e.g. ~20 tok/expert at ub=1024).
++            add_narrow_n_cm1_tile(configs, type, 128, 32, true, 32, 32, 64, 16);
++            return;
++        }
++        add_narrow_n_cm1_tile(configs, type, 32, 16, false, 16);
++        add_narrow_n_cm1_tile(configs, type, 32, 32, false, 32);
+     };
+ 
+     std::vector<vk_tile_config> tc_mm = {{s_warptile, s_wg_denoms, s_align}, {m_warptile, m_wg_denoms, m_align}, {l_warptile, l_wg_denoms, l_align}};
+@@ -11743,11 +11760,15 @@ static bool ggml_vk_mul_mat_id_q_f16(ggml_backend_vk_context * ctx, vk_context&
+ 
+     const bool batch_aligned = ggml_vk_matmul_batch_aligned(ctx->device, qx_needs_dequant ? f16_type : src0->type, y_kernel_type,
+                                                             ne02, stride_batch_x, ne12, stride_batch_y);
+-    const uint32_t kpad = quantize_y ? 0 : ggml_vk_align_size(ne10, ggml_vk_guess_matmul_pipeline_align_map(ctx, *mmp_map, ne01, nei1, true));
++    static const bool disable_mmid_small_n = std::getenv("GGML_VK_DISABLE_MMID_SMALL_N") != nullptr;
++    const uint32_t mmid_sel_n = (!disable_mmid_small_n && n_as > 0 && nei0 > 0)
++        ? (uint32_t)CEIL_DIV((uint64_t)nei0 * nei1, n_as)
++        : nei1;
++    const uint32_t kpad = quantize_y ? 0 : ggml_vk_align_size(ne10, ggml_vk_guess_matmul_pipeline_align_map(ctx, *mmp_map, ne01, mmid_sel_n, true));
+     const bool aligned = quantize_y_fp8 ? ggml_vk_fp8_a_aligned(ctx->device, src0, fp8_a_index_size) :
+                                         !quantize_y && ne10 == kpad && ne01 > 8 && nei1 > 8 && batch_aligned;
+ 
+-    vk_pipeline pipeline = ggml_vk_guess_matmul_pipeline_map(ctx, *mmp_map, ne01, nei1, aligned, true);
++    vk_pipeline pipeline = ggml_vk_guess_matmul_pipeline_map(ctx, *mmp_map, ne01, mmid_sel_n, aligned, true);
+ 
+     const uint32_t bn = pipeline->wg_denoms[1];
+     const uint64_t max_tiles = ggml_vk_mul_mat_id_max_tiles(n_as, nei0 * nei1, bn);
+-- 
+2.53.0
+

@@ -1,0 +1,377 @@
+{
+  "off": {
+    "mean_acc": 0.5849,
+    "cjk_acc": 0.4819,
+    "mean_esc262k_pct": 80.9,
+    "prompts": {
+      "py_quicksort": {
+        "tiers": {
+          "proxy": 62,
+          "32K": 14,
+          "262K_screen": 108
+        },
+        "esc_262k_of_draft_pct": 88.5,
+        "acc": 0.7132
+      },
+      "json_schema": {
+        "tiers": {
+          "proxy": 84,
+          "64K": 118,
+          "262K_screen": 48
+        },
+        "esc_262k_of_draft_pct": 28.9,
+        "acc": 0.4578
+      },
+      "code_edit": {
+        "tiers": {
+          "proxy": 72,
+          "32K": 6,
+          "262K_screen": 134
+        },
+        "esc_262k_of_draft_pct": 95.7,
+        "acc": 0.6286
+      },
+      "cpp_explain": {
+        "tiers": {
+          "proxy": 73,
+          "64K": 16,
+          "262K_screen": 127
+        },
+        "esc_262k_of_draft_pct": 88.8,
+        "acc": 0.5478
+      },
+      "reasoning_math": {
+        "tiers": {
+          "proxy": 59,
+          "64K": 22,
+          "262K_screen": 93
+        },
+        "esc_262k_of_draft_pct": 80.9,
+        "acc": 0.6972
+      },
+      "cjk_zh": {
+        "tiers": {
+          "proxy": 79,
+          "262K_screen": 156
+        },
+        "esc_262k_of_draft_pct": 100.0,
+        "acc": 0.4819
+      },
+      "code_rust": {
+        "tiers": {
+          "proxy": 76,
+          "64K": 24,
+          "262K_screen": 124
+        },
+        "esc_262k_of_draft_pct": 83.8,
+        "acc": 0.5676
+      }
+    }
+  },
+  "cool_6": {
+    "mean_acc": 0.5138,
+    "cjk_acc": 0.4205,
+    "mean_esc262k_pct": 26.0,
+    "prompts": {
+      "py_quicksort": {
+        "tiers": {
+          "proxy": 69,
+          "32K": 96,
+          "262K_screen": 32,
+          "64K": 6
+        },
+        "esc_262k_of_draft_pct": 23.9,
+        "acc": 0.6081
+      },
+      "json_schema": {
+        "tiers": {
+          "proxy": 91,
+          "64K": 38,
+          "32K": 136,
+          "262K_screen": 6
+        },
+        "esc_262k_of_draft_pct": 3.3,
+        "acc": 0.3833
+      },
+      "code_edit": {
+        "tiers": {
+          "proxy": 78,
+          "32K": 114,
+          "262K_screen": 34,
+          "64K": 4
+        },
+        "esc_262k_of_draft_pct": 22.4,
+        "acc": 0.5395
+      },
+      "cpp_explain": {
+        "tiers": {
+          "proxy": 75,
+          "64K": 6,
+          "32K": 102,
+          "262K_screen": 39
+        },
+        "esc_262k_of_draft_pct": 26.5,
+        "acc": 0.5217
+      },
+      "reasoning_math": {
+        "tiers": {
+          "proxy": 62,
+          "64K": 20,
+          "32K": 63,
+          "262K_screen": 36
+        },
+        "esc_262k_of_draft_pct": 30.3,
+        "acc": 0.6575
+      },
+      "cjk_zh": {
+        "tiers": {
+          "proxy": 85,
+          "262K_screen": 66,
+          "32K": 94,
+          "64K": 6
+        },
+        "esc_262k_of_draft_pct": 39.8,
+        "acc": 0.4205
+      },
+      "code_rust": {
+        "tiers": {
+          "proxy": 84,
+          "64K": 49,
+          "32K": 56,
+          "262K_screen": 58
+        },
+        "esc_262k_of_draft_pct": 35.6,
+        "acc": 0.4663
+      }
+    }
+  },
+  "cool_8": {
+    "mean_acc": 0.5262,
+    "cjk_acc": 0.4205,
+    "mean_esc262k_pct": 32.6,
+    "prompts": {
+      "py_quicksort": {
+        "tiers": {
+          "proxy": 69,
+          "32K": 88,
+          "262K_screen": 40,
+          "64K": 6
+        },
+        "esc_262k_of_draft_pct": 29.9,
+        "acc": 0.6081
+      },
+      "json_schema": {
+        "tiers": {
+          "proxy": 90,
+          "64K": 46,
+          "32K": 124,
+          "262K_screen": 8
+        },
+        "esc_262k_of_draft_pct": 4.5,
+        "acc": 0.3933
+      },
+      "code_edit": {
+        "tiers": {
+          "proxy": 77,
+          "32K": 108,
+          "262K_screen": 40,
+          "64K": 2
+        },
+        "esc_262k_of_draft_pct": 26.7,
+        "acc": 0.5533
+      },
+      "cpp_explain": {
+        "tiers": {
+          "proxy": 74,
+          "64K": 6,
+          "32K": 92,
+          "262K_screen": 47
+        },
+        "esc_262k_of_draft_pct": 32.4,
+        "acc": 0.5346
+      },
+      "reasoning_math": {
+        "tiers": {
+          "proxy": 62,
+          "64K": 26,
+          "32K": 49,
+          "262K_screen": 44
+        },
+        "esc_262k_of_draft_pct": 37.0,
+        "acc": 0.6575
+      },
+      "cjk_zh": {
+        "tiers": {
+          "proxy": 85,
+          "262K_screen": 80,
+          "32K": 82,
+          "64K": 4
+        },
+        "esc_262k_of_draft_pct": 48.2,
+        "acc": 0.4205
+      },
+      "code_rust": {
+        "tiers": {
+          "proxy": 80,
+          "64K": 48,
+          "32K": 30,
+          "262K_screen": 77
+        },
+        "esc_262k_of_draft_pct": 49.7,
+        "acc": 0.5161
+      }
+    }
+  },
+  "cool_12": {
+    "mean_acc": 0.5435,
+    "cjk_acc": 0.4419,
+    "mean_esc262k_pct": 43.0,
+    "prompts": {
+      "py_quicksort": {
+        "tiers": {
+          "proxy": 67,
+          "32K": 66,
+          "262K_screen": 58,
+          "64K": 6
+        },
+        "esc_262k_of_draft_pct": 44.6,
+        "acc": 0.6389
+      },
+      "json_schema": {
+        "tiers": {
+          "proxy": 88,
+          "64K": 56,
+          "32K": 106,
+          "262K_screen": 12
+        },
+        "esc_262k_of_draft_pct": 6.9,
+        "acc": 0.4138
+      },
+      "code_edit": {
+        "tiers": {
+          "proxy": 76,
+          "32K": 96,
+          "262K_screen": 52
+        },
+        "esc_262k_of_draft_pct": 35.1,
+        "acc": 0.5676
+      },
+      "cpp_explain": {
+        "tiers": {
+          "proxy": 74,
+          "64K": 14,
+          "32K": 68,
+          "262K_screen": 63
+        },
+        "esc_262k_of_draft_pct": 43.4,
+        "acc": 0.5346
+      },
+      "reasoning_math": {
+        "tiers": {
+          "proxy": 61,
+          "64K": 35,
+          "32K": 28,
+          "262K_screen": 56
+        },
+        "esc_262k_of_draft_pct": 47.1,
+        "acc": 0.6644
+      },
+      "cjk_zh": {
+        "tiers": {
+          "proxy": 83,
+          "262K_screen": 92,
+          "64K": 4,
+          "32K": 66
+        },
+        "esc_262k_of_draft_pct": 56.8,
+        "acc": 0.4419
+      },
+      "code_rust": {
+        "tiers": {
+          "proxy": 78,
+          "64K": 38,
+          "32K": 12,
+          "262K_screen": 101
+        },
+        "esc_262k_of_draft_pct": 66.9,
+        "acc": 0.543
+      }
+    }
+  },
+  "cool_16": {
+    "mean_acc": 0.5493,
+    "cjk_acc": 0.4419,
+    "mean_esc262k_pct": 50.5,
+    "prompts": {
+      "py_quicksort": {
+        "tiers": {
+          "proxy": 66,
+          "32K": 54,
+          "262K_screen": 68,
+          "64K": 6
+        },
+        "esc_262k_of_draft_pct": 53.1,
+        "acc": 0.6549
+      },
+      "json_schema": {
+        "tiers": {
+          "proxy": 88,
+          "64K": 66,
+          "32K": 92,
+          "262K_screen": 16
+        },
+        "esc_262k_of_draft_pct": 9.2,
+        "acc": 0.4138
+      },
+      "code_edit": {
+        "tiers": {
+          "proxy": 75,
+          "32K": 72,
+          "262K_screen": 62,
+          "64K": 12
+        },
+        "esc_262k_of_draft_pct": 42.5,
+        "acc": 0.5822
+      },
+      "cpp_explain": {
+        "tiers": {
+          "proxy": 74,
+          "64K": 12,
+          "32K": 56,
+          "262K_screen": 77
+        },
+        "esc_262k_of_draft_pct": 53.1,
+        "acc": 0.5346
+      },
+      "reasoning_math": {
+        "tiers": {
+          "proxy": 61,
+          "64K": 51,
+          "262K_screen": 66,
+          "32K": 2
+        },
+        "esc_262k_of_draft_pct": 55.5,
+        "acc": 0.6644
+      },
+      "cjk_zh": {
+        "tiers": {
+          "proxy": 83,
+          "262K_screen": 102,
+          "64K": 2,
+          "32K": 58
+        },
+        "esc_262k_of_draft_pct": 63.0,
+        "acc": 0.4419
+      },
+      "code_rust": {
+        "tiers": {
+          "proxy": 77,
+          "64K": 34,
+          "262K_screen": 116
+        },
+        "esc_262k_of_draft_pct": 77.3,
+        "acc": 0.5533
+      }
+    }
+  }
+}

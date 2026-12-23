@@ -1,0 +1,241 @@
+{
+  "tbo": {
+    "ON": {
+      "ok": true,
+      "summary": "105/105 tests passed",
+      "rc": 0
+    },
+    "OFF": {
+      "ok": true,
+      "summary": "105/105 tests passed",
+      "rc": 0
+    }
+  },
+  "prof": {
+    "d0_off": {
+      "n_blocks": 143,
+      "mean_step_us": 10159.84,
+      "gdn_total_us": 460.58,
+      "ops": {
+        "GDN_WAB_FUSED SIGMOID": {
+          "cnt": 32.0,
+          "us": 182.32
+        },
+        "GDN_POST_EPILOGUE MUL": {
+          "cnt": 31.55,
+          "us": 179.64
+        },
+        "GDN_PAD_FUSED GATED_DELTA_NET": {
+          "cnt": 31.55,
+          "us": 96.08
+        },
+        "GDP_GDN_R3 GATED_DELTA_NET": {
+          "cnt": 0.45,
+          "us": 2.54
+        }
+      }
+    },
+    "d0_on": {
+      "n_blocks": 143,
+      "mean_step_us": 10153.51,
+      "gdn_total_us": 460.64,
+      "ops": {
+        "GDN_WAB_FUSED SIGMOID": {
+          "cnt": 32.0,
+          "us": 182.4
+        },
+        "GDN_POST_EPILOGUE MUL": {
+          "cnt": 31.55,
+          "us": 179.51
+        },
+        "GDN_PAD_FUSED GATED_DELTA_NET": {
+          "cnt": 31.55,
+          "us": 96.34
+        },
+        "GDP_GDN_R3 GATED_DELTA_NET": {
+          "cnt": 0.45,
+          "us": 2.39
+        }
+      }
+    },
+    "d2_off": {
+      "n_blocks": 53,
+      "mean_step_us": 14904.59,
+      "gdn_total_us": 873.89,
+      "ops": {
+        "GDN_PAD_FUSED GATED_DELTA_NET": {
+          "cnt": 32.0,
+          "us": 609.21
+        },
+        "GDN_WAB_FUSED SIGMOID": {
+          "cnt": 32.0,
+          "us": 127.95
+        },
+        "GDN_REPLAY_STORE CPY": {
+          "cnt": 32.0,
+          "us": 74.4
+        },
+        "GDN_POST_EPILOGUE MUL": {
+          "cnt": 32.0,
+          "us": 62.33
+        }
+      }
+    },
+    "d2_on": {
+      "n_blocks": 53,
+      "mean_step_us": 14810.39,
+      "gdn_total_us": 869.03,
+      "ops": {
+        "GDN_PAD_FUSED GATED_DELTA_NET": {
+          "cnt": 32.0,
+          "us": 602.3
+        },
+        "GDN_WAB_FUSED SIGMOID": {
+          "cnt": 32.0,
+          "us": 130.88
+        },
+        "GDN_REPLAY_STORE CPY": {
+          "cnt": 32.0,
+          "us": 73.66
+        },
+        "GDN_POST_EPILOGUE MUL": {
+          "cnt": 32.0,
+          "us": 62.19
+        }
+      }
+    }
+  },
+  "abba": {
+    "stock_d0_greedy": {
+      "off_tps": 136.63,
+      "on_tps": 136.69,
+      "delta_pct": 0.04,
+      "parity": "5/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": null,
+      "legs": {
+        "A1": {
+          "mean_tps": 136.77,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 136.78,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 136.6,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 136.49,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d0_greedy": {
+      "off_tps": 135.64,
+      "on_tps": 135.61,
+      "delta_pct": -0.03,
+      "parity": "5/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": null,
+      "legs": {
+        "A1": {
+          "mean_tps": 135.67,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 135.61,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 135.6,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 135.62,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "stock_d2_greedy": {
+      "off_tps": 182.65,
+      "on_tps": 182.5,
+      "delta_pct": -0.08,
+      "parity": "5/5",
+      "acc_off": 0.6337,
+      "acc_on": 0.6337,
+      "swap_delta_mib": 0.0,
+      "first_diff": null,
+      "legs": {
+        "A1": {
+          "mean_tps": 182.64,
+          "acc": 0.6337,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 182.72,
+          "acc": 0.6337,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 182.28,
+          "acc": 0.6337,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 182.67,
+          "acc": 0.6337,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d2_greedy": {
+      "off_tps": 175.75,
+      "on_tps": 176.01,
+      "delta_pct": 0.15,
+      "parity": "5/5",
+      "acc_off": 0.6472,
+      "acc_on": 0.6472,
+      "swap_delta_mib": 0.0,
+      "first_diff": null,
+      "legs": {
+        "A1": {
+          "mean_tps": 175.7,
+          "acc": 0.6472,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 176.16,
+          "acc": 0.6472,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 175.86,
+          "acc": 0.6472,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 175.8,
+          "acc": 0.6472,
+          "swap_delta_mib": 0.0
+        }
+      }
+    }
+  },
+  "np2_parity": "2/2",
+  "decision": "reverted_below_threshold",
+  "reason": "GDN_PAD_FUSED only -6.91 us (609.21->602.30 us); warm ABBA stock_d2_greedy -0.08%, promoted_d2_greedy +0.15% (below >= +0.2% on both stock and promoted)."
+}

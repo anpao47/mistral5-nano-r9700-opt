@@ -1,0 +1,104 @@
+{
+  "tbo": {
+    "ON": {
+      "MUL_MAT": {
+        "ok": true,
+        "summary": "3698/3698 tests passed"
+      },
+      "SIGMOID": {
+        "ok": true,
+        "summary": "29/29 tests passed"
+      },
+      "SOFTPLUS": {
+        "ok": true,
+        "summary": "29/29 tests passed"
+      },
+      "GATED_DELTA_NET": {
+        "ok": true,
+        "summary": "105/105 tests passed"
+      },
+      "RMS_NORM": {
+        "ok": true,
+        "summary": "121/121 tests passed"
+      },
+      "MUL": {
+        "ok": true,
+        "summary": "149/149 tests passed"
+      },
+      "CONT": {
+        "ok": true,
+        "summary": "92/92 tests passed"
+      }
+    },
+    "WAB_OFF": {
+      "MUL_MAT": {
+        "ok": true,
+        "summary": "3698/3698 tests passed"
+      },
+      "SIGMOID": {
+        "ok": true,
+        "summary": "29/29 tests passed"
+      },
+      "SOFTPLUS": {
+        "ok": true,
+        "summary": "29/29 tests passed"
+      }
+    },
+    "EPI_OFF": {
+      "GATED_DELTA_NET": {
+        "ok": true,
+        "summary": "105/105 tests passed"
+      },
+      "RMS_NORM": {
+        "ok": true,
+        "summary": "121/121 tests passed"
+      },
+      "MUL": {
+        "ok": true,
+        "summary": "149/149 tests passed"
+      },
+      "CONT": {
+        "ok": true,
+        "summary": "92/92 tests passed"
+      }
+    }
+  },
+  "cells": {
+    "stock_d0_greedy": {
+      "opt11_tps": 134.46,
+      "opt12_tps": 136.71,
+      "delta_pct": 1.67,
+      "parity": "5/5",
+      "acc_opt11": null,
+      "acc_opt12": null,
+      "first_diff": null
+    },
+    "stock_d2_greedy": {
+      "opt11_tps": 176.3,
+      "opt12_tps": 178.62,
+      "delta_pct": 1.32,
+      "parity": "5/5",
+      "acc_opt11": 0.65,
+      "acc_opt12": 0.65,
+      "first_diff": null
+    },
+    "promoted_d0_greedy": {
+      "opt11_tps": 133.17,
+      "opt12_tps": 135.55,
+      "delta_pct": 1.79,
+      "parity": "5/5",
+      "acc_opt11": null,
+      "acc_opt12": null,
+      "first_diff": null
+    },
+    "promoted_d2_greedy": {
+      "opt11_tps": 176.81,
+      "opt12_tps": 178.58,
+      "delta_pct": 1.0,
+      "parity": "5/5",
+      "acc_opt11": 0.6791,
+      "acc_opt12": 0.6791,
+      "first_diff": null
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "enable_thinking_false": {
+    "has_reasoning": false,
+    "reasoning_len": 0,
+    "content": "4",
+    "finish_reason": "stop"
+  },
+  "reasoning_effort_none": {
+    "has_reasoning": false,
+    "reasoning_len": 0,
+    "content": "4",
+    "finish_reason": "stop"
+  },
+  "default_thinking": {
+    "has_reasoning": true,
+    "reasoning_len": 149,
+    "content": "4",
+    "finish_reason": "stop"
+  },
+  "passed": true
+}

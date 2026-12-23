@@ -1,0 +1,28 @@
+{
+  "prof": {
+    "d2s_off": {
+      "n_blocks": 58,
+      "mean_step_us": 15434.28,
+      "topk_sel_total_us": 164.94,
+      "ops": {
+        "LMHEAD_SCREEN_TOPK_SEL TOP_K K=40 (262144,1,1,1)": {
+          "cnt": 3.0,
+          "us": 164.94
+        }
+      }
+    },
+    "d2s_on": {
+      "n_blocks": 58,
+      "mean_step_us": 15348.14,
+      "topk_sel_total_us": 164.39,
+      "ops": {
+        "LMHEAD_SCREEN_TOPK_SEL TOP_K K=40 (262144,1,1,1)": {
+          "cnt": 3.0,
+          "us": 164.39
+        }
+      }
+    }
+  },
+  "decision": "reverted_gallocr_aliasing",
+  "evidence": "[TOPK-BATCH] fail overlap a=1 b=2 id_a=37632 id_b=37376 vl_a=38144 vl_b=38144 (topk_vals_out[1] and topk_vals_out[2] share exact same VRAM slot)"
+}

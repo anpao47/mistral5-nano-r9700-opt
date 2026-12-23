@@ -1,0 +1,132 @@
+{
+  "release": "mistral5-nano-opt12-rc1",
+  "phase": 13,
+  "date": "2026-12-22",
+  "host": "DISIRI",
+  "device": "Vulkan1 (AMD Radeon AI PRO R9700, gfx1201)",
+  "old_upstream_base": "3d945ca5dfb54a7ba332aece425646ee7706e50d",
+  "upstream_base": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+  "upstream_commits_pulled": 45,
+  "llama_cpp_branch": "mistral5-nano-opt12",
+  "llama_cpp_head": "0da4e9859a81e3f7ab3b4744c372a66013028ea5",
+  "llama_cpp_tree_sha": "89ac47d5c9e6ade87e897aa65137a845f3cdd3c5",
+  "pre_rebase_backup_branch": {
+    "name": "mistral5-nano-opt12-pre-rebase",
+    "sha": "65cbabcd6f2e9ea45b22c67ae9dcc5ab03269a99"
+  },
+  "fallback_branch": {
+    "name": "mistral5-nano-opt11",
+    "sha": "52722ff1239938b370da335c42046778b3de1d3c"
+  },
+  "phase13_commits": {
+    "13C-1": "831f0bb07",
+    "13C-2": "ce59de60a",
+    "13C-3": "0da4e9859"
+  },
+  "kill_switches_count": 19,
+  "new_phase13_kill_switches": [
+    "GGML_VK_DISABLE_GDN_WAB_FUSE=1",
+    "GGML_VK_DISABLE_GDN_EPILOGUE_FUSE=1"
+  ],
+  "patches": {
+    "dir": "patches/mistral5-nano-opt12",
+    "count": 57,
+    "git_am_3way_tree_match": true
+  },
+  "frozen_binaries": {
+    "path": "builds/mistral5-nano-opt12-rc1/bin",
+    "file_count": 135,
+    "version_commit_note": "ce59de60a (compiled right before committing 0da4e9859 with identical source)"
+  },
+  "live_config_modified": false,
+  "external_pushes": 0,
+  "prs_opened": 0,
+  "gates": {
+    "gate1_vram": {
+      "path": "runs/phase13/gate1/gate1_vram.json",
+      "all_required_passed": true,
+      "max_required_mib": 31720.2,
+      "swap_delta_mib": 0.0
+    },
+    "gate2_tbo": {
+      "path": "runs/phase13/gate2/gate2_ops.json",
+      "summary": "28574/28574 tests passed, 3/3 backends passed",
+      "fails": 0,
+      "kill_switches_passed": "19/19",
+      "all_checks_passed": true
+    },
+    "gate2b_abba": {
+      "path": "runs/phase13/gate2/gate2_abba_vs_opt11.json",
+      "cells_positive": "8/8",
+      "delta_range_pct": "+0.83% to +2.03%",
+      "parity": "8/8 (5/5 each)",
+      "swap_delta_mib": 0.0
+    },
+    "gate3_suite": {
+      "canon5": "runs/phase13/gate3/gate3_canon5.json",
+      "llama_bench": "runs/phase13/gate3/gate3_llama_bench.json",
+      "stock_ces": "runs/phase13/gate3/gate3_stock_ces.json",
+      "promoted_ces": "runs/phase13/gate3/gate3_promoted_ces.json",
+      "ces_sha256_parity": "12/12",
+      "stock_q10": "10/10 (190.66 mean / 185.82 agg)",
+      "qwen4_q10": "10/10 (192.72 mean / 187.32 agg)",
+      "step1b_16k": "20/20 (trunc=0, 181.56 t/s)",
+      "spb40": "40/40 (trunc=0, 113.25 t/s)",
+      "qualify10_1024": "8/10 (191.58 t/s; t09 PASS @ 4096)",
+      "qualify10_4096_diag": "runs/phase13/gate3/gate3_promoted_qualify10_4096_diag.json",
+      "thinking_check": {
+        "path": "runs/phase13/gate3/gate3_thinking_check.json",
+        "passed": true
+      }
+    },
+    "gate4_soak": {
+      "path": "runs/phase13/gate4/gate4_soak.json",
+      "passed": true,
+      "duration_s": 3603.9,
+      "total_requests": 2749,
+      "error_count": 0,
+      "drift_pct": -0.216,
+      "peak_vram_mib": 31488.3,
+      "peak_rss_gib": 3.03,
+      "peak_swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1,
+      "max_hwmon": {
+        "edge": 63.0,
+        "junction": 86.0,
+        "mem": 80.0,
+        "PPT": 293.0
+      }
+    }
+  },
+  "artifacts": {
+    "track13a": [
+      "runs/phase13/track13a/13a_verify.json",
+      "runs/phase13/track13a/13a_fp32_probe.json"
+    ],
+    "track13b": [
+      "runs/phase13/track13b/13b_verify.json",
+      "runs/phase13/track13b/13b_g_sweep.json"
+    ],
+    "track13c": [
+      "runs/phase13/track13c/13c1_verify.json",
+      "runs/phase13/track13c/13c1_num_check.json",
+      "runs/phase13/track13c/13c2_verify.json",
+      "runs/phase13/track13c/13c2_d2s_check.json",
+      "runs/phase13/track13c/13c2_ng_parity.json",
+      "runs/phase13/track13c/13c2_o1_ng_parity.json",
+      "runs/phase13/track13c/13c3_verify.json"
+    ],
+    "track13d": [
+      "runs/phase13/track13d/13d1_mdraft512.json",
+      "runs/phase13/track13d/13d1_dvm3_audit.json",
+      "runs/phase13/track13d/13d2_topk_batch_verify.json",
+      "runs/phase13/track13d/13d2_gdn_lanes_verify.json"
+    ],
+    "track13e": "runs/phase13/track13e/rebase_summary.json",
+    "profiles": [
+      "runs/phase13/profiles/pre_rebase_steady_profile.json",
+      "runs/phase13/profiles/post_opt12_steady_profile.json"
+    ]
+  },
+  "report": "handoff/PHASE13_REPORT.md"
+}

@@ -1,0 +1,251 @@
+{
+  "prof": {
+    "d0_off": {
+      "n_blocks": 143,
+      "mean_step_us": 10502.48,
+      "wab_total_us": 1477.89,
+      "ops": {
+        "MUL_MAT+SIGMOID MUL_MAT_VEC q8_0 m=72 n=2 k=3072": {
+          "cnt": 0.45,
+          "us": 816.62
+        },
+        "MUL_MAT+ADD+SOFTPLUS+MUL MUL_MAT_VEC q8_0 m=24 n=2 k=3072": {
+          "cnt": 0.45,
+          "us": 297.55
+        },
+        "MUL_MAT+SIGMOID MUL_MAT_VEC q8_0 m=72 n=1 k=3072": {
+          "cnt": 31.55,
+          "us": 188.9
+        },
+        "MUL_MAT+ADD+SOFTPLUS+MUL MUL_MAT_VEC q8_0 m=24 n=1 k=3072": {
+          "cnt": 31.55,
+          "us": 174.82
+        }
+      }
+    },
+    "d0_on": {
+      "n_blocks": 143,
+      "mean_step_us": 10222.15,
+      "wab_total_us": 176.7,
+      "ops": {
+        "GDN_WAB_FUSED SIGMOID": {
+          "cnt": 32.0,
+          "us": 176.7
+        }
+      }
+    },
+    "d2_off": {
+      "n_blocks": 51,
+      "mean_step_us": 15481.33,
+      "wab_total_us": 325.28,
+      "ops": {
+        "MUL_MAT+ADD+SOFTPLUS+MUL MUL_MAT_VEC q8_0 m=24 n=3 k=3072": {
+          "cnt": 32.0,
+          "us": 190.1
+        },
+        "MUL_MAT+SIGMOID MUL_MAT_VEC q8_0 m=72 n=3 k=3072": {
+          "cnt": 32.0,
+          "us": 135.18
+        }
+      }
+    },
+    "d2_on": {
+      "n_blocks": 53,
+      "mean_step_us": 15283.22,
+      "wab_total_us": 128.63,
+      "ops": {
+        "GDN_WAB_FUSED SIGMOID": {
+          "cnt": 32.0,
+          "us": 128.63
+        }
+      }
+    }
+  },
+  "tbo": {
+    "ON": {
+      "MUL_MAT": {
+        "ok": true,
+        "summary": "3695/3695 tests passed",
+        "rc": 0
+      },
+      "SIGMOID": {
+        "ok": true,
+        "summary": "29/29 tests passed",
+        "rc": 0
+      },
+      "SOFTPLUS": {
+        "ok": true,
+        "summary": "29/29 tests passed",
+        "rc": 0
+      }
+    },
+    "OFF": {
+      "MUL_MAT": {
+        "ok": true,
+        "summary": "3695/3695 tests passed",
+        "rc": 0
+      },
+      "SIGMOID": {
+        "ok": true,
+        "summary": "29/29 tests passed",
+        "rc": 0
+      },
+      "SOFTPLUS": {
+        "ok": true,
+        "summary": "29/29 tests passed",
+        "rc": 0
+      }
+    }
+  },
+  "abba": {
+    "stock_d0_greedy": {
+      "off_tps": 134.14,
+      "on_tps": 134.87,
+      "delta_pct": 0.54,
+      "parity": "0/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 714,
+        "off": "\n    Time complexity is O(n log n).\"\"\"\n    if len(items) <= ",
+        "on": "\n    Time complexity: O(n log n).\"\"\"\n    if len(items) <= 1:"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 134.35,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 134.94,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 134.79,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 133.94,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "stock_d2_greedy": {
+      "off_tps": 174.43,
+      "on_tps": 175.27,
+      "delta_pct": 0.48,
+      "parity": "1/5",
+      "acc_off": 0.65,
+      "acc_on": 0.6551,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 1,
+        "pos": 229,
+        "off": "s e.g. Paris France 2.1? Population city proper ~2.1 million",
+        "on": "s e.g. Paris France population 2.1? City proper 2.1 million,"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 175.45,
+          "acc": 0.65,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 176.14,
+          "acc": 0.6551,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 174.41,
+          "acc": 0.6551,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 173.41,
+          "acc": 0.65,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d0_greedy": {
+      "off_tps": 132.97,
+      "on_tps": 133.81,
+      "delta_pct": 0.63,
+      "parity": "2/5",
+      "acc_off": null,
+      "acc_on": null,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 0,
+        "pos": 1079,
+        "off": "ce complexity: O(n).\n    \"\"\"\n    if len(values) <= 1:\n      ",
+        "on": "ce complexity: O(n).\"\"\"\n    if len(values) <= 1:\n        ret"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 132.93,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 133.71,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 133.9,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 133.01,
+          "acc": null,
+          "swap_delta_mib": 0.0
+        }
+      }
+    },
+    "promoted_d2_greedy": {
+      "off_tps": 177.16,
+      "on_tps": 179.08,
+      "delta_pct": 1.09,
+      "parity": "1/5",
+      "acc_off": 0.6791,
+      "acc_on": 0.6379,
+      "swap_delta_mib": 0.0,
+      "first_diff": {
+        "prompt": 1,
+        "pos": 684,
+        "off": "ate. Timezone IANA. No extra. Should consider \"European capi",
+        "on": "ate. Timezone IANA. Should have no extra. Ensure keys exactl"
+      },
+      "legs": {
+        "A1": {
+          "mean_tps": 177.2,
+          "acc": 0.6791,
+          "swap_delta_mib": 0.0
+        },
+        "B1": {
+          "mean_tps": 179.32,
+          "acc": 0.6379,
+          "swap_delta_mib": 0.0
+        },
+        "B2": {
+          "mean_tps": 178.85,
+          "acc": 0.6379,
+          "swap_delta_mib": 0.0
+        },
+        "A2": {
+          "mean_tps": 177.11,
+          "acc": 0.6791,
+          "swap_delta_mib": 0.0
+        }
+      }
+    }
+  },
+  "np2_parity": "1/2"
+}

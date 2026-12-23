@@ -1,0 +1,231 @@
+From 483dca60b750e3157e45152c9b4a569ae7523612 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 14:39:48 -0500
+Subject: [PATCH 33/57] ggml-vulkan: enable chunked BF16 coopmat1 GDN prefill
+ without maintenance1 (nom1_v32, +4.98% pp1024, 51->28.7ms) (6B-3)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 16 +++-
+ .../vulkan-shaders/gated_delta_net_cm.comp    | 89 ++++++++++++++++++-
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |  3 +
+ 3 files changed, 104 insertions(+), 4 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 7f7742e4e..5232b4fdc 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -1889,7 +1889,7 @@ static uint32_t ggml_vk_mul_mat_vec_max_cols(const vk_device & device) {
+     return device->coopmat2 && !device->disable_narrow_mul_mat ? 4u : mul_mat_vec_max_cols;
+ }
+ 
+-static uint32_t ggml_vk_gated_delta_net_shmem_size(uint32_t v, bool coopmat2, bool replay = false) {
++static uint32_t ggml_vk_gated_delta_net_shmem_size(uint32_t v, bool coopmat2, bool replay = false, uint32_t extra_pe_bytes = 0) {
+     const uint32_t C = 16;
+     const uint32_t LDP = GGML_VK_GDN_CM_LDP;
+     const uint32_t bf16_size = sizeof(ggml_bf16_t);
+@@ -1904,7 +1904,7 @@ static uint32_t ggml_vk_gated_delta_net_shmem_size(uint32_t v, bool coopmat2, bo
+     const uint32_t lower = std::max(lower_elements, replay_partials) * sizeof(float);
+     const uint32_t scan = 4 * C * sizeof(float);
+ 
+-    return qk + state + p_inv + delta_solved + lower + scan;
++    return qk + state + p_inv + delta_solved + lower + scan + extra_pe_bytes;
+ }
+ 
+ // Specialization constants of ssm_scan_cm2.comp and ssm_scan_prefill.comp.
+@@ -5184,6 +5184,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+                    16u * sg <= device->properties.limits.maxComputeWorkGroupSize[0];
+         };
+         const uint32_t gdn_sg = gdn_sg_ok(64) ? 64u : device->subgroup_size;
++
+         if (gdn_chunked && !device->coopmat2 && device->coopmat_support && device->coopmat_bf16_support && device->coopmat_m1_per_element_ops &&
+             gdn_sg >= 16 && gdn_sg_ok(gdn_sg)) {
+             const bool bf16acc = device->coopmat_bf16_acc_support;
+@@ -5217,6 +5218,17 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+                 }
+             }
+ #undef GDN_CM1_SHADER
++        } else if (gdn_chunked && getenv("GGML_VK_DISABLE_GDN_PREFILL_OPT") == nullptr &&
++                   !device->coopmat2 && device->coopmat_support && device->coopmat_bf16_support &&
++                   device->coopmat_bf16_acc_support && !device->coopmat_m1_per_element_ops &&
++                   gdn_sg >= 16 && gdn_sg_ok(gdn_sg)) {
++            const std::vector<uint32_t> gdn_spec_v32 = { 16u * gdn_sg };
++            if (gdn_shmem >= ggml_vk_gated_delta_net_shmem_size(32u, false, false, 16u * 256u * sizeof(float))) {
++                ggml_vk_create_pipeline(device, device->pipeline_gated_delta_net_cm_v32[0],
++                    "gated_delta_net_f32_cm1_bf16acc_nom1_v32",
++                    gated_delta_net_f32_cm1_bf16acc_nom1_v32_len, gated_delta_net_f32_cm1_bf16acc_nom1_v32_data,
++                    "main", 7, sizeof(vk_op_gated_delta_net_push_constants), {1, 1, 1}, gdn_spec_v32, 1, true, true, gdn_sg);
++            }
+         }
+     }
+ 
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/gated_delta_net_cm.comp b/ggml/src/ggml-vulkan/vulkan-shaders/gated_delta_net_cm.comp
+index d891535af..7a3c7aae7 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/gated_delta_net_cm.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/gated_delta_net_cm.comp
+@@ -9,7 +9,9 @@
+ #extension GL_KHR_shader_subgroup_arithmetic : enable
+ #extension GL_KHR_shader_subgroup_shuffle : enable
+ #extension GL_KHR_cooperative_matrix : enable
++#ifndef NO_M1
+ #extension GL_EXT_cooperative_matrix_maintenance1 : enable
++#endif
+ 
+ // Chunked gated-delta-net prefill (non-KDA, S_v == D == 128, K == 1), port of CUDA PR 29353.
+ // State in register tiles, mirrored ([D x V]) for the projections.
+@@ -69,6 +71,10 @@ shared uint sh_lower[C * C];
+ #endif
+ 
+ shared float sh_prefix[C], sh_beta[C], sh_ep[C], sh_carry[C];
++#ifdef NO_M1
++shared float sh_pe[NSUB * 256];
++#define SG_BARRIER() controlBarrier(gl_ScopeSubgroup, gl_ScopeSubgroup, gl_StorageSemanticsShared, gl_SemanticsAcquireRelease)
++#endif
+ 
+ #define SG   gl_ScopeSubgroup
+ #define MUA  gl_MatrixUseA
+@@ -247,11 +253,39 @@ void gram_pmat(const uint sg) {
+         coopMatLoad(bl, sh_kl, c_o * LDP + kk, LDP, COL);
+         PRODUCT(x, ah, al, bh, bl);
+     }
++#ifdef NO_M1
++    const uint pe_base = sg * 256u;
++    coopMatStore(x, sh_pe, pe_base, C, ROW);
++    SG_BARRIER();
++    if (gram) {
++        for (uint idx = gl_SubgroupInvocationID; idx < 256u; idx += gl_SubgroupSize) {
++            const uint r = idx / 16u;
++            const uint c = idx % 16u;
++            const uint cc = c_o + c;
++            if (cc < r) {
++                sh_lower[r * C + cc] = floatBitsToUint(sh_pe[pe_base + idx] * exp(sh_prefix[r] - sh_prefix[cc]) * sh_beta[r]);
++            }
++        }
++    } else {
++        for (uint idx = gl_SubgroupInvocationID; idx < 256u; idx += gl_SubgroupSize) {
++            const uint r = idx / 16u;
++            const uint c = idx % 16u;
++            const uint cc = c_o + c;
++            float v = 0.0;
++            if (cc <= r) {
++                v = sh_pe[pe_base + idx] * exp(sh_prefix[r] - sh_prefix[cc]);
++            }
++            split(v, sh_ph[r * C + cc], sh_pl[r * C + cc]);
++        }
++    }
++    SG_BARRIER();
++#else
+     if (gram) {
+         coopMatPerElementEXT(x, x, StoreLower, c_o);
+     } else {
+         coopMatPerElementEXT(x, x, StorePmat, c_o);
+     }
++#endif
+ }
+ 
+ // (I + L)^-1, forward substitution: subgroup per row, lane per column
+@@ -400,8 +434,10 @@ void main() {
+         } else if (sg - 2 * CT < VT) {
+             const uint c_o = (sg - 2 * CT) * TN;
+             const uint v_base = seq_id * p.sv3 + head_id * p.sv1 + v0 + c_o + t0 * p.sv2;
++#ifndef NO_M1
+             coopmat<float, SG, C, TN, MACC> vmat = coopmat<float, SG, C, TN, MACC>(0);
+             coopMatPerElementEXT(vmat, vmat, LoadV, v_base, p.sv2, valid);
++#endif
+             coopmat<float, SG, C, TN, MACC> qs = coopmat<float, SG, C, TN, MACC>(0);
+             coopmat<float, SG, C, TN, MACC> ks = coopmat<float, SG, C, TN, MACC>(0);
+             [[unroll]] for (uint kk = 0; kk < D; kk += KT) {
+@@ -415,10 +451,33 @@ void main() {
+                 PRODUCT(qs, qh, ql, sbh, sbl);
+                 PRODUCT(ks, kh, kl, sbh, sbl);
+             }
++#ifdef NO_M1
++            const uint pe_base = sg * 256u;
++            coopMatStore(qs, sh_pe, pe_base, C, ROW);
++            SG_BARRIER();
++            for (uint idx = gl_SubgroupInvocationID; idx < 256u; idx += gl_SubgroupSize) {
++                const uint r = idx / 16u;
++                sh_pe[pe_base + idx] *= sh_ep[r];
++            }
++            SG_BARRIER();
++            coopMatLoad(base_r, sh_pe, pe_base, C, ROW);
++            SG_BARRIER();
++            coopMatStore(ks, sh_pe, pe_base, C, ROW);
++            SG_BARRIER();
++            for (uint idx = gl_SubgroupInvocationID; idx < 256u; idx += gl_SubgroupSize) {
++                const uint r = idx / 16u;
++                const uint c = idx % 16u;
++                const float vv = r < valid ? data_v[v_base + r * p.sv2 + c] : 0.0;
++                const float dv = sh_beta[r] * (vv - sh_ep[r] * sh_pe[pe_base + idx]);
++                split(dv, sh_dh[r * V + c_o + c], sh_dl[r * V + c_o + c]);
++            }
++            SG_BARRIER();
++#else
+             coopMatPerElementEXT(base_r, qs, ApplyExpPrefix);
+             coopmat<float, SG, C, TN, MACC> delta;
+             coopMatPerElementEXT(delta, ks, ComputeDeltaV, vmat);
+             STORE_DELTA(delta, c_o);
++#endif
+         }
+         barrier();
+ 
+@@ -452,7 +511,21 @@ void main() {
+             coopMatLoad(svl, sh_sol, c_o, V, ROW);
+             PRODUCT(O, ph, pl, svh, svl);
+             const uint out_base = (seq_id * p.n_tokens * p.H + head_id) * p.S_v + v0 + c_o + t0 * (p.S_v * p.H);
++#ifdef NO_M1
++            const uint pe_base = sg * 256u;
++            coopMatStore(O, sh_pe, pe_base, C, ROW);
++            SG_BARRIER();
++            for (uint idx = gl_SubgroupInvocationID; idx < 256u; idx += gl_SubgroupSize) {
++                const uint r = idx / 16u;
++                const uint c = idx % 16u;
++                if (r < valid) {
++                    data_dst[out_base + r * (p.S_v * p.H) + c] = sh_pe[pe_base + idx];
++                }
++            }
++            SG_BARRIER();
++#else
+             coopMatPerElementEXT(O, O, StoreOut, out_base, valid);
++#endif
+         }
+         // delta2 = solved * carry -> sh_dh/dl (all threads)
+         for (uint i = tid; i < C * V; i += WGS) {
+@@ -478,7 +551,19 @@ void main() {
+ 
+     [[unroll]] for (uint j = 0; j < PER_WARP; j++) {
+         const uint ti = sg + j * NSUB;
+-        coopMatPerElementEXT(state[j], state[j], StoreState,
+-                            p.s_off + state_base + (v0 + TILE_C(ti)) * D + TILE_R(ti));
++        const uint st_base = p.s_off + state_base + (v0 + TILE_C(ti)) * D + TILE_R(ti);
++#ifdef NO_M1
++        const uint pe_base = sg * 256u;
++        coopMatStore(state[j], sh_pe, pe_base, TM, COL);
++        SG_BARRIER();
++        for (uint idx = gl_SubgroupInvocationID; idx < 256u; idx += gl_SubgroupSize) {
++            const uint c = idx / 16u;
++            const uint r = idx % 16u;
++            data_dst[st_base + c * D + r] = sh_pe[pe_base + idx];
++        }
++        SG_BARRIER();
++#else
++        coopMatPerElementEXT(state[j], state[j], StoreState, st_base);
++#endif
+     }
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index a4d4c792d..397c3a611 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -1020,6 +1020,9 @@ void process_shaders() {
+             const std::string acc_suffix = bf16acc ? "_bf16acc" : "";
+             const std::string rep_suffix = replay ? "_rep" : "";
+             string_to_spv("gated_delta_net_f32", "gated_delta_net_cm.comp", defines, true, true, false, false, acc_suffix + rep_suffix);
++            if (!replay && bf16acc) {
++                string_to_spv("gated_delta_net_f32", "gated_delta_net_cm.comp", merge_maps(defines, {{"V", "32"}, {"NO_M1", "1"}}), true, true, false, false, "_bf16acc_nom1_v32");
++            }
+             string_to_spv("gated_delta_net_f32", "gated_delta_net_cm.comp", merge_maps(defines, {{"V", "32"}}), true, true, false, false, acc_suffix + "_v32" + rep_suffix);
+             // The whole-head state mirror is too large for shared memory.
+             string_to_spv("gated_delta_net_f32", "gated_delta_net_cm.comp", merge_maps(defines, {{"GMEM_MIRROR", "1"}, {"V", "128"}}), true, true, false, false, acc_suffix + "_v128" + rep_suffix);
+-- 
+2.53.0
+

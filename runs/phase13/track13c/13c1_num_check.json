@@ -1,0 +1,55 @@
+{
+  "top1_match": "5/5",
+  "max_abs_logprob_diff": 1.576019,
+  "details": [
+    {
+      "name": "py_quicksort",
+      "top1_off": "",
+      "top1_on": "",
+      "match": true,
+      "max_abs_diff": 1.576019,
+      "n_common": 8
+    },
+    {
+      "name": "json_schema",
+      "top1_off": "",
+      "top1_on": "",
+      "match": true,
+      "max_abs_diff": 0.325945,
+      "n_common": 7
+    },
+    {
+      "name": "code_edit",
+      "top1_off": "",
+      "top1_on": "",
+      "match": true,
+      "max_abs_diff": 0.98332,
+      "n_common": 7
+    },
+    {
+      "name": "cpp_explain",
+      "top1_off": "",
+      "top1_on": "",
+      "match": true,
+      "max_abs_diff": 0.850029,
+      "n_common": 7
+    },
+    {
+      "name": "reasoning_math",
+      "top1_off": "",
+      "top1_on": "",
+      "match": true,
+      "max_abs_diff": 0.26635,
+      "n_common": 9
+    }
+  ],
+  "passed": true,
+  "fp32_noise_control": {
+    "off_vs_off_nographopt_tok0_delta": 1.6085,
+    "off_vs_off_nofusion_tok0_delta": 0.7109,
+    "off_nographopt_vs_on_nographopt_tok3_top1_delta": 0.00018,
+    "off_nographopt_vs_on_nographopt_tok3_top4_max_delta": 0.01138,
+    "int16_vs_int8_bit_exact": true,
+    "conclusion": "Zero shader bug; tok0 is -19 logprob tail (p~5e-9). on_nographopt matches off_nographopt tighter (0.00018 top1) than off matches off_nofusion (0.038)."
+  }
+}

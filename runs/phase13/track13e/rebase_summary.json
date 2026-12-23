@@ -1,0 +1,129 @@
+{
+  "old_upstream_base": "3d945ca5dfb54a7ba332aece425646ee7706e50d",
+  "new_upstream_base": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+  "pre_rebase_branch": "mistral5-nano-opt12-pre-rebase",
+  "pre_rebase_head": "65cbabcd6f2e9ea45b22c67ae9dcc5ab03269a99",
+  "new_head": "ce59de60ab7e8543573cc1353a87d7d55ba1768e",
+  "upstream_commits_pulled": 45,
+  "patch_count": 56,
+  "skipped_commits": [
+    "15eaacb20 (duplicate of upstream PR #35102 / 107750a25)"
+  ],
+  "conflicts_resolved": [
+    "a4b1acb8e (ggml-vulkan.cpp: kept mmid_iq_w32_ok + PR #27332 ctx parameter on ggml_vk_use_mul_mat_vec_id)"
+  ],
+  "external_pushes": 0,
+  "prs_opened": 0,
+  "tbo_targeted": {
+    "MUL_MAT": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "3698/3698"
+      ]
+    },
+    "MUL_MAT_ID": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "1780/1780"
+      ]
+    },
+    "GET_ROWS": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "273/273"
+      ]
+    },
+    "FLASH_ATTN_EXT": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "6420/6420"
+      ]
+    },
+    "GATED_DELTA_NET": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "105/105"
+      ]
+    },
+    "RMS_NORM": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "121/121"
+      ]
+    },
+    "MUL": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "149/149"
+      ]
+    },
+    "CONT": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "92/92"
+      ]
+    },
+    "CPY": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "284/284"
+      ]
+    },
+    "TOP_K": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "534/534"
+      ]
+    },
+    "ARGMAX": {
+      "ok": true,
+      "rc": 0,
+      "summaries": [
+        "10/10"
+      ]
+    }
+  },
+  "tbo_all_ok": true,
+  "llama_bench_promoted": [
+    {
+      "n_prompt": 1024,
+      "n_gen": 0,
+      "avg_ts": 3009.17
+    },
+    {
+      "n_prompt": 0,
+      "n_gen": 128,
+      "avg_ts": 122.4
+    }
+  ],
+  "canon5_d0_greedy": {
+    "canon5_mean_tps": 135.79,
+    "draft_acc": null
+  },
+  "canon5_d2_greedy": {
+    "canon5_mean_tps": 176.03,
+    "draft_acc": 0.6472,
+    "thinking": {
+      "enable_thinking_false": {
+        "has_reasoning": false,
+        "content": "4",
+        "finish": "stop"
+      },
+      "default_thinking": {
+        "has_reasoning": true,
+        "content": "4",
+        "finish": "stop"
+      }
+    }
+  }
+}
