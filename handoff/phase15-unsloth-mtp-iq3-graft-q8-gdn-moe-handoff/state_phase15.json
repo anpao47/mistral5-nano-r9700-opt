@@ -1,0 +1,297 @@
+{
+  "campaign": "mistral5-nano-r9700-opt",
+  "phase_target": 15,
+  "created_at": "2026-12-23T07:25:00-05:00",
+  "repo": {
+    "remote": "git@github.com:anpao47/mistral5-nano-r9700-opt.git",
+    "local_path": "/home/<user>/Projects/mistral5-nano-r9700-opt",
+    "branch": "main",
+    "base_tag": "mistral5-nano-opt13-rc1"
+  },
+  "llama_cpp": {
+    "path": "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "upstream_base": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+    "upstream_last_checked": "b580dc116",
+    "base_branch": "mistral5-nano-opt13",
+    "base_head": "3c756a2a371937cdab99b15857c99bd8959da57f",
+    "patch_count": 60,
+    "patches_dir": "patches/mistral5-nano-opt13/",
+    "tree_sha": "0d8b91b8a7e7073d722adae360b04c1db9eb6d46",
+    "fallback_branch": "mistral5-nano-opt12",
+    "fallback_head": "0da4e9859a81e3f7ab3b4744c372a66013028ea5",
+    "target_branch": "mistral5-nano-opt14",
+    "target_tag": "mistral5-nano-opt14-rc1",
+    "phase14_commits": [
+      "6c1455fa8 ggml-vulkan: unroll GDN_WAB_FUSED Wave64 kernels, hoist branch/NO_SHMEM, and hoist anchor (14A-1)",
+      "4a1a7c6ef ggml-vulkan: batch n>1 LMHEAD_SCREEN_TOPK_SEL via dedicated scratch buffer (14A-3)",
+      "3c756a2a3 ggml-vulkan: optimize 512-expert decode TOPK_MOE with subgroupMax/Min and 1-row/WG (14A-4)"
+    ],
+    "all_kill_switches": [
+      "GGML_VK_DISABLE_QKV_CONCAT_64=1",
+      "GGML_VK_DISABLE_PREFILL_CONV_NOCOPY=1",
+      "GGML_VK_DISABLE_FUSED_Q8_1=1",
+      "GGML_VK_DISABLE_MMID_ACT_FUSE=1",
+      "GGML_VK_DISABLE_DECODE_MULTI_PROJ=1",
+      "GGML_VK_DISABLE_DECODE_QKV_TRIPLE=1",
+      "GGML_VK_DISABLE_FINE_SYNC=1",
+      "GGML_VK_DISABLE_MMID_DOWN_SUM_PREFILL=1",
+      "GGML_VK_DISABLE_MMID_W32_OPT=1",
+      "GGML_VK_DISABLE_MOE_DOWN_OPT=1",
+      "GGML_VK_DISABLE_LMHEAD_SCREEN=1",
+      "GGML_VK_DISABLE_DRAFT_PROXY_HEAD=1",
+      "GGML_VK_DISABLE_LMHEAD_SCREEN_SAMPLED=1",
+      "GGML_VK_DISABLE_GDN_PAD_FUSE=1",
+      "GGML_VK_DISABLE_GDN_REPLAY_FUSE=1",
+      "GGML_VK_DISABLE_LMHEAD_SCREEN_TOPK_OPT=1",
+      "GGML_VK_LMHEAD_SCREEN_DRAFT_ROWS=8192",
+      "GGML_VK_DISABLE_GDN_WAB_FUSE=1",
+      "GGML_VK_DISABLE_GDN_EPILOGUE_FUSE=1",
+      "GGML_VK_DISABLE_TOPK_SEL_BATCH=1",
+      "GGML_VK_DISABLE_TOPK_MOE_OPT=1"
+    ],
+    "planned_phase15_kill_switches": [
+      "GGML_VK_DISABLE_GDN_N1_OPT=1",
+      "GGML_VK_DISABLE_Q8_0_LATENT_OPT=1",
+      "GGML_VK_DISABLE_MOE_N3_SCHED_OPT=1"
+    ]
+  },
+  "hardware": {
+    "host": "DISIRI",
+    "gpu": "AMD Radeon AI PRO R9700 (gfx1201, 32624 MiB GDDR6 @ 640 GB/s, 64 MiB Infinity Cache)",
+    "vulkan_device": "Vulkan1",
+    "amdgpu_runpm_rule": "/etc/udev/rules.d/91-disiri-r9700-no-runpm.rules (card1 power/control=on, runtime_status=active)",
+    "ram_gib_usable": 59.2,
+    "vram_ceiling_mib": 32300.0
+  },
+  "unsloth_assets": {
+    "repo": "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+    "last_commit_date": "2026-12-19",
+    "stock_base_already_deployed": {
+      "file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+      "bytes": 26760020512,
+      "gib": 24.922,
+      "lfs_oid_prefix": "72a642e0b534"
+    },
+    "candidates_to_investigate": {
+      "mtp_q8_0": {
+        "file": "mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+        "bytes": 3530492736,
+        "gib": 3.288,
+        "lfs_oid_prefix": "634a6f417421"
+      },
+      "mtp_bf16": {
+        "file": "mtp/mtp-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf",
+        "bytes": 5113063712,
+        "gib": 4.762
+      },
+      "ud_iq3_xxs_graft_donor": {
+        "file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ3_XXS.gguf",
+        "bytes": 41400149536,
+        "gib": 38.557,
+        "lfs_oid_prefix": "188ff74867fc"
+      },
+      "ud_q2_k_xl_graft_donor": {
+        "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf",
+        "bytes": 38325811744,
+        "gib": 35.694,
+        "lfs_oid_prefix": "fd09188dc98e"
+      },
+      "imatrix_unsloth": {
+        "file": "imatrix_unsloth.gguf_file",
+        "bytes": 284306944,
+        "gib": 0.265,
+        "lfs_oid_prefix": "65ddce80173f"
+      },
+      "mmproj_f16": {
+        "file": "mmproj-F16.gguf",
+        "bytes": 3339516384,
+        "gib": 3.11,
+        "lfs_oid_prefix": "35d858593cc3"
+      }
+    }
+  },
+  "live_deployment": {
+    "service": "fleet-inference.service",
+    "service_scope": "systemd --user",
+    "listen": "http://<DISIRI_HOST>:8000",
+    "config_path": "/home/<user>/.config/llama-swap/config.yaml",
+    "live_release": "mistral5-nano-opt13-rc1",
+    "config_backup_pre_opt13": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt13-rc1",
+    "config_backup_pre_opt12": "/home/<user>/.config/llama-swap/config.yaml.bak-pre-opt12-rc1",
+    "frozen_live_bins_opt13": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt13-rc1/bin",
+    "rollback_bins_opt12": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt12-rc1/bin",
+    "promotion_smoke_2026_12_23": {
+      "mistral5_nano_coder": {
+        "binary_ok": true,
+        "warm_greedy_tps": 127.48,
+        "warm_greedy_draft_acc": "152/207",
+        "sampled_tps": 184.78,
+        "sampled_draft_acc": "148/215",
+        "enable_thinking_false": {
+          "has_reasoning": false,
+          "content": "4",
+          "finish_reason": "stop"
+        },
+        "vram_mib": 31371.0,
+        "swap_delta_mib": 0.0
+      },
+      "mistral5_nano_256k": {
+        "binary_ok": true,
+        "first_greedy_tps": 104.29,
+        "warm_greedy_tps": 204.83,
+        "first_draft_acc": "152/208",
+        "warm_draft_acc": "152/208",
+        "vram_mib": 29881.0,
+        "swap_delta_mib": 0.0
+      },
+      "idle_vram_after_mib": 57.1,
+      "swap_used_after_mib": 0.0
+    }
+  },
+  "certified_phase14_baseline": {
+    "llama_bench_d0": {
+      "stock_pp1124": 3049.35,
+      "stock_tg128": 125.49,
+      "bf16_pp1124": 2985.64,
+      "bf16_tg128": 124.71
+    },
+    "llama_bench_d8192": {
+      "stock_pp1124": 2776.1,
+      "stock_tg128": 120.34,
+      "bf16_pp1124": 2728.44,
+      "bf16_tg128": 117.93
+    },
+    "canon5_d2_greedy": {
+      "stock": 187.83,
+      "bf16_noiq1s": 193.75,
+      "acc_stock": 0.659,
+      "acc_promoted": 0.6782
+    },
+    "canon5_d0_sampled": {
+      "stock": 133.58,
+      "bf16_noiq1s": 132.66
+    },
+    "canon5_d2_sampled": {
+      "stock": 175.75,
+      "bf16_noiq1s": 180.76,
+      "acc_stock": 0.6217,
+      "acc_promoted": 0.6432
+    },
+    "gate2b_abba_vs_opt12_pct": {
+      "stock_d0_greedy": -0.08,
+      "stock_d0_sampled": 0.0,
+      "stock_d2_greedy": 0.53,
+      "stock_d2_sampled": 0.1,
+      "promoted_d0_greedy": 0.08,
+      "promoted_d0_sampled": 0.14,
+      "promoted_d2_greedy": 0.47,
+      "promoted_d2_sampled": 0.44
+    },
+    "code_edit_spec": {
+      "stock": 422.76,
+      "bf16_noiq1s": 371.16,
+      "parity": "12/12"
+    },
+    "stock_q10": "10/10 (191.30 mean / 186.84 agg)",
+    "qwen4_q10": "10/10 (193.67 mean / 188.20 agg)",
+    "step1b_16k": "20/20 (181.92 t/s, trunc=0)",
+    "spb40": "39/40 (113.70 t/s, trunc=0; planner 20/20, hefix 19/20)",
+    "qualify10_1024": "8/10 (191.86 t/s; t09 PASS @ 4096)",
+    "tbo_vulkan1": "28574/28574 (3/3 backends, 0 failures)",
+    "kill_switches": "21/21",
+    "gate1_max_required_vram_mib": 31275.7,
+    "gate4_soak_60m": {
+      "duration_s": 3604.5,
+      "requests": 2760,
+      "errors": 0,
+      "probe_start_mean_tps": 195.03,
+      "probe_end_mean_tps": 194.85,
+      "drift_pct": -0.092,
+      "peak_vram_mib": 31645.3,
+      "peak_rss_gib": 3.1,
+      "swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1,
+      "max_hwmon": {
+        "edge": 63.0,
+        "junction": 86.0,
+        "mem": 80.0,
+        "PPT": 292.0
+      }
+    }
+  },
+  "steady_state_profile_opt13": {
+    "source": "runs/phase14/profiles/post_opt13_steady_profile.json",
+    "d0_greedy_mean_us": 10158.0,
+    "d0_sampled_mean_us": 10332.7,
+    "d2_greedy_target_verify_n3_mean_us": 14696.04,
+    "d2_greedy_draft_step_mean_us": 424.85,
+    "d2_sampled_target_verify_n3_mean_us": 15104.39,
+    "d2_sampled_draft_step_mean_us": 428.16,
+    "q4_k_m12288_n3_med_us": 50.32,
+    "key_phase15_targets_us": {
+      "d0_gdp_qkv_conv_silu": 190.81,
+      "d2_gdp_qkv_conv_silu": 78.68,
+      "d0_gdn_post_epilogue": 182.52,
+      "d2_gdn_post_epilogue": 60.46,
+      "d2_q8_0_latent_down_768x3072": 238.6,
+      "d2_q8_0_latent_up_add_3072x768": 395.89,
+      "draft_q8_0_mul_mat_vec": 103.23,
+      "d2_mmid_iq_w32_relu_sqr": 2891.67,
+      "d2_moe_down_sum": 2675.63
+    }
+  },
+  "tracks": [
+    "15A-1: Audit Unsloth mtp-Q8_0.gguf (3.29 GiB) vs mtp-MXFP4.gguf (3.29 GiB) + mtp-BF16.gguf ceiling check on stock UD-IQ2_XXS",
+    "15A-2: Selective BF16-sourced UD-IQ3_XXS / UD-Q2_K_XL HTTP Range MoE grafts on BF16NoIQ1S within ~1.0 GiB VRAM headroom (< 32,300 MiB)",
+    "15A-3: Optional multimodal vision profile pairing stock UD-IQ2_XXS + Unsloth mmproj-F16.gguf (3.11 GiB)",
+    "15B-1: Diagnose & fix d0 n=1 GDN_POST_EPILOGUE (182.5 us) + GDP_QKV_CONV_SILU (190.8 us) 2.4-3.0x slowdown vs d2 (bit-exact)",
+    "15B-2: Optimize q8_0 small-m/k decode matvecs (latent 768x3072 + 3072x768 ADD = 634.5 us on d2 + 103.2 us on MTP draft, bit-exact)",
+    "15B-3: Audit MOE_DOWN_SUM (2676 us) & MMID_IQ_W32_RELU_SQR (2892 us) n=3 workgroup ordering / cache locality / LUT efficiency (bit-exact)",
+    "15C-1: Conditional multi-shape Vulkan graph/cmd-buffer cache (ONLY if 15A pushes canon5 acc >= 0.70-0.72)",
+    "15C-2: Upstream llama.cpp delta check / rebase (cbe12fcef+, read-only fetch, 0 external pushes/PRs)",
+    "15D: Certification Gates 1-4 (incl. detached 60-min soak & all 21+ kill switches), patch export + tree-SHA verify, stage opt14-rc1, tag & push"
+  ],
+  "do_not_retry": [
+    "4A: GDP_GDN_R3 live MTP replay unlock",
+    "5B-1: mul_mmq_cm1 INT8 WMMA for IQ2_*/IQ1_S",
+    "5B-3a: concat_i128 uvec4",
+    "5B-3b: branchless packed16 IQ2_*",
+    "5D: BF16->MXFP4->IQ2_S/XS double-quant",
+    "6B-1: BM=32 / BN=16 MUL_MAT_ID tiles",
+    "6B-3: nom1_v16_w64 / v32_w32",
+    "6C-1a: rows=2/4 on stock mul_mat_vec_q*_q8_1",
+    "6C-1b: matvec_midbatch_q8_1 n=1..4",
+    "7A-2: candI/J/K grafts on BF16NoIQ1S",
+    "7C-2: BK=64 MUL_MAT_ID coopmat1",
+    "7B-3: fixed MTP dmax=3 / coding-calibrated DVM3",
+    "8A-2a: batch-shared mmid_iq_w32 with acc_b[4] VGPR bloat",
+    "8B-1: BK=32 quad-shared IQ* unpack",
+    "8B-1b: subgroup controlBarrier in mul_mm.comp store epilogue",
+    "9A-2a: custom lm_head n=2..4 q5_K weight-sharing matvec (already 84.3% peak)",
+    "9A-3b: deferred_singles extension for CPY/GET_ROWS/FILL",
+    "9A-3a: Q+K RMS_NORM(128)+SCALE fused into gdp_qkv_conv_silu.comp",
+    "9B-1: BM=64,BN=32,BK=32 coopmat1 down_proj tile",
+    "9B-2a: FUSED_QKV_CONCAT min_tok 64->32",
+    "9B-2b: HC_WRITE_MIX s+u lifetime pin for n_tokens>1",
+    "10B-2: On-device verify-window expert deduplication v1/v2 (Infinity Cache already absorbs duplicates at T=3..5; -2.86% / -1.69%)",
+    "10C-1: Full-accept verify rollback skip (already a no-op under rs_replay=true, n_rs_seq=28)",
+    "10C-3: Hybrid MTP + SuffixDrafter::propose_after (-4.48%) and adaptive depth d4 (-15.60% to -22.82%)",
+    "10D-v1: Sparse ReLU^2 w2 using MXFP4 double-quant with uniform all-ones imatrix (PPL +0.0818, acc -0.0364) and 2-stage KSPLIT=8 s1+reduce (56 extra drains/step)",
+    "11B: Sparse ReLU^2 w2 on IQ2_S/IQ3_XXS with col_norm2 imatrix + +-1e-7f dither (PPL 5.7315 vs 5.6578 baseline, +0.0737; upstream ffn_down_exps is native MXFP4, no BF16 source)",
+    "11C-2: DMMV_WG_SIZE_LARGE FP32 router matvec (+0.03% d0 with 0/5 parity, -1.04% d2)",
+    "12A-sub: compact_out + CONT reorder pull in ggml_vk_graph_optimize (1/2 parity, acc 0.6816->0.6309)",
+    "12B-sub: DVM3 oov128 >= 2 hysteresis keeping unscreened 128K tier (d2_sampled -0.37%, acc 0.6068->0.6049)",
+    "12C-2: GDN_PAD_FUSED global lanes_per_column=16/32 (d2 max -48.5 us / net -23.5 us, d0 regressed >2x: 94.98->206.70 us)",
+    "13A: RDNA4 q6_K mmvq (Q8_1) (0/5-2/5 parity, d0 877->957 us, d2 1061->1095 us) and barrier-free FP32 direct scales (only -32 us/step)",
+    "13B: Single-dispatch FP32 router + TOPK_MOE atomic-last-WG (G=64/128/256/512 all stalled by coherent/memoryBarrierBuffer/atomicAdd; ABBA -1.01% to -1.95%)",
+    "13D-1: M_draft=512 (neutral -0.26% to +0.23%) and DVM3 drop-128K cooldown (severe acc drop across all 7 prompts: mean 0.5849->0.5138-0.5493, py_quicksort -0.105)",
+    "13D-2A-inplace: In-place batched n=3 LMHEAD_SCREEN_TOPK_SEL (gallocr aliases topk_vals_out[1] and [2] at offset 38144)",
+    "13D-2B: rep=1-only lanes_per_column=32 subgroup=64 for S_V=64 on AMD (GDN_PAD_FUSED only -6.91 us; ABBA stock_d2 -0.08%, promoted_d2 +0.15%)",
+    "14A-1-v1: NUM_ROWS=2 (48 WGs) in GDN_WAB_FUSED (VGPR pressure hurt concurrent ABBA -0.16%/-0.33%)",
+    "14A-2: Dual Q+K RMS_NORM+SCALE fusion (Q and K norms already overlap concurrently without barriers on R9700; d0 only +0.02%/+0.06% with 0/5-2/5 parity)",
+    "14B-1: F16 MoE router ffn_gate_inp.weight (PPL -0.0084, but borderline top-16 flips dropped canon5 acc 0.6616->0.6195 greedy / 0.6315->0.5640 sampled and regressed d2_sampled -4.00%)",
+    "14B-2: Dense trunk Q8_0->Q5_K/Q4_K down-quantization DenseTrim-v1/BD_q5k/BCD_q5k without re-matched MTP draft head (dropped greedy MTP acc 0.6782->0.6540-0.6626 and regressed d2_greedy -0.87%/-1.05%)",
+    "14C-1: DVM3 proxy->262K_screen skip-mid policy (neutral -0.20% greedy / +0.27% sampled; 80.9% of draft steps already escalate quickly)",
+    "14C-2: Dynamic adaptive d=2<->3 without multi-shape Vulkan graph caching (n=3<->4 switches thrash ggml_backend_sched/gallocr/Vulkan cmd-buffer reuse -20.8% to -34.2%)"
+  ]
+}
