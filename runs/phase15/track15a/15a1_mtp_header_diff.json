@@ -1,0 +1,46 @@
+{
+  "mxfp4_path": "/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+  "q8_0_path": "/home/<user>/Models/mistral5-nano/unsloth-mtp/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+  "mxfp4_size": 3530462432,
+  "q8_0_size": 3530492736,
+  "n_tensors_mxfp4": 29,
+  "n_tensors_q8_0": 29,
+  "identical_count": 28,
+  "diff_count": 1,
+  "diffs": [
+    {
+      "name": "blk.40.indexer.proj.weight",
+      "mxfp4": [
+        "BF16",
+        [
+          3072,
+          4,
+          1,
+          1
+        ],
+        24576
+      ],
+      "q8_0": [
+        "F32",
+        [
+          3072,
+          4,
+          1,
+          1
+        ],
+        49152
+      ]
+    }
+  ],
+  "all_q8_0_types": {
+    "F32": 14,
+    "MXFP4": 2,
+    "Q8_0": 13
+  },
+  "all_mxfp4_types": {
+    "BF16": 1,
+    "F32": 13,
+    "MXFP4": 2,
+    "Q8_0": 13
+  }
+}

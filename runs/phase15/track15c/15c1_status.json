@@ -1,0 +1,5 @@
+{
+  "skipped": true,
+  "reason": "Track 15A did not raise canon5 greedy acc >= 0.70 (mtp-MXFP4 kept; BF16NoIQ1S kept; UD-IQ3_XXS grafts regressed acc by -0.0214 to -0.0416).",
+  "best_15a_greedy_acc": 0.6637
+}

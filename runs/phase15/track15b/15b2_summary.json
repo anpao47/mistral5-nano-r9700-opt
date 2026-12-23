@@ -1,0 +1,40 @@
+{
+  "baseline_opt13": {
+    "tv_tot_us": 14826.8,
+    "q8_3072x768_us": 409.64,
+    "q8_768x3072_us": 236.01,
+    "dr_q8_total_us": 176.83
+  },
+  "15b2a_mmvq_use_hoist": {
+    "decision": "reverted",
+    "q8_3072x768_us": 412.85,
+    "q8_768x3072_us": 245.52,
+    "tv_tot_us": 14826.2,
+    "note": "Slightly regressed m=768 k=3072 (8.43->8.77 us/c)"
+  },
+  "15b2b_q8_0_f32_n_le_4": {
+    "decision": "reverted",
+    "q8_3072x768_us": 352.8,
+    "q8_768x3072_us": 232.89,
+    "tv_tot_us": 14654.4,
+    "parity": "0/5",
+    "acc_delta": "0.6616->0.6370",
+    "note": "Big latency drop (-56.8 us on 3072x768, -172.4 us tv_tot incl. skipped quantize_q8_1) but fails strict 5/5 bit-exact parity gate"
+  },
+  "15b2c_wave64_4rows_wg": {
+    "decision": "reverted",
+    "q8_3072x768_on_us": 407.79,
+    "q8_3072x768_off_us": 401.33,
+    "tv_tot_on_us": 14747.5,
+    "tv_tot_off_us": 14699.0,
+    "note": "4 rows/WG slightly regressed concurrency (+6.5 us)"
+  },
+  "15b2d_wave32_k768_0idle": {
+    "decision": "reverted",
+    "q8_3072x768_on_us": 404.84,
+    "q8_3072x768_off_us": 411.87,
+    "tv_tot_on_us": 14850.0,
+    "tv_tot_off_us": 14878.9,
+    "note": "Only -7.0 us/step on 3072x768 (below >=30 us threshold)"
+  }
+}

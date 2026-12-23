@@ -1,0 +1,17 @@
+{
+  "upstream_base": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+  "previously_checked": "b580dc116",
+  "origin_master_checked": "868803eb50d0c014f8c68a6ab94a877e90920416",
+  "commits_ahead_of_base": 27,
+  "commits_ahead_of_b580dc116": 23,
+  "external_pushes": 0,
+  "prs_opened": 0,
+  "pr_35176_landed": false,
+  "vulkan_commits": [
+    "50f577f42 vulkan: use larger mul_mat_vec workgroups for 8-bit and 16-bit weights on AMD RDNA3 (#35000) \u2014 RDNA3-only, quantized only when num_cols==1 && m>=4096 && k>=8192; not applicable to RDNA4 latent/draft Q8_0",
+    "147ebbd51 vulkan: one-warp mul_mat_id tiles for Adreno with cooperative matrix (#35601) \u2014 Adreno-only",
+    "c3fb67248 vulkan: submit more often on Qualcomm to stay under the GPU timeout (#35596) \u2014 Qualcomm-only"
+  ],
+  "rebase_needed": false,
+  "decision": "Keep upstream base cbe12fcef; no RDNA4/GDN/MoE/indexer_top_k/#35176 improvements landed since b580dc116."
+}

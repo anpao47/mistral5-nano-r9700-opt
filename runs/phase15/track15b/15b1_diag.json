@@ -1,0 +1,704 @@
+{
+  "d0_nolog": {
+    "pred_tps": 122.48,
+    "pred_ms": 1036.9,
+    "n_blocks": 0,
+    "mean_tot_us": 0.0,
+    "selected_ops": {}
+  },
+  "d0_serial": {
+    "pred_tps": 80.71,
+    "pred_ms": 1573.5,
+    "n_blocks": 143,
+    "mean_tot_us": 10171.41,
+    "selected_ops": {
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512": {
+        "cnt": 19.72,
+        "us": 916.92,
+        "us_per_call": 46.496
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 16.76,
+        "us": 630.36,
+        "us_per_call": 37.606
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512": {
+        "cnt": 7.89,
+        "us": 350.57,
+        "us_per_call": 44.443
+      },
+      "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768": {
+        "cnt": 27.61,
+        "us": 306.54,
+        "us_per_call": 11.103
+      },
+      "GDP_QKV_CONV_SILU CONCAT": {
+        "cnt": 32.0,
+        "us": 189.79,
+        "us_per_call": 5.931
+      },
+      "MUL_MAT_VEC q8_0 m=768 n=1 k=3072": {
+        "cnt": 27.61,
+        "us": 189.1,
+        "us_per_call": 6.849
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,1)": {
+        "cnt": 31.55,
+        "us": 181.11,
+        "us_per_call": 5.74
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 4.93,
+        "us": 178.34,
+        "us_per_call": 36.174
+      },
+      "GDN_POST_EPILOGUE MUL": {
+        "cnt": 31.55,
+        "us": 177.14,
+        "us_per_call": 5.614
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 3.94,
+        "us": 156.53,
+        "us_per_call": 39.688
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,3,1)": {
+        "cnt": 31.55,
+        "us": 143.47,
+        "us_per_call": 4.547
+      },
+      "GDN_WAB_FUSED MUL_MAT_VEC q8_0 m=24 n=1 k=3072": {
+        "cnt": 31.55,
+        "us": 117.9,
+        "us_per_call": 3.737
+      },
+      "GDN_PAD_FUSED GATED_DELTA_NET": {
+        "cnt": 31.55,
+        "us": 89.5,
+        "us_per_call": 2.837
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 1.97,
+        "us": 88.15,
+        "us_per_call": 44.701
+      },
+      "MUL+ADD MUL": {
+        "cnt": 8.0,
+        "us": 46.2,
+        "us_per_call": 5.775
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=2": {
+        "cnt": 0.28,
+        "us": 22.15,
+        "us_per_call": 79.185
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=2": {
+        "cnt": 0.24,
+        "us": 17.38,
+        "us_per_call": 73.109
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=2": {
+        "cnt": 0.11,
+        "us": 9.94,
+        "us_per_call": 88.882
+      },
+      "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=2 k=768": {
+        "cnt": 0.39,
+        "us": 7.42,
+        "us_per_call": 18.938
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2": {
+        "cnt": 0.07,
+        "us": 5.75,
+        "us_per_call": 82.188
+      },
+      "MUL_MAT_VEC q8_0 m=768 n=2 k=3072": {
+        "cnt": 0.39,
+        "us": 5.02,
+        "us_per_call": 12.826
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2": {
+        "cnt": 0.06,
+        "us": 4.22,
+        "us_per_call": 75.395
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,2)": {
+        "cnt": 0.45,
+        "us": 2.83,
+        "us_per_call": 6.33
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512 batch=2": {
+        "cnt": 0.03,
+        "us": 2.54,
+        "us_per_call": 90.64
+      },
+      "GDP_GDN_R3 GATED_DELTA_NET": {
+        "cnt": 0.45,
+        "us": 2.41,
+        "us_per_call": 5.387
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,3,2)": {
+        "cnt": 0.45,
+        "us": 2.05,
+        "us_per_call": 4.587
+      },
+      "GDN_WAB_FUSED MUL_MAT_VEC q8_0 m=24 n=2 k=3072": {
+        "cnt": 0.45,
+        "us": 1.94,
+        "us_per_call": 4.332
+      }
+    }
+  },
+  "d0_conc": {
+    "pred_tps": 83.08,
+    "pred_ms": 1528.7,
+    "n_blocks": 143,
+    "mean_tot_us": 9410.62,
+    "selected_ops": {
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,1), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,1), MUL_MAT_VEC q8_0 m=24 n=1 k=3072, ADD, SOFTPLUS, MUL, PAD, MUL_MAT_VEC q8_0 m=72 n=1 k=3072, SIGMOID, MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=1 k=3072, GATED_DELTA_NET, CPY, MUL, RMS_NORM(64,24,1,1), MUL": {
+        "cnt": 31.55,
+        "us": 934.09,
+        "us_per_call": 29.604
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512": {
+        "cnt": 19.72,
+        "us": 813.23,
+        "us_per_call": 41.238
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 10.85,
+        "us": 434.37,
+        "us_per_call": 40.048
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512": {
+        "cnt": 7.89,
+        "us": 337.68,
+        "us_per_call": 42.809
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072": {
+        "cnt": 5.92,
+        "us": 324.03,
+        "us_per_call": 54.772
+      },
+      "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768": {
+        "cnt": 27.61,
+        "us": 306.21,
+        "us_per_call": 11.091
+      },
+      "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=3072 k=3, TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID, MUL_MAT_VEC q8_0 m=768 n=1 k=3072": {
+        "cnt": 11.83,
+        "us": 189.92,
+        "us_per_call": 16.051
+      },
+      "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID, MUL_MAT_VEC q8_0 m=768 n=1 k=3072": {
+        "cnt": 13.8,
+        "us": 172.76,
+        "us_per_call": 12.515
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 3.94,
+        "us": 154.8,
+        "us_per_call": 39.25
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 2.96,
+        "us": 119.5,
+        "us_per_call": 40.4
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072": {
+        "cnt": 1.97,
+        "us": 107.72,
+        "us_per_call": 54.626
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072": {
+        "cnt": 0.99,
+        "us": 55.04,
+        "us_per_call": 55.825
+      },
+      "MUL+ADD MUL": {
+        "cnt": 8.0,
+        "us": 49.23,
+        "us_per_call": 6.154
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 0.99,
+        "us": 40.58,
+        "us_per_call": 41.159
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=2": {
+        "cnt": 0.28,
+        "us": 24.19,
+        "us_per_call": 86.464
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=2, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=2 k=3072": {
+        "cnt": 0.24,
+        "us": 23.04,
+        "us_per_call": 96.895
+      },
+      "CPY, SSM_CONV, SILU, CONT, CPY, RMS_NORM+SCALE RMS_NORM(128,24,1,2), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,2), MUL_MAT_VEC q8_0 m=24 n=2 k=3072, ADD, SOFTPLUS, MUL, PAD, MUL_MAT_VEC q8_0 m=72 n=2 k=3072, SIGMOID, MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=2 k=3072, GATED_DELTA_NET, CPY, CONT": {
+        "cnt": 0.45,
+        "us": 22.6,
+        "us_per_call": 50.506
+      },
+      "MUL_MAT_VEC q8_0 m=768 n=1 k=3072": {
+        "cnt": 1.97,
+        "us": 16.99,
+        "us_per_call": 8.618
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=2": {
+        "cnt": 0.11,
+        "us": 10.53,
+        "us_per_call": 94.083
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=2 k=3072": {
+        "cnt": 0.07,
+        "us": 7.23,
+        "us_per_call": 103.376
+      },
+      "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=2 k=768": {
+        "cnt": 0.39,
+        "us": 6.74,
+        "us_per_call": 17.219
+      },
+      "HC_READ_RMS_NORM MUL_MAT f32 m=1 n=6144 k=3, TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID, MUL_MAT_VEC q8_0 m=768 n=2 k=3072": {
+        "cnt": 0.28,
+        "us": 6.4,
+        "us_per_call": 22.894
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=2 k=3072": {
+        "cnt": 0.06,
+        "us": 5.24,
+        "us_per_call": 93.58
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512 batch=2, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=2 k=3072": {
+        "cnt": 0.03,
+        "us": 3.74,
+        "us_per_call": 133.57
+      },
+      "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=6144 k=3, TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID, MUL_MAT_VEC q8_0 m=768 n=2 k=3072": {
+        "cnt": 0.11,
+        "us": 2.57,
+        "us_per_call": 22.933
+      }
+    }
+  },
+  "d0_serial_nofine": {
+    "pred_tps": 80.26,
+    "pred_ms": 1582.41,
+    "n_blocks": 143,
+    "mean_tot_us": 10230.88,
+    "selected_ops": {
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512": {
+        "cnt": 19.72,
+        "us": 926.33,
+        "us_per_call": 46.973
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 16.76,
+        "us": 625.05,
+        "us_per_call": 37.289
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512": {
+        "cnt": 7.89,
+        "us": 353.61,
+        "us_per_call": 44.828
+      },
+      "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768": {
+        "cnt": 27.61,
+        "us": 309.8,
+        "us_per_call": 11.221
+      },
+      "GDP_QKV_CONV_SILU CONCAT": {
+        "cnt": 32.0,
+        "us": 193.82,
+        "us_per_call": 6.057
+      },
+      "MUL_MAT_VEC q8_0 m=768 n=1 k=3072": {
+        "cnt": 27.61,
+        "us": 192.08,
+        "us_per_call": 6.957
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,1)": {
+        "cnt": 31.55,
+        "us": 185.08,
+        "us_per_call": 5.866
+      },
+      "GDN_POST_EPILOGUE MUL": {
+        "cnt": 31.55,
+        "us": 181.27,
+        "us_per_call": 5.745
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 4.93,
+        "us": 176.69,
+        "us_per_call": 35.838
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 3.94,
+        "us": 156.14,
+        "us_per_call": 39.589
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,3,1)": {
+        "cnt": 31.55,
+        "us": 147.18,
+        "us_per_call": 4.665
+      },
+      "GDN_WAB_FUSED MUL_MAT_VEC q8_0 m=24 n=1 k=3072": {
+        "cnt": 31.55,
+        "us": 118.35,
+        "us_per_call": 3.751
+      },
+      "GDN_PAD_FUSED GATED_DELTA_NET": {
+        "cnt": 31.55,
+        "us": 93.27,
+        "us_per_call": 2.956
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 1.97,
+        "us": 88.33,
+        "us_per_call": 44.789
+      },
+      "MUL+ADD MUL": {
+        "cnt": 8.0,
+        "us": 47.15,
+        "us_per_call": 5.893
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=2": {
+        "cnt": 0.28,
+        "us": 23.91,
+        "us_per_call": 85.478
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=2": {
+        "cnt": 0.24,
+        "us": 18.97,
+        "us_per_call": 79.794
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=2": {
+        "cnt": 0.11,
+        "us": 10.42,
+        "us_per_call": 93.127
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=2": {
+        "cnt": 0.07,
+        "us": 7.04,
+        "us_per_call": 100.74
+      },
+      "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=2 k=768": {
+        "cnt": 0.39,
+        "us": 6.61,
+        "us_per_call": 16.884
+      },
+      "MUL_MAT_VEC q8_0 m=768 n=2 k=3072": {
+        "cnt": 0.39,
+        "us": 4.25,
+        "us_per_call": 10.863
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=2": {
+        "cnt": 0.06,
+        "us": 4.25,
+        "us_per_call": 76.005
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,2)": {
+        "cnt": 0.45,
+        "us": 3.01,
+        "us_per_call": 6.717
+      },
+      "GDP_GDN_R3 GATED_DELTA_NET": {
+        "cnt": 0.45,
+        "us": 2.81,
+        "us_per_call": 6.286
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512 batch=2": {
+        "cnt": 0.03,
+        "us": 2.65,
+        "us_per_call": 94.69
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,3,2)": {
+        "cnt": 0.45,
+        "us": 2.19,
+        "us_per_call": 4.904
+      },
+      "GDN_WAB_FUSED MUL_MAT_VEC q8_0 m=24 n=2 k=3072": {
+        "cnt": 0.45,
+        "us": 2.1,
+        "us_per_call": 4.695
+      }
+    }
+  },
+  "d2_serial": {
+    "pred_tps": 118.15,
+    "pred_ms": 1074.86,
+    "n_blocks": 103,
+    "mean_tot_us": 7409.09,
+    "selected_ops": {
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3": {
+        "cnt": 9.9,
+        "us": 1040.78,
+        "us_per_call": 105.098
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=3": {
+        "cnt": 8.42,
+        "us": 804.43,
+        "us_per_call": 95.566
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3": {
+        "cnt": 3.96,
+        "us": 421.8,
+        "us_per_call": 106.484
+      },
+      "GDN_PAD_FUSED GATED_DELTA_NET": {
+        "cnt": 15.84,
+        "us": 278.41,
+        "us_per_call": 17.572
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3": {
+        "cnt": 2.48,
+        "us": 240.82,
+        "us_per_call": 97.271
+      },
+      "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=3 k=768": {
+        "cnt": 13.86,
+        "us": 200.3,
+        "us_per_call": 14.447
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3": {
+        "cnt": 1.98,
+        "us": 194.27,
+        "us_per_call": 98.087
+      },
+      "MUL_MAT_VEC q8_0 m=768 n=3 k=3072": {
+        "cnt": 13.86,
+        "us": 116.84,
+        "us_per_call": 8.427
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512 batch=3": {
+        "cnt": 0.99,
+        "us": 113.99,
+        "us_per_call": 115.105
+      },
+      "GDN_WAB_FUSED MUL_MAT_VEC q8_0 m=24 n=3 k=3072": {
+        "cnt": 15.84,
+        "us": 87.88,
+        "us_per_call": 5.547
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,3)": {
+        "cnt": 15.84,
+        "us": 87.04,
+        "us_per_call": 5.494
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,3,3)": {
+        "cnt": 15.84,
+        "us": 55.49,
+        "us_per_call": 3.502
+      },
+      "GDN_REPLAY_STORE CPY": {
+        "cnt": 15.84,
+        "us": 37.76,
+        "us_per_call": 2.383
+      },
+      "GDP_QKV_CONV_SILU SSM_CONV": {
+        "cnt": 15.84,
+        "us": 36.73,
+        "us_per_call": 2.318
+      },
+      "GDN_POST_EPILOGUE MUL": {
+        "cnt": 15.84,
+        "us": 31.28,
+        "us_per_call": 1.974
+      },
+      "MUL+ADD MUL": {
+        "cnt": 3.96,
+        "us": 22.22,
+        "us_per_call": 5.61
+      },
+      "MUL_MAT_VEC q8_0 m=3072 n=3 k=6144": {
+        "cnt": 0.5,
+        "us": 20.99,
+        "us_per_call": 41.582
+      },
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL": {
+        "cnt": 0.5,
+        "us": 6.93,
+        "us_per_call": 13.729
+      }
+    }
+  },
+  "d2_conc": {
+    "pred_tps": 124.2,
+    "pred_ms": 1022.55,
+    "n_blocks": 104,
+    "mean_tot_us": 6932.6,
+    "selected_ops": {
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3": {
+        "cnt": 9.81,
+        "us": 1042.53,
+        "us_per_call": 106.297
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=3, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072": {
+        "cnt": 7.85,
+        "us": 883.18,
+        "us_per_call": 112.562
+      },
+      "HC_WRITE_MIX_READ2_RMS_NORM MUL_MAT f32 m=3 n=9216 k=3, MUL_MAT_VEC q5_K m=3072 n=3 k=3072, MUL_MAT_VEC q4_K m=9216 n=3 k=3072, MUL_MAT_VEC q5_K m=4608 n=3 k=3072, FILL, CONCAT, GET_ROWS, CONCAT, CPY, CPY, FILL, GET_ROWS, GET_ROWS, CONCAT, CPY, CPY, CPY, FILL, GET_ROWS, CPY, FILL, CPY, GET_ROWS, FILL, CPY, GET_ROWS, CPY, CPY, CONT, CPY, SSM_CONV, SILU, CONT, MUL_MAT_VEC q8_0 m=24 n=3 k=3072, ADD, SOFTPLUS, MUL, RMS_NORM+SCALE RMS_NORM(128,24,1,3), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,3), MUL_MAT_VEC q8_0 m=72 n=3 k=3072, SIGMOID, PAD, GATED_DELTA_NET, CPY, CPY, CPY, CPY, MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072, CPY, CONT, MUL, MUL_MAT_VEC f32 m=512 n=3 k=3072, RMS_NORM(64,24,3,1), MUL": {
+        "cnt": 7.12,
+        "us": 880.58,
+        "us_per_call": 123.59
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3": {
+        "cnt": 3.92,
+        "us": 430.38,
+        "us_per_call": 109.705
+      },
+      "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=9216 k=3, MUL_MAT_VEC q5_K m=3072 n=3 k=3072, MUL_MAT_VEC q4_K m=9216 n=3 k=3072, MUL_MAT_VEC q5_K m=4608 n=3 k=3072, FILL, CONCAT, GET_ROWS, CONCAT, CPY, CPY, FILL, GET_ROWS, GET_ROWS, CONCAT, CPY, CPY, CPY, FILL, GET_ROWS, CPY, FILL, CPY, GET_ROWS, FILL, CPY, GET_ROWS, CPY, CPY, CONT, CPY, SSM_CONV, SILU, CONT, MUL_MAT_VEC q8_0 m=24 n=3 k=3072, ADD, SOFTPLUS, MUL, RMS_NORM+SCALE RMS_NORM(128,24,1,3), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,3), MUL_MAT_VEC q8_0 m=72 n=3 k=3072, SIGMOID, PAD, GATED_DELTA_NET, CPY, CPY, CPY, CPY, MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072, CPY, CONT, MUL, RMS_NORM(64,24,3,1), MUL": {
+        "cnt": 3.43,
+        "us": 393.08,
+        "us_per_call": 114.51
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072": {
+        "cnt": 2.45,
+        "us": 281.27,
+        "us_per_call": 114.715
+      },
+      "HC_WRITE_MIX_READ2_RMS_NORM MUL_MAT f32 m=3 n=9216 k=3, MUL_MAT_VEC q5_K m=3072 n=3 k=3072, MUL_MAT_VEC q4_K m=9216 n=3 k=3072, MUL_MAT_VEC q5_K m=4608 n=3 k=3072, FILL, CONCAT, GET_ROWS, CONCAT, CPY, CPY, FILL, GET_ROWS, GET_ROWS, CONCAT, CPY, CPY, CPY, FILL, GET_ROWS, CPY, FILL, CPY, GET_ROWS, FILL, CPY, GET_ROWS, CPY, CPY, CONT, CPY, SSM_CONV, SILU, CONT, MUL_MAT_VEC q8_0 m=24 n=3 k=3072, ADD, SOFTPLUS, MUL, RMS_NORM+SCALE RMS_NORM(128,24,1,3), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,3), MUL_MAT_VEC q8_0 m=72 n=3 k=3072, SIGMOID, PAD, GATED_DELTA_NET, CPY, CPY, CPY, CPY, MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072, CPY, CONT, MUL": {
+        "cnt": 2.19,
+        "us": 250.09,
+        "us_per_call": 114.076
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072": {
+        "cnt": 1.96,
+        "us": 222.52,
+        "us_per_call": 113.441
+      },
+      "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=9216 k=3, TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID, MUL_MAT_VEC q8_0 m=768 n=3 k=3072": {
+        "cnt": 11.05,
+        "us": 217.27,
+        "us_per_call": 19.665
+      },
+      "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=3 k=768": {
+        "cnt": 13.73,
+        "us": 206.4,
+        "us_per_call": 15.032
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512 batch=3, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072": {
+        "cnt": 0.98,
+        "us": 126.37,
+        "us_per_call": 128.846
+      },
+      "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=9216 k=3, FILL, MUL_MAT_VEC q5_K m=3072 n=3 k=3072, MUL_MAT_VEC q4_K m=9216 n=3 k=3072, MUL_MAT_VEC q5_K m=4608 n=3 k=3072, GET_ROWS, CONCAT, CPY, CONCAT, CPY, FILL, GET_ROWS, GET_ROWS, CONCAT, CPY, CPY, CPY, FILL, GET_ROWS, CPY, FILL, CPY, GET_ROWS, FILL, CPY, GET_ROWS, CPY, CPY, CONT, CPY, SSM_CONV, SILU, CONT, MUL_MAT_VEC q8_0 m=24 n=3 k=3072, ADD, SOFTPLUS, MUL, RMS_NORM+SCALE RMS_NORM(128,24,1,3), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,3), MUL_MAT_VEC q8_0 m=72 n=3 k=3072, SIGMOID, PAD, GATED_DELTA_NET, CPY, CPY, CPY, CPY, MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072, CPY, CONT, MUL, RMS_NORM(64,24,3,1), MUL": {
+        "cnt": 0.98,
+        "us": 119.35,
+        "us_per_call": 121.69
+      },
+      "HC_READ_RMS_NORM MUL_MAT f32 m=1 n=9216 k=3, FILL, MUL_MAT_VEC q5_K m=3072 n=3 k=3072, MUL_MAT_VEC q4_K m=9216 n=3 k=3072, MUL_MAT_VEC q5_K m=4608 n=3 k=3072, GET_ROWS, CONCAT, CPY, CONCAT, CPY, FILL, GET_ROWS, GET_ROWS, CONCAT, CPY, CPY, CPY, FILL, GET_ROWS, CPY, FILL, CPY, GET_ROWS, FILL, CPY, GET_ROWS, CPY, CPY, CONT, CPY, SSM_CONV, SILU, CONT, MUL_MAT_VEC q8_0 m=24 n=3 k=3072, ADD, SOFTPLUS, MUL, RMS_NORM+SCALE RMS_NORM(128,24,1,3), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,3), MUL_MAT_VEC q8_0 m=72 n=3 k=3072, SIGMOID, PAD, GATED_DELTA_NET, CPY, CPY, CPY, CPY, MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072, CPY, CONT, MUL, RMS_NORM(64,24,3,1), MUL": {
+        "cnt": 0.49,
+        "us": 56.87,
+        "us_per_call": 115.979
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=3": {
+        "cnt": 0.49,
+        "us": 46.94,
+        "us_per_call": 95.712
+      },
+      "HC_READ_RMS_NORM MUL_MAT f32 m=1 n=9216 k=3, TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID, MUL_MAT_VEC q8_0 m=768 n=3 k=3072": {
+        "cnt": 2.31,
+        "us": 46.35,
+        "us_per_call": 20.084
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,3), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,3), MUL_MAT_VEC q8_0 m=72 n=3 k=3072, SIGMOID, PAD, GATED_DELTA_NET, CPY, CPY, CPY, CPY, MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072, CPY, CONT, MUL, RMS_NORM(64,24,3,1), MUL": {
+        "cnt": 0.98,
+        "us": 41.6,
+        "us_per_call": 42.414
+      },
+      "MUL+ADD MUL": {
+        "cnt": 4.0,
+        "us": 23.88,
+        "us_per_call": 5.969
+      },
+      "MUL_MAT_VEC q8_0 m=3072 n=3 k=6144": {
+        "cnt": 0.5,
+        "us": 21.82,
+        "us_per_call": 43.641
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,3), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,3), MUL_MAT_VEC q8_0 m=72 n=3 k=3072, SIGMOID, PAD, GATED_DELTA_NET, CPY, CPY, CPY, CPY, MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072, CPY, CONT, MUL": {
+        "cnt": 0.49,
+        "us": 19.57,
+        "us_per_call": 39.916
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512": {
+        "cnt": 0.19,
+        "us": 7.92,
+        "us_per_call": 41.206
+      },
+      "RMS_NORM+SCALE RMS_NORM(128,24,1,1), PAD, RMS_NORM+SCALE RMS_NORM(128,24,3,1), PAD, MUL_MAT_VEC q8_0 m=72 n=1 k=3072, SIGMOID, GATED_DELTA_NET, CPY": {
+        "cnt": 0.31,
+        "us": 7.91,
+        "us_per_call": 25.703
+      },
+      "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID, MUL_MAT_VEC q8_0 m=768 n=3 k=3072": {
+        "cnt": 0.38,
+        "us": 5.83,
+        "us_per_call": 15.549
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 0.12,
+        "us": 4.63,
+        "us_per_call": 40.17
+      },
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512": {
+        "cnt": 0.08,
+        "us": 3.18,
+        "us_per_call": 41.29
+      },
+      "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID, MUL_MAT_VEC q8_0 m=768 n=1 k=3072": {
+        "cnt": 0.25,
+        "us": 3.13,
+        "us_per_call": 12.532
+      },
+      "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768": {
+        "cnt": 0.27,
+        "us": 2.89,
+        "us_per_call": 10.717
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072": {
+        "cnt": 0.05,
+        "us": 2.62,
+        "us_per_call": 54.408
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 0.04,
+        "us": 1.53,
+        "us_per_call": 39.76
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072": {
+        "cnt": 0.02,
+        "us": 1.04,
+        "us_per_call": 54.2
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 0.02,
+        "us": 0.75,
+        "us_per_call": 39.06
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072": {
+        "cnt": 0.01,
+        "us": 0.54,
+        "us_per_call": 55.64
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512, MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072": {
+        "cnt": 0.01,
+        "us": 0.51,
+        "us_per_call": 53.48
+      },
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512": {
+        "cnt": 0.01,
+        "us": 0.38,
+        "us_per_call": 39.12
+      },
+      "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=3072 k=3, TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID, MUL_MAT_VEC q8_0 m=768 n=1 k=3072": {
+        "cnt": 0.02,
+        "us": 0.29,
+        "us_per_call": 15.34
+      }
+    }
+  }
+}

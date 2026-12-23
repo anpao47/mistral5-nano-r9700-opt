@@ -1,0 +1,392 @@
+From 1d459effc955ee6a31387eace65b76f9f6bf72ab Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 23:46:04 -0500
+Subject: [PATCH 41/61] ggml-vulkan: skip read-only weights in hazard tracking
+ and defer single compute ops across barriers (8A-3)
+
+- Gate behind GGML_VK_DISABLE_FINE_SYNC=1.
+- Skips GGML_BACKEND_BUFFER_USAGE_WEIGHTS tensors from ctx->unsynced_nodes_read (ggml_vk_build_graph + 5 custom plans).
+- Defers unfused pure-compute single ops (PAD/SCALE/UNARY/ADD/MUL/RMS_NORM/CLAMP/SQR/SUM_ROWS/DIV) that would trigger a sync so independent ops fill the current wave before flushing strictly in dependency order (preserves all fusions and prealloc_y).
+- test-backend-ops (MUL_MAT,MUL_MAT_ID,RMS_NORM,PAD,GATED_DELTA_NET,SCALE,ADD,MUL): 5950/5950 PASS.
+- 5/5 bit-exact greedy parity (dmax=0 & dmax=2, stock & BF16NoIQ1S).
+- Sync counts: pp1 553->521 (-32), tg16 493->462 (-31), pp3 443->443 (0).
+- Warm ABBA llama-bench: stock tg128 118.97->120.53 (+1.31%), pp1 +1.71%, pp1024 +0.54%; BF16NoIQ1S tg128 118.04->119.40 (+1.16%), pp1024 +0.97%.
+- canon5 d0: stock 118.82->120.37 (+1.30%), BF16 118.14->119.60 (+1.24%); canon5 d2: stock 157.71->158.05 (+0.22%), BF16 159.26->159.23.
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 262 ++++++++++++++++++++++++++-
+ 1 file changed, 257 insertions(+), 5 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index a47581303..b6eb88fca 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -18904,6 +18904,114 @@ void ggml_vk_preallocate_buffers(ggml_backend_vk_context * ctx, vk_context subct
+     }
+ }
+ 
++static inline bool ggml_vk_fine_sync_enabled() {
++    static const bool disabled = std::getenv("GGML_VK_DISABLE_FINE_SYNC") != nullptr;
++    return !disabled;
++}
++
++static inline bool ggml_vk_is_readonly_weight(const ggml_tensor * t) {
++    return t && t->buffer && ggml_backend_buffer_get_usage(t->buffer) == GGML_BACKEND_BUFFER_USAGE_WEIGHTS;
++}
++
++static inline bool ggml_vk_is_deferrable_single_op(const ggml_tensor * t) {
++    if (!t || ggml_op_is_empty(t->op) || ggml_is_empty(t)) {
++        return false;
++    }
++    switch (t->op) {
++        case GGML_OP_PAD:
++        case GGML_OP_SCALE:
++        case GGML_OP_UNARY:
++        case GGML_OP_ADD:
++        case GGML_OP_MUL:
++        case GGML_OP_RMS_NORM:
++        case GGML_OP_CLAMP:
++        case GGML_OP_SQR:
++        case GGML_OP_SUM_ROWS:
++        case GGML_OP_DIV:
++            return true;
++        default:
++            return false;
++    }
++}
++
++static bool ggml_vk_single_would_sync(const ggml_backend_vk_context * ctx, const ggml_tensor * node) {
++    if (ggml_vk_overlaps_unsynced(node, ctx->unsynced_nodes_read) ||
++        ggml_vk_overlaps_unsynced(node, ctx->unsynced_nodes_written)) {
++        return true;
++    }
++    for (uint32_t j = 0; j < GGML_MAX_SRC; ++j) {
++        if (!node->src[j]) {
++            continue;
++        }
++        if (ggml_vk_overlaps_unsynced(node->src[j], ctx->unsynced_nodes_written)) {
++            return true;
++        }
++    }
++    return false;
++}
++
++static bool ggml_vk_tensor_conflicts_with_node(const ggml_tensor * d, const ggml_tensor * k) {
++    if (!d || !k || ggml_op_is_empty(k->op) || ggml_is_empty(k)) {
++        return false;
++    }
++    auto ov = [](const ggml_tensor * a, const ggml_tensor * b) {
++        return a && b && a->buffer && b->buffer &&
++               ggml_backend_buffer_is_vk(a->buffer) && ggml_backend_buffer_is_vk(b->buffer) &&
++               ggml_vk_tensors_overlap(a, b, false);
++    };
++    // WAW: k writes overlapping d
++    if (ov(d, k)) {
++        return true;
++    }
++    // WAR: k writes overlapping any writable source of d
++    for (uint32_t j = 0; j < GGML_MAX_SRC; ++j) {
++        const ggml_tensor * ds = d->src[j];
++        if (!ds || ggml_vk_is_readonly_weight(ds)) {
++            continue;
++        }
++        if (ov(ds, k)) {
++            return true;
++        }
++    }
++    // RAW: k reads overlapping d
++    for (uint32_t j = 0; j < GGML_MAX_SRC; ++j) {
++        const ggml_tensor * ks = k->src[j];
++        if (!ks || ggml_vk_is_readonly_weight(ks)) {
++            continue;
++        }
++        if (ov(d, ks)) {
++            return true;
++        }
++    }
++    return false;
++}
++
++static bool ggml_vk_single_conflicts_with_io(
++        const ggml_tensor * d,
++        const ggml_tensor * const * ins, size_t n_ins,
++        const ggml_tensor * const * outs, size_t n_outs) {
++    auto ov = [](const ggml_tensor * a, const ggml_tensor * b) {
++        return a && b && a->buffer && b->buffer &&
++               ggml_backend_buffer_is_vk(a->buffer) && ggml_backend_buffer_is_vk(b->buffer) &&
++               ggml_vk_tensors_overlap(a, b, false);
++    };
++    for (size_t i = 0; i < n_ins; ++i) {
++        if (ins[i] && !ggml_vk_is_readonly_weight(ins[i]) && ov(d, ins[i])) {
++            return true;
++        }
++    }
++    for (size_t i = 0; i < n_outs; ++i) {
++        if (!outs[i]) continue;
++        if (ov(d, outs[i])) return true;
++        for (uint32_t j = 0; j < GGML_MAX_SRC; ++j) {
++            if (d->src[j] && !ggml_vk_is_readonly_weight(d->src[j]) && ov(d->src[j], outs[i])) {
++                return true;
++            }
++        }
++    }
++    return false;
++}
++
+ // Whether node overlaps in memory with any of unsynced_nodes (the nodes since the last barrier).
+ bool ggml_vk_overlaps_unsynced(const ggml_tensor * node, const std::vector<const ggml_tensor *> & unsynced_nodes) {
+     if (unsynced_nodes.size() == 0) {
+@@ -19056,6 +19164,9 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+                 if (!cur_node->src[j] || internal(cur_node->src[j])) {
+                     continue;
+                 }
++                if (ggml_vk_fine_sync_enabled() && ggml_vk_is_readonly_weight(cur_node->src[j])) {
++                    continue;
++                }
+                 ctx->unsynced_nodes_read.push_back(cur_node->src[j]);
+             }
+         }
+@@ -21559,6 +21670,109 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+     std::vector<vk_dual_q5k_entry> vk_dual_q5k_entries;
+     ggml_vk_build_dual_q5k_plan(ctx, cgraph, vk_gdp_entries, vk_gdp_skip, vk_dual_q5k_plan_idx, vk_dual_q5k_entries);
+ 
++    std::vector<int> deferred_singles;
++    const bool use_fine_defer = ggml_vk_fine_sync_enabled() && !(vk_perf_logger_enabled && !vk_perf_logger_concurrent);
++    auto flush_deferred_singles = [&](bool flush_all, int cur_node_start, int cur_node_count) {
++        if (deferred_singles.empty()) {
++            return;
++        }
++        bool need_flush = flush_all;
++        if (!need_flush) {
++            for (int d_idx : deferred_singles) {
++                const ggml_tensor * dt = cgraph->nodes[d_idx];
++                for (int k = 0; k < cur_node_count; ++k) {
++                    if (ggml_vk_tensor_conflicts_with_node(dt, cgraph->nodes[cur_node_start + k])) {
++                        need_flush = true;
++                        break;
++                    }
++                }
++                if (need_flush) break;
++            }
++        }
++        if (!need_flush) {
++            return;
++        }
++        // Save current fusion state on stack while flushing deferred single nodes.
++        const int32_t saved_add = ctx->num_additional_fused_ops;
++        const uint64_t saved_wm = ctx->fused_ops_write_mask;
++        const auto saved_topk_mode = ctx->fused_topk_moe_mode;
++        const bool saved_topk_scale = ctx->fused_topk_moe_scale;
++        const bool saved_topk_qsa = ctx->fused_topk_qsa;
++        const bool saved_hc_pg = ctx->fused_hc_post_gate;
++        const bool saved_hc_wm = ctx->fused_hc_write_mix;
++        const bool saved_hc_wmrn = ctx->fused_hc_write_mix_rn;
++        const bool saved_qkv_cat = ctx->fused_qkv_concat;
++        const int saved_hc_extra = ctx->hc_write_mix_extra;
++        const bool saved_hc_r2 = ctx->hc_write_mix_has_r2;
++        const bool saved_prob = ctx->fused_prob_sampler;
++        const bool saved_hc_rn = ctx->fused_hc_read_rms_norm;
++        const bool saved_mmid_iq = ctx->fused_mmid_iq_relu_sqr;
++        const bool saved_mmid_pa = ctx->fused_mmid_prefill_act;
++        const auto saved_rms = ctx->fused_rms_norm_mode;
++        const auto saved_moe = ctx->fused_moe;
++        vk_epilogue * saved_epi = ctx->epilogue;
++
++        ctx->num_additional_fused_ops = 0;
++        ctx->fused_ops_write_mask = 1;
++        ctx->fused_topk_moe_mode = TOPK_MOE_COUNT;
++        ctx->fused_topk_moe_scale = false;
++        ctx->fused_topk_qsa = false;
++        ctx->fused_hc_post_gate = false;
++        ctx->fused_hc_write_mix = false;
++        ctx->fused_hc_write_mix_rn = false;
++        ctx->fused_qkv_concat = false;
++        ctx->hc_write_mix_extra = 0;
++        ctx->hc_write_mix_has_r2 = false;
++        ctx->fused_prob_sampler = false;
++        ctx->fused_hc_read_rms_norm = false;
++        ctx->fused_mmid_iq_relu_sqr = false;
++        ctx->fused_mmid_prefill_act = false;
++        ctx->fused_rms_norm_mode = RMS_NORM_COUNT;
++        ctx->fused_moe = VK_MOE_NONE;
++        ctx->epilogue = nullptr;
++
++        for (int d_idx : deferred_singles) {
++            bool enq = ggml_vk_build_graph(ctx, cgraph, d_idx, cgraph->nodes[submit_node_idx], submit_node_idx, false, false, false);
++            if (enq) {
++                if (vk_perf_logger_enabled && vk_perf_logger_concurrent) {
++                    ctx->query_fusion_names[d_idx] = nullptr;
++                    ctx->query_fusion_node_count[d_idx] = 0;
++                }
++                ++submitted_nodes;
++                first_node_in_batch = false;
++            }
++        }
++        deferred_singles.clear();
++
++        ctx->num_additional_fused_ops = saved_add;
++        ctx->fused_ops_write_mask = saved_wm;
++        ctx->fused_topk_moe_mode = saved_topk_mode;
++        ctx->fused_topk_moe_scale = saved_topk_scale;
++        ctx->fused_topk_qsa = saved_topk_qsa;
++        ctx->fused_hc_post_gate = saved_hc_pg;
++        ctx->fused_hc_write_mix = saved_hc_wm;
++        ctx->fused_hc_write_mix_rn = saved_hc_wmrn;
++        ctx->fused_qkv_concat = saved_qkv_cat;
++        ctx->hc_write_mix_extra = saved_hc_extra;
++        ctx->hc_write_mix_has_r2 = saved_hc_r2;
++        ctx->fused_prob_sampler = saved_prob;
++        ctx->fused_hc_read_rms_norm = saved_hc_rn;
++        ctx->fused_mmid_iq_relu_sqr = saved_mmid_iq;
++        ctx->fused_mmid_prefill_act = saved_mmid_pa;
++        ctx->fused_rms_norm_mode = saved_rms;
++        ctx->fused_moe = saved_moe;
++        ctx->epilogue = saved_epi;
++    };
++    auto flush_deferred_for_io = [&](const ggml_tensor * const * ins, size_t n_ins, const ggml_tensor * const * outs, size_t n_outs) {
++        if (deferred_singles.empty()) return;
++        for (int d_idx : deferred_singles) {
++            if (ggml_vk_single_conflicts_with_io(cgraph->nodes[d_idx], ins, n_ins, outs, n_outs)) {
++                flush_deferred_singles(true, -1, 0);
++                return;
++            }
++        }
++    };
++
+     for (int i = 0; i < cgraph->n_nodes; i++) {
+         if (vk_gdp_skip[i]) {
+             continue;
+@@ -21573,6 +21787,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             bool need_sync = false;
+             const ggml_tensor * g_in[] = { te.q_mm->src[0], te.q_mm->src[1], te.k_mm->src[0], te.v_mm->src[0] };
+             const ggml_tensor * g_out[] = { te.q_mm, te.k_mm, te.v_mm };
++            flush_deferred_for_io(g_in, 4, g_out, 3);
+             for (const ggml_tensor * inp : g_in) {
+                 if (!inp) continue;
+                 for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
+@@ -21600,7 +21815,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ggml_vk_sync_buffers(ctx, cc);
+             }
+             for (const ggml_tensor * inp : g_in) {
+-                if (inp) ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                if (inp && !(ggml_vk_fine_sync_enabled() && ggml_vk_is_readonly_weight(inp))) {
++                    ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                }
+             }
+             for (const ggml_tensor * out : g_out) {
+                 if (out) ctx->unsynced_nodes_written.push_back(const_cast<ggml_tensor *>(out));
+@@ -21628,6 +21845,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             bool need_sync = false;
+             const ggml_tensor * g_in[] = { de.q_mm->src[0], de.q_mm->src[1], de.v_mm->src[0] };
+             const ggml_tensor * g_out[] = { de.q_mm, de.v_mm };
++            flush_deferred_for_io(g_in, 3, g_out, 2);
+             for (const ggml_tensor * inp : g_in) {
+                 if (!inp) continue;
+                 for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
+@@ -21655,7 +21873,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ggml_vk_sync_buffers(ctx, cc);
+             }
+             for (const ggml_tensor * inp : g_in) {
+-                if (inp) ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                if (inp && !(ggml_vk_fine_sync_enabled() && ggml_vk_is_readonly_weight(inp))) {
++                    ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                }
+             }
+             for (const ggml_tensor * out : g_out) {
+                 if (out) ctx->unsynced_nodes_written.push_back(const_cast<ggml_tensor *>(out));
+@@ -21682,6 +21902,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             }
+             const ggml_tensor * g_in[]  = { pe.qkv_in, pe.conv_in, pe.conv_w };
+             const ggml_tensor * g_out[] = { pe.conv_dst, pe.mixed_dst, pe.v_in_dst, pe.use_tmp ? pe.tmp_dst : nullptr };
++            flush_deferred_for_io(g_in, 3, g_out, 4);
+             bool need_sync = false;
+             for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
+                 for (const ggml_tensor * inp : g_in) {
+@@ -21708,7 +21929,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ggml_vk_sync_buffers(ctx, cc);
+             }
+             for (const ggml_tensor * inp : g_in) {
+-                if (inp) ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                if (inp && !(ggml_vk_fine_sync_enabled() && ggml_vk_is_readonly_weight(inp))) {
++                    ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                }
+             }
+             for (const ggml_tensor * out : g_out) {
+                 if (out) ctx->unsynced_nodes_written.push_back(const_cast<ggml_tensor *>(out));
+@@ -21736,6 +21959,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             bool need_sync = false;
+             const ggml_tensor * g_in[] = { ge.q_unpad, ge.k_in, ge.v_in, ge.g_unpad, ge.b_in, ge.s_in, ge.pk, ge.pv, ge.pgb, ge.nrep };
+             const ggml_tensor * g_out[] = { ge.s_dst, ge.out_dst, ge.spv_dst, ge.spgb_dst };
++            flush_deferred_for_io(g_in, 10, g_out, 4);
+             for (const ggml_tensor * inp : g_in) {
+                 if (!inp) continue;
+                 for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
+@@ -21763,7 +21987,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ggml_vk_sync_buffers(ctx, cc);
+             }
+             for (const ggml_tensor * inp : g_in) {
+-                if (inp) ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                if (inp && !(ggml_vk_fine_sync_enabled() && ggml_vk_is_readonly_weight(inp))) {
++                    ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                }
+             }
+             for (const ggml_tensor * out : g_out) {
+                 if (out) ctx->unsynced_nodes_written.push_back(const_cast<ggml_tensor *>(out));
+@@ -21791,6 +22017,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             bool need_sync = false;
+             const ggml_tensor * g_in[] = { ge.q_mm, ge.k_mm, ge.v_mm, ge.conv_in, ge.win_cols, ge.conv_w };
+             const ggml_tensor * g_out[] = { ge.conv_dst, ge.mixed_dst, ge.v_in_dst };
++            flush_deferred_for_io(g_in, 6, g_out, 3);
+             for (const ggml_tensor * inp : g_in) {
+                 if (!inp) continue;
+                 for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
+@@ -21818,7 +22045,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ggml_vk_sync_buffers(ctx, cc);
+             }
+             for (const ggml_tensor * inp : g_in) {
+-                if (inp) ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                if (inp && !(ggml_vk_fine_sync_enabled() && ggml_vk_is_readonly_weight(inp))) {
++                    ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                }
+             }
+             for (const ggml_tensor * out : g_out) {
+                 if (out) ctx->unsynced_nodes_written.push_back(const_cast<ggml_tensor *>(out));
+@@ -22224,6 +22453,28 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                       (i + ctx->num_additional_fused_ops >= last_node) ||
+                       (almost_ready && !ctx->almost_ready_fence_pending);
+ 
++        if (use_fine_defer) {
++            const bool force_flush = submit || (i + ctx->num_additional_fused_ops >= last_node) ||
++                                     (almost_ready && !ctx->almost_ready_fence_pending) ||
++                                     deferred_singles.size() >= 16u;
++            flush_deferred_singles(force_flush, i, ctx->num_additional_fused_ops + 1);
++            if (!force_flush &&
++                ctx->num_additional_fused_ops == 0 &&
++                !ctx->epilogue &&
++                !ctx->fused_hc_read_rms_norm && !ctx->fused_hc_write_mix && !ctx->fused_hc_write_mix_rn &&
++                ctx->fused_moe == VK_MOE_NONE &&
++                ggml_vk_is_deferrable_single_op(cgraph->nodes[i]) &&
++                (cgraph->nodes[i]->flags & GGML_TENSOR_FLAG_COMPUTE) != 0 &&
++                ggml_vk_single_would_sync(ctx, cgraph->nodes[i])) {
++                deferred_singles.push_back(i);
++                ctx->num_additional_fused_ops = 0;
++                ctx->epilogue = nullptr;
++                ctx->fused_ops_write_mask = 0;
++                ctx->fused_moe = VK_MOE_NONE;
++                continue;
++            }
++        }
++
+         bool enqueued = ggml_vk_build_graph(ctx, cgraph, i, cgraph->nodes[submit_node_idx], submit_node_idx, i + ctx->num_additional_fused_ops >= last_node, almost_ready, submit);
+ 
+         if (vk_perf_logger_enabled && enqueued) {
+@@ -22270,6 +22521,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ctx->fused_ops_write_mask = 0;
+         ctx->fused_moe = VK_MOE_NONE;
+     }
++    flush_deferred_singles(true, -1, 0);
+ 
+     ctx->last_total_flops = total_flops;
+ 
+-- 
+2.53.0
+

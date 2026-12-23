@@ -1,0 +1,1116 @@
+{
+  "tbo_returncode": 0,
+  "tbo_summary": [
+    "28574/28574 tests passed",
+    "3/3 backends passed"
+  ],
+  "tbo_fails": [],
+  "known_flake_only": false,
+  "tbo_passed": true,
+  "toggles": {
+    "pp64_on": {
+      "tps": 769.96,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        32,
+        7.148
+      ],
+      "pconv": [
+        32,
+        0.329
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.111
+      ],
+      "mmid_prefill_mul": [
+        28,
+        25.845
+      ],
+      "standalone_mul": [
+        40,
+        0.202
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "mmid_iq_w32": [
+        0,
+        0.0
+      ],
+      "moe_down_sum": [
+        0,
+        0.0
+      ]
+    },
+    "pp64_disable_qkv_concat_64": {
+      "tps": 739.21,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        32,
+        0.328
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.098
+      ],
+      "mmid_prefill_mul": [
+        28,
+        25.914
+      ],
+      "standalone_mul": [
+        40,
+        0.218
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "mmid_iq_w32": [
+        0,
+        0.0
+      ],
+      "moe_down_sum": [
+        0,
+        0.0
+      ]
+    },
+    "pp1024_on": {
+      "tps": 3029.84,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        32,
+        46.419
+      ],
+      "pconv": [
+        32,
+        9.259
+      ],
+      "mmid_act_tanh": [
+        32,
+        1.501
+      ],
+      "mmid_prefill_mul": [
+        28,
+        77.199
+      ],
+      "standalone_mul": [
+        40,
+        0.874
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "mmid_iq_w32": [
+        0,
+        0.0
+      ],
+      "moe_down_sum": [
+        0,
+        0.0
+      ]
+    },
+    "pp1024_disable_prefill_conv_nocopy": {
+      "tps": 2970.09,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        32,
+        46.264
+      ],
+      "pconv": [
+        32,
+        15.724
+      ],
+      "mmid_act_tanh": [
+        32,
+        1.493
+      ],
+      "mmid_prefill_mul": [
+        28,
+        76.866
+      ],
+      "standalone_mul": [
+        40,
+        0.885
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "mmid_iq_w32": [
+        0,
+        0.0
+      ],
+      "moe_down_sum": [
+        0,
+        0.0
+      ]
+    },
+    "pp1024_disable_mmid_act_fuse": {
+      "tps": 2908.84,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        32,
+        46.34
+      ],
+      "pconv": [
+        32,
+        9.27
+      ],
+      "mmid_act_tanh": [
+        60,
+        16.895
+      ],
+      "mmid_prefill_mul": [
+        28,
+        77.42
+      ],
+      "standalone_mul": [
+        40,
+        0.869
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "mmid_iq_w32": [
+        0,
+        0.0
+      ],
+      "moe_down_sum": [
+        0,
+        0.0
+      ]
+    },
+    "pp1024_disable_mmid_down_sum_prefill": {
+      "tps": 3013.17,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        32,
+        46.368
+      ],
+      "pconv": [
+        32,
+        9.274
+      ],
+      "mmid_act_tanh": [
+        32,
+        1.503
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        68,
+        4.998
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        0,
+        0.0
+      ],
+      "mmid_iq_w32": [
+        0,
+        0.0
+      ],
+      "moe_down_sum": [
+        0,
+        0.0
+      ]
+    },
+    "pp1_on": {
+      "tps": 64.84,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.721
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.271
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        32,
+        1.814
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.222
+      ],
+      "mmid_iq_w32": [
+        28,
+        1.428
+      ],
+      "moe_down_sum": [
+        28,
+        1.24
+      ]
+    },
+    "pp1_disable_fused_q8_1": {
+      "tps": 65.5,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.736
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.26
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        32,
+        1.987
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.215
+      ],
+      "mmid_iq_w32": [
+        28,
+        1.379
+      ],
+      "moe_down_sum": [
+        28,
+        1.153
+      ]
+    },
+    "pp1_disable_decode_qkv_triple": {
+      "tps": 65.26,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.718
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.262
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        32,
+        0.962
+      ],
+      "gdp_qkv": [
+        32,
+        0.217
+      ],
+      "mmid_iq_w32": [
+        28,
+        1.41
+      ],
+      "moe_down_sum": [
+        28,
+        1.139
+      ]
+    },
+    "pp1_disable_decode_multi_proj": {
+      "tps": 69.64,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.682
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.232
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        0,
+        0.0
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.192
+      ],
+      "mmid_iq_w32": [
+        28,
+        1.281
+      ],
+      "moe_down_sum": [
+        28,
+        0.958
+      ]
+    },
+    "tg128_fine_sync_on": {
+      "rc": 0,
+      "tps": 126.09
+    },
+    "tg128_disable_fine_sync": {
+      "rc": 0,
+      "tps": 125.92
+    },
+    "pp3_on": {
+      "tps": 192.45,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.748
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.186
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        32,
+        1.868
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.16
+      ],
+      "mmid_iq_w32": [
+        28,
+        2.372
+      ],
+      "moe_down_sum": [
+        28,
+        2.037
+      ]
+    },
+    "pp3_disable_mmid_w32_opt": {
+      "tps": 193.52,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.746
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.184
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        32,
+        1.869
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.157
+      ],
+      "mmid_iq_w32": [
+        28,
+        2.448
+      ],
+      "moe_down_sum": [
+        28,
+        2.037
+      ]
+    },
+    "pp3_disable_moe_down_opt": {
+      "tps": 190.7,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.743
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.185
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        32,
+        1.864
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.157
+      ],
+      "mmid_iq_w32": [
+        28,
+        2.358
+      ],
+      "moe_down_sum": [
+        28,
+        2.198
+      ]
+    },
+    "tbo_mmid_disable_mmid_w32_opt": {
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "tbo_mmid_disable_moe_down_opt": {
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    }
+  },
+  "toggle_evidence": {
+    "pp64_on": [
+      "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=64 k=3072: 32 x 223.368 us = 7147.8 us (5407.04 GFLOPS/s)",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 10.288 us = 329.24 us",
+      "MMID_PREFILL_MUL MUL_MAT_ID_VEC iq1_s m=768 n=10 k=4096 n_expert=512 batch=64: 13 x 941.4 us = 12238.2 us (4276.65 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=64: 9 x 784.337 us = 7059.04 us (5133.04 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=64: 1 x 795.04 us = 795.04 us (5063.95 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=64: 5 x 1150.58 us = 5752.92 us (3499.13 GFLOPS/s)",
+      "MUL: 32 x 5.087 us = 162.8 us",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 4.85 us = 38.8 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 32 x 3.456 us = 110.6 us",
+      "Total time: 81360.6 us."
+    ],
+    "pp64_off": [
+      "CONCAT: 64 x 21.777 us = 1393.76 us",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 10.253 us = 328.12 us",
+      "MMID_PREFILL_MUL MUL_MAT_ID_VEC iq1_s m=768 n=10 k=4096 n_expert=512 batch=64: 13 x 947.403 us = 12316.2 us (4249.55 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=64: 9 x 784.791 us = 7063.12 us (5130.08 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=64: 1 x 779.2 us = 779.2 us (5166.89 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=64: 5 x 1151.18 us = 5755.92 us (3497.3 GFLOPS/s)",
+      "MUL: 32 x 5.612 us = 179.6 us",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 4.795 us = 38.36 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 32 x 3.06 us = 97.92 us",
+      "Total time: 84816.1 us."
+    ],
+    "pp1024_on": [
+      "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=1024 k=3072: 32 x 1450.61 us = 46419.5 us (13321.4 GFLOPS/s)",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 289.333 us = 9258.68 us",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=1024: 13 x 2458.62 us = 31962.1 us (26200.3 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 9 x 2897.56 us = 26078 us (22231.3 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 1 x 2945.08 us = 2945.08 us (21872.6 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3242.86 us = 16214.3 us (19864.1 GFLOPS/s)",
+      "MUL: 32 x 25.661 us = 821.16 us",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.565 us = 52.52 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 32 x 46.92 us = 1501.44 us",
+      "Total time: 334384 us."
+    ],
+    "pp1024_nocopy_off": [
+      "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=1024 k=3072: 32 x 1445.74 us = 46263.8 us (13366.3 GFLOPS/s)",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 491.382 us = 15724.2 us",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=1024: 13 x 2456.39 us = 31933.1 us (26224.1 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 9 x 2877.87 us = 25900.8 us (22383.5 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 1 x 2939.96 us = 2939.96 us (21910.7 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3218.35 us = 16091.8 us (20015.4 GFLOPS/s)",
+      "MUL: 32 x 25.955 us = 830.56 us",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.805 us = 54.44 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 32 x 46.642 us = 1492.56 us",
+      "Total time: 341186 us."
+    ],
+    "pp1024_mmid_act_off": [
+      "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=1024 k=3072: 32 x 1448.12 us = 46339.7 us (13344.4 GFLOPS/s)",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 289.686 us = 9269.96 us",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq1_s m=768 n=10 k=4096 n_expert=512 batch=1024: 13 x 2478.11 us = 32215.4 us (25994.3 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq2_s m=768 n=10 k=4096 n_expert=512 batch=1024: 9 x 2890.12 us = 26011.1 us (22288.6 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq2_xs m=768 n=10 k=4096 n_expert=512 batch=1024: 1 x 2938.64 us = 2938.64 us (21920.6 GFLOPS/s)",
+      "MMID_PREFILL_MUL MUL_MAT_ID iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=1024: 5 x 3251.03 us = 16255.2 us (19814.2 GFLOPS/s)",
+      "MUL: 32 x 25.541 us = 817.32 us",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.51 us = 52.08 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 60 x 281.574 us = 16894.5 us",
+      "Total time: 348455 us."
+    ],
+    "pp1024_down_mul_off": [
+      "FUSED_QKV_CONCAT MUL_MAT q5_K m=3072 n=1024 k=3072: 32 x 1449.01 us = 46368.4 us (13336.1 GFLOPS/s)",
+      "GDP_PREFILL_CONV_SILU SSM_CONV: 32 x 289.827 us = 9274.48 us",
+      "MUL: 60 x 82.432 us = 4945.96 us",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.495 us = 51.96 us",
+      "SCALE+TANH+SCALE+RELU+SQR SCALE: 32 x 46.966 us = 1502.92 us",
+      "Total time: 336151 us."
+    ],
+    "pp1_on": [
+      "GDN_POST_EPILOGUE MUL: 32 x 6.716 us = 214.92 us",
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 6.933 us = 221.88 us",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512: 8 x 55.585 us = 444.68 us (1131.13 GFLOPS/s)",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512: 20 x 49.174 us = 983.48 us (1278.59 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq1_s m=768 n=10 k=4096 n_expert=512: 13 x 37.067 us = 481.88 us (1697.08 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512: 9 x 46.608 us = 419.48 us (1349.68 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512: 1 x 55.88 us = 55.88 us (1125.75 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512: 5 x 56.528 us = 282.64 us (1112.84 GFLOPS/s)",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.955 us = 55.64 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=1 k=3072: 1 x 42.48 us = 42.48 us (1776.96 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=1 k=3072: 3 x 44.213 us = 132.64 us (1707.29 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072: 28 x 19.48 us = 545.44 us (1291.67 GFLOPS/s)",
+      "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 56.681 us = 1813.8 us (332.937 GFLOPS/s)",
+      "Total time: 13046.9 us."
+    ],
+    "pp1_q8_off": [
+      "GDN_POST_EPILOGUE MUL: 32 x 6.44 us = 206.08 us",
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 6.728 us = 215.32 us",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512: 8 x 55.495 us = 443.96 us (1132.96 GFLOPS/s)",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512: 20 x 46.752 us = 935.04 us (1344.83 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq1_s m=768 n=10 k=4096 n_expert=512: 13 x 36.526 us = 474.84 us (1722.24 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512: 9 x 40.128 us = 361.16 us (1567.62 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512: 1 x 36.28 us = 36.28 us (1733.93 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512: 5 x 56.064 us = 280.32 us (1122.05 GFLOPS/s)",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.68 us = 53.44 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=1 k=3072: 1 x 48.52 us = 48.52 us (1555.75 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=1 k=3072: 3 x 48.666 us = 146 us (1551.07 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072: 28 x 19.354 us = 541.92 us (1300.06 GFLOPS/s)",
+      "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 62.09 us = 1986.88 us (303.935 GFLOPS/s)",
+      "Total time: 12845.1 us."
+    ],
+    "pp1_no_triple": [
+      "GDN_POST_EPILOGUE MUL: 32 x 6.541 us = 209.32 us",
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 6.78 us = 216.96 us",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512: 8 x 56.34 us = 450.72 us (1115.97 GFLOPS/s)",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512: 20 x 47.986 us = 959.72 us (1310.25 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq1_s m=768 n=10 k=4096 n_expert=512: 13 x 35.701 us = 464.12 us (1762.02 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512: 9 x 40.48 us = 364.32 us (1554.02 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512: 1 x 35.76 us = 35.76 us (1759.14 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512: 5 x 54.96 us = 274.8 us (1144.59 GFLOPS/s)",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 6.57 us = 52.56 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=1 k=3072: 1 x 42.48 us = 42.48 us (1776.96 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=1 k=3072: 3 x 39.946 us = 119.84 us (1889.65 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072: 28 x 19.842 us = 555.6 us (1268.05 GFLOPS/s)",
+      "MUL_MAT_VEC_DUAL q5_K MUL_MAT_VEC q5_K m=3072 n=1 k=3072: 32 x 30.073 us = 962.36 us (627.501 GFLOPS/s)",
+      "Total time: 12844.5 us."
+    ],
+    "pp1_no_multi": [
+      "GDN_POST_EPILOGUE MUL: 32 x 5.823 us = 186.36 us",
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 5.987 us = 191.6 us",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512: 8 x 45.98 us = 367.84 us (1367.41 GFLOPS/s)",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512: 20 x 45.682 us = 913.64 us (1376.33 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq1_s m=768 n=10 k=4096 n_expert=512: 13 x 31.96 us = 415.48 us (1968.3 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512: 9 x 36.466 us = 328.2 us (1725.05 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512: 1 x 35.2 us = 35.2 us (1787.13 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512: 5 x 35.84 us = 179.2 us (1755.21 GFLOPS/s)",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 5.75 us = 46 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=1 k=3072: 1 x 37.56 us = 37.56 us (2009.72 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=1 k=3072: 3 x 39.44 us = 118.32 us (1913.92 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072: 28 x 18.791 us = 526.16 us (1339 GFLOPS/s)",
+      "Total time: 12006.2 us."
+    ],
+    "pp3_on": [
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 5.012 us = 160.4 us",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3: 8 x 84.595 us = 676.76 us (2229.69 GFLOPS/s)",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3: 20 x 84.782 us = 1695.64 us (2224.77 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq1_s m=768 n=10 k=4096 n_expert=512 batch=3: 13 x 68.473 us = 890.16 us (2756.1 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=3: 9 x 76.333 us = 687 us (2472.32 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3: 1 x 76.72 us = 76.72 us (2459.86 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3: 5 x 76.68 us = 383.4 us (2461.15 GFLOPS/s)",
+      "MUL: 32 x 4.638 us = 148.44 us",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 4.7 us = 37.6 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=3 k=3072: 1 x 41.48 us = 41.48 us (5459.39 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=3 k=3072: 3 x 41.52 us = 124.56 us (5454.13 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072: 28 x 20.772 us = 581.64 us (3633.84 GFLOPS/s)",
+      "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=3 k=3072: 32 x 58.363 us = 1867.64 us (970.018 GFLOPS/s)",
+      "Total time: 13568.2 us."
+    ],
+    "pp3_no_w32_opt": [
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 4.9 us = 156.8 us",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3: 8 x 87.085 us = 696.68 us (2165.94 GFLOPS/s)",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3: 20 x 87.558 us = 1751.16 us (2154.24 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq1_s m=768 n=10 k=4096 n_expert=512 batch=3: 13 x 67.87 us = 882.32 us (2780.59 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=3: 9 x 76.875 us = 691.88 us (2454.88 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3: 1 x 76.4 us = 76.4 us (2470.17 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3: 5 x 77.352 us = 386.76 us (2439.76 GFLOPS/s)",
+      "MUL: 32 x 4.585 us = 146.72 us",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 4.65 us = 37.2 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=3 k=3072: 1 x 41.24 us = 41.24 us (5491.16 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=3 k=3072: 3 x 41.4 us = 124.2 us (5469.94 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072: 28 x 20.751 us = 581.04 us (3637.59 GFLOPS/s)",
+      "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=3 k=3072: 32 x 58.407 us = 1869.04 us (969.291 GFLOPS/s)",
+      "Total time: 13607.7 us."
+    ],
+    "pp3_no_down_opt": [
+      "GDP_QKV_CONV_SILU CONCAT: 32 x 4.897 us = 156.72 us",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3: 8 x 84.055 us = 672.44 us (2244.02 GFLOPS/s)",
+      "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3: 20 x 84.254 us = 1685.08 us (2238.72 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq1_s m=768 n=10 k=4096 n_expert=512 batch=3: 13 x 75.384 us = 980 us (2503.44 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=3: 9 x 80.4 us = 723.6 us (2347.27 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3: 1 x 78.36 us = 78.36 us (2408.38 GFLOPS/s)",
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3: 5 x 83.112 us = 415.56 us (2270.68 GFLOPS/s)",
+      "MUL: 32 x 4.607 us = 147.44 us",
+      "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL: 8 x 4.66 us = 37.28 us",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=3 k=3072: 1 x 41.32 us = 41.32 us (5480.53 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=3 k=3072: 3 x 40.973 us = 122.92 us (5526.9 GFLOPS/s)",
+      "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072: 28 x 20.672 us = 578.84 us (3651.42 GFLOPS/s)",
+      "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=3 k=3072: 32 x 58.243 us = 1863.8 us (972.017 GFLOPS/s)",
+      "Total time: 13684.7 us."
+    ]
+  },
+  "toggle_checks": {
+    "qkv_concat_64_toggle": true,
+    "prefill_conv_nocopy_toggle": true,
+    "mmid_act_fuse_toggle": true,
+    "mmid_down_sum_prefill_toggle": true,
+    "fused_q8_1_toggle": false,
+    "decode_qkv_triple_toggle": true,
+    "decode_multi_proj_toggle": true,
+    "fine_sync_toggle": true,
+    "mmid_w32_opt_toggle": false,
+    "moe_down_opt_toggle": true,
+    "lmhead_screen_toggle": true,
+    "draft_proxy_head_toggle": true,
+    "lmhead_screen_sampled_toggle": true,
+    "gdn_pad_fuse_toggle": true,
+    "gdn_replay_fuse_toggle": true,
+    "lmhead_screen_topk_opt_toggle": true,
+    "lmhead_screen_draft_rows_8192_toggle": true,
+    "gdn_wab_fuse_toggle": true,
+    "gdn_epilogue_fuse_toggle": true,
+    "topk_sel_batch_toggle": true,
+    "topk_moe_opt_toggle": true,
+    "moe_n3_sched_opt_toggle": true,
+    "fused_q8_1_toggle_recheck_pass": true,
+    "mmid_w32_opt_toggle_recheck_pass": true
+  },
+  "idle_vram_after_mib": 57.1,
+  "all_checks_passed": false,
+  "recheck_r5": {
+    "pp1_on": {
+      "tps": 70.91,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.676
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.226
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        32,
+        1.786
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.188
+      ],
+      "mmid_iq_w32": [
+        28,
+        1.249
+      ],
+      "moe_down_sum": [
+        28,
+        0.927
+      ]
+    },
+    "pp1_disable_fused_q8_1": {
+      "tps": 71.77,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.693
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.225
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        32,
+        1.954
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.188
+      ],
+      "mmid_iq_w32": [
+        28,
+        1.249
+      ],
+      "moe_down_sum": [
+        28,
+        0.928
+      ]
+    },
+    "pp3_on": {
+      "tps": 193.59,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.75
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.184
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        32,
+        1.868
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.157
+      ],
+      "mmid_iq_w32": [
+        28,
+        2.363
+      ],
+      "moe_down_sum": [
+        28,
+        2.024
+      ]
+    },
+    "pp3_disable_mmid_w32_opt": {
+      "tps": 195.81,
+      "concat": [
+        0,
+        0.0
+      ],
+      "qkv_concat": [
+        0,
+        0.0
+      ],
+      "pconv": [
+        0,
+        0.0
+      ],
+      "mmid_act_tanh": [
+        32,
+        0.743
+      ],
+      "mmid_prefill_mul": [
+        0,
+        0.0
+      ],
+      "standalone_mul": [
+        40,
+        0.179
+      ],
+      "q8_1_quant": [
+        0,
+        0.0
+      ],
+      "triple_qkv": [
+        32,
+        1.861
+      ],
+      "dual_q5k": [
+        0,
+        0.0
+      ],
+      "gdp_qkv": [
+        32,
+        0.154
+      ],
+      "mmid_iq_w32": [
+        28,
+        2.41
+      ],
+      "moe_down_sum": [
+        28,
+        2.004
+      ]
+    }
+  }
+}

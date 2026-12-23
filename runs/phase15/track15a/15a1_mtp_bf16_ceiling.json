@@ -1,0 +1,35 @@
+{
+  "stock_mxfp4_greedy": {
+    "tps": 175.88,
+    "acc": 0.6441,
+    "acc_n": 733,
+    "draft_n": 1138,
+    "peak_vram_mib": 27907.2,
+    "swap_delta_mib": 0.0
+  },
+  "stock_bf16_greedy": {
+    "tps": 172.49,
+    "acc": 0.6441,
+    "acc_n": 733,
+    "draft_n": 1138,
+    "peak_vram_mib": 27979.9,
+    "swap_delta_mib": 0.0
+  },
+  "stock_mxfp4_sampled": {
+    "tps": 168.49,
+    "acc": 0.5914,
+    "acc_n": 702,
+    "draft_n": 1187,
+    "peak_vram_mib": 27924.3,
+    "swap_delta_mib": 0.0
+  },
+  "stock_bf16_sampled": {
+    "tps": 167.91,
+    "acc": 0.602,
+    "acc_n": 708,
+    "draft_n": 1176,
+    "peak_vram_mib": 27997.0,
+    "swap_delta_mib": 0.0
+  },
+  "parity_greedy": "4/5"
+}

@@ -1,0 +1,2431 @@
+{
+  "model": "/home/<user>/Models/mistral5-nano/custom-ud-iq2-plus/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS-BF16NoIQ1S.gguf",
+  "results": {
+    "d0_greedy": {
+      "timings": {
+        "cache_n": 14,
+        "prompt_n": 27,
+        "prompt_ms": 119.843,
+        "prompt_per_token_ms": 4.43862962962963,
+        "prompt_per_second": 225.29476064517743,
+        "predicted_n": 128,
+        "predicted_ms": 1560.454,
+        "predicted_per_token_ms": 12.28703937007874,
+        "predicted_per_second": 81.38657083130936
+      },
+      "target": {
+        "n_blocks": 140,
+        "mean_step_us": 10111.9,
+        "top_ops": [
+          {
+            "op": "MUL_MAT_VEC",
+            "cnt": 176.0,
+            "us": 2574.99,
+            "pct": 25.46
+          },
+          {
+            "op": "MUL_MAT_VEC_TRIPLE",
+            "cnt": 32.0,
+            "us": 1781.41,
+            "pct": 17.62
+          },
+          {
+            "op": "MMID_IQ_W32_RELU_SQR",
+            "cnt": 28.0,
+            "us": 1254.24,
+            "pct": 12.4
+          },
+          {
+            "op": "MOE_DOWN_SUM",
+            "cnt": 28.0,
+            "us": 1045.19,
+            "pct": 10.34
+          },
+          {
+            "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+            "cnt": 32.0,
+            "us": 668.42,
+            "pct": 6.61
+          },
+          {
+            "op": "MUL_MAT+SILU",
+            "cnt": 32.0,
+            "us": 456.88,
+            "pct": 4.52
+          },
+          {
+            "op": "RMS_NORM+SCALE",
+            "cnt": 64.0,
+            "us": 322.42,
+            "pct": 3.19
+          },
+          {
+            "op": "MUL_MAT+ADD",
+            "cnt": 28.0,
+            "us": 308.15,
+            "pct": 3.05
+          },
+          {
+            "op": "LMHEAD_SCREEN_ARGMAX",
+            "cnt": 1.0,
+            "us": 280.25,
+            "pct": 2.77
+          },
+          {
+            "op": "GDP_QKV_CONV_SILU",
+            "cnt": 32.0,
+            "us": 187.33,
+            "pct": 1.85
+          },
+          {
+            "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+            "cnt": 28.0,
+            "us": 184.25,
+            "pct": 1.82
+          },
+          {
+            "op": "GDN_POST_EPILOGUE",
+            "cnt": 32.0,
+            "us": 178.24,
+            "pct": 1.76
+          },
+          {
+            "op": "HC_WRITE_MIX_READ2_RMS_NORM",
+            "cnt": 28.0,
+            "us": 139.46,
+            "pct": 1.38
+          },
+          {
+            "op": "GDN_WAB_FUSED",
+            "cnt": 32.0,
+            "us": 121.9,
+            "pct": 1.21
+          },
+          {
+            "op": "HC_WRITE_MIX_READ_RMS_NORM",
+            "cnt": 44.0,
+            "us": 118.49,
+            "pct": 1.17
+          },
+          {
+            "op": "SET_ROWS",
+            "cnt": 24.0,
+            "us": 106.34,
+            "pct": 1.05
+          },
+          {
+            "op": "FLASH_ATTN_EXT",
+            "cnt": 8.0,
+            "us": 102.25,
+            "pct": 1.01
+          },
+          {
+            "op": "GDN_PAD_FUSED",
+            "cnt": 32.0,
+            "us": 89.5,
+            "pct": 0.89
+          },
+          {
+            "op": "MUL_MAT",
+            "cnt": 16.0,
+            "us": 60.16,
+            "pct": 0.59
+          },
+          {
+            "op": "RMS_NORM+MUL",
+            "cnt": 28.0,
+            "us": 53.82,
+            "pct": 0.53
+          },
+          {
+            "op": "MUL+ADD",
+            "cnt": 8.0,
+            "us": 45.79,
+            "pct": 0.45
+          },
+          {
+            "op": "NORM",
+            "cnt": 8.0,
+            "us": 15.42,
+            "pct": 0.15
+          },
+          {
+            "op": "REPEAT",
+            "cnt": 1.0,
+            "us": 6.23,
+            "pct": 0.06
+          },
+          {
+            "op": "GET_ROWS",
+            "cnt": 1.0,
+            "us": 5.42,
+            "pct": 0.05
+          },
+          {
+            "op": "HC_READ_RMS_NORM",
+            "cnt": 1.0,
+            "us": 5.35,
+            "pct": 0.05
+          }
+        ],
+        "top_details": [
+          {
+            "name": "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=1 k=3072",
+            "cnt": 32.0,
+            "us": 1781.41,
+            "pct": 17.62,
+            "med_avg_us": 55.67
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=3072 n=1 k=4096",
+            "cnt": 36.0,
+            "us": 918.63,
+            "pct": 9.08,
+            "med_avg_us": 25.51
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512",
+            "cnt": 20.0,
+            "us": 901.67,
+            "pct": 8.92,
+            "med_avg_us": 45.07
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512",
+            "cnt": 17.0,
+            "us": 620.31,
+            "pct": 6.13,
+            "med_avg_us": 36.51
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072",
+            "cnt": 28.0,
+            "us": 513.66,
+            "pct": 5.08,
+            "med_avg_us": 18.32
+          },
+          {
+            "name": "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=1 k=3072",
+            "cnt": 32.0,
+            "us": 456.88,
+            "pct": 4.52,
+            "med_avg_us": 14.3
+          },
+          {
+            "name": "MUL_MAT_VEC q6_K m=3072 n=1 k=1536",
+            "cnt": 31.0,
+            "us": 447.11,
+            "pct": 4.42,
+            "med_avg_us": 14.43
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=512 n=1 k=3072",
+            "cnt": 28.0,
+            "us": 406.32,
+            "pct": 4.02,
+            "med_avg_us": 14.49
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512",
+            "cnt": 8.0,
+            "us": 352.57,
+            "pct": 3.49,
+            "med_avg_us": 44.06
+          },
+          {
+            "name": "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768",
+            "cnt": 28.0,
+            "us": 308.15,
+            "pct": 3.05,
+            "med_avg_us": 10.98
+          },
+          {
+            "name": "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=1 k=3072",
+            "cnt": 1.0,
+            "us": 280.25,
+            "pct": 2.77,
+            "med_avg_us": 280.16
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=768 n=1 k=3072",
+            "cnt": 28.0,
+            "us": 190.05,
+            "pct": 1.88,
+            "med_avg_us": 6.78
+          },
+          {
+            "name": "GDP_QKV_CONV_SILU CONCAT",
+            "cnt": 32.0,
+            "us": 187.33,
+            "pct": 1.85,
+            "med_avg_us": 5.87
+          },
+          {
+            "name": "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID",
+            "cnt": 28.0,
+            "us": 184.25,
+            "pct": 1.82,
+            "med_avg_us": 6.58
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,1,1)",
+            "cnt": 32.0,
+            "us": 182.16,
+            "pct": 1.8,
+            "med_avg_us": 5.68
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512",
+            "cnt": 5.0,
+            "us": 179.81,
+            "pct": 1.78,
+            "med_avg_us": 35.99
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=4096 n=1 k=3072",
+            "cnt": 8.0,
+            "us": 179.5,
+            "pct": 1.78,
+            "med_avg_us": 22.41
+          },
+          {
+            "name": "GDN_POST_EPILOGUE MUL",
+            "cnt": 32.0,
+            "us": 178.24,
+            "pct": 1.76,
+            "med_avg_us": 5.56
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512",
+            "cnt": 4.0,
+            "us": 156.19,
+            "pct": 1.54,
+            "med_avg_us": 39.06
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,3,1)",
+            "cnt": 32.0,
+            "us": 140.26,
+            "pct": 1.39,
+            "med_avg_us": 4.4
+          },
+          {
+            "name": "HC_WRITE_MIX_READ2_RMS_NORM MUL_MAT f32 m=3 n=3072 k=3",
+            "cnt": 28.0,
+            "us": 139.46,
+            "pct": 1.38,
+            "med_avg_us": 4.99
+          },
+          {
+            "name": "MUL_MAT_VEC q4_K m=3072 n=1 k=12288",
+            "cnt": 3.0,
+            "us": 135.23,
+            "pct": 1.34,
+            "med_avg_us": 45.05
+          },
+          {
+            "name": "GDN_WAB_FUSED MUL_MAT_VEC q8_0 m=24 n=1 k=3072",
+            "cnt": 32.0,
+            "us": 121.9,
+            "pct": 1.21,
+            "med_avg_us": 3.81
+          },
+          {
+            "name": "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=3072 k=3",
+            "cnt": 44.0,
+            "us": 118.49,
+            "pct": 1.17,
+            "med_avg_us": 2.69
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=1 k=3072",
+            "cnt": 3.0,
+            "us": 117.36,
+            "pct": 1.16,
+            "med_avg_us": 39.12
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=256 n=1 k=3072",
+            "cnt": 16.0,
+            "us": 106.74,
+            "pct": 1.06,
+            "med_avg_us": 6.67
+          },
+          {
+            "name": "SET_ROWS",
+            "cnt": 24.0,
+            "us": 106.34,
+            "pct": 1.05,
+            "med_avg_us": 4.41
+          },
+          {
+            "name": "FLASH_ATTN_EXT dst(256,16,1,1),  q(256,1,16,1),  k(256,256,1,1),  v(256,256,1,1),  m(256,1,1,1)",
+            "cnt": 8.0,
+            "us": 102.25,
+            "pct": 1.01,
+            "med_avg_us": 12.79
+          },
+          {
+            "name": "GDN_PAD_FUSED GATED_DELTA_NET",
+            "cnt": 32.0,
+            "us": 89.5,
+            "pct": 0.89,
+            "med_avg_us": 2.74
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512",
+            "cnt": 2.0,
+            "us": 88.87,
+            "pct": 0.88,
+            "med_avg_us": 44.46
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(768,1,1,1)",
+            "cnt": 28.0,
+            "us": 53.82,
+            "pct": 0.53,
+            "med_avg_us": 1.9
+          },
+          {
+            "name": "MUL+ADD MUL",
+            "cnt": 8.0,
+            "us": 45.79,
+            "pct": 0.45,
+            "med_avg_us": 5.71
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=64 n=4 k=64",
+            "cnt": 8.0,
+            "us": 45.68,
+            "pct": 0.45,
+            "med_avg_us": 5.71
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=128 n=1 k=3072",
+            "cnt": 8.0,
+            "us": 45.55,
+            "pct": 0.45,
+            "med_avg_us": 5.68
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=256 n=1 k=256",
+            "cnt": 8.0,
+            "us": 45.42,
+            "pct": 0.45,
+            "med_avg_us": 5.67
+          }
+        ]
+      }
+    },
+    "d0_sampled": {
+      "timings": {
+        "cache_n": 14,
+        "prompt_n": 27,
+        "prompt_ms": 120.45,
+        "prompt_per_token_ms": 4.461111111111111,
+        "prompt_per_second": 224.15940224159402,
+        "predicted_n": 128,
+        "predicted_ms": 1658.439,
+        "predicted_per_token_ms": 13.058574803149607,
+        "predicted_per_second": 76.57803512821394
+      },
+      "target": {
+        "n_blocks": 139,
+        "mean_step_us": 10336.17,
+        "top_ops": [
+          {
+            "op": "MUL_MAT_VEC",
+            "cnt": 176.0,
+            "us": 2588.94,
+            "pct": 25.05
+          },
+          {
+            "op": "MUL_MAT_VEC_TRIPLE",
+            "cnt": 32.0,
+            "us": 1783.62,
+            "pct": 17.26
+          },
+          {
+            "op": "MMID_IQ_W32_RELU_SQR",
+            "cnt": 28.0,
+            "us": 1255.95,
+            "pct": 12.15
+          },
+          {
+            "op": "MOE_DOWN_SUM",
+            "cnt": 28.0,
+            "us": 1042.28,
+            "pct": 10.08
+          },
+          {
+            "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+            "cnt": 32.0,
+            "us": 667.74,
+            "pct": 6.46
+          },
+          {
+            "op": "MUL_MAT+SILU",
+            "cnt": 32.0,
+            "us": 446.76,
+            "pct": 4.32
+          },
+          {
+            "op": "LMHEAD_SCREEN_TOPK",
+            "cnt": 0.91,
+            "us": 336.19,
+            "pct": 3.25
+          },
+          {
+            "op": "RMS_NORM+SCALE",
+            "cnt": 64.0,
+            "us": 324.77,
+            "pct": 3.14
+          },
+          {
+            "op": "MUL_MAT+ADD",
+            "cnt": 28.0,
+            "us": 310.0,
+            "pct": 3.0
+          },
+          {
+            "op": "GDP_QKV_CONV_SILU",
+            "cnt": 32.0,
+            "us": 190.05,
+            "pct": 1.84
+          },
+          {
+            "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+            "cnt": 28.0,
+            "us": 183.64,
+            "pct": 1.78
+          },
+          {
+            "op": "GDN_POST_EPILOGUE",
+            "cnt": 32.0,
+            "us": 179.9,
+            "pct": 1.74
+          },
+          {
+            "op": "HC_WRITE_MIX_READ2_RMS_NORM",
+            "cnt": 28.0,
+            "us": 144.31,
+            "pct": 1.4
+          },
+          {
+            "op": "GDN_WAB_FUSED",
+            "cnt": 32.0,
+            "us": 122.71,
+            "pct": 1.19
+          },
+          {
+            "op": "HC_WRITE_MIX_READ_RMS_NORM",
+            "cnt": 44.0,
+            "us": 115.63,
+            "pct": 1.12
+          },
+          {
+            "op": "SET_ROWS",
+            "cnt": 24.0,
+            "us": 107.07,
+            "pct": 1.04
+          },
+          {
+            "op": "FLASH_ATTN_EXT",
+            "cnt": 8.0,
+            "us": 100.93,
+            "pct": 0.98
+          },
+          {
+            "op": "GDN_PAD_FUSED",
+            "cnt": 32.0,
+            "us": 91.9,
+            "pct": 0.89
+          },
+          {
+            "op": "RMS_NORM+MUL",
+            "cnt": 28.0,
+            "us": 61.28,
+            "pct": 0.59
+          },
+          {
+            "op": "MUL_MAT",
+            "cnt": 16.0,
+            "us": 60.71,
+            "pct": 0.59
+          },
+          {
+            "op": "LMHEAD_SCREEN_TOPK_SEL",
+            "cnt": 0.91,
+            "us": 50.3,
+            "pct": 0.49
+          },
+          {
+            "op": "MUL+ADD",
+            "cnt": 8.0,
+            "us": 46.12,
+            "pct": 0.45
+          },
+          {
+            "op": "LMHEAD_SCREEN_ARGMAX",
+            "cnt": 0.09,
+            "us": 26.19,
+            "pct": 0.25
+          },
+          {
+            "op": "GET_ROWS",
+            "cnt": 2.81,
+            "us": 23.46,
+            "pct": 0.23
+          },
+          {
+            "op": "NORM",
+            "cnt": 8.0,
+            "us": 15.32,
+            "pct": 0.15
+          }
+        ],
+        "top_details": [
+          {
+            "name": "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=1 k=3072",
+            "cnt": 32.0,
+            "us": 1783.62,
+            "pct": 17.26,
+            "med_avg_us": 55.74
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=3072 n=1 k=4096",
+            "cnt": 36.0,
+            "us": 924.12,
+            "pct": 8.94,
+            "med_avg_us": 25.63
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512",
+            "cnt": 20.0,
+            "us": 902.17,
+            "pct": 8.73,
+            "med_avg_us": 44.99
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512",
+            "cnt": 17.0,
+            "us": 616.89,
+            "pct": 5.97,
+            "med_avg_us": 36.28
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=1 k=3072",
+            "cnt": 28.0,
+            "us": 512.31,
+            "pct": 4.96,
+            "med_avg_us": 18.26
+          },
+          {
+            "name": "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=1 k=3072",
+            "cnt": 32.0,
+            "us": 446.76,
+            "pct": 4.32,
+            "med_avg_us": 14.03
+          },
+          {
+            "name": "MUL_MAT_VEC q6_K m=3072 n=1 k=1536",
+            "cnt": 31.0,
+            "us": 440.51,
+            "pct": 4.26,
+            "med_avg_us": 14.12
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=512 n=1 k=3072",
+            "cnt": 28.0,
+            "us": 414.46,
+            "pct": 4.01,
+            "med_avg_us": 14.88
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512",
+            "cnt": 8.0,
+            "us": 353.79,
+            "pct": 3.42,
+            "med_avg_us": 44.11
+          },
+          {
+            "name": "LMHEAD_SCREEN_TOPK MUL_MAT_VEC q5_K m=262144 n=1 k=3072",
+            "cnt": 0.91,
+            "us": 336.19,
+            "pct": 3.25,
+            "med_avg_us": 372.88
+          },
+          {
+            "name": "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768",
+            "cnt": 28.0,
+            "us": 310.0,
+            "pct": 3.0,
+            "med_avg_us": 11.03
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=768 n=1 k=3072",
+            "cnt": 28.0,
+            "us": 192.31,
+            "pct": 1.86,
+            "med_avg_us": 6.82
+          },
+          {
+            "name": "GDP_QKV_CONV_SILU CONCAT",
+            "cnt": 32.0,
+            "us": 190.05,
+            "pct": 1.84,
+            "med_avg_us": 5.91
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,1,1)",
+            "cnt": 32.0,
+            "us": 184.6,
+            "pct": 1.79,
+            "med_avg_us": 5.7
+          },
+          {
+            "name": "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID",
+            "cnt": 28.0,
+            "us": 183.64,
+            "pct": 1.78,
+            "med_avg_us": 6.55
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=4096 n=1 k=3072",
+            "cnt": 8.0,
+            "us": 180.15,
+            "pct": 1.74,
+            "med_avg_us": 22.5
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512",
+            "cnt": 5.0,
+            "us": 179.97,
+            "pct": 1.74,
+            "med_avg_us": 35.87
+          },
+          {
+            "name": "GDN_POST_EPILOGUE MUL",
+            "cnt": 32.0,
+            "us": 179.9,
+            "pct": 1.74,
+            "med_avg_us": 5.54
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512",
+            "cnt": 4.0,
+            "us": 156.4,
+            "pct": 1.51,
+            "med_avg_us": 39.06
+          },
+          {
+            "name": "HC_WRITE_MIX_READ2_RMS_NORM MUL_MAT f32 m=3 n=3072 k=3",
+            "cnt": 28.0,
+            "us": 144.31,
+            "pct": 1.4,
+            "med_avg_us": 5.16
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,3,1)",
+            "cnt": 32.0,
+            "us": 140.17,
+            "pct": 1.36,
+            "med_avg_us": 4.41
+          },
+          {
+            "name": "MUL_MAT_VEC q4_K m=3072 n=1 k=12288",
+            "cnt": 3.0,
+            "us": 135.38,
+            "pct": 1.31,
+            "med_avg_us": 45.12
+          },
+          {
+            "name": "GDN_WAB_FUSED MUL_MAT_VEC q8_0 m=24 n=1 k=3072",
+            "cnt": 32.0,
+            "us": 122.71,
+            "pct": 1.19,
+            "med_avg_us": 3.81
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=1 k=3072",
+            "cnt": 3.0,
+            "us": 117.9,
+            "pct": 1.14,
+            "med_avg_us": 39.29
+          },
+          {
+            "name": "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=3072 k=3",
+            "cnt": 44.0,
+            "us": 115.63,
+            "pct": 1.12,
+            "med_avg_us": 2.62
+          },
+          {
+            "name": "SET_ROWS",
+            "cnt": 24.0,
+            "us": 107.07,
+            "pct": 1.04,
+            "med_avg_us": 4.47
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=256 n=1 k=3072",
+            "cnt": 16.0,
+            "us": 106.65,
+            "pct": 1.03,
+            "med_avg_us": 6.66
+          },
+          {
+            "name": "FLASH_ATTN_EXT dst(256,16,1,1),  q(256,1,16,1),  k(256,256,1,1),  v(256,256,1,1),  m(256,1,1,1)",
+            "cnt": 8.0,
+            "us": 100.93,
+            "pct": 0.98,
+            "med_avg_us": 12.58
+          },
+          {
+            "name": "GDN_PAD_FUSED GATED_DELTA_NET",
+            "cnt": 32.0,
+            "us": 91.9,
+            "pct": 0.89,
+            "med_avg_us": 2.75
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512",
+            "cnt": 2.0,
+            "us": 89.02,
+            "pct": 0.86,
+            "med_avg_us": 44.36
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(768,1,1,1)",
+            "cnt": 28.0,
+            "us": 61.28,
+            "pct": 0.59,
+            "med_avg_us": 2.18
+          },
+          {
+            "name": "LMHEAD_SCREEN_TOPK_SEL TOP_K K=40 (262144,1,1,1)",
+            "cnt": 0.91,
+            "us": 50.3,
+            "pct": 0.49,
+            "med_avg_us": 55.28
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=128 n=1 k=3072",
+            "cnt": 8.0,
+            "us": 46.21,
+            "pct": 0.45,
+            "med_avg_us": 5.75
+          },
+          {
+            "name": "MUL+ADD MUL",
+            "cnt": 8.0,
+            "us": 46.12,
+            "pct": 0.45,
+            "med_avg_us": 5.72
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=64 n=4 k=64",
+            "cnt": 8.0,
+            "us": 46.11,
+            "pct": 0.45,
+            "med_avg_us": 5.71
+          }
+        ]
+      }
+    },
+    "d2_greedy": {
+      "timings": {
+        "cache_n": 14,
+        "prompt_n": 27,
+        "prompt_ms": 128.519,
+        "prompt_per_token_ms": 4.759962962962963,
+        "prompt_per_second": 210.08566826694886,
+        "predicted_n": 128,
+        "predicted_ms": 1072.44,
+        "predicted_per_token_ms": 8.444409448818899,
+        "predicted_per_second": 118.42154339636717,
+        "draft_n": 106,
+        "draft_n_accepted": 79
+      },
+      "target_verify_n3": {
+        "n_blocks": 51,
+        "mean_step_us": 14677.83,
+        "top_ops": [
+          {
+            "op": "MMID_IQ_W32_RELU_SQR",
+            "cnt": 28.0,
+            "us": 2900.48,
+            "pct": 19.76
+          },
+          {
+            "op": "MOE_DOWN_SUM",
+            "cnt": 28.0,
+            "us": 2666.95,
+            "pct": 18.17
+          },
+          {
+            "op": "MUL_MAT_VEC",
+            "cnt": 168.16,
+            "us": 2612.16,
+            "pct": 17.8
+          },
+          {
+            "op": "MUL_MAT_VEC_TRIPLE",
+            "cnt": 32.0,
+            "us": 2041.23,
+            "pct": 13.91
+          },
+          {
+            "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+            "cnt": 32.0,
+            "us": 856.52,
+            "pct": 5.84
+          },
+          {
+            "op": "GDN_PAD_FUSED",
+            "cnt": 32.0,
+            "us": 566.24,
+            "pct": 3.86
+          },
+          {
+            "op": "MUL_MAT+SILU",
+            "cnt": 31.37,
+            "us": 535.82,
+            "pct": 3.65
+          },
+          {
+            "op": "MUL_MAT+ADD",
+            "cnt": 28.0,
+            "us": 400.67,
+            "pct": 2.73
+          },
+          {
+            "op": "LMHEAD_SCREEN_ARGMAX",
+            "cnt": 1.0,
+            "us": 388.64,
+            "pct": 2.65
+          },
+          {
+            "op": "RMS_NORM+SCALE",
+            "cnt": 64.0,
+            "us": 279.92,
+            "pct": 1.91
+          },
+          {
+            "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+            "cnt": 28.0,
+            "us": 266.82,
+            "pct": 1.82
+          },
+          {
+            "op": "GDN_WAB_FUSED",
+            "cnt": 32.0,
+            "us": 176.49,
+            "pct": 1.2
+          },
+          {
+            "op": "HC_WRITE_MIX_READ2_RMS_NORM",
+            "cnt": 27.02,
+            "us": 143.19,
+            "pct": 0.98
+          },
+          {
+            "op": "SET_ROWS",
+            "cnt": 25.0,
+            "us": 115.48,
+            "pct": 0.79
+          },
+          {
+            "op": "HC_WRITE_MIX_READ_RMS_NORM",
+            "cnt": 40.67,
+            "us": 109.89,
+            "pct": 0.75
+          },
+          {
+            "op": "MUL_MAT",
+            "cnt": 23.84,
+            "us": 103.48,
+            "pct": 0.71
+          },
+          {
+            "op": "FLASH_ATTN_EXT",
+            "cnt": 8.0,
+            "us": 103.0,
+            "pct": 0.7
+          },
+          {
+            "op": "GDP_QKV_CONV_SILU",
+            "cnt": 32.0,
+            "us": 75.7,
+            "pct": 0.52
+          },
+          {
+            "op": "GDN_REPLAY_STORE",
+            "cnt": 31.37,
+            "us": 72.56,
+            "pct": 0.49
+          },
+          {
+            "op": "RMS_NORM+MUL",
+            "cnt": 28.0,
+            "us": 64.37,
+            "pct": 0.44
+          },
+          {
+            "op": "GDN_POST_EPILOGUE",
+            "cnt": 31.37,
+            "us": 61.08,
+            "pct": 0.42
+          },
+          {
+            "op": "MUL+ADD",
+            "cnt": 8.0,
+            "us": 44.59,
+            "pct": 0.3
+          },
+          {
+            "op": "HC_READ_RMS_NORM",
+            "cnt": 6.29,
+            "us": 34.38,
+            "pct": 0.23
+          },
+          {
+            "op": "NORM",
+            "cnt": 8.0,
+            "us": 15.32,
+            "pct": 0.1
+          },
+          {
+            "op": "MUL_MAT+SILU+MUL",
+            "cnt": 0.63,
+            "us": 8.57,
+            "pct": 0.06
+          }
+        ],
+        "top_details": [
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3",
+            "cnt": 19.61,
+            "us": 2049.9,
+            "pct": 13.97,
+            "med_avg_us": 104.37
+          },
+          {
+            "name": "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=3 k=3072",
+            "cnt": 31.37,
+            "us": 2006.19,
+            "pct": 13.67,
+            "med_avg_us": 63.91
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=3",
+            "cnt": 16.67,
+            "us": 1571.3,
+            "pct": 10.71,
+            "med_avg_us": 94.13
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=3072 n=3 k=4096",
+            "cnt": 35.29,
+            "us": 899.61,
+            "pct": 6.13,
+            "med_avg_us": 25.47
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3",
+            "cnt": 7.84,
+            "us": 826.09,
+            "pct": 5.63,
+            "med_avg_us": 105.27
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072",
+            "cnt": 27.45,
+            "us": 646.37,
+            "pct": 4.4,
+            "med_avg_us": 23.53
+          },
+          {
+            "name": "GDN_PAD_FUSED GATED_DELTA_NET",
+            "cnt": 32.0,
+            "us": 566.24,
+            "pct": 3.86,
+            "med_avg_us": 17.68
+          },
+          {
+            "name": "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072",
+            "cnt": 31.37,
+            "us": 535.82,
+            "pct": 3.65,
+            "med_avg_us": 17.12
+          },
+          {
+            "name": "MUL_MAT_VEC q6_K m=3072 n=3 k=1536",
+            "cnt": 30.39,
+            "us": 525.08,
+            "pct": 3.58,
+            "med_avg_us": 17.25
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3",
+            "cnt": 4.9,
+            "us": 469.41,
+            "pct": 3.2,
+            "med_avg_us": 95.79
+          },
+          {
+            "name": "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=3 k=768",
+            "cnt": 27.45,
+            "us": 394.83,
+            "pct": 2.69,
+            "med_avg_us": 14.37
+          },
+          {
+            "name": "LMHEAD_SCREEN_ARGMAX MUL_MAT_VEC q5_K m=262144 n=3 k=3072",
+            "cnt": 0.98,
+            "us": 383.18,
+            "pct": 2.61,
+            "med_avg_us": 390.08
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3",
+            "cnt": 3.92,
+            "us": 380.43,
+            "pct": 2.59,
+            "med_avg_us": 96.99
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=512 n=3 k=3072",
+            "cnt": 27.45,
+            "us": 365.29,
+            "pct": 2.49,
+            "med_avg_us": 13.26
+          },
+          {
+            "name": "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID",
+            "cnt": 28.0,
+            "us": 266.82,
+            "pct": 1.82,
+            "med_avg_us": 9.53
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=768 n=3 k=3072",
+            "cnt": 27.45,
+            "us": 228.99,
+            "pct": 1.56,
+            "med_avg_us": 8.23
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512 batch=3",
+            "cnt": 1.96,
+            "us": 225.74,
+            "pct": 1.54,
+            "med_avg_us": 115.32
+          },
+          {
+            "name": "GDN_WAB_FUSED MUL_MAT_VEC q8_0 m=24 n=3 k=3072",
+            "cnt": 31.37,
+            "us": 172.94,
+            "pct": 1.18,
+            "med_avg_us": 5.5
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,1,3)",
+            "cnt": 31.37,
+            "us": 171.66,
+            "pct": 1.17,
+            "med_avg_us": 5.45
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=4096 n=3 k=3072",
+            "cnt": 7.84,
+            "us": 170.83,
+            "pct": 1.16,
+            "med_avg_us": 21.68
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=3 k=3072",
+            "cnt": 2.94,
+            "us": 149.67,
+            "pct": 1.02,
+            "med_avg_us": 50.88
+          },
+          {
+            "name": "MUL_MAT_VEC q4_K m=3072 n=3 k=12288",
+            "cnt": 2.94,
+            "us": 144.7,
+            "pct": 0.99,
+            "med_avg_us": 49.21
+          },
+          {
+            "name": "HC_WRITE_MIX_READ2_RMS_NORM MUL_MAT f32 m=3 n=9216 k=3",
+            "cnt": 26.47,
+            "us": 140.27,
+            "pct": 0.96,
+            "med_avg_us": 5.28
+          },
+          {
+            "name": "SET_ROWS",
+            "cnt": 25.0,
+            "us": 115.48,
+            "pct": 0.79,
+            "med_avg_us": 4.56
+          },
+          {
+            "name": "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=9216 k=3",
+            "cnt": 39.8,
+            "us": 107.48,
+            "pct": 0.73,
+            "med_avg_us": 2.6
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,3,3)",
+            "cnt": 31.37,
+            "us": 102.09,
+            "pct": 0.7,
+            "med_avg_us": 3.15
+          },
+          {
+            "name": "FLASH_ATTN_EXT dst(256,16,3,1),  q(256,3,16,1),  k(256,256,1,1),  v(256,256,1,1),  m(256,3,1,1)",
+            "cnt": 7.84,
+            "us": 101.03,
+            "pct": 0.69,
+            "med_avg_us": 12.84
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=256 n=3 k=3072",
+            "cnt": 15.69,
+            "us": 79.91,
+            "pct": 0.54,
+            "med_avg_us": 5.06
+          },
+          {
+            "name": "GDP_QKV_CONV_SILU SSM_CONV",
+            "cnt": 32.0,
+            "us": 75.7,
+            "pct": 0.52,
+            "med_avg_us": 2.25
+          },
+          {
+            "name": "GDN_REPLAY_STORE CPY",
+            "cnt": 31.37,
+            "us": 72.56,
+            "pct": 0.49,
+            "med_avg_us": 2.31
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(768,3,1,1)",
+            "cnt": 27.45,
+            "us": 63.32,
+            "pct": 0.43,
+            "med_avg_us": 2.41
+          },
+          {
+            "name": "GDN_POST_EPILOGUE MUL",
+            "cnt": 31.37,
+            "us": 61.08,
+            "pct": 0.42,
+            "med_avg_us": 1.93
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=3 k=3072",
+            "cnt": 0.98,
+            "us": 47.45,
+            "pct": 0.32,
+            "med_avg_us": 48.36
+          },
+          {
+            "name": "MUL_MAT_VEC iq4_xs m=3072 n=3 k=12288",
+            "cnt": 0.98,
+            "us": 44.95,
+            "pct": 0.31,
+            "med_avg_us": 45.8
+          },
+          {
+            "name": "MUL+ADD MUL",
+            "cnt": 8.0,
+            "us": 44.59,
+            "pct": 0.3,
+            "med_avg_us": 5.58
+          }
+        ]
+      },
+      "draft_step": {
+        "n_blocks": 156,
+        "mean_step_us": 427.08,
+        "top_ops": [
+          {
+            "op": "LMHEAD_SCREEN_TOPK",
+            "cnt": 0.5,
+            "us": 149.55,
+            "pct": 35.02
+          },
+          {
+            "op": "MUL_MAT_VEC",
+            "cnt": 4.76,
+            "us": 103.07,
+            "pct": 24.13
+          },
+          {
+            "op": "RMS_NORM+MUL",
+            "cnt": 4.62,
+            "us": 28.73,
+            "pct": 6.73
+          },
+          {
+            "op": "MUL_MAT_ID+SCALE+TANH+SCALE+RELU+SQR",
+            "cnt": 0.65,
+            "us": 26.37,
+            "pct": 6.17
+          },
+          {
+            "op": "MOE_DOWN_SUM",
+            "cnt": 0.65,
+            "us": 23.73,
+            "pct": 5.56
+          },
+          {
+            "op": "MUL_MAT+ADD",
+            "cnt": 0.65,
+            "us": 18.01,
+            "pct": 4.22
+          },
+          {
+            "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+            "cnt": 0.65,
+            "us": 16.82,
+            "pct": 3.94
+          },
+          {
+            "op": "MUL_MAT+RESHAPE+VIEW+SET_ROWS",
+            "cnt": 1.99,
+            "us": 11.79,
+            "pct": 2.76
+          },
+          {
+            "op": "MUL+ADD+RESHAPE+VIEW+SET_ROWS",
+            "cnt": 1.0,
+            "us": 8.32,
+            "pct": 1.95
+          },
+          {
+            "op": "LMHEAD_SCREEN_TOPK_SEL",
+            "cnt": 0.5,
+            "us": 7.36,
+            "pct": 1.72
+          },
+          {
+            "op": "MUL_MAT+ADD+ADD",
+            "cnt": 0.65,
+            "us": 7.22,
+            "pct": 1.69
+          },
+          {
+            "op": "FLASH_ATTN_EXT",
+            "cnt": 0.65,
+            "us": 7.0,
+            "pct": 1.64
+          },
+          {
+            "op": "RMS_NORM+MUL+CONCAT",
+            "cnt": 1.0,
+            "us": 5.52,
+            "pct": 1.29
+          },
+          {
+            "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+            "cnt": 0.65,
+            "us": 4.39,
+            "pct": 1.03
+          },
+          {
+            "op": "GET_ROWS",
+            "cnt": 1.15,
+            "us": 4.19,
+            "pct": 0.98
+          },
+          {
+            "op": "NORM",
+            "cnt": 1.0,
+            "us": 2.04,
+            "pct": 0.48
+          },
+          {
+            "op": "TOP_K",
+            "cnt": 0.15,
+            "us": 1.95,
+            "pct": 0.46
+          },
+          {
+            "op": "MUL_MAT",
+            "cnt": 0.03,
+            "us": 0.64,
+            "pct": 0.15
+          },
+          {
+            "op": "PAD",
+            "cnt": 0.15,
+            "us": 0.31,
+            "pct": 0.07
+          },
+          {
+            "op": "SET_ROWS",
+            "cnt": 0.01,
+            "us": 0.07,
+            "pct": 0.02
+          }
+        ],
+        "top_details": [
+          {
+            "name": "LMHEAD_SCREEN_TOPK MUL_MAT_VEC q5_K m=262144 n=1 k=3072",
+            "cnt": 0.5,
+            "us": 149.55,
+            "pct": 35.02,
+            "med_avg_us": 295.76
+          },
+          {
+            "name": "MUL_MAT_ID+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_ID_VEC mxfp4 m=4096 n=10 k=768 n_expert=512",
+            "cnt": 0.65,
+            "us": 26.37,
+            "pct": 6.17,
+            "med_avg_us": 39.76
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC mxfp4 m=768 n=10 k=4096 n_expert=512",
+            "cnt": 0.65,
+            "us": 23.73,
+            "pct": 5.56,
+            "med_avg_us": 35.88
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=3072 n=1 k=6144",
+            "cnt": 0.67,
+            "us": 21.14,
+            "pct": 4.95,
+            "med_avg_us": 38.44
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(3072,1,1,1)",
+            "cnt": 3.29,
+            "us": 20.05,
+            "pct": 4.69,
+            "med_avg_us": 6.05
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=3072 n=1 k=4096",
+            "cnt": 0.65,
+            "us": 19.36,
+            "pct": 4.53,
+            "med_avg_us": 29.4
+          },
+          {
+            "name": "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=4096",
+            "cnt": 0.65,
+            "us": 18.01,
+            "pct": 4.22,
+            "med_avg_us": 27.48
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=4096 n=1 k=3072",
+            "cnt": 0.65,
+            "us": 17.08,
+            "pct": 4.0,
+            "med_avg_us": 25.36
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q8_0 m=4096 n=1 k=3072",
+            "cnt": 0.65,
+            "us": 16.82,
+            "pct": 3.94,
+            "med_avg_us": 25.6
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=3072 n=3 k=6144",
+            "cnt": 0.33,
+            "us": 13.42,
+            "pct": 3.14,
+            "med_avg_us": 41.04
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=32768 n=1 k=3072",
+            "cnt": 0.15,
+            "us": 11.73,
+            "pct": 2.75,
+            "med_avg_us": 73.6
+          },
+          {
+            "name": "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL",
+            "cnt": 1.0,
+            "us": 8.32,
+            "pct": 1.95,
+            "med_avg_us": 5.52
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=512 n=1 k=3072",
+            "cnt": 0.65,
+            "us": 7.7,
+            "pct": 1.8,
+            "med_avg_us": 11.76
+          },
+          {
+            "name": "MUL_MAT+RESHAPE+VIEW+SET_ROWS MUL_MAT_VEC q8_0 m=256 n=1 k=3072",
+            "cnt": 1.33,
+            "us": 7.61,
+            "pct": 1.78,
+            "med_avg_us": 5.94
+          },
+          {
+            "name": "LMHEAD_SCREEN_TOPK_SEL TOP_K K=10 (262144,1,1,1)",
+            "cnt": 0.5,
+            "us": 7.36,
+            "pct": 1.72,
+            "med_avg_us": 14.68
+          },
+          {
+            "name": "MUL_MAT+ADD+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768",
+            "cnt": 0.65,
+            "us": 7.22,
+            "pct": 1.69,
+            "med_avg_us": 10.92
+          },
+          {
+            "name": "FLASH_ATTN_EXT dst(256,16,1,1),  q(256,1,16,1),  k(256,256,1,1),  v(256,256,1,1),  m(256,1,1,1)",
+            "cnt": 0.65,
+            "us": 7.0,
+            "pct": 1.64,
+            "med_avg_us": 9.56
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=768 n=1 k=3072",
+            "cnt": 0.65,
+            "us": 5.71,
+            "pct": 1.34,
+            "med_avg_us": 9.64
+          },
+          {
+            "name": "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID",
+            "cnt": 0.65,
+            "us": 4.39,
+            "pct": 1.03,
+            "med_avg_us": 6.64
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(768,1,1,1)",
+            "cnt": 0.65,
+            "us": 4.31,
+            "pct": 1.01,
+            "med_avg_us": 6.56
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(3072,3,1,1)",
+            "cnt": 0.65,
+            "us": 4.25,
+            "pct": 1.0,
+            "med_avg_us": 6.48
+          },
+          {
+            "name": "GET_ROWS",
+            "cnt": 1.15,
+            "us": 4.19,
+            "pct": 0.98,
+            "med_avg_us": 1.92
+          },
+          {
+            "name": "MUL_MAT+RESHAPE+VIEW+SET_ROWS MUL_MAT_VEC q8_0 m=256 n=3 k=3072",
+            "cnt": 0.65,
+            "us": 4.18,
+            "pct": 0.98,
+            "med_avg_us": 6.4
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=128 n=1 k=3072",
+            "cnt": 0.67,
+            "us": 3.82,
+            "pct": 0.89,
+            "med_avg_us": 5.68
+          },
+          {
+            "name": "RMS_NORM+MUL+CONCAT RMS_NORM(3072,3,1,1)",
+            "cnt": 0.33,
+            "us": 3.12,
+            "pct": 0.73,
+            "med_avg_us": 9.56
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=128 n=3 k=3072",
+            "cnt": 0.33,
+            "us": 3.12,
+            "pct": 0.73,
+            "med_avg_us": 9.48
+          },
+          {
+            "name": "RMS_NORM+MUL+CONCAT RMS_NORM(3072,1,1,1)",
+            "cnt": 0.67,
+            "us": 2.36,
+            "pct": 0.55,
+            "med_avg_us": 3.44
+          },
+          {
+            "name": "NORM",
+            "cnt": 1.0,
+            "us": 2.04,
+            "pct": 0.48,
+            "med_avg_us": 2.0
+          },
+          {
+            "name": "TOP_K K=10 (32768,1,1,1)",
+            "cnt": 0.15,
+            "us": 1.95,
+            "pct": 0.46,
+            "med_avg_us": 12.32
+          },
+          {
+            "name": "MUL_MAT q8_0 m=3072 n=15 k=6144",
+            "cnt": 0.01,
+            "us": 0.36,
+            "pct": 0.08,
+            "med_avg_us": 55.44
+          },
+          {
+            "name": "PAD",
+            "cnt": 0.15,
+            "us": 0.31,
+            "pct": 0.07,
+            "med_avg_us": 1.96
+          },
+          {
+            "name": "MUL_MAT q8_0 m=256 n=15 k=3072",
+            "cnt": 0.01,
+            "us": 0.17,
+            "pct": 0.04,
+            "med_avg_us": 13.52
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(3072,15,1,1)",
+            "cnt": 0.01,
+            "us": 0.11,
+            "pct": 0.03,
+            "med_avg_us": 8.9
+          },
+          {
+            "name": "MUL_MAT q8_0 m=128 n=15 k=3072",
+            "cnt": 0.01,
+            "us": 0.11,
+            "pct": 0.03,
+            "med_avg_us": 16.92
+          },
+          {
+            "name": "SET_ROWS",
+            "cnt": 0.01,
+            "us": 0.07,
+            "pct": 0.02,
+            "med_avg_us": 5.26
+          }
+        ]
+      },
+      "q4k_m12288": {
+        "n": 102,
+        "med_us": 50.31,
+        "min_us": 38.95,
+        "max_us": 52.17
+      }
+    },
+    "d2_sampled": {
+      "timings": {
+        "cache_n": 14,
+        "prompt_n": 27,
+        "prompt_ms": 129.339,
+        "prompt_per_token_ms": 4.790333333333333,
+        "prompt_per_second": 208.75374017117807,
+        "predicted_n": 128,
+        "predicted_ms": 1156.021,
+        "predicted_per_token_ms": 9.102527559055117,
+        "predicted_per_second": 109.85959597619767,
+        "draft_n": 108,
+        "draft_n_accepted": 78
+      },
+      "target_verify_n3": {
+        "n_blocks": 51,
+        "mean_step_us": 15126.09,
+        "top_ops": [
+          {
+            "op": "MMID_IQ_W32_RELU_SQR",
+            "cnt": 28.0,
+            "us": 2899.13,
+            "pct": 19.17
+          },
+          {
+            "op": "MOE_DOWN_SUM",
+            "cnt": 28.0,
+            "us": 2659.3,
+            "pct": 17.58
+          },
+          {
+            "op": "MUL_MAT_VEC",
+            "cnt": 168.16,
+            "us": 2639.85,
+            "pct": 17.45
+          },
+          {
+            "op": "MUL_MAT_VEC_TRIPLE",
+            "cnt": 32.0,
+            "us": 2044.42,
+            "pct": 13.52
+          },
+          {
+            "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+            "cnt": 32.0,
+            "us": 855.58,
+            "pct": 5.66
+          },
+          {
+            "op": "GDN_PAD_FUSED",
+            "cnt": 32.0,
+            "us": 530.0,
+            "pct": 3.5
+          },
+          {
+            "op": "MUL_MAT+SILU",
+            "cnt": 31.37,
+            "us": 529.14,
+            "pct": 3.5
+          },
+          {
+            "op": "LMHEAD_SCREEN_TOPK",
+            "cnt": 0.92,
+            "us": 487.81,
+            "pct": 3.22
+          },
+          {
+            "op": "MUL_MAT+ADD",
+            "cnt": 28.0,
+            "us": 402.87,
+            "pct": 2.66
+          },
+          {
+            "op": "RMS_NORM+SCALE",
+            "cnt": 64.0,
+            "us": 318.8,
+            "pct": 2.11
+          },
+          {
+            "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+            "cnt": 28.0,
+            "us": 274.16,
+            "pct": 1.81
+          },
+          {
+            "op": "GDN_WAB_FUSED",
+            "cnt": 32.0,
+            "us": 178.63,
+            "pct": 1.18
+          },
+          {
+            "op": "HC_WRITE_MIX_READ2_RMS_NORM",
+            "cnt": 27.02,
+            "us": 139.91,
+            "pct": 0.92
+          },
+          {
+            "op": "SET_ROWS",
+            "cnt": 25.0,
+            "us": 135.54,
+            "pct": 0.9
+          },
+          {
+            "op": "HC_READ_RMS_NORM",
+            "cnt": 21.59,
+            "us": 119.49,
+            "pct": 0.79
+          },
+          {
+            "op": "MUL_MAT",
+            "cnt": 23.84,
+            "us": 107.99,
+            "pct": 0.71
+          },
+          {
+            "op": "FLASH_ATTN_EXT",
+            "cnt": 8.0,
+            "us": 105.85,
+            "pct": 0.7
+          },
+          {
+            "op": "HC_WRITE_MIX_READ_RMS_NORM",
+            "cnt": 25.37,
+            "us": 82.46,
+            "pct": 0.55
+          },
+          {
+            "op": "GDP_QKV_CONV_SILU",
+            "cnt": 32.0,
+            "us": 75.68,
+            "pct": 0.5
+          },
+          {
+            "op": "GDN_REPLAY_STORE",
+            "cnt": 31.37,
+            "us": 74.22,
+            "pct": 0.49
+          },
+          {
+            "op": "GDN_POST_EPILOGUE",
+            "cnt": 31.37,
+            "us": 60.9,
+            "pct": 0.4
+          },
+          {
+            "op": "RMS_NORM+MUL",
+            "cnt": 28.0,
+            "us": 53.76,
+            "pct": 0.36
+          },
+          {
+            "op": "MUL+ADD",
+            "cnt": 8.0,
+            "us": 45.1,
+            "pct": 0.3
+          },
+          {
+            "op": "HC_WRITE_MIX",
+            "cnt": 19.61,
+            "us": 37.95,
+            "pct": 0.25
+          },
+          {
+            "op": "GET_ROWS",
+            "cnt": 6.45,
+            "us": 34.86,
+            "pct": 0.23
+          }
+        ],
+        "top_details": [
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xxs m=4096 n=10 k=768 n_expert=512 batch=3",
+            "cnt": 19.61,
+            "us": 2049.03,
+            "pct": 13.55,
+            "med_avg_us": 104.49
+          },
+          {
+            "name": "MUL_MAT_VEC_TRIPLE q5q4q5 MUL_MAT_VEC q5_K m=3072 n=3 k=3072",
+            "cnt": 31.37,
+            "us": 2009.3,
+            "pct": 13.28,
+            "med_avg_us": 64.01
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512 batch=3",
+            "cnt": 16.67,
+            "us": 1566.95,
+            "pct": 10.36,
+            "med_avg_us": 94.06
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=3072 n=3 k=4096",
+            "cnt": 35.29,
+            "us": 898.03,
+            "pct": 5.94,
+            "med_avg_us": 25.42
+          },
+          {
+            "name": "MMID_IQ_W32_RELU_SQR MUL_MAT_ID_VEC iq2_xs m=4096 n=10 k=768 n_expert=512 batch=3",
+            "cnt": 7.84,
+            "us": 825.55,
+            "pct": 5.46,
+            "med_avg_us": 105.22
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q5_K m=4096 n=3 k=3072",
+            "cnt": 27.45,
+            "us": 645.78,
+            "pct": 4.27,
+            "med_avg_us": 23.51
+          },
+          {
+            "name": "GDN_PAD_FUSED GATED_DELTA_NET",
+            "cnt": 32.0,
+            "us": 530.0,
+            "pct": 3.5,
+            "med_avg_us": 16.96
+          },
+          {
+            "name": "MUL_MAT+SILU MUL_MAT_VEC q6_K m=1536 n=3 k=3072",
+            "cnt": 31.37,
+            "us": 529.14,
+            "pct": 3.5,
+            "med_avg_us": 16.97
+          },
+          {
+            "name": "MUL_MAT_VEC q6_K m=3072 n=3 k=1536",
+            "cnt": 30.39,
+            "us": 523.75,
+            "pct": 3.46,
+            "med_avg_us": 17.23
+          },
+          {
+            "name": "LMHEAD_SCREEN_TOPK MUL_MAT_VEC q5_K m=262144 n=3 k=3072",
+            "cnt": 0.9,
+            "us": 480.89,
+            "pct": 3.18,
+            "med_avg_us": 534.88
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512 batch=3",
+            "cnt": 4.9,
+            "us": 466.39,
+            "pct": 3.08,
+            "med_avg_us": 95.1
+          },
+          {
+            "name": "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=3 k=768",
+            "cnt": 27.45,
+            "us": 397.02,
+            "pct": 2.62,
+            "med_avg_us": 14.56
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512 batch=3",
+            "cnt": 3.92,
+            "us": 380.47,
+            "pct": 2.52,
+            "med_avg_us": 96.93
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=512 n=3 k=3072",
+            "cnt": 27.45,
+            "us": 377.87,
+            "pct": 2.5,
+            "med_avg_us": 13.69
+          },
+          {
+            "name": "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID",
+            "cnt": 28.0,
+            "us": 274.16,
+            "pct": 1.81,
+            "med_avg_us": 9.86
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=768 n=3 k=3072",
+            "cnt": 27.45,
+            "us": 238.84,
+            "pct": 1.58,
+            "med_avg_us": 8.69
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC q2_K m=768 n=10 k=4096 n_expert=512 batch=3",
+            "cnt": 1.96,
+            "us": 225.24,
+            "pct": 1.49,
+            "med_avg_us": 114.86
+          },
+          {
+            "name": "GDN_WAB_FUSED MUL_MAT_VEC q8_0 m=24 n=3 k=3072",
+            "cnt": 31.37,
+            "us": 175.05,
+            "pct": 1.16,
+            "med_avg_us": 5.62
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,1,3)",
+            "cnt": 31.37,
+            "us": 174.52,
+            "pct": 1.15,
+            "med_avg_us": 5.56
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=4096 n=3 k=3072",
+            "cnt": 7.84,
+            "us": 165.69,
+            "pct": 1.1,
+            "med_avg_us": 21.23
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q4_K m=12288 n=3 k=3072",
+            "cnt": 2.94,
+            "us": 149.18,
+            "pct": 0.99,
+            "med_avg_us": 50.71
+          },
+          {
+            "name": "MUL_MAT_VEC q4_K m=3072 n=3 k=12288",
+            "cnt": 2.94,
+            "us": 149.02,
+            "pct": 0.99,
+            "med_avg_us": 50.77
+          },
+          {
+            "name": "RMS_NORM+SCALE RMS_NORM(128,24,3,3)",
+            "cnt": 31.37,
+            "us": 137.63,
+            "pct": 0.91,
+            "med_avg_us": 4.41
+          },
+          {
+            "name": "HC_WRITE_MIX_READ2_RMS_NORM MUL_MAT f32 m=3 n=9216 k=3",
+            "cnt": 26.47,
+            "us": 136.99,
+            "pct": 0.91,
+            "med_avg_us": 5.14
+          },
+          {
+            "name": "SET_ROWS",
+            "cnt": 25.0,
+            "us": 135.54,
+            "pct": 0.9,
+            "med_avg_us": 5.47
+          },
+          {
+            "name": "HC_READ_RMS_NORM MUL_MAT f32 m=1 n=9216 k=3",
+            "cnt": 21.57,
+            "us": 119.39,
+            "pct": 0.79,
+            "med_avg_us": 5.57
+          },
+          {
+            "name": "FLASH_ATTN_EXT dst(256,16,3,1),  q(256,3,16,1),  k(256,256,1,1),  v(256,256,1,1),  m(256,3,1,1)",
+            "cnt": 7.84,
+            "us": 103.86,
+            "pct": 0.69,
+            "med_avg_us": 13.25
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=256 n=3 k=3072",
+            "cnt": 15.69,
+            "us": 87.16,
+            "pct": 0.58,
+            "med_avg_us": 5.51
+          },
+          {
+            "name": "HC_WRITE_MIX_READ_RMS_NORM MUL_MAT f32 m=3 n=9216 k=3",
+            "cnt": 24.51,
+            "us": 80.05,
+            "pct": 0.53,
+            "med_avg_us": 3.31
+          },
+          {
+            "name": "GDP_QKV_CONV_SILU SSM_CONV",
+            "cnt": 32.0,
+            "us": 75.68,
+            "pct": 0.5,
+            "med_avg_us": 2.25
+          },
+          {
+            "name": "GDN_REPLAY_STORE CPY",
+            "cnt": 31.37,
+            "us": 74.22,
+            "pct": 0.49,
+            "med_avg_us": 2.38
+          },
+          {
+            "name": "GDN_POST_EPILOGUE MUL",
+            "cnt": 31.37,
+            "us": 60.9,
+            "pct": 0.4,
+            "med_avg_us": 1.92
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(768,3,1,1)",
+            "cnt": 27.45,
+            "us": 52.71,
+            "pct": 0.35,
+            "med_avg_us": 1.9
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq4_xs m=12288 n=3 k=3072",
+            "cnt": 0.98,
+            "us": 47.55,
+            "pct": 0.31,
+            "med_avg_us": 48.48
+          },
+          {
+            "name": "MUL+ADD MUL",
+            "cnt": 8.0,
+            "us": 45.1,
+            "pct": 0.3,
+            "med_avg_us": 5.63
+          }
+        ]
+      },
+      "draft_step": {
+        "n_blocks": 159,
+        "mean_step_us": 428.83,
+        "top_ops": [
+          {
+            "op": "LMHEAD_SCREEN_TOPK",
+            "cnt": 0.5,
+            "us": 151.65,
+            "pct": 35.36
+          },
+          {
+            "op": "MUL_MAT_VEC",
+            "cnt": 4.75,
+            "us": 103.2,
+            "pct": 24.07
+          },
+          {
+            "op": "RMS_NORM+MUL",
+            "cnt": 4.62,
+            "us": 28.49,
+            "pct": 6.64
+          },
+          {
+            "op": "MUL_MAT_ID+SCALE+TANH+SCALE+RELU+SQR",
+            "cnt": 0.65,
+            "us": 26.46,
+            "pct": 6.17
+          },
+          {
+            "op": "MOE_DOWN_SUM",
+            "cnt": 0.65,
+            "us": 23.79,
+            "pct": 5.55
+          },
+          {
+            "op": "MUL_MAT+ADD",
+            "cnt": 0.65,
+            "us": 17.94,
+            "pct": 4.18
+          },
+          {
+            "op": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR",
+            "cnt": 0.65,
+            "us": 16.78,
+            "pct": 3.91
+          },
+          {
+            "op": "MUL_MAT+RESHAPE+VIEW+SET_ROWS",
+            "cnt": 1.99,
+            "us": 11.43,
+            "pct": 2.67
+          },
+          {
+            "op": "MUL+ADD+RESHAPE+VIEW+SET_ROWS",
+            "cnt": 1.0,
+            "us": 8.44,
+            "pct": 1.97
+          },
+          {
+            "op": "LMHEAD_SCREEN_TOPK_SEL",
+            "cnt": 0.5,
+            "us": 7.38,
+            "pct": 1.72
+          },
+          {
+            "op": "MUL_MAT+ADD+ADD",
+            "cnt": 0.65,
+            "us": 7.33,
+            "pct": 1.71
+          },
+          {
+            "op": "FLASH_ATTN_EXT",
+            "cnt": 0.65,
+            "us": 6.95,
+            "pct": 1.62
+          },
+          {
+            "op": "RMS_NORM+MUL+CONCAT",
+            "cnt": 1.0,
+            "us": 5.51,
+            "pct": 1.29
+          },
+          {
+            "op": "TOPK_MOE_SIGMOID_NORM_BIAS",
+            "cnt": 0.65,
+            "us": 4.4,
+            "pct": 1.03
+          },
+          {
+            "op": "GET_ROWS",
+            "cnt": 1.15,
+            "us": 4.13,
+            "pct": 0.96
+          },
+          {
+            "op": "NORM",
+            "cnt": 1.0,
+            "us": 2.04,
+            "pct": 0.48
+          },
+          {
+            "op": "TOP_K",
+            "cnt": 0.15,
+            "us": 1.9,
+            "pct": 0.44
+          },
+          {
+            "op": "MUL_MAT",
+            "cnt": 0.03,
+            "us": 0.62,
+            "pct": 0.15
+          },
+          {
+            "op": "PAD",
+            "cnt": 0.15,
+            "us": 0.3,
+            "pct": 0.07
+          },
+          {
+            "op": "SET_ROWS",
+            "cnt": 0.01,
+            "us": 0.07,
+            "pct": 0.02
+          }
+        ],
+        "top_details": [
+          {
+            "name": "LMHEAD_SCREEN_TOPK MUL_MAT_VEC q5_K m=262144 n=1 k=3072",
+            "cnt": 0.5,
+            "us": 151.65,
+            "pct": 35.36,
+            "med_avg_us": 300.68
+          },
+          {
+            "name": "MUL_MAT_ID+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_ID_VEC mxfp4 m=4096 n=10 k=768 n_expert=512",
+            "cnt": 0.65,
+            "us": 26.46,
+            "pct": 6.17,
+            "med_avg_us": 39.8
+          },
+          {
+            "name": "MOE_DOWN_SUM MUL_MAT_ID_VEC mxfp4 m=768 n=10 k=4096 n_expert=512",
+            "cnt": 0.65,
+            "us": 23.79,
+            "pct": 5.55,
+            "med_avg_us": 35.96
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=3072 n=1 k=6144",
+            "cnt": 0.67,
+            "us": 21.02,
+            "pct": 4.9,
+            "med_avg_us": 38.28
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(3072,1,1,1)",
+            "cnt": 3.3,
+            "us": 19.89,
+            "pct": 4.64,
+            "med_avg_us": 6.0
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=3072 n=1 k=4096",
+            "cnt": 0.65,
+            "us": 19.67,
+            "pct": 4.59,
+            "med_avg_us": 29.84
+          },
+          {
+            "name": "MUL_MAT+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=4096",
+            "cnt": 0.65,
+            "us": 17.94,
+            "pct": 4.18,
+            "med_avg_us": 27.32
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=4096 n=1 k=3072",
+            "cnt": 0.65,
+            "us": 17.32,
+            "pct": 4.04,
+            "med_avg_us": 25.72
+          },
+          {
+            "name": "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC q8_0 m=4096 n=1 k=3072",
+            "cnt": 0.65,
+            "us": 16.78,
+            "pct": 3.91,
+            "med_avg_us": 25.6
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=3072 n=3 k=6144",
+            "cnt": 0.33,
+            "us": 13.41,
+            "pct": 3.13,
+            "med_avg_us": 41.0
+          },
+          {
+            "name": "MUL_MAT_VEC q5_K m=32768 n=1 k=3072",
+            "cnt": 0.15,
+            "us": 11.57,
+            "pct": 2.7,
+            "med_avg_us": 73.72
+          },
+          {
+            "name": "MUL+ADD+RESHAPE+VIEW+SET_ROWS MUL",
+            "cnt": 1.0,
+            "us": 8.44,
+            "pct": 1.97,
+            "med_avg_us": 5.48
+          },
+          {
+            "name": "MUL_MAT_VEC f32 m=512 n=1 k=3072",
+            "cnt": 0.65,
+            "us": 7.7,
+            "pct": 1.8,
+            "med_avg_us": 11.76
+          },
+          {
+            "name": "LMHEAD_SCREEN_TOPK_SEL TOP_K K=10 (262144,1,1,1)",
+            "cnt": 0.5,
+            "us": 7.38,
+            "pct": 1.72,
+            "med_avg_us": 14.68
+          },
+          {
+            "name": "MUL_MAT+RESHAPE+VIEW+SET_ROWS MUL_MAT_VEC q8_0 m=256 n=1 k=3072",
+            "cnt": 1.33,
+            "us": 7.35,
+            "pct": 1.71,
+            "med_avg_us": 5.8
+          },
+          {
+            "name": "MUL_MAT+ADD+ADD MUL_MAT_VEC q8_0 m=3072 n=1 k=768",
+            "cnt": 0.65,
+            "us": 7.33,
+            "pct": 1.71,
+            "med_avg_us": 11.08
+          },
+          {
+            "name": "FLASH_ATTN_EXT dst(256,16,1,1),  q(256,1,16,1),  k(256,256,1,1),  v(256,256,1,1),  m(256,1,1,1)",
+            "cnt": 0.65,
+            "us": 6.95,
+            "pct": 1.62,
+            "med_avg_us": 9.56
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=768 n=1 k=3072",
+            "cnt": 0.65,
+            "us": 5.69,
+            "pct": 1.33,
+            "med_avg_us": 9.48
+          },
+          {
+            "name": "TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID",
+            "cnt": 0.65,
+            "us": 4.4,
+            "pct": 1.03,
+            "med_avg_us": 6.64
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(768,1,1,1)",
+            "cnt": 0.65,
+            "us": 4.27,
+            "pct": 1.0,
+            "med_avg_us": 6.48
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(3072,3,1,1)",
+            "cnt": 0.65,
+            "us": 4.22,
+            "pct": 0.99,
+            "med_avg_us": 6.46
+          },
+          {
+            "name": "GET_ROWS",
+            "cnt": 1.15,
+            "us": 4.13,
+            "pct": 0.96,
+            "med_avg_us": 1.92
+          },
+          {
+            "name": "MUL_MAT+RESHAPE+VIEW+SET_ROWS MUL_MAT_VEC q8_0 m=256 n=3 k=3072",
+            "cnt": 0.65,
+            "us": 4.08,
+            "pct": 0.95,
+            "med_avg_us": 6.26
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=128 n=1 k=3072",
+            "cnt": 0.67,
+            "us": 3.75,
+            "pct": 0.87,
+            "med_avg_us": 5.6
+          },
+          {
+            "name": "RMS_NORM+MUL+CONCAT RMS_NORM(3072,3,1,1)",
+            "cnt": 0.33,
+            "us": 3.1,
+            "pct": 0.72,
+            "med_avg_us": 9.48
+          },
+          {
+            "name": "MUL_MAT_VEC q8_0 m=128 n=3 k=3072",
+            "cnt": 0.33,
+            "us": 3.07,
+            "pct": 0.71,
+            "med_avg_us": 9.4
+          },
+          {
+            "name": "RMS_NORM+MUL+CONCAT RMS_NORM(3072,1,1,1)",
+            "cnt": 0.67,
+            "us": 2.37,
+            "pct": 0.55,
+            "med_avg_us": 3.48
+          },
+          {
+            "name": "NORM",
+            "cnt": 1.0,
+            "us": 2.04,
+            "pct": 0.48,
+            "med_avg_us": 2.0
+          },
+          {
+            "name": "TOP_K K=10 (32768,1,1,1)",
+            "cnt": 0.15,
+            "us": 1.9,
+            "pct": 0.44,
+            "med_avg_us": 12.32
+          },
+          {
+            "name": "MUL_MAT q8_0 m=3072 n=15 k=6144",
+            "cnt": 0.01,
+            "us": 0.35,
+            "pct": 0.08,
+            "med_avg_us": 55.4
+          },
+          {
+            "name": "PAD",
+            "cnt": 0.15,
+            "us": 0.3,
+            "pct": 0.07,
+            "med_avg_us": 1.96
+          },
+          {
+            "name": "MUL_MAT q8_0 m=256 n=15 k=3072",
+            "cnt": 0.01,
+            "us": 0.17,
+            "pct": 0.04,
+            "med_avg_us": 13.52
+          },
+          {
+            "name": "RMS_NORM+MUL RMS_NORM(3072,15,1,1)",
+            "cnt": 0.01,
+            "us": 0.11,
+            "pct": 0.03,
+            "med_avg_us": 8.76
+          },
+          {
+            "name": "MUL_MAT q8_0 m=128 n=15 k=3072",
+            "cnt": 0.01,
+            "us": 0.11,
+            "pct": 0.02,
+            "med_avg_us": 16.84
+          },
+          {
+            "name": "SET_ROWS",
+            "cnt": 0.01,
+            "us": 0.07,
+            "pct": 0.02,
+            "med_avg_us": 5.22
+          }
+        ]
+      },
+      "q4k_m12288": {
+        "n": 102,
+        "med_us": 50.73,
+        "min_us": 39.4,
+        "max_us": 51.69
+      }
+    }
+  }
+}

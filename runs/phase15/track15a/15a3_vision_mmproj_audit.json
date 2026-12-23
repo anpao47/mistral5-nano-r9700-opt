@@ -1,0 +1,32 @@
+{
+  "mmproj_path": "/home/<user>/Models/mistral5-nano/mmproj/mmproj-F16.gguf",
+  "mmproj_size": 3339516384,
+  "stock_1x64k_no_mtp": {
+    "tag": "1x64k_nomtp",
+    "with_mtp": false,
+    "ctx": 65536,
+    "load_ok": true,
+    "content": "The left half is red, and the right half is blue.",
+    "colors_correct": true,
+    "prompt_ms": 801.7,
+    "predicted_per_second": 30.85,
+    "finish_reason": "stop",
+    "peak_vram_mib": 30144.0,
+    "swap_delta_mib": 0.0,
+    "vram_ok": true
+  },
+  "stock_1x64k_with_mtp": {
+    "tag": "1x64k_mtp",
+    "with_mtp": true,
+    "ctx": 65536,
+    "load_ok": true,
+    "content": "The left half is red, and the right half is blue.",
+    "colors_correct": true,
+    "prompt_ms": 800.8,
+    "predicted_per_second": 24.53,
+    "finish_reason": "stop",
+    "peak_vram_mib": 32274.5,
+    "swap_delta_mib": 0.0,
+    "vram_ok": true
+  }
+}

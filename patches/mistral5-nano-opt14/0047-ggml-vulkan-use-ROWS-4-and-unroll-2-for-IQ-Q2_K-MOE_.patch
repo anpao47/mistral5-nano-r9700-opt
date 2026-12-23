@@ -1,0 +1,305 @@
+From 0b3132a3cc679ffa483076aa8b6b8997b9375c24 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Mon, 21 Dec 2026 08:15:18 -0500
+Subject: [PATCH 47/61] ggml-vulkan: use ROWS=4 and unroll-2 for IQ/Q2_K
+ MOE_DOWN_SUM when M%4==0 (9A-2b)
+
+- Gate behind runtime kill switch GGML_VK_DISABLE_MOE_DOWN_OPT=1 and distinct vk_moe_vec_key.down_opt.
+- Nested if avoids shaderc OpSpecConstantOp LogicalAnd error under codegen.
+- Keeps MAX_ROWS=4 (U-shaped optimum vs ROWS=1,2,6,8).
+- test-backend-ops -o MUL_MAT_ID: 1780/1780 PASS (ON & OFF). 5/5 bit-exact greedy parity (d0 & d2, stock & BF16NoIQ1S).
+- Warm ABBA llama-bench: stock tg128 120.78->121.38 (+0.50%), pp2 +0.89%, pp3 +1.12%; BF16NoIQ1S tg128 120.06->120.28 (+0.18%), pp2 +0.62%, pp3 +0.89%.
+- Warm ABBA canon5 d2: stock 158.47->160.55 (+1.31%), BF16NoIQ1S 159.99->161.70 (+1.07%).
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   3 +-
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          |  27 +++-
+ .../vulkan-shaders/mul_mat_vec_moe.comp       |   5 +-
+ .../vulkan-shaders/mul_mat_vec_moe_dot.glsl   | 153 ++++++++++++++++++
+ 4 files changed, 177 insertions(+), 11 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 77d2857d3..d4f32fe0e 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -202,9 +202,10 @@ struct vk_moe_vec_key {
+     int32_t glu;        // >= 0 for MOE_GATE_UP
+     bool bias;
+     uint32_t ksplit;    // subgroups that split K for the same rows (MOE_GATE_UP)
++    bool down_opt;      // 9A-2b: ROWS=4, IQ_UNROLL=2 for MOE_DOWN_SUM when M%4==0
+ 
+     bool operator<(const vk_moe_vec_key & o) const {
+-        return std::tie(type, K, sum_slots, glu, bias, ksplit) < std::tie(o.type, o.K, o.sum_slots, o.glu, o.bias, o.ksplit);
++        return std::tie(type, K, sum_slots, glu, bias, ksplit, down_opt) < std::tie(o.type, o.K, o.sum_slots, o.glu, o.bias, o.ksplit, o.down_opt);
+     }
+ };
+ 
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 6c0cf036b..b14cc9a27 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -2369,9 +2369,18 @@ struct vk_moe_vec_config {
+     uint32_t rows, nsg;
+ };
+ 
+-static vk_moe_vec_config ggml_vk_moe_vec_config(uint32_t sum_slots) {
++static bool ggml_vk_moe_down_opt_ok(ggml_type type, uint32_t sum_slots, uint64_t M) {
++    static const bool disabled = std::getenv("GGML_VK_DISABLE_MOE_DOWN_OPT") != nullptr;
++    if (disabled || sum_slots == 0 || (M % 4) != 0) {
++        return false;
++    }
++    return type == GGML_TYPE_IQ1_S || type == GGML_TYPE_IQ2_XXS ||
++           type == GGML_TYPE_IQ2_XS || type == GGML_TYPE_IQ2_S || type == GGML_TYPE_Q2_K;
++}
++
++static vk_moe_vec_config ggml_vk_moe_vec_config(uint32_t sum_slots, bool down_opt = false) {
+     if (sum_slots > 0) {
+-        return { 2, sum_slots };
++        return { down_opt ? 4u : 2u, sum_slots };
+     }
+     return { 1, 8 };
+ }
+@@ -5310,15 +5319,16 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+                             device->subgroup_size_control && device->subgroup_min_size <= 32u &&
+                             device->subgroup_max_size >= 32u;
+         const uint32_t sg = iq_w32 ? 32u : device->subgroup_size;
+-        const vk_moe_vec_config c = ggml_vk_moe_vec_config(key.sum_slots);
++        const vk_moe_vec_config c = ggml_vk_moe_vec_config(key.sum_slots, key.down_opt);
+         const std::string name = std::string("mul_mat_vec_moe_") + ggml_type_name(type) + "_k" + std::to_string(key.K) +
+                                  (key.glu >= 0 ? std::string("_") + ggml_glu_op_name((ggml_glu_op)key.glu) : "") +
+                                  (key.sum_slots ? "_sum" + std::to_string(key.sum_slots) : "") + (key.bias ? "_bias" : "") +
+-                                 (key.ksplit > 1 ? "_split" + std::to_string(key.ksplit) : "");
++                                 (key.ksplit > 1 ? "_split" + std::to_string(key.ksplit) : "") +
++                                 (key.down_opt ? "_r4u2" : "");
+         const uint32_t down_sum = key.sum_slots > 0 ? 1 : 0;
+         const uint32_t glu = key.glu >= 0 ? (uint32_t)key.glu : 0;
+         ggml_vk_create_pipeline2(device, moe.second, name, len, data, "main", 10, sizeof(vk_op_moe_vec_push_constants), {1, 1, 1},
+-                                 {key.K, sg, c.nsg, sg * c.nsg, c.rows, key.bias ? 1u : 0u, down_sum, glu, key.ksplit},
++                                 {key.K, sg, c.nsg, sg * c.nsg, c.rows, key.bias ? 1u : 0u, down_sum, glu, key.ksplit, key.down_opt ? 1u : 0u},
+                                  1, true, true, sg);
+     }
+ 
+@@ -13203,8 +13213,9 @@ static void ggml_vk_moe_down_sum(ggml_backend_vk_context * ctx, vk_context & sub
+     pc.bias_stride = add_id ? (uint32_t)(add_id->src[1]->nb[1] / sizeof(float)) : 0;
+     const ggml_tensor * weight_scale = ggml_vk_moe_vec_scale(mm, pc.scale_stride, pc.scale_row);
+ 
+-    const vk_moe_vec_key key = { a->type, (uint32_t)a->ne[0], pc.nei0, -1, add_id != nullptr, 1 };
+-    const vk_moe_vec_config c = ggml_vk_moe_vec_config(key.sum_slots);
++    const bool down_opt = ggml_vk_moe_down_opt_ok(a->type, pc.nei0, pc.M);
++    const vk_moe_vec_key key = { a->type, (uint32_t)a->ne[0], pc.nei0, -1, add_id != nullptr, 1, down_opt };
++    const vk_moe_vec_config c = ggml_vk_moe_vec_config(key.sum_slots, down_opt);
+     GGML_ASSERT(pc.M % c.rows == 0);
+     const vk_subbuffer b_buf = ggml_vk_tensor_subbuffer(ctx, b);
+     const vk_subbuffer a_buf = ggml_vk_moe_subbuffer(ctx, a, pc.a_offset0, b_buf);
+@@ -13252,7 +13263,7 @@ static void ggml_vk_moe_gate_up(ggml_backend_vk_context * ctx, vk_context & subc
+     pc.limit = ggml_get_op_params_f32(dst, 3);
+ 
+     const vk_moe_vec_key key = { a->type, (uint32_t)a->ne[0], 0, (int32_t)ggml_get_glu_op(dst), bias_g != nullptr,
+-                                 ggml_vk_moe_gate_up_ksplit(ids == nullptr) };
++                                 ggml_vk_moe_gate_up_ksplit(ids == nullptr), false };
+     const vk_moe_vec_config c = ggml_vk_moe_vec_config(key.sum_slots);
+     GGML_ASSERT(pc.M % c.rows == 0);
+     // KSPLIT subgroups for every ROWS gate rows of an expert, and KSPLIT for the up rows.
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe.comp
+index 8857102e1..550f6704d 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe.comp
+@@ -27,8 +27,9 @@ layout(constant_id = 4) const uint ROWS = 1;         // weight rows per subgroup
+ layout(constant_id = 5) const bool BIAS = false;
+ layout(constant_id = 6) const bool DOWN_SUM = false;
+ layout(constant_id = 7) const uint OP = 0;           // the GLU op (ggml_glu_op)
+-layout(constant_id = 8) const uint KSPLIT = 1;       // gate+up: subgroups that split K for the same rows
+-const uint MAX_ROWS = 2;                             // the most ROWS (see ggml_vk_moe_vec_config)
++layout(constant_id = 8) const uint KSPLIT = 1;
++layout(constant_id = 9) const uint IQ_UNROLL = 0u;       // gate+up: subgroups that split K for the same rows
++const uint MAX_ROWS = 4;                             // the most ROWS (see ggml_vk_moe_vec_config)
+ const uint ROW_LANES = SG * KSPLIT;                  // the lanes that work on the same rows
+ 
+ #include "unary_ops.glsl"
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe_dot.glsl b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe_dot.glsl
+index 6bb26ff08..90a8244e0 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe_dot.glsl
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe_dot.glsl
+@@ -158,6 +158,46 @@ void rows_dot(const uint ib_first, const uint b_base, const uint lane, inout flo
+     const uint l4     = lane32 & 3u;
+     const uint nb     = K / QUANT_K;
+     const uint b_step = ROW_LANES >> 5u;
++    if (IQ_UNROLL != 0u) {
++        if (b_step == 1u) {
++            if ((nb % 2u) == 0u) {
++                [[dont_unroll]] for (uint bk0 = 0u; bk0 < nb; bk0 += 2u) {
++                    [[unroll]] for (uint bu = 0u; bu < 2u; ++bu) {
++                        const uint bk = bk0 + bu;
++        const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
++        const vec4 b0 = data_b4[bi];
++        const vec4 b1 = data_b4[bi + 1u];
++        [[unroll]] for (uint i = 0; i < ROWS; ++i) {
++            const uint ib = ib_first + i * nb + bk;
++            const float d = float(data_a[ib].d);
++            const uint qh = uint(data_a[ib].qh[ib32]);
++            const float dl = d * float(2u * bitfieldExtract(qh, 12, 3) + 1u);
++            const uint qs = uint(data_a[ib].qs[4u * ib32 + l4]);
++            const uint idxhi = bitfieldExtract(qh, 3 * int(l4), 3);
++            const int grid = int(iq1s_grid[qs | (idxhi << 8u)]);
++            const float delta_val = ((qh & 0x8000u) != 0u) ? -IQ1S_DELTA : IQ1S_DELTA;
++            const vec4 delta_v = vec4(delta_val);
++            const vec4 fbits0 = vec4(
++                float(bitfieldExtract(grid, 0, 2)),
++                float(bitfieldExtract(grid, 2, 2)),
++                float(bitfieldExtract(grid, 4, 2)),
++                float(bitfieldExtract(grid, 6, 2))
++            );
++            const vec4 fbits1 = vec4(
++                float(bitfieldExtract(grid, 8, 2)),
++                float(bitfieldExtract(grid, 10, 2)),
++                float(bitfieldExtract(grid, 12, 2)),
++                float(bitfieldExtract(grid, 14, 2))
++            );
++            const vec4 sv = fma(b0, fbits0 + delta_v, b1 * (fbits1 + delta_v));
++            acc[i] = fma(dl, dot(sv, vec4(1.0)), acc[i]);
++        }
++                    }
++                }
++                return;
++            }
++        }
++    }
+     [[dont_unroll]] for (uint bk = lane >> 5u; bk < nb; bk += b_step) {
+         const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
+         const vec4 b0 = data_b4[bi];
+@@ -200,6 +240,45 @@ void rows_dot(const uint ib_first, const uint b_base, const uint lane, inout flo
+     const uint l4     = lane32 & 3u;
+     const uint nb     = K / QUANT_K;
+     const uint b_step = ROW_LANES >> 5u;
++    if (IQ_UNROLL != 0u) {
++        if (b_step == 1u) {
++            if ((nb % 2u) == 0u) {
++                [[dont_unroll]] for (uint bk0 = 0u; bk0 < nb; bk0 += 2u) {
++                    [[unroll]] for (uint bu = 0u; bu < 2u; ++bu) {
++                        const uint bk = bk0 + bu;
++        const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
++        const vec4 b0 = data_b4[bi];
++        const vec4 b1 = data_b4[bi + 1u];
++        [[unroll]] for (uint i = 0; i < ROWS; ++i) {
++            const uint ib = ib_first + i * nb + bk;
++            const float d = float(data_a[ib].d);
++            const uint signscale = pack32(u16vec2(
++                data_a_packed16[ib].qs[4u * ib32 + 2u],
++                data_a_packed16[ib].qs[4u * ib32 + 3u]));
++            const float db = d * 0.25 * (0.5 + float(signscale >> 28u));
++            const uint qs = uint(data_a[ib].qs[8u * ib32 + l4]);
++            const uint sign = bitfieldExtract(signscale, 7 * int(l4), 7);
++            const uint sign7 = bitCount(sign);
++            const uvec2 grid = iq2xxs_grid[qs];
++            const vec4 g0 = vec4(unpack8(grid.x));
++            const vec4 g1 = vec4(unpack8(grid.y));
++            const float sum =
++                  fma(b0.x, (sign  &  1u) != 0u ? -g0.x : g0.x,
++                  fma(b0.y, (sign  &  2u) != 0u ? -g0.y : g0.y,
++                  fma(b0.z, (sign  &  4u) != 0u ? -g0.z : g0.z,
++                  fma(b0.w, (sign  &  8u) != 0u ? -g0.w : g0.w,
++                  fma(b1.x, (sign  & 16u) != 0u ? -g1.x : g1.x,
++                  fma(b1.y, (sign  & 32u) != 0u ? -g1.y : g1.y,
++                  fma(b1.z, (sign  & 64u) != 0u ? -g1.z : g1.z,
++                  fma(b1.w, (sign7 &  1u) != 0u ? -g1.w : g1.w, 0.0))))))));
++            acc[i] = fma(db, sum, acc[i]);
++        }
++                    }
++                }
++                return;
++            }
++        }
++    }
+     [[dont_unroll]] for (uint bk = lane >> 5u; bk < nb; bk += b_step) {
+         const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
+         const vec4 b0 = data_b4[bi];
+@@ -242,6 +321,43 @@ void rows_dot(const uint ib_first, const uint b_base, const uint lane, inout flo
+     const uint nibble_shift = (l4 >= 2u) ? 4u : 0u;
+     const uint nb     = K / QUANT_K;
+     const uint b_step = ROW_LANES >> 5u;
++    if (IQ_UNROLL != 0u) {
++        if (b_step == 1u) {
++            if ((nb % 2u) == 0u) {
++                [[dont_unroll]] for (uint bk0 = 0u; bk0 < nb; bk0 += 2u) {
++                    [[unroll]] for (uint bu = 0u; bu < 2u; ++bu) {
++                        const uint bk = bk0 + bu;
++        const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
++        const vec4 b0 = data_b4[bi];
++        const vec4 b1 = data_b4[bi + 1u];
++        [[unroll]] for (uint i = 0; i < ROWS; ++i) {
++            const uint ib = ib_first + i * nb + bk;
++            const float d = float(data_a[ib].d);
++            const uint scale = (uint(data_a[ib].scales[ib32]) >> nibble_shift) & 0xFu;
++            const float db = d * (0.125 + float(scale) * 0.25);
++            const uint qs = uint(data_a[ib].qs[lane32]);
++            const uint sign = qs >> 9u;
++            const uint sign7 = bitCount(sign);
++            const uvec2 grid = iq2xs_grid[qs & 511u];
++            const vec4 g0 = vec4(unpack8(grid.x));
++            const vec4 g1 = vec4(unpack8(grid.y));
++            const float sum =
++                  fma(b0.x, (sign  &  1u) != 0u ? -g0.x : g0.x,
++                  fma(b0.y, (sign  &  2u) != 0u ? -g0.y : g0.y,
++                  fma(b0.z, (sign  &  4u) != 0u ? -g0.z : g0.z,
++                  fma(b0.w, (sign  &  8u) != 0u ? -g0.w : g0.w,
++                  fma(b1.x, (sign  & 16u) != 0u ? -g1.x : g1.x,
++                  fma(b1.y, (sign  & 32u) != 0u ? -g1.y : g1.y,
++                  fma(b1.z, (sign  & 64u) != 0u ? -g1.z : g1.z,
++                  fma(b1.w, (sign7 &  1u) != 0u ? -g1.w : g1.w, 0.0))))))));
++            acc[i] = fma(db, sum, acc[i]);
++        }
++                    }
++                }
++                return;
++            }
++        }
++    }
+     [[dont_unroll]] for (uint bk = lane >> 5u; bk < nb; bk += b_step) {
+         const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
+         const vec4 b0 = data_b4[bi];
+@@ -282,6 +398,43 @@ void rows_dot(const uint ib_first, const uint b_base, const uint lane, inout flo
+     const uint nibble_shift = (l4 >= 2u) ? 4u : 0u;
+     const uint nb     = K / QUANT_K;
+     const uint b_step = ROW_LANES >> 5u;
++    if (IQ_UNROLL != 0u) {
++        if (b_step == 1u) {
++            if ((nb % 2u) == 0u) {
++                [[dont_unroll]] for (uint bk0 = 0u; bk0 < nb; bk0 += 2u) {
++                    [[unroll]] for (uint bu = 0u; bu < 2u; ++bu) {
++                        const uint bk = bk0 + bu;
++        const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
++        const vec4 b0 = data_b4[bi];
++        const vec4 b1 = data_b4[bi + 1u];
++        [[unroll]] for (uint i = 0; i < ROWS; ++i) {
++            const uint ib = ib_first + i * nb + bk;
++            const float d = float(data_a[ib].d);
++            const uint scale = (uint(data_a[ib].scales[ib32]) >> nibble_shift) & 0xFu;
++            const float db = d * (0.5 + float(scale)) * 0.25;
++            const uint qh = uint(data_a[ib].qh[ib32]);
++            const uint qs_idx = uint(data_a[ib].qs[lane32]) | (((qh >> (2u * l4)) & 3u) << 8u);
++            const uint sign = uint(data_a[ib].qs[32u + lane32]);
++            const uvec2 grid = iq2s_grid[qs_idx];
++            const vec4 g0 = vec4(unpack8(grid.x));
++            const vec4 g1 = vec4(unpack8(grid.y));
++            const float sum =
++                  fma(b0.x, (sign &   1u) != 0u ? -g0.x : g0.x,
++                  fma(b0.y, (sign &   2u) != 0u ? -g0.y : g0.y,
++                  fma(b0.z, (sign &   4u) != 0u ? -g0.z : g0.z,
++                  fma(b0.w, (sign &   8u) != 0u ? -g0.w : g0.w,
++                  fma(b1.x, (sign &  16u) != 0u ? -g1.x : g1.x,
++                  fma(b1.y, (sign &  32u) != 0u ? -g1.y : g1.y,
++                  fma(b1.z, (sign &  64u) != 0u ? -g1.z : g1.z,
++                  fma(b1.w, (sign & 128u) != 0u ? -g1.w : g1.w, 0.0))))))));
++            acc[i] = fma(db, sum, acc[i]);
++        }
++                    }
++                }
++                return;
++            }
++        }
++    }
+     [[dont_unroll]] for (uint bk = lane >> 5u; bk < nb; bk += b_step) {
+         const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
+         const vec4 b0 = data_b4[bi];
+-- 
+2.53.0
+

@@ -1,0 +1,136 @@
+{
+  "release": "mistral5-nano-opt14-rc1",
+  "phase": 15,
+  "date": "2026-12-23",
+  "host": "DISIRI",
+  "device": "Vulkan1 (AMD Radeon AI PRO R9700, gfx1201)",
+  "upstream_base": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+  "upstream_origin_master_checked": {
+    "sha": "868803eb50d0c014f8c68a6ab94a877e90920416",
+    "commits_ahead_of_base": 27,
+    "commits_ahead_of_b580dc116": 23,
+    "rebase_needed": false,
+    "pr_35176_landed": false,
+    "summary": "50f577f42 is RDNA3-only for large matrices (num_cols==1 && m>=4096 && k>=8192); 147ebbd51/c3fb67248 are Adreno/Qualcomm-only; no GDN/MoE/indexer_top_k changes"
+  },
+  "llama_cpp_branch": "mistral5-nano-opt14",
+  "llama_cpp_head": "3ef90f100438eb9efdcc739539445a50cf5f6b24",
+  "llama_cpp_tree_sha": "799fc9c1a70ed6bc967689e49bf069d13ed705ab",
+  "base_branch": {
+    "name": "mistral5-nano-opt13",
+    "sha": "3c756a2a371937cdab99b15857c99bd8959da57f"
+  },
+  "fallback_branch": {
+    "name": "mistral5-nano-opt12",
+    "sha": "0da4e9859a81e3f7ab3b4744c372a66013028ea5"
+  },
+  "phase15_commits": {
+    "15B-3A": "3ef90f100"
+  },
+  "kill_switches_count": 22,
+  "new_phase15_kill_switches": [
+    "GGML_VK_DISABLE_MOE_N3_SCHED_OPT=1"
+  ],
+  "patches": {
+    "dir": "patches/mistral5-nano-opt14",
+    "count": 61,
+    "git_am_3way_tree_match": true
+  },
+  "frozen_binaries": {
+    "path": "builds/mistral5-nano-opt14-rc1/bin",
+    "file_count": 135,
+    "version_commit": "3ef90f100"
+  },
+  "live_config_modified": false,
+  "external_pushes": 0,
+  "prs_opened": 0,
+  "gates": {
+    "gate1_vram": {
+      "path": "runs/phase15/gate1/gate1_vram.json",
+      "all_required_passed": true,
+      "max_required_mib": 31720.2,
+      "swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1
+    },
+    "gate2_tbo": {
+      "path": "runs/phase15/gate2/gate2_ops.json",
+      "summary": "28574/28574 tests passed, 3/3 backends passed",
+      "fails": 0,
+      "kill_switches_tbo_passed": "22/22",
+      "noisy_single_shot_toggles_rechecked": [
+        "fused_q8_1_toggle (r=5 triple_qkv 1.954 -> 1.786 ms)",
+        "mmid_w32_opt_toggle (r=15 mmid_iq_w32 2.410 -> 2.363 ms)"
+      ],
+      "tbo_passed": true
+    },
+    "gate2b_abba": {
+      "path": "runs/phase15/gate2/gate2_abba_vs_opt13.json",
+      "all_cells_delta_range_pct": "-0.40% to +0.40%",
+      "d2_greedy_stock_pct": 0.4,
+      "d2_greedy_promoted_pct": 0.14,
+      "parity": "8/8 (5/5 each)",
+      "swap_delta_mib": 0.0
+    },
+    "gate3_suite": {
+      "canon5": "runs/phase15/gate3/gate3_canon5.json",
+      "llama_bench": "runs/phase15/gate3/gate3_llama_bench.json",
+      "stock_ces": "runs/phase15/gate3/gate3_stock_ces.json",
+      "promoted_ces": "runs/phase15/gate3/gate3_promoted_ces.json",
+      "stock_ces_parity": "runs/phase15/gate3/gate3_stock_ces_parity_vs_p14.json",
+      "promoted_ces_parity": "runs/phase15/gate3/gate3_promoted_ces_parity_vs_p14.json",
+      "ces_sha256_parity": "12/12",
+      "stock_q10": "10/10 (191.02 mean / 186.60 agg)",
+      "qwen4_q10": "10/10 (193.96 mean / 188.50 agg)",
+      "step1b_16k": "20/20 (trunc=0, 182.22 t/s)",
+      "spb40": "40/40 (trunc=0, 113.38 t/s; planner 20/20, hefix 20/20)",
+      "qualify10_1024": "8/10 (192.17 t/s; t09 PASS @ 4096)",
+      "thinking_check": {
+        "path": "runs/phase15/gate3/gate3_thinking_check.json",
+        "passed": true
+      }
+    },
+    "gate4_soak": {
+      "path": "runs/phase15/gate4/gate4_soak.json",
+      "passed": true,
+      "duration_s": 3603.9,
+      "total_requests": 2761,
+      "error_count": 0,
+      "probe_start_mean_tps": 195.72,
+      "probe_end_mean_tps": 194.79,
+      "drift_pct": -0.475,
+      "peak_vram_mib": 31671.9,
+      "peak_rss_gib": 3.06,
+      "peak_swap_delta_mib": 0.0,
+      "idle_vram_after_mib": 57.1,
+      "max_hwmon": {
+        "edge": 63.0,
+        "junction": 86.0,
+        "mem": 80.0,
+        "PPT": 293.0
+      }
+    }
+  },
+  "artifacts": {
+    "track15a": [
+      "runs/phase15/track15a/15a1_mtp_header_diff.json",
+      "runs/phase15/track15a/15a1_mtp_q8_abba.json",
+      "runs/phase15/track15a/15a1_mtp_bf16_ceiling.json",
+      "runs/phase15/track15a/15a2_remote_tensor_audit.json",
+      "runs/phase15/track15a/15a2_graft_eval.json",
+      "runs/phase15/track15a/15a3_vision_mmproj_audit.json"
+    ],
+    "track15b": [
+      "runs/phase15/track15b/15b1_diag.json",
+      "runs/phase15/track15b/15b2_summary.json",
+      "runs/phase15/track15b/15b3_verify.json"
+    ],
+    "track15c": [
+      "runs/phase15/track15c/15c1_status.json",
+      "runs/phase15/track15c/15c2_upstream_delta.json"
+    ],
+    "profiles": [
+      "runs/phase15/profiles/post_opt14_steady_profile.json"
+    ]
+  },
+  "report": "handoff/PHASE15_REPORT.md"
+}
