@@ -1,0 +1,77 @@
+From 69dc097a2fc445c420c6187901b324813079d1ee Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 14:03:25 -0500
+Subject: [PATCH 30/64] server: align busy-aware ITL cap to 64 tokens and widen
+ lookup-max to 32 (6A)
+
+---
+ common/arg.cpp                  | 6 +++---
+ common/common.h                 | 2 +-
+ tools/server/server-context.cpp | 6 +++---
+ 3 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/common/arg.cpp b/common/arg.cpp
+index 9b5578718..ad297ba26 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -4413,10 +4413,10 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+     ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_LOOKUP, LLAMA_EXAMPLE_SERVER, LLAMA_EXAMPLE_CLI}).set_env("LLAMA_ARG_SPEC_MTP_LOOKUP_MIN"));
+     add_opt(common_arg(
+         {"--spec-mtp-lookup-max"}, "N",
+-        string_format("maximum draft tokens emitted per prompt-lookup hit before draft-mtp (3..24, default: %d)", params.speculative.draft.mtp_lookup_max),
++        string_format("maximum draft tokens emitted per prompt-lookup hit before draft-mtp (3..32, default: %d)", params.speculative.draft.mtp_lookup_max),
+         [](common_params & params, int value) {
+-            if (value < 3 || value > 24) {
+-                throw std::invalid_argument("invalid value (must be in 3..24)");
++            if (value < 3 || value > 32) {
++                throw std::invalid_argument("invalid value (must be in 3..32)");
+             }
+             params.speculative.draft.mtp_lookup_max = value;
+         }
+diff --git a/common/common.h b/common/common.h
+index 10092acf3..5d14796eb 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -351,7 +351,7 @@ struct common_params_speculative_draft {
+     int32_t n_max = 3; // maximum number of tokens to draft during speculative decoding
+     int32_t n_min = 0; // minimum number of draft tokens to use for speculative decoding
+     int32_t mtp_lookup_min = 12;    // min exact trailing token match for prompt-lookup fast-path before draft-mtp (0 = off)
+-    int32_t mtp_lookup_max = 14;    // max draft tokens emitted per prompt-lookup hit before draft-mtp (3..24)
++    int32_t mtp_lookup_max = 14;    // max draft tokens emitted per prompt-lookup hit before draft-mtp (3..32)
+     int32_t longctx_pos    = 24576; // context position threshold to cap MTP draft length (0 = disabled)
+     int32_t longctx_n      = 2;     // capped MTP draft length when pos >= longctx_pos (clamped to 1..n_max)
+     int32_t batch_slots    = 2;     // active decoding slot threshold above which MTP caps draft length (0 = disabled)
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index c01129974..8ddef502f 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -4400,7 +4400,7 @@ private:
+         int32_t n_batch_prompt_limit = n_batch;
+         if (has_decoding_slots && params_base.prefill_itl_target_ms > 0) {
+             int32_t cap = (int32_t) (ewma_prefill_tok_s * (params_base.prefill_itl_target_ms / 1000.0));
+-            cap = (cap / 128) * 128;
++            cap = (cap / 64) * 64;
+             const int32_t min_chunk = std::min(params_base.prefill_itl_min_chunk, n_batch);
+             cap = std::clamp(cap, min_chunk, n_batch);
+             // Keep total batch aligned to cap (avoiding a stray 2nd ubatch) while guaranteeing forward progress
+@@ -5401,7 +5401,7 @@ private:
+             }
+         }
+ 
+-        if (n_prompt_in_view >= 64 && n_decode_in_view > 0 && has_output) {
++        if (n_prompt_in_view >= 32 && n_decode_in_view > 0 && has_output) {
+             const int64_t dt_us = ggml_time_us() - t_decode_start;
+             if (dt_us > 1000) {
+                 const double tok_s = std::clamp((double) n_prompt_in_view * 1e6 / (double) dt_us, 100.0, 50000.0);
+@@ -5749,7 +5749,7 @@ private:
+             return;
+         }
+         const int64_t dt_us = ggml_time_us() - t_prompt_start;
+-        if (n_prompt_queued >= 128 && dt_us > 1000) {
++        if (n_prompt_queued >= 64 && dt_us > 1000) {
+             const double tok_s = std::clamp((double) n_prompt_queued * 1e6 / (double) dt_us, 100.0, 50000.0);
+             ewma_prefill_tok_s = 0.7 * ewma_prefill_tok_s + 0.3 * tok_s;
+         }
+-- 
+2.53.0
+

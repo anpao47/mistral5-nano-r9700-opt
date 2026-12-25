@@ -1,0 +1,46 @@
+{
+  "promoted_2x64k_b1024_d0_check_tensors": {
+    "load_s": 7.01,
+    "peak_vram_mib": 28859.1,
+    "health_vram_mib": 28743.4,
+    "chat_vram_mib": 28859.1,
+    "load_spike_mib": 0.0,
+    "overhead_vs_excl_embd_mib": 1413.1,
+    "peak_rss_gib": 0.75,
+    "peak_swap_delta_mib": 0.0,
+    "excl_embd_mib": 27446.0
+  },
+  "promoted_2x64k_b1024_d2_check_tensors": {
+    "load_s": 22.24,
+    "peak_vram_mib": 31274.8,
+    "health_vram_mib": 31239.3,
+    "chat_vram_mib": 31273.6,
+    "load_spike_mib": 1.2,
+    "overhead_vs_excl_embd_mib": 3828.8,
+    "peak_rss_gib": 1.09,
+    "peak_swap_delta_mib": 1036.7,
+    "excl_embd_mib": 27446.0
+  },
+  "promoted_2x64k_b512_d0_check_tensors": {
+    "load_s": 18.45,
+    "peak_vram_mib": 28619.1,
+    "health_vram_mib": 28503.4,
+    "chat_vram_mib": 28619.1,
+    "load_spike_mib": 0.0,
+    "overhead_vs_excl_embd_mib": 1173.1,
+    "peak_rss_gib": 0.75,
+    "peak_swap_delta_mib": 0.4,
+    "excl_embd_mib": 27446.0
+  },
+  "promoted_2x64k_b512_d2_check_tensors": {
+    "load_s": 20.57,
+    "peak_vram_mib": 31028.9,
+    "health_vram_mib": 30993.3,
+    "chat_vram_mib": 31027.6,
+    "load_spike_mib": 1.3,
+    "overhead_vs_excl_embd_mib": 3582.9,
+    "peak_rss_gib": 1.23,
+    "peak_swap_delta_mib": 0.0,
+    "excl_embd_mib": 27446.0
+  }
+}

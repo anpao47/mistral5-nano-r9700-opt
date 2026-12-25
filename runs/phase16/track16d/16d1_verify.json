@@ -1,0 +1,20 @@
+{
+  "16d1_on": {
+    "load_s": 18.37,
+    "peak_vram_mib": 28859.1,
+    "health_vram_mib": 28743.4,
+    "chat_vram_mib": 28859.1,
+    "spike_mib": 0.0,
+    "peak_rss_gib": 0.75,
+    "peak_swap_delta_mib": 0.0
+  },
+  "16d1_off_old_async": {
+    "load_s": 13.27,
+    "peak_vram_mib": 30151.9,
+    "health_vram_mib": 28746.2,
+    "chat_vram_mib": 28861.6,
+    "spike_mib": 1290.3,
+    "peak_rss_gib": 1.0,
+    "peak_swap_delta_mib": 0.0
+  }
+}

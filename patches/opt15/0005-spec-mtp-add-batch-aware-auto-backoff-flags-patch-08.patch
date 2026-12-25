@@ -1,0 +1,97 @@
+From 05c6d3b50e2b7a88ba3c3caeafc77a96c9982af7 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sat, 19 Dec 2026 18:35:07 -0500
+Subject: [PATCH 05/64] spec-mtp: add batch-aware auto-backoff flags (patch 08)
+
+---
+ common/arg.cpp         | 20 ++++++++++++++++++++
+ common/common.h        |  2 ++
+ common/speculative.cpp | 14 +++++++++++++-
+ 3 files changed, 35 insertions(+), 1 deletion(-)
+
+diff --git a/common/arg.cpp b/common/arg.cpp
+index 2b045e53e..cf8ad4260 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -4401,6 +4401,26 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+             params.speculative.draft.n_max = value;
+         }
+     ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_LOOKUP, LLAMA_EXAMPLE_SERVER, LLAMA_EXAMPLE_CLI}).set_env("LLAMA_ARG_SPEC_DRAFT_N_MAX"));
++    add_opt(common_arg(
++{"--spec-draft-batch-slots"}, "N",
++        string_format("active slot threshold above which draft-mtp caps draft length to --spec-draft-batch-n (0 = disabled, default: %d)", params.speculative.draft.batch_slots),
++        [](common_params & params, int value) {
++            if (value < 0) {
++                throw std::invalid_argument("invalid value");
++            }
++            params.speculative.draft.batch_slots = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_LOOKUP, LLAMA_EXAMPLE_SERVER, LLAMA_EXAMPLE_CLI}).set_env("LLAMA_ARG_SPEC_DRAFT_BATCH_SLOTS"));
++    add_opt(common_arg(
++        {"--spec-draft-batch-n"}, "N",
++        string_format("capped draft-mtp draft length when active_slots > --spec-draft-batch-slots (clamped to 1..n_max, default: %d)", params.speculative.draft.batch_n),
++        [](common_params & params, int value) {
++            if (value < 1) {
++                throw std::invalid_argument("invalid value (must be >= 1)");
++            }
++            params.speculative.draft.batch_n = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_LOOKUP, LLAMA_EXAMPLE_SERVER, LLAMA_EXAMPLE_CLI}).set_env("LLAMA_ARG_SPEC_DRAFT_BATCH_N"));
+     add_opt(common_arg(
+         {"--spec-draft-n-min"}, "N",
+         string_format("minimum number of draft tokens to use for speculative decoding (default: %d)", params.speculative.draft.n_min),
+diff --git a/common/common.h b/common/common.h
+index 87385d6d0..563c3a634 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -350,6 +350,8 @@ struct common_params_model {
+ struct common_params_speculative_draft {
+     int32_t n_max = 3; // maximum number of tokens to draft during speculative decoding
+     int32_t n_min = 0; // minimum number of draft tokens to use for speculative decoding
++    int32_t batch_slots    = 2;     // active decoding slot threshold above which MTP caps draft length (0 = disabled)
++    int32_t batch_n        = 2;     // capped MTP draft length when active_slots > batch_slots (clamped to 1..n_max)
+ 
+     float p_split = 0.1f; // speculative decoding split probability
+     float p_min   = 0.0f; // minimum speculative decoding probability (greedy)
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index 478a4bcd9..58cdce746 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -2039,6 +2039,7 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+ 
+         SPC_TRC("%s", "adding speculative implementation 'draft-mtp'\n");
+         SPC_TRC("- n_max=%d, n_min=%d, p_min=%.2f, n_embd=%d, backend_sampling=%d\n", this->params.n_max, this->params.n_min, this->params.p_min, n_embd, (int) this->params.backend_sampling);
++        SPC_TRC("- batch_slots=%d, batch_n=%d\n", this->params.batch_slots, this->params.batch_n);
+         SPC_TRC("- gpu_layers=%d, cache_k=%s, cache_v=%s, ctx_tgt=%s, ctx_dft=%s, devices=[%s]\n",
+                 this->params.n_gpu_layers,
+                 ggml_type_name(this->params.cache_type_k),
+@@ -2305,6 +2306,13 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+         batch.clear();
+ 
+         // keep track of which sequences are still drafting
++        int32_t active_slots = 0;
++        for (llama_seq_id seq_id = 0; seq_id < (llama_seq_id) n_seq; ++seq_id) {
++            if (dparams[seq_id].drafting) {
++                active_slots++;
++            }
++        }
++
+         int n_drafting = 0;
+         std::vector<bool> drafting(n_seq);
+ 
+@@ -2412,7 +2420,11 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+                     dp.result_q->emplace_back(cur_p->data, cur_p->data + cur_p->size);
+                 }
+ 
+-                if (params.n_max <= (int) result.size()) {
++                int n_draft_limit = params.n_max;
++                if (params.batch_slots > 0 && params.batch_n > 0 && active_slots > params.batch_slots) {
++                    n_draft_limit = std::min(n_draft_limit, std::max<int32_t>(1, params.batch_n));
++                }
++                if (n_draft_limit <= (int) result.size()) {
+                     drafting[seq_id] = false;
+                     n_drafting--;
+                     continue;
+-- 
+2.53.0
+

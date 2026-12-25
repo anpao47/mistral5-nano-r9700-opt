@@ -1,0 +1,149 @@
+{
+  "kill_switches": {
+    "disable_lmhead_screen_iq4_xs": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_LMHEAD_SCREEN_IQ4_XS": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_moe_down_iq3": {
+      "op": "MUL_MAT_ID",
+      "env": {
+        "GGML_VK_DISABLE_MOE_DOWN_IQ3": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_lmhead_screen": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_LMHEAD_SCREEN": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_lmhead_screen_sampled": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_LMHEAD_SCREEN_SAMPLED": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_iq_moe_w32": {
+      "op": "MUL_MAT_ID",
+      "env": {
+        "GGML_VK_DISABLE_IQ_MOE_W32": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_moe_down_opt": {
+      "op": "MUL_MAT_ID",
+      "env": {
+        "GGML_VK_DISABLE_MOE_DOWN_OPT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_moe_n3_sched_opt": {
+      "op": "MUL_MAT_ID",
+      "env": {
+        "GGML_VK_DISABLE_MOE_N3_SCHED_OPT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_gdn_wab_fused": {
+      "op": "GATED_DELTA_NET",
+      "env": {
+        "GGML_VK_DISABLE_GDN_WAB_FUSED": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "105/105 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_topk_moe_fast": {
+      "op": "ARGSORT",
+      "env": {
+        "GGML_VK_DISABLE_TOPK_MOE_FAST": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "101/101 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "enable_async_upload_ref": "verified in runs/phase16/track16d/16d1_verify.json"
+  },
+  "full_tbo": {
+    "rc": 0,
+    "summary": [
+      "28574/28574 tests passed",
+      "3/3 backends passed"
+    ],
+    "fails": [],
+    "passed": true
+  },
+  "bf16noiq1s_canon5_d2": {
+    "mean_tg_tps": 195.47,
+    "per_prompt_tps": [
+      192.99,
+      207.84,
+      196.85,
+      183.23,
+      196.44
+    ],
+    "acc_rate": 0.675,
+    "peak_vram_mib": 30282.2,
+    "peak_swap_delta_mib": 0.0,
+    "baseline_opt14_tps": 194.32,
+    "baseline_opt14_acc": 0.6782,
+    "delta_pct": 0.59,
+    "passed": true
+  },
+  "all_passed": true
+}

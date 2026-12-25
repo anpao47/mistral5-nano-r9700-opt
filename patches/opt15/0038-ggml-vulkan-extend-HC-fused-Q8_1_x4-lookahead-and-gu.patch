@@ -1,0 +1,35 @@
+From 6f4d7f9ca702ff5c4262c415b67271b9eb5f9332 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 19:09:08 -0500
+Subject: [PATCH 38/64] ggml-vulkan: extend HC fused Q8_1_x4 lookahead and
+ guard prealloc_y eviction (7B-1b)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 9f54f6f58..be1ea1420 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -10704,11 +10704,15 @@ static bool ggml_vk_hc_consumer_uses_q8_1(ggml_backend_vk_context * ctx, const g
+     if (!target || target->type != GGML_TYPE_F32 || !ggml_is_contiguous(target) || target->ne[0] != 3072) {
+         return false;
+     }
+-    const int lim = std::min(cgraph->n_nodes, start_k + 12);
++    const int lim = std::min(cgraph->n_nodes, start_k + 24);
+     for (int k = start_k; k < lim; ++k) {
+         const ggml_tensor * cn = cgraph->nodes[k];
+         if (!cn || (cn->op != GGML_OP_MUL_MAT && cn->op != GGML_OP_MUL_MAT_ID)) continue;
+-        if (cn->src[1] != target || !cn->src[0] || !ggml_is_quantized(cn->src[0]->type)) continue;
++        if (!cn->src[0] || !ggml_is_quantized(cn->src[0]->type)) continue;
++        if (cn->src[1] != target) {
++            // An intervening quantized matmul/mmid on a different input may overwrite prealloc_y.
++            return false;
++        }
+         if (cn->op == GGML_OP_MUL_MAT) {
+             if (ggml_vk_mul_mat_path(ctx, cn) != VK_MUL_MAT_VEC) continue;
+             bool qy = false;
+-- 
+2.53.0
+

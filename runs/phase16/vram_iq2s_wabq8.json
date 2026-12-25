@@ -1,0 +1,48 @@
+{
+  "iq2s_wabq8_2x64k_b1024_d0": {
+    "tag": "iq2s_wabq8_2x64k_b1024_d0",
+    "batch": 1024,
+    "model": "/home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-WabQ8.gguf",
+    "weights": {
+      "file_mib": 32465.8,
+      "total_tensor_mib": 32447.4,
+      "excl_embd_mib": 30911.4,
+      "embd_mib": 1536.0
+    },
+    "load_s": 19.65,
+    "health_vram_mib": 32210.6,
+    "chat_vram_mib": 32219.3,
+    "pred_tps": 58.61,
+    "reply_preview": "",
+    "ok": true,
+    "peak_vram_mib": 32219.3,
+    "peak_rss_gib": 0.87,
+    "peak_swap_delta_mib": 0.0,
+    "overhead_vs_excl_embd_mib": 1307.9,
+    "fits_32300": true,
+    "idle_vram_after_mib": 57.1
+  },
+  "iq2s_wabq8_2x64k_b512_d0": {
+    "tag": "iq2s_wabq8_2x64k_b512_d0",
+    "batch": 512,
+    "model": "/home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-WabQ8.gguf",
+    "weights": {
+      "file_mib": 32465.8,
+      "total_tensor_mib": 32447.4,
+      "excl_embd_mib": 30911.4,
+      "embd_mib": 1536.0
+    },
+    "load_s": 18.95,
+    "health_vram_mib": 31970.5,
+    "chat_vram_mib": 31979.3,
+    "pred_tps": 58.2,
+    "reply_preview": "",
+    "ok": true,
+    "peak_vram_mib": 31979.3,
+    "peak_rss_gib": 0.87,
+    "peak_swap_delta_mib": 0.0,
+    "overhead_vs_excl_embd_mib": 1067.9,
+    "fits_32300": true,
+    "idle_vram_after_mib": 57.1
+  }
+}

@@ -1,0 +1,41 @@
+From 37e8cfaeb4308fc48c2a08ca32e4f0dde4c8c3bc Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Tue, 22 Dec 2026 11:10:26 -0500
+Subject: [PATCH 54/64] ggml-vulkan: widen triple/dual QKV planner lookback
+ from 64 to 256 to restore d2 fusion (12C-1)
+
+Restore MUL_MAT_VEC_TRIPLE (32/32) on d2 verify (n_tok=2..4) where replay nodes
+push q/k/v indices 67..69 nodes before ge.anchor_idx, exceeding the previous
+hardcoded 64-node lookback. Same fix applied to ggml_vk_build_dual_q5k_plan.
+- TBO MUL_MAT: 3695/3695 PASS (ON, TRIPLE_OFF, MULTI_OFF)
+- Perf (d2_greedy n=51): TRIPLE 0->32.0x (2045.32 us vs 2270.51 us unfused, -225.19 us/step), target_verify mean 15445.30->15376.12 us
+- Warm ABBA vs TRIPLE_OFF: promoted_d0 +0.54% (133.05->133.76), promoted_d2_greedy +1.23% (174.94->177.10), promoted_d2_sampled +0.06% (166.65->166.75), stock_d2_greedy -0.20%, stock_d2_sampled -0.97% (ON_1 spike 155.09 vs ON_2 158.20); 5/5 bit-exact parity across all 5 cells + 4/4 -np 2 parity, 0.0 swap.
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index ac96f4d5f..747edf153 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -10369,7 +10369,7 @@ static void ggml_vk_build_triple_qkv_plan(
+ 
+         int q_idx = -1, k_idx = -1, v_idx = -1;
+         const int search_end = std::min(cgraph->n_nodes, ge.anchor_idx);
+-        for (int idx = std::max(0, ge.anchor_idx - 64); idx < search_end; ++idx) {
++        for (int idx = std::max(0, ge.anchor_idx - 256); idx < search_end; ++idx) {
+             if (cgraph->nodes[idx] == q) q_idx = idx;
+             if (cgraph->nodes[idx] == k) k_idx = idx;
+             if (cgraph->nodes[idx] == v) v_idx = idx;
+@@ -10521,7 +10521,7 @@ static void ggml_vk_build_dual_q5k_plan(
+ 
+         int q_idx = -1, v_idx = -1;
+         const int search_end = std::min(cgraph->n_nodes, ge.anchor_idx);
+-        for (int k = std::max(0, ge.anchor_idx - 64); k < search_end; ++k) {
++        for (int k = std::max(0, ge.anchor_idx - 256); k < search_end; ++k) {
+             if (cgraph->nodes[k] == q) q_idx = k;
+             if (cgraph->nodes[k] == v) v_idx = k;
+         }
+-- 
+2.53.0
+

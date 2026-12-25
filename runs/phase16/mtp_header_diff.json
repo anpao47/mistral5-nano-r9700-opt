@@ -1,0 +1,913 @@
+{
+  "note": "Header-only HTTP Range diff; does NOT download full 3.53 GB MTP weights.",
+  "remote": {
+    "filename": "mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "url": "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF/resolve/main/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "n_tensors": 29,
+    "data_start": 19184320,
+    "type_counts": {
+      "F32": 14,
+      "MXFP4": 2,
+      "Q8_0": 13
+    },
+    "tensors": [
+      {
+        "name": "blk.40.ffn_up_exps.weight",
+        "dims": [
+          768,
+          4096,
+          512
+        ],
+        "type": "MXFP4",
+        "n_bytes": 855638016
+      },
+      {
+        "name": "blk.40.ffn_down_exps.weight",
+        "dims": [
+          4096,
+          768,
+          512
+        ],
+        "type": "MXFP4",
+        "n_bytes": 855638016
+      },
+      {
+        "name": "blk.40.indexer.attn_q_b.weight",
+        "dims": [
+          3072,
+          512
+        ],
+        "type": "Q8_0",
+        "n_bytes": 1671168
+      },
+      {
+        "name": "blk.40.attn_k.weight",
+        "dims": [
+          3072,
+          256
+        ],
+        "type": "Q8_0",
+        "n_bytes": 835584
+      },
+      {
+        "name": "blk.40.attn_output.weight",
+        "dims": [
+          4096,
+          3072
+        ],
+        "type": "Q8_0",
+        "n_bytes": 13369344
+      },
+      {
+        "name": "blk.40.attn_q.weight",
+        "dims": [
+          3072,
+          4096
+        ],
+        "type": "Q8_0",
+        "n_bytes": 13369344
+      },
+      {
+        "name": "blk.40.attn_v.weight",
+        "dims": [
+          3072,
+          256
+        ],
+        "type": "Q8_0",
+        "n_bytes": 835584
+      },
+      {
+        "name": "blk.40.exp_probs_b.bias",
+        "dims": [
+          512
+        ],
+        "type": "F32",
+        "n_bytes": 2048
+      },
+      {
+        "name": "blk.40.ffn_up_shexp.weight",
+        "dims": [
+          3072,
+          4096
+        ],
+        "type": "Q8_0",
+        "n_bytes": 13369344
+      },
+      {
+        "name": "blk.40.ffn_down_shexp.weight",
+        "dims": [
+          4096,
+          3072
+        ],
+        "type": "Q8_0",
+        "n_bytes": 13369344
+      },
+      {
+        "name": "blk.40.nextn.eh_proj.weight",
+        "dims": [
+          6144,
+          3072
+        ],
+        "type": "Q8_0",
+        "n_bytes": 20054016
+      },
+      {
+        "name": "blk.40.indexer.k_norm.bias",
+        "dims": [
+          128
+        ],
+        "type": "F32",
+        "n_bytes": 512
+      },
+      {
+        "name": "blk.40.indexer.k_norm.weight",
+        "dims": [
+          128
+        ],
+        "type": "F32",
+        "n_bytes": 512
+      },
+      {
+        "name": "blk.40.indexer.q_norm.bias",
+        "dims": [
+          3072
+        ],
+        "type": "F32",
+        "n_bytes": 12288
+      },
+      {
+        "name": "blk.40.indexer.q_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": "F32",
+        "n_bytes": 12288
+      },
+      {
+        "name": "blk.40.indexer.proj.weight",
+        "dims": [
+          3072,
+          4
+        ],
+        "type": "F32",
+        "n_bytes": 49152
+      },
+      {
+        "name": "blk.40.indexer.attn_k.weight",
+        "dims": [
+          3072,
+          128
+        ],
+        "type": "Q8_0",
+        "n_bytes": 417792
+      },
+      {
+        "name": "blk.40.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": "F32",
+        "n_bytes": 12288
+      },
+      {
+        "name": "token_embd.weight",
+        "dims": [
+          3072,
+          262144
+        ],
+        "type": "Q8_0",
+        "n_bytes": 855638016
+      },
+      {
+        "name": "blk.40.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": "F32",
+        "n_bytes": 12288
+      },
+      {
+        "name": "blk.40.ffn_gate_inp.weight",
+        "dims": [
+          3072,
+          512
+        ],
+        "type": "F32",
+        "n_bytes": 6291456
+      },
+      {
+        "name": "blk.40.ffn_latent_down.weight",
+        "dims": [
+          3072,
+          768
+        ],
+        "type": "Q8_0",
+        "n_bytes": 2506752
+      },
+      {
+        "name": "blk.40.ffn_routed_norm.weight",
+        "dims": [
+          768
+        ],
+        "type": "F32",
+        "n_bytes": 3072
+      },
+      {
+        "name": "blk.40.ffn_latent_up.weight",
+        "dims": [
+          768,
+          3072
+        ],
+        "type": "Q8_0",
+        "n_bytes": 2506752
+      },
+      {
+        "name": "blk.40.ffn_pre_exp_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": "F32",
+        "n_bytes": 12288
+      },
+      {
+        "name": "blk.40.nextn.shared_head_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": "F32",
+        "n_bytes": 12288
+      },
+      {
+        "name": "blk.40.nextn.enorm.weight",
+        "dims": [
+          3072
+        ],
+        "type": "F32",
+        "n_bytes": 12288
+      },
+      {
+        "name": "blk.40.nextn.hnorm.weight",
+        "dims": [
+          3072
+        ],
+        "type": "F32",
+        "n_bytes": 12288
+      },
+      {
+        "name": "output.weight",
+        "dims": [
+          3072,
+          262144
+        ],
+        "type": "Q8_0",
+        "n_bytes": 855638016
+      }
+    ]
+  },
+  "local": {
+    "path": "/home/<user>/Models/mistral5-nano/mxfp4/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+    "size_bytes": 3530462432,
+    "n_tensors": 29,
+    "data_start": 19184864,
+    "type_counts": {
+      "BF16": 1,
+      "F32": 13,
+      "MXFP4": 2,
+      "Q8_0": 13
+    }
+  },
+  "comparison": {
+    "identical_meta_count": 0,
+    "diff_count": 29,
+    "diffs": [
+      {
+        "name": "blk.40.attn_k.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            3072,
+            256,
+            1,
+            1
+          ],
+          835584
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            3072,
+            256
+          ],
+          835584
+        ]
+      },
+      {
+        "name": "blk.40.attn_norm.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            3072,
+            1,
+            1,
+            1
+          ],
+          12288
+        ],
+        "remote": [
+          "F32",
+          [
+            3072
+          ],
+          12288
+        ]
+      },
+      {
+        "name": "blk.40.attn_output.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            4096,
+            3072,
+            1,
+            1
+          ],
+          13369344
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            4096,
+            3072
+          ],
+          13369344
+        ]
+      },
+      {
+        "name": "blk.40.attn_q.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            3072,
+            4096,
+            1,
+            1
+          ],
+          13369344
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            3072,
+            4096
+          ],
+          13369344
+        ]
+      },
+      {
+        "name": "blk.40.attn_v.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            3072,
+            256,
+            1,
+            1
+          ],
+          835584
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            3072,
+            256
+          ],
+          835584
+        ]
+      },
+      {
+        "name": "blk.40.exp_probs_b.bias",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            512,
+            1,
+            1,
+            1
+          ],
+          2048
+        ],
+        "remote": [
+          "F32",
+          [
+            512
+          ],
+          2048
+        ]
+      },
+      {
+        "name": "blk.40.ffn_down_exps.weight",
+        "status": "meta_diff",
+        "local": [
+          "MXFP4",
+          [
+            4096,
+            768,
+            512,
+            1
+          ],
+          855638016
+        ],
+        "remote": [
+          "MXFP4",
+          [
+            4096,
+            768,
+            512
+          ],
+          855638016
+        ]
+      },
+      {
+        "name": "blk.40.ffn_down_shexp.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            4096,
+            3072,
+            1,
+            1
+          ],
+          13369344
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            4096,
+            3072
+          ],
+          13369344
+        ]
+      },
+      {
+        "name": "blk.40.ffn_gate_inp.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            3072,
+            512,
+            1,
+            1
+          ],
+          6291456
+        ],
+        "remote": [
+          "F32",
+          [
+            3072,
+            512
+          ],
+          6291456
+        ]
+      },
+      {
+        "name": "blk.40.ffn_latent_down.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            3072,
+            768,
+            1,
+            1
+          ],
+          2506752
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            3072,
+            768
+          ],
+          2506752
+        ]
+      },
+      {
+        "name": "blk.40.ffn_latent_up.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            768,
+            3072,
+            1,
+            1
+          ],
+          2506752
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            768,
+            3072
+          ],
+          2506752
+        ]
+      },
+      {
+        "name": "blk.40.ffn_norm.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            3072,
+            1,
+            1,
+            1
+          ],
+          12288
+        ],
+        "remote": [
+          "F32",
+          [
+            3072
+          ],
+          12288
+        ]
+      },
+      {
+        "name": "blk.40.ffn_pre_exp_norm.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            3072,
+            1,
+            1,
+            1
+          ],
+          12288
+        ],
+        "remote": [
+          "F32",
+          [
+            3072
+          ],
+          12288
+        ]
+      },
+      {
+        "name": "blk.40.ffn_routed_norm.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            768,
+            1,
+            1,
+            1
+          ],
+          3072
+        ],
+        "remote": [
+          "F32",
+          [
+            768
+          ],
+          3072
+        ]
+      },
+      {
+        "name": "blk.40.ffn_up_exps.weight",
+        "status": "meta_diff",
+        "local": [
+          "MXFP4",
+          [
+            768,
+            4096,
+            512,
+            1
+          ],
+          855638016
+        ],
+        "remote": [
+          "MXFP4",
+          [
+            768,
+            4096,
+            512
+          ],
+          855638016
+        ]
+      },
+      {
+        "name": "blk.40.ffn_up_shexp.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            3072,
+            4096,
+            1,
+            1
+          ],
+          13369344
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            3072,
+            4096
+          ],
+          13369344
+        ]
+      },
+      {
+        "name": "blk.40.indexer.attn_k.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            3072,
+            128,
+            1,
+            1
+          ],
+          417792
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            3072,
+            128
+          ],
+          417792
+        ]
+      },
+      {
+        "name": "blk.40.indexer.attn_q_b.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            3072,
+            512,
+            1,
+            1
+          ],
+          1671168
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            3072,
+            512
+          ],
+          1671168
+        ]
+      },
+      {
+        "name": "blk.40.indexer.k_norm.bias",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            128,
+            1,
+            1,
+            1
+          ],
+          512
+        ],
+        "remote": [
+          "F32",
+          [
+            128
+          ],
+          512
+        ]
+      },
+      {
+        "name": "blk.40.indexer.k_norm.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            128,
+            1,
+            1,
+            1
+          ],
+          512
+        ],
+        "remote": [
+          "F32",
+          [
+            128
+          ],
+          512
+        ]
+      },
+      {
+        "name": "blk.40.indexer.proj.weight",
+        "status": "meta_diff",
+        "local": [
+          "BF16",
+          [
+            3072,
+            4,
+            1,
+            1
+          ],
+          24576
+        ],
+        "remote": [
+          "F32",
+          [
+            3072,
+            4
+          ],
+          49152
+        ]
+      },
+      {
+        "name": "blk.40.indexer.q_norm.bias",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            3072,
+            1,
+            1,
+            1
+          ],
+          12288
+        ],
+        "remote": [
+          "F32",
+          [
+            3072
+          ],
+          12288
+        ]
+      },
+      {
+        "name": "blk.40.indexer.q_norm.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            3072,
+            1,
+            1,
+            1
+          ],
+          12288
+        ],
+        "remote": [
+          "F32",
+          [
+            3072
+          ],
+          12288
+        ]
+      },
+      {
+        "name": "blk.40.nextn.eh_proj.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            6144,
+            3072,
+            1,
+            1
+          ],
+          20054016
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            6144,
+            3072
+          ],
+          20054016
+        ]
+      },
+      {
+        "name": "blk.40.nextn.enorm.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            3072,
+            1,
+            1,
+            1
+          ],
+          12288
+        ],
+        "remote": [
+          "F32",
+          [
+            3072
+          ],
+          12288
+        ]
+      },
+      {
+        "name": "blk.40.nextn.hnorm.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            3072,
+            1,
+            1,
+            1
+          ],
+          12288
+        ],
+        "remote": [
+          "F32",
+          [
+            3072
+          ],
+          12288
+        ]
+      },
+      {
+        "name": "blk.40.nextn.shared_head_norm.weight",
+        "status": "meta_diff",
+        "local": [
+          "F32",
+          [
+            3072,
+            1,
+            1,
+            1
+          ],
+          12288
+        ],
+        "remote": [
+          "F32",
+          [
+            3072
+          ],
+          12288
+        ]
+      },
+      {
+        "name": "output.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            3072,
+            262144,
+            1,
+            1
+          ],
+          855638016
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            3072,
+            262144
+          ],
+          855638016
+        ]
+      },
+      {
+        "name": "token_embd.weight",
+        "status": "meta_diff",
+        "local": [
+          "Q8_0",
+          [
+            3072,
+            262144,
+            1,
+            1
+          ],
+          855638016
+        ],
+        "remote": [
+          "Q8_0",
+          [
+            3072,
+            262144
+          ],
+          855638016
+        ]
+      }
+    ]
+  }
+}

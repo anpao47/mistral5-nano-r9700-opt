@@ -1,0 +1,30 @@
+{
+  "raw": {
+    "model": "/home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf",
+    "ppl": 6.5767,
+    "se": 0.20717,
+    "peak_vram_mib": 31713.2,
+    "peak_swap_delta_mib": 0.0,
+    "wall_s": 27.02,
+    "flags": [
+      "--load-mode",
+      "none",
+      "--check-tensors"
+    ]
+  },
+  "cand": {
+    "model": "/home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-WabQ8.gguf",
+    "ppl": 6.5793,
+    "se": 0.2073,
+    "peak_vram_mib": 31704.7,
+    "peak_swap_delta_mib": 0.0,
+    "wall_s": 27.03,
+    "flags": [
+      "--load-mode",
+      "none",
+      "--check-tensors"
+    ]
+  },
+  "wab_q8_delta": 0.0026,
+  "vs_bf16noiq1s_7_3552": -0.7759
+}

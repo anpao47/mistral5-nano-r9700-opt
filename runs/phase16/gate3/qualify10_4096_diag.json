@@ -1,0 +1,20 @@
+{
+  "label": "opt15_iq2s_trim_r1_wabq8",
+  "max_tokens": 4096,
+  "tasks": {
+    "t05_bugfix_rate_limiter": {
+      "passed": true,
+      "error": null,
+      "pred_n": 1040,
+      "finish_reason": "stop",
+      "tg_tps": 132.38
+    },
+    "t07_expr_eval": {
+      "passed": true,
+      "error": null,
+      "pred_n": 1821,
+      "finish_reason": "stop",
+      "tg_tps": 143.5
+    }
+  }
+}

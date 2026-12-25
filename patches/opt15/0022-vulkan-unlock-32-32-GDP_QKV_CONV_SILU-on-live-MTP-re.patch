@@ -1,0 +1,134 @@
+From d4489bb09ea8133009e1cfb7f79fe84137609488 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 00:49:19 -0500
+Subject: [PATCH 22/64] vulkan: unlock 32/32 GDP_QKV_CONV_SILU on live MTP
+ replay p=3/p=4 (3C-0)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 55 ++++++++++++++++------------
+ 1 file changed, 31 insertions(+), 24 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index e1cbb64d7..2bd232ffa 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -10009,26 +10009,31 @@ static void ggml_vk_build_gdp_qkv_conv_plan(
+         if (conflict) continue;
+ 
+         // 2. Inputs must not overlap outputs (except conv_in vs conv_dst, which is per-channel safe).
++        auto ov = [](const ggml_tensor * a, const ggml_tensor * b) -> bool {
++            return a && b && a->buffer && b->buffer &&
++                   ggml_backend_buffer_is_vk(a->buffer) && ggml_backend_buffer_is_vk(b->buffer) &&
++                   ggml_vk_tensors_overlap(a, b, false);
++        };
++        if (e.v_in_dst) {
++            bool v_ov = ov(e.q_mm, e.v_in_dst) || ov(e.k_mm, e.v_in_dst) || ov(e.v_mm, e.v_in_dst) ||
++                        ov(e.win_cols, e.v_in_dst) || ov(e.conv_w, e.v_in_dst) ||
++                        ov(e.conv_in, e.v_in_dst) || ov(e.conv_dst, e.v_in_dst) || ov(e.mixed_dst, e.v_in_dst);
++            if (v_ov) {
++                e.v_in_dst = nullptr;
++                n_skip--;
++                last_i = ssm_i + 1;
++            }
++        }
+         const ggml_tensor * inputs[] = { e.q_mm, e.k_mm, e.v_mm, e.win_cols, e.conv_w };
+-        const ggml_tensor * outputs[] = { e.conv_dst, e.mixed_dst, e.v_in_dst };
++        const ggml_tensor * outputs[] = { e.conv_dst, e.mixed_dst };
+         for (const ggml_tensor * out : outputs) {
+-            if (!out || !out->buffer || !ggml_backend_buffer_is_vk(out->buffer)) continue;
+             for (const ggml_tensor * inp : inputs) {
+-                if (!inp || !inp->buffer || !ggml_backend_buffer_is_vk(inp->buffer)) continue;
+-                if (ggml_vk_tensors_overlap(inp, out, false)) {
+-                    conflict = true;
+-                    break;
+-                }
++                if (ov(inp, out)) { conflict = true; break; }
+             }
+             if (conflict) break;
+         }
+-        if (!conflict && e.conv_in && e.conv_in->buffer && ggml_backend_buffer_is_vk(e.conv_in->buffer)) {
+-            if (e.mixed_dst && ggml_vk_tensors_overlap(e.conv_in, e.mixed_dst, false)) conflict = true;
+-            if (e.v_in_dst && ggml_vk_tensors_overlap(e.conv_in, e.v_in_dst, false)) conflict = true;
+-        }
+-        if (!conflict && e.conv_dst && e.mixed_dst && ggml_vk_tensors_overlap(e.conv_dst, e.mixed_dst, false)) conflict = true;
+-        if (!conflict && e.conv_dst && e.v_in_dst && ggml_vk_tensors_overlap(e.conv_dst, e.v_in_dst, false)) conflict = true;
+-        if (!conflict && e.mixed_dst && e.v_in_dst && ggml_vk_tensors_overlap(e.mixed_dst, e.v_in_dst, false)) conflict = true;
++        if (!conflict && ov(e.conv_in, e.mixed_dst)) conflict = true;
++        if (!conflict && ov(e.conv_dst, e.mixed_dst)) conflict = true;
+         if (conflict) continue;
+ 
+         // 3. Pick earliest safe anchor among {conv_concat_i, ssm_i, earliest_i}
+@@ -10237,7 +10242,7 @@ static void ggml_vk_build_gdp_gdn_r3_plan(
+         const uint32_t n_st   = replay ? std::min(t_tok * 3u, n_pend) : 0u;
+         uint32_t spvd2 = 0, spgd2 = 0;
+ 
+-        for (int k = gi + 1; k < std::min(n_nodes, gi + 24); ++k) {
++        for (int k = gi + 1; k < std::min(n_nodes, gi + 40); ++k) {
+             ggml_tensor * n = cgraph->nodes[k];
+             if (n->op == GGML_OP_CPY && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
+                 n->src[0]->src[0] == gdn && n->src[1] && n->src[1]->type == GGML_TYPE_F32 &&
+@@ -10288,7 +10293,7 @@ static void ggml_vk_build_gdp_gdn_r3_plan(
+         int skip_list[8];
+         int n_skip = 0;
+         skip_list[n_skip++] = q_pad_i;
+-        skip_list[n_skip++] = g_pad_i;
++        if (!replay) skip_list[n_skip++] = g_pad_i;
+         skip_list[n_skip++] = cpy_s_i;
+         skip_list[n_skip++] = cont_out_i;
+         int last_i = cont_out_i;
+@@ -21230,18 +21235,19 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+             if (!c1 || c1->op != GGML_OP_CONCAT || !c1->src[0] || !c1->src[1]) continue;
+             ggml_tensor * c0 = c1->src[0];
+             if (c0->op != GGML_OP_CONCAT || !c0->src[0] || !c0->src[1]) continue;
+-            ggml_tensor * last_out = silu;
++            int last_out_i = ssm_i + 1;
+             for (int k = ssm_i + 2; k < std::min(graph->n_nodes, ssm_i + 6); ++k) {
+                 ggml_tensor * n = graph->nodes[k];
+                 if (n->op == GGML_OP_CONT && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
+                     n->src[0]->src[0] == silu && n->ne[0] == 64 && n->ne[1] == 24 && n->ne[2] == 3 * t) {
+-                    last_out = n;
++                    last_out_i = k;
+                     break;
+                 }
+             }
++            ggml_tensor * dep_anchor = (last_out_i + 1 < graph->n_nodes) ? graph->nodes[last_out_i + 1] : graph->nodes[last_out_i];
+             ggml_tensor * deps[] = { c0->src[0], c0->src[1], c1->src[1], c_in_raw, win_cols, conv_w };
+             for (ggml_tensor * d : deps) {
+-                if (d) params->add_alloc_dep(params->user_data, d, last_out);
++                if (d) params->add_alloc_dep(params->user_data, d, dep_anchor);
+             }
+             // Also keep the c0/c1/conv_concat outputs from colliding early via dummy dep? No, we never read them!
+         }
+@@ -21262,23 +21268,24 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+             if (gdn->src[3]->op != GGML_OP_RESHAPE || !gdn->src[3]->src[0] || gdn->src[3]->src[0]->op != GGML_OP_PAD) continue;
+             ggml_tensor * q_unpad = gdn->src[0]->src[0]->src[0];
+             ggml_tensor * g_unpad = gdn->src[3]->src[0]->src[0];
+-            ggml_tensor * last_out = gdn;
+-            for (int k = gi + 1; k < std::min(graph->n_nodes, gi + 24); ++k) {
++            int last_out_i = gi;
++            for (int k = gi + 1; k < std::min(graph->n_nodes, gi + 40); ++k) {
+                 ggml_tensor * n = graph->nodes[k];
+                 if (n->op == GGML_OP_CONT && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
+                     n->src[0]->src[0] && n->src[0]->src[0]->op == GGML_OP_VIEW &&
+                     n->src[0]->src[0]->src[0] == gdn) {
+-                    last_out = n;
++                    last_out_i = k;
+                 }
+                 if (n->op == GGML_OP_CPY && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
+                     (n->src[0]->src[0] == gdn || n->src[0]->src[0] == gdn->src[2] ||
+                      n->src[0]->src[0] == gdn->src[3] || n->src[0]->src[0] == gdn->src[4])) {
+-                    last_out = n;
++                    last_out_i = k;
+                 }
+             }
++            ggml_tensor * dep_anchor = (last_out_i + 1 < graph->n_nodes) ? graph->nodes[last_out_i + 1] : graph->nodes[last_out_i];
+             ggml_tensor * deps[] = { q_unpad, g_unpad, gdn->src[1], gdn->src[2], gdn->src[4], gdn->src[5], gdn->src[6], gdn->src[7], gdn->src[8], gdn->src[9] };
+             for (ggml_tensor * d : deps) {
+-                if (d) params->add_alloc_dep(params->user_data, d, last_out);
++                if (d) params->add_alloc_dep(params->user_data, d, dep_anchor);
+             }
+         }
+     }
+-- 
+2.53.0
+

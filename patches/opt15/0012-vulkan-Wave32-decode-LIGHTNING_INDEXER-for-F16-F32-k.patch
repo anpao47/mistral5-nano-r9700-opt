@@ -1,0 +1,238 @@
+From aae5a2972f1973bd11a1c75ade4c2174d99a4059 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sat, 19 Dec 2026 20:01:07 -0500
+Subject: [PATCH 12/64] vulkan: Wave32 decode LIGHTNING_INDEXER for F16/F32
+ keys (2C-4a)
+
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  | 19 +++++
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |  1 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 52 +++++++++++-
+ .../lightning_indexer_decode.comp             | 83 +++++++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |  1 +
+ 5 files changed, 155 insertions(+), 1 deletion(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_decode.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index 66758c7d9..6c267410c 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -901,6 +901,25 @@ struct vk_op_lightning_indexer_push_constants {
+ 
+ static_assert(sizeof(vk_op_lightning_indexer_push_constants) <= 128);
+ 
++struct vk_op_lightning_indexer_decode_push_constants {
++    uint32_t n_kv;
++    uint32_t n_heads;
++    uint32_t n_masks;
++    uint32_t q_nb1_v4;
++    uint32_t q_nb2_v4;
++    uint32_t q_nb3_v4;
++    uint32_t k_nb2;
++    uint32_t k_nb3;
++    uint32_t w_nb1;
++    uint32_t w_nb3;
++    uint32_t m_nb1;
++    uint32_t m_nb3;
++    uint32_t d_nb1;
++    uint32_t d_nb3;
++};
++
++static_assert(sizeof(vk_op_lightning_indexer_decode_push_constants) <= 128);
++
+ struct vk_op_gated_delta_net_push_constants {
+     uint32_t H;
+     uint32_t n_tokens;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 9c944e7c3..a9738eb38 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1163,6 +1163,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_rwkv_wkv7_f32;
+     vk_pipeline pipeline_gated_linear_attn_f32;
+     vk_pipeline pipeline_lightning_indexer_f32[GGML_TYPE_COUNT];
++    vk_pipeline pipeline_lightning_indexer_decode_f32[4][2]; // [n_tokens-1][0=f32, 1=f16]
+     // [size_idx][kda][replay] where size_idx: 0=d16, 1=d32, 2=d64, 3=d128
+     vk_pipeline pipeline_gated_delta_net[4][2][2];
+     vk_pipeline pipeline_gated_delta_net_cm[2];
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 08354c845..f3d6b9fc0 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5026,6 +5026,18 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         const char * li_data = device->fp16 ? lightning_indexer_f32_data : lightning_indexer_f32_fp32_data;
+         ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_f32[k_type], name.c_str(), li_len, li_data, "main", 5, sizeof(vk_op_lightning_indexer_push_constants), {1, 1, 1}, {(uint32_t)k_type, fa_block_bytes(k_type)}, 1, true);
+     }
++    if (device->fp16 && device->subgroup_arithmetic && device->subgroup_require_full_support &&
++        device->subgroup_size_control && device->subgroup_min_size <= 32u && device->subgroup_max_size >= 32u) {
++        for (uint32_t nt = 0; nt < 4; ++nt) {
++            for (uint32_t kf = 0; kf < 2; ++kf) {
++                const std::string name = "lightning_indexer_decode_t" + std::to_string(nt + 1) + (kf == 0 ? "_f32" : "_f16");
++                ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_decode_f32[nt][kf],
++                    name.c_str(), lightning_indexer_decode_f32_len, lightning_indexer_decode_f32_data,
++                    "main", 5, sizeof(vk_op_lightning_indexer_decode_push_constants),
++                    {1, 1, 1}, {nt + 1, kf}, 1, true, true, 32u);
++            }
++        }
++    }
+ 
+     {
+         const uint32_t gdn_sizes[] = {16, 32, 64, 128};
+@@ -14618,6 +14630,45 @@ void ggml_vk_lightning_indexer(ggml_backend_vk_context * ctx, vk_context& subctx
+     const ggml_tensor * w = dst->src[2];
+     const ggml_tensor * m = dst->src[3];
+ 
++    static const bool disable_decode = std::getenv("GGML_VK_DISABLE_INDEXER_DECODE") != nullptr;
++    const uint32_t n_tokens = (uint32_t) q->ne[2];
++    const bool is_k_f32 = k->type == GGML_TYPE_F32;
++    const bool is_k_f16 = k->type == GGML_TYPE_F16;
++    if (!disable_decode && (is_k_f32 || is_k_f16) && q->ne[0] == 128 && n_tokens >= 1u && n_tokens <= 4u &&
++        k->ne[1] == 1 && q->type == GGML_TYPE_F32 && w->type == GGML_TYPE_F32 && m->type == GGML_TYPE_F16 &&
++        dst->type == GGML_TYPE_F32 && q->nb[0] == 4 && k->nb[0] == (is_k_f32 ? 4u : 2u) &&
++        w->nb[0] == 4 && m->nb[0] == 2 && dst->nb[0] == 4 &&
++        (q->nb[1] % 16 == 0) && (q->nb[2] % 16 == 0) && (q->nb[3] % 16 == 0) &&
++        (k->nb[2] % (is_k_f32 ? 16u : 8u) == 0) && (k->nb[3] % (is_k_f32 ? 16u : 8u) == 0) &&
++        get_misalign_bytes(ctx, q) == 0 && get_misalign_bytes(ctx, k) == 0 &&
++        get_misalign_bytes(ctx, w) == 0 && get_misalign_bytes(ctx, m) == 0 &&
++        get_misalign_bytes(ctx, dst) == 0) {
++        const uint32_t kf = is_k_f32 ? 0u : 1u;
++        vk_pipeline dpipe = ctx->device->pipeline_lightning_indexer_decode_f32[n_tokens - 1u][kf];
++        if (dpipe) {
++            ggml_pipeline_request_descriptor_sets(ctx, dpipe, 1);
++            const uint32_t n_kv      = (uint32_t) k->ne[2];
++            const uint32_t n_heads   = (uint32_t) q->ne[1];
++            const uint32_t n_streams = (uint32_t) q->ne[3];
++            const uint32_t n_masks   = (uint32_t) m->ne[3];
++            const uint32_t k_elem_b  = is_k_f32 ? 16u : 8u;
++            const vk_op_lightning_indexer_decode_push_constants dpc = {
++                n_kv, n_heads, n_masks,
++                (uint32_t) (q->nb[1] / 16u), (uint32_t) (q->nb[2] / 16u), (uint32_t) (q->nb[3] / 16u),
++                (uint32_t) (k->nb[2] / k_elem_b), (uint32_t) (k->nb[3] / k_elem_b),
++                (uint32_t) (w->nb[1] / sizeof(float)), (uint32_t) (w->nb[3] / sizeof(float)),
++                (uint32_t) (m->nb[1] / sizeof(ggml_fp16_t)), (uint32_t) (m->nb[3] / sizeof(ggml_fp16_t)),
++                (uint32_t) (dst->nb[1] / sizeof(float)), (uint32_t) (dst->nb[3] / sizeof(float)),
++            };
++            ggml_vk_dispatch_pipeline(ctx, subctx, dpipe,
++                { ggml_vk_tensor_subbuffer(ctx, q), ggml_vk_tensor_subbuffer(ctx, k),
++                  ggml_vk_tensor_subbuffer(ctx, w), ggml_vk_tensor_subbuffer(ctx, m),
++                  ggml_vk_tensor_subbuffer(ctx, dst) },
++                dpc, { CEIL_DIV(n_kv, 4u), 1u, n_streams });
++            return;
++        }
++    }
++
+     vk_pipeline pipeline = ggml_vk_op_get_pipeline(ctx, q, k, w, dst, dst->op);
+     GGML_ASSERT(pipeline != nullptr);
+ 
+@@ -14625,7 +14676,6 @@ void ggml_vk_lightning_indexer(ggml_backend_vk_context * ctx, vk_context& subctx
+ 
+     const uint32_t n_kv      = k->ne[2];
+     const uint32_t n_heads   = q->ne[1];
+-    const uint32_t n_tokens  = q->ne[2];
+     const uint32_t n_streams = q->ne[3];
+     const uint32_t n_masks   = m->ne[3];
+ 
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_decode.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_decode.comp
+new file mode 100644
+index 000000000..da16b7af1
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_decode.comp
+@@ -0,0 +1,83 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : require
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++// Wave32 decode Lightning Indexer for HEAD_SIZE=128, n_tokens in 1..4, K in {F32, F16}.
++// 4 Wave32 subgroups per WG (128 threads); 1 Wave32 = 1 key ik; 32 lanes * 4 elems = 128 floats.
++// Zero LDS, zero barriers.
++layout(constant_id = 0) const uint NUM_TOKENS = 1;
++layout(constant_id = 1) const uint K_FMT = 0; // 0 = F32 (vec4), 1 = F16 (uvec2)
++
++layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
++
++layout(binding = 0, std430) readonly  buffer QBuf    { vec4      q[];       };
++layout(binding = 1, std430) readonly  buffer KBufF32 { vec4      k_f32[];   };
++layout(binding = 1, std430) readonly  buffer KBufF16 { uvec2     k_f16[];   };
++layout(binding = 2, std430) readonly  buffer WBuf    { float     weights[]; };
++layout(binding = 3, std430) readonly  buffer MBuf    { float16_t mask[];    };
++layout(binding = 4, std430) writeonly buffer DstBuf  { float     dst[];     };
++
++layout(push_constant) uniform PushConstants {
++    uint n_kv;
++    uint n_heads;
++    uint n_masks;
++    uint q_nb1_v4;
++    uint q_nb2_v4;
++    uint q_nb3_v4;
++    uint k_nb2;    // vec4 stride for K_FMT=0; uvec2 stride for K_FMT=1
++    uint k_nb3;
++    uint w_nb1;
++    uint w_nb3;
++    uint m_nb1;
++    uint m_nb3;
++    uint d_nb1;
++    uint d_nb3;
++} p;
++
++void main() {
++    const uint sg   = gl_SubgroupID;
++    const uint lane = gl_SubgroupInvocationID;
++    const uint ik   = gl_WorkGroupID.x * 4u + sg;
++    const uint s    = gl_WorkGroupID.z;
++
++    if (ik >= p.n_kv) {
++        return;
++    }
++
++    vec4 kv;
++    if (K_FMT == 1u) {
++        const uvec2 raw = k_f16[ik * p.k_nb2 + s * p.k_nb3 + lane];
++        kv = vec4(unpackHalf2x16(raw.x), unpackHalf2x16(raw.y));
++    } else {
++        kv = k_f32[ik * p.k_nb2 + s * p.k_nb3 + lane];
++    }
++
++    float score[NUM_TOKENS];
++    [[unroll]] for (uint t = 0u; t < NUM_TOKENS; ++t) {
++        score[t] = 0.0;
++    }
++
++    const uint q_s = s * p.q_nb3_v4 + lane;
++    const uint w_s = s * p.w_nb3;
++
++    for (uint h = 0u; h < p.n_heads; ++h) {
++        const uint q_h = q_s + h * p.q_nb1_v4;
++        [[unroll]] for (uint t = 0u; t < NUM_TOKENS; ++t) {
++            const float qk = subgroupAdd(dot(q[q_h + t * p.q_nb2_v4], kv));
++            score[t] += max(qk, 0.0) * weights[w_s + h + t * p.w_nb1];
++        }
++    }
++
++    if (lane == 0u) {
++        const uint m_s = (s % p.n_masks) * p.m_nb3;
++        const uint d_s = s * p.d_nb3;
++        [[unroll]] for (uint t = 0u; t < NUM_TOKENS; ++t) {
++            dst[d_s + ik + t * p.d_nb1] = score[t] + float(mask[m_s + ik + t * p.m_nb1]);
++        }
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 90c447f53..7a85f02db 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -990,6 +990,7 @@ void process_shaders() {
+         }
+         string_to_spv("lightning_indexer_f32", "lightning_indexer.comp", li_dict, fp16);
+     }
++    string_to_spv("lightning_indexer_decode_f32", "lightning_indexer_decode.comp", {});
+ 
+     string_to_spv("rwkv_wkv7_f32", "wkv7.comp", merge_maps(base_dict, {{"A_TYPE", "float"}}));
+ 
+-- 
+2.53.0
+

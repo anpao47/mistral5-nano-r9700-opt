@@ -1,0 +1,47 @@
+From 126f52da7f2b887f297c91e623b8b795b9a61dad Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Mon, 21 Dec 2026 00:23:20 -0500
+Subject: [PATCH 43/64] ggml-vulkan: flush deferred_singles before
+ flops_per_submit and guard submit_node_idx (8A-3 fix)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index e64d35f16..1c3d8d87b 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -21792,6 +21792,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ctx->epilogue = nullptr;
+ 
+         for (int d_idx : deferred_singles) {
++            if (first_node_in_batch) {
++                submit_node_idx = d_idx;
++            }
+             bool enq = ggml_vk_build_graph(ctx, cgraph, d_idx, cgraph->nodes[submit_node_idx], submit_node_idx, false, false, false);
+             if (enq) {
+                 if (vk_perf_logger_enabled && vk_perf_logger_concurrent) {
+@@ -22136,6 +22139,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+ 
+             // Flush the current batch before recording a node that would push it over the flop threshold
+             if (flops_per_submit != 0 && submitted_nodes > 0 && batch_flops + node_flops >= flops_per_submit) {
++                if (use_fine_defer && !deferred_singles.empty()) {
++                    flush_deferred_singles(true, -1, 0);
++                }
+                 vk_context flush_ctx = ggml_vk_get_compute_ctx(ctx);
+                 ggml_vk_ctx_end(flush_ctx);
+                 flush_ctx->exit_tensor_idx = -1;
+@@ -22528,6 +22534,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                                      deferred_singles.size() >= 16u;
+             flush_deferred_singles(force_flush, i, ctx->num_additional_fused_ops + 1);
+             if (!force_flush &&
++                !first_node_in_batch &&
++                i != submit_node_idx &&
++                !ctx->tensor_ctxs[submit_node_idx].expired() &&
+                 ctx->num_additional_fused_ops == 0 &&
+                 !ctx->epilogue &&
+                 !ctx->fused_hc_read_rms_norm && !ctx->fused_hc_write_mix && !ctx->fused_hc_write_mix_rn &&
+-- 
+2.53.0
+

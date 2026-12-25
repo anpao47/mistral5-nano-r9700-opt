@@ -1,0 +1,503 @@
+From 831f0bb07e3dbe98f0f7dee78ff75ddd6e57fa91 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Tue, 22 Dec 2026 14:57:54 -0500
+Subject: [PATCH 55/64] ggml-vulkan: fuse GDN w_a + w_b q8_0 projections with
+ split epilogues (13C-1)
+
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |  20 ++
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   1 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 279 ++++++++++++++++++
+ .../vulkan-shaders/gdn_wab_q8_0_f32.comp      | 113 +++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 5 files changed, 414 insertions(+)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index b9e6d517b..b3476b71c 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -981,6 +981,26 @@ struct vk_op_gdn_replay_store_push_constants {
+ };
+ static_assert(sizeof(vk_op_gdn_replay_store_push_constants) <= 128);
+ 
++struct vk_op_gdn_wab_push_constants {
++    uint32_t m_a;
++    uint32_t m_b;
++    uint32_t n_blocks;
++    uint32_t has_clamp;
++    uint32_t off_wa;
++    uint32_t off_wb;
++    uint32_t off_x;
++    uint32_t off_dtb;
++    uint32_t off_ssma;
++    uint32_t off_dg;
++    uint32_t off_db;
++    uint32_t k_stride;
++    float clamp_min;
++    float clamp_max;
++    uint32_t pad0;
++    uint32_t pad1;
++};
++static_assert(sizeof(vk_op_gdn_wab_push_constants) <= 128);
++
+ // mul_mat_vec_moe.comp. Offsets and strides are in elements (blocks for the weights).
+ struct vk_op_moe_vec_push_constants {
+     uint32_t a_offset0;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 9a03eb748..c3bd19b69 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -990,6 +990,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_gdp_prefill_conv_silu_f32;
+     vk_pipeline pipeline_gdp_gdn_r3_f32[2];
+     vk_pipeline pipeline_gdn_replay_store_f32;
++    vk_pipeline pipeline_gdn_wab_q8_0_f32[4];
+     vk_pipeline pipeline_mmid_iq_w32[4];
+     vk_pipeline pipeline_mmid_iq_w32_orig[4]; // 0=IQ1_S, 1=IQ2_XXS, 2=IQ2_XS, 3=IQ2_S
+     vk_pipeline pipeline_matvec_midbatch_q8_0_q8_1[3]; // [0]=c6, [1]=c8, [2]=c12
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 747edf153..81867ead0 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4565,6 +4565,15 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     ggml_vk_create_pipeline(device, device->pipeline_gdn_replay_store_f32, "gdn_replay_store_f32",
+         gdn_replay_store_f32_len, gdn_replay_store_f32_data, "main", 8,
+         sizeof(vk_op_gdn_replay_store_push_constants), {256, 1, 1}, {}, 1, true);
++    if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
++        device->subgroup_size_control && device->subgroup_min_size <= 32u && device->subgroup_max_size >= 32u) {
++        for (uint32_t nc = 1u; nc <= 4u; ++nc) {
++            ggml_vk_create_pipeline(device, device->pipeline_gdn_wab_q8_0_f32[nc - 1u],
++                ("gdn_wab_q8_0_f32_c" + std::to_string(nc)).c_str(),
++                gdn_wab_q8_0_f32_len, gdn_wab_q8_0_f32_data, "main", 7,
++                sizeof(vk_op_gdn_wab_push_constants), {1, 1, 1}, {nc}, 1, true, true, 32u);
++        }
++    }
+     if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
+         device->subgroup_size_control && device->subgroup_min_size <= 32u && device->subgroup_max_size >= 32u) {
+         // 9A-2b optimized: IQ2_XXS (2 KB LDS) uses 1 Wave32/WG, IQ1_S/IQ2_XS/IQ2_S use 2 Wave32/WG, UNROLL_NB3=1.
+@@ -17728,6 +17737,217 @@ static void ggml_vk_gdn_replay_store(ggml_backend_vk_context * ctx, vk_context &
+     }, pc, { total, 1u, 1u });
+ }
+ 
++struct vk_gdn_wab_entry {
++    const ggml_tensor * w_a;
++    const ggml_tensor * w_b;
++    const ggml_tensor * x;
++    const ggml_tensor * dt_b;
++    const ggml_tensor * ssm_a;
++    ggml_tensor * dst_g;
++    ggml_tensor * dst_beta;
++    uint32_t m_a;
++    uint32_t m_b;
++    uint32_t n_blocks;
++    uint32_t n_tok;
++    uint32_t k_stride;
++    uint32_t has_clamp;
++    float clamp_min;
++    float clamp_max;
++};
++
++static void ggml_vk_gdn_wab_fused(ggml_backend_vk_context * ctx, vk_context & subctx, const vk_gdn_wab_entry & e) {
++    vk_pipeline pipe = ctx->device->pipeline_gdn_wab_q8_0_f32[e.n_tok - 1u];
++    ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
++    auto sub_with_off_sz = [&](const ggml_tensor * ten, size_t elem_sz, uint32_t & off_elems) -> vk_subbuffer {
++        vk_subbuffer sb = ggml_vk_tensor_subbuffer(ctx, ten, true);
++        vk_buffer buf = nullptr;
++        size_t abs_off = 0;
++        if (ctx->device->uma) {
++            ggml_vk_host_get(ctx->device, ten->data, buf, abs_off);
++        }
++        if (!buf) {
++            abs_off = vk_tensor_offset(ten) + ten->view_offs;
++        }
++        GGML_ASSERT(abs_off >= sb.offset && ((abs_off - sb.offset) % elem_sz) == 0);
++        off_elems = (uint32_t)((abs_off - sb.offset) / elem_sz);
++        return sb;
++    };
++    uint32_t off_wa, off_wb, off_x, off_dtb, off_ssma, off_dg, off_db;
++    vk_subbuffer b_wa   = sub_with_off_sz(e.w_a, 34u, off_wa);
++    vk_subbuffer b_wb   = sub_with_off_sz(e.w_b, 34u, off_wb);
++    vk_subbuffer b_x    = sub_with_off_sz(e.x, sizeof(float), off_x);
++    vk_subbuffer b_dtb  = sub_with_off_sz(e.dt_b, sizeof(float), off_dtb);
++    vk_subbuffer b_ssma = sub_with_off_sz(e.ssm_a, sizeof(float), off_ssma);
++    vk_subbuffer b_dg   = sub_with_off_sz(e.dst_g, sizeof(float), off_dg);
++    vk_subbuffer b_db   = sub_with_off_sz(e.dst_beta, sizeof(float), off_db);
++    const vk_op_gdn_wab_push_constants pc = {
++        e.m_a, e.m_b, e.n_blocks, e.has_clamp,
++        off_wa, off_wb, off_x, off_dtb, off_ssma, off_dg, off_db, e.k_stride,
++        e.clamp_min, e.clamp_max, 0u, 0u,
++    };
++    ggml_vk_dispatch_pipeline(ctx, subctx, pipe, { b_wa, b_wb, b_x, b_dtb, b_ssma, b_dg, b_db }, pc, { e.m_a + e.m_b, 1u, 1u });
++}
++
++static void ggml_vk_build_gdn_wab_plan(
++        const ggml_backend_vk_context * ctx,
++        const ggml_cgraph * cgraph,
++        std::vector<uint8_t> & skip_nodes,
++        std::vector<int> & plan_idx,
++        std::vector<vk_gdn_wab_entry> & entries) {
++    static const bool disabled = std::getenv("GGML_VK_DISABLE_GDN_WAB_FUSE") != nullptr;
++    if (disabled || ctx->device->disable_fusion || !ctx->device->pipeline_gdn_wab_q8_0_f32[0]) {
++        return;
++    }
++    const int n_nodes = cgraph->n_nodes;
++    auto has_ext_use = [&](const ggml_tensor * t, const std::initializer_list<int> & allowed) {
++        if (!t || (t->flags & GGML_TENSOR_FLAG_OUTPUT)) return true;
++        for (int idx = 0; idx < n_nodes; ++idx) {
++            bool ok = false;
++            for (int a : allowed) if (idx == a) { ok = true; break; }
++            if (ok) continue;
++            const ggml_tensor * n = cgraph->nodes[idx];
++            if (!n) continue;
++            if (n->view_src == t) return true;
++            for (int si = 0; si < GGML_MAX_SRC; ++si) {
++                if (n->src[si] == t) return true;
++            }
++        }
++        return false;
++    };
++    auto find_node = [&](const ggml_tensor * t, int before) {
++        for (int idx = before - 1; idx >= std::max(0, before - 64); --idx) {
++            if (cgraph->nodes[idx] == t) return idx;
++        }
++        return -1;
++    };
++    auto check_align = [&](const ggml_tensor * ten, size_t elem_sz) {
++        vk_subbuffer sb = ggml_vk_tensor_subbuffer(const_cast<ggml_backend_vk_context *>(ctx), ten, true);
++        size_t abs_off = vk_tensor_offset(ten) + ten->view_offs;
++        return abs_off >= sb.offset && ((abs_off - sb.offset) % elem_sz) == 0;
++    };
++
++    for (int sig_i = 0; sig_i < n_nodes; ++sig_i) {
++        if (skip_nodes[sig_i]) continue;
++        ggml_tensor * beta_sig = cgraph->nodes[sig_i];
++        if (!beta_sig || beta_sig->op != GGML_OP_UNARY || ggml_get_unary_op(beta_sig) != GGML_UNARY_OP_SIGMOID) continue;
++        if (beta_sig->type != GGML_TYPE_F32 || !beta_sig->buffer || !ggml_is_contiguous(beta_sig)) continue;
++        ggml_tensor * beta_mm = beta_sig->src[0];
++        if (!beta_mm || beta_mm->op != GGML_OP_MUL_MAT || beta_mm->src[2] != nullptr) continue;
++        if (beta_mm->type != GGML_TYPE_F32 || !beta_mm->src[0] || !beta_mm->src[1]) continue;
++        const ggml_tensor * w_b = beta_mm->src[0];
++        const ggml_tensor * x   = beta_mm->src[1];
++        if (w_b->type != GGML_TYPE_Q8_0 || x->type != GGML_TYPE_F32) continue;
++        if (!ggml_is_contiguous(w_b) || !ggml_is_contiguous(x)) continue;
++        if (w_b->ne[2] != 1 || w_b->ne[3] != 1 || x->ne[2] != 1 || x->ne[3] != 1) continue;
++        const int64_t k_dim = w_b->ne[0];
++        const int64_t m_b   = w_b->ne[1];
++        const int64_t n_tok = x->ne[1];
++        if (k_dim <= 0 || (k_dim % 32) != 0 || m_b <= 0 || m_b > 256 || n_tok < 1 || n_tok > 4) continue;
++        if (!ctx->device->pipeline_gdn_wab_q8_0_f32[n_tok - 1]) continue;
++        int bmm_i = find_node(beta_mm, sig_i);
++        if (bmm_i < 0 || skip_nodes[bmm_i]) continue;
++        if (has_ext_use(beta_mm, { sig_i })) continue;
++
++        // Look forward/around for the matching alpha/g chain sharing the same x
++        for (int g_i = std::max(0, sig_i - 16); g_i < std::min(n_nodes, sig_i + 32); ++g_i) {
++            if (skip_nodes[g_i] || g_i == sig_i || g_i == bmm_i) continue;
++            ggml_tensor * g_out = cgraph->nodes[g_i];
++            if (!g_out || g_out->type != GGML_TYPE_F32 || !g_out->buffer || !ggml_is_contiguous(g_out)) continue;
++            uint32_t has_clamp = 0u;
++            float clamp_min = 0.0f, clamp_max = 0.0f;
++            ggml_tensor * mul_a = g_out;
++            int cl_i = -1, mul_i = g_i;
++            if (g_out->op == GGML_OP_CLAMP) {
++                has_clamp = 1u;
++                clamp_min = ggml_get_op_params_f32(g_out, 0);
++                clamp_max = ggml_get_op_params_f32(g_out, 1);
++                cl_i = g_i;
++                mul_a = g_out->src[0];
++                mul_i = find_node(mul_a, cl_i);
++                if (mul_i < 0 || skip_nodes[mul_i]) continue;
++            }
++            if (!mul_a || mul_a->op != GGML_OP_MUL || !mul_a->src[0] || !mul_a->src[1]) continue;
++            ggml_tensor * sp = nullptr;
++            const ggml_tensor * ssm_a = nullptr;
++            if (mul_a->src[0]->op == GGML_OP_UNARY && ggml_get_unary_op(mul_a->src[0]) == GGML_UNARY_OP_SOFTPLUS) {
++                sp = mul_a->src[0]; ssm_a = mul_a->src[1];
++            } else if (mul_a->src[1]->op == GGML_OP_UNARY && ggml_get_unary_op(mul_a->src[1]) == GGML_UNARY_OP_SOFTPLUS) {
++                sp = mul_a->src[1]; ssm_a = mul_a->src[0];
++            } else {
++                continue;
++            }
++            if (!ssm_a || ssm_a->type != GGML_TYPE_F32 || !ggml_is_contiguous(ssm_a) || ggml_nrows(ssm_a) != 1) continue;
++            int sp_i = find_node(sp, mul_i);
++            if (sp_i < 0 || skip_nodes[sp_i]) continue;
++            ggml_tensor * add_dt = sp->src[0];
++            if (!add_dt || add_dt->op != GGML_OP_ADD || !add_dt->src[0] || !add_dt->src[1]) continue;
++            int add_i = find_node(add_dt, sp_i);
++            if (add_i < 0 || skip_nodes[add_i]) continue;
++            ggml_tensor * alpha_mm = nullptr;
++            const ggml_tensor * dt_b = nullptr;
++            if (add_dt->src[0]->op == GGML_OP_MUL_MAT && add_dt->src[0]->src[1] == x) {
++                alpha_mm = add_dt->src[0]; dt_b = add_dt->src[1];
++            } else if (add_dt->src[1]->op == GGML_OP_MUL_MAT && add_dt->src[1]->src[1] == x) {
++                alpha_mm = add_dt->src[1]; dt_b = add_dt->src[0];
++            } else {
++                continue;
++            }
++            if (alpha_mm->src[2] != nullptr || alpha_mm->type != GGML_TYPE_F32 || !alpha_mm->src[0]) continue;
++            const ggml_tensor * w_a = alpha_mm->src[0];
++            if (w_a->type != GGML_TYPE_Q8_0 || !ggml_is_contiguous(w_a)) continue;
++            if (w_a->ne[0] != k_dim || w_a->ne[2] != 1 || w_a->ne[3] != 1) continue;
++            const int64_t m_a = w_a->ne[1];
++            if (m_a <= 0 || m_a > 256 || ssm_a->ne[0] != m_a || dt_b->ne[0] != m_a) continue;
++            if (dt_b->type != GGML_TYPE_F32 || !ggml_is_contiguous(dt_b) || ggml_nrows(dt_b) != 1) continue;
++            if (g_out->ne[0] != m_a || g_out->ne[1] != n_tok || beta_sig->ne[0] != m_b || beta_sig->ne[1] != n_tok) continue;
++            int amm_i = find_node(alpha_mm, add_i);
++            if (amm_i < 0 || skip_nodes[amm_i]) continue;
++
++            if (has_ext_use(alpha_mm, { add_i }) || has_ext_use(add_dt, { sp_i }) || has_ext_use(sp, { mul_i })) continue;
++            if (has_clamp && has_ext_use(mul_a, { cl_i })) continue;
++            if (!check_align(w_a, 34u) || !check_align(w_b, 34u)) continue;
++
++            const int first_i = std::min({ bmm_i, sig_i, amm_i, add_i, sp_i, mul_i, (cl_i >= 0 ? cl_i : mul_i) });
++            const int anchor  = std::max(sig_i, g_i);
++            // Verify x not overwritten in (first_i, anchor) and neither output read before anchor
++            bool ok = true;
++            for (int k = first_i; k < anchor; ++k) {
++                if (k == bmm_i || k == sig_i || k == amm_i || k == add_i || k == sp_i || k == mul_i || k == cl_i || skip_nodes[k]) continue;
++                const ggml_tensor * n = cgraph->nodes[k];
++                if (!n || ggml_op_is_empty(n->op)) continue;
++                if (n->buffer && ggml_vk_tensors_overlap(n, x, false)) { ok = false; break; }
++                for (int si = 0; si < GGML_MAX_SRC; ++si) {
++                    if (n->src[si] == beta_sig || n->src[si] == g_out) { ok = false; break; }
++                }
++                if (!ok) break;
++            }
++            if (!ok) continue;
++            if (ggml_vk_tensors_overlap(g_out, beta_sig, false) ||
++                ggml_vk_tensors_overlap(g_out, x, false) || ggml_vk_tensors_overlap(beta_sig, x, false) ||
++                ggml_vk_tensors_overlap(g_out, w_a, false) || ggml_vk_tensors_overlap(g_out, w_b, false) ||
++                ggml_vk_tensors_overlap(beta_sig, w_a, false) || ggml_vk_tensors_overlap(beta_sig, w_b, false) ||
++                ggml_vk_tensors_overlap(g_out, dt_b, false) || ggml_vk_tensors_overlap(g_out, ssm_a, false) ||
++                ggml_vk_tensors_overlap(beta_sig, dt_b, false) || ggml_vk_tensors_overlap(beta_sig, ssm_a, false)) {
++                continue;
++            }
++
++            vk_gdn_wab_entry entry = {
++                w_a, w_b, x, dt_b, ssm_a, g_out, beta_sig,
++                (uint32_t)m_a, (uint32_t)m_b, (uint32_t)(k_dim / 32),
++                (uint32_t)n_tok, (uint32_t)k_dim,
++                has_clamp, clamp_min, clamp_max,
++            };
++            const int skip_list[] = { bmm_i, sig_i, amm_i, add_i, sp_i, mul_i, cl_i };
++            for (int sk : skip_list) {
++                if (sk >= 0 && sk != anchor) skip_nodes[sk] = 1;
++            }
++            plan_idx[anchor] = (int)entries.size();
++            entries.push_back(entry);
++            break;
++        }
++    }
++}
++
+ static void ggml_vk_build_gdn_pad_fuse_plan(
+         const ggml_backend_vk_context * ctx,
+         const ggml_cgraph * cgraph,
+@@ -22925,6 +23145,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+     std::vector<int> vk_gdn_store_plan_idx(cgraph->n_nodes, -1);
+     std::vector<vk_gdn_replay_store_entry> vk_gdn_store_entries;
+     ggml_vk_build_gdn_pad_fuse_plan(ctx, cgraph, vk_gdp_skip, vk_gdn_pad_plan_idx, vk_gdn_pad_entries, vk_gdn_store_plan_idx, vk_gdn_store_entries);
++    std::vector<int> vk_gdn_wab_plan_idx(cgraph->n_nodes, -1);
++    std::vector<vk_gdn_wab_entry> vk_gdn_wab_entries;
++    ggml_vk_build_gdn_wab_plan(ctx, cgraph, vk_gdp_skip, vk_gdn_wab_plan_idx, vk_gdn_wab_entries);
+     std::vector<int> vk_pconv_plan_idx(cgraph->n_nodes, -1);
+     std::vector<vk_gdp_prefill_conv_entry> vk_pconv_entries;
+     ggml_vk_build_gdp_prefill_conv_plan(ctx, cgraph, vk_gdp_skip, vk_pconv_plan_idx, vk_pconv_entries);
+@@ -23476,6 +23699,62 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             first_node_in_batch = false;
+             continue;
+         }
++        if (vk_gdn_wab_plan_idx[i] >= 0) {
++            const vk_gdn_wab_entry & we = vk_gdn_wab_entries[vk_gdn_wab_plan_idx[i]];
++            vk_context cc = ggml_vk_get_compute_ctx(ctx);
++            if (first_node_in_batch) {
++                submit_node_idx = i;
++                ctx->tensor_ctxs[i] = cc;
++            }
++            const ggml_tensor * g_in[5]  = { we.w_a, we.w_b, we.x, we.dt_b, we.ssm_a };
++            const ggml_tensor * g_out[2] = { we.dst_g, we.dst_beta };
++            flush_deferred_for_io(g_in, 5, g_out, 2);
++            bool need_sync = false;
++            for (int si = 0; si < 5; ++si) {
++                if (ggml_vk_fine_sync_enabled() && ggml_vk_is_readonly_weight(g_in[si])) continue;
++                for (const ggml_tensor * ww : ctx->unsynced_nodes_written) {
++                    if (ggml_vk_tensors_overlap(g_in[si], ww, false)) { need_sync = true; break; }
++                }
++                if (need_sync) break;
++            }
++            if (!need_sync) {
++                for (int oi = 0; oi < 2; ++oi) {
++                    for (const ggml_tensor * rr : ctx->unsynced_nodes_read) {
++                        if (ggml_vk_tensors_overlap(g_out[oi], rr, false)) { need_sync = true; break; }
++                    }
++                    if (need_sync) break;
++                    for (const ggml_tensor * ww : ctx->unsynced_nodes_written) {
++                        if (ggml_vk_tensors_overlap(g_out[oi], ww, false)) { need_sync = true; break; }
++                    }
++                    if (need_sync) break;
++                }
++            }
++            if (need_sync) {
++                ctx->unsynced_nodes_written.clear();
++                ctx->unsynced_nodes_written_expensive.clear();
++                ctx->unsynced_nodes_read.clear();
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            for (int si = 0; si < 5; ++si) {
++                if (!(ggml_vk_fine_sync_enabled() && ggml_vk_is_readonly_weight(g_in[si]))) {
++                    ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(g_in[si]));
++                }
++            }
++            ctx->unsynced_nodes_written.push_back(we.dst_g);
++            ctx->unsynced_nodes_written.push_back(we.dst_beta);
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                ctx->query_nodes[ctx->query_idx] = cgraph->nodes[i];
++                ctx->query_fusion_names[ctx->query_idx] = "GDN_WAB_FUSED";
++            }
++            ggml_vk_gdn_wab_fused(ctx, cc, we);
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                cc->s->buffer->buf.writeTimestamp(vk::PipelineStageFlagBits::eAllCommands, ctx->query_pool, ctx->query_idx++);
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            ++submitted_nodes;
++            first_node_in_batch = false;
++            continue;
++        }
+         if (vk_gdn_plan_idx[i] >= 0) {
+             const vk_gdp_gdn_r3_entry & ge = vk_gdn_entries[vk_gdn_plan_idx[i]];
+             vk_context cc = ggml_vk_get_compute_ctx(ctx);
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp
+new file mode 100644
+index 000000000..a3ddff1c3
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp
+@@ -0,0 +1,113 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : require
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_8bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int16 : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++#include "utils.glsl"
++
++layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
++
++layout(constant_id = 0) const uint NUM_COLS = 1;
++
++struct block_q8_0_p16 {
++    float16_t d;
++    int16_t qs[16];
++};
++
++layout(push_constant) uniform Parameters {
++    uint m_a;
++    uint m_b;
++    uint n_blocks; // k / 32
++    uint has_clamp;
++    uint off_wa;   // block_q8_0 units
++    uint off_wb;   // block_q8_0 units
++    uint off_x;    // float units
++    uint off_dtb;  // float units
++    uint off_ssma; // float units
++    uint off_dg;   // float units
++    uint off_db;   // float units
++    uint k_stride; // k in float units
++    float clamp_min;
++    float clamp_max;
++    uint pad0;
++    uint pad1;
++} p;
++
++layout(binding = 0, std430) readonly buffer WA { block_q8_0_p16 wa_data[]; };
++layout(binding = 1, std430) readonly buffer WB { block_q8_0_p16 wb_data[]; };
++layout(binding = 2, std430) readonly buffer X  { float x_data[]; };
++layout(binding = 3, std430) readonly buffer DTB { float dtb_data[]; };
++layout(binding = 4, std430) readonly buffer SSMA { float ssma_data[]; };
++layout(binding = 5, std430) writeonly buffer DG { float dg_data[]; };
++layout(binding = 6, std430) writeonly buffer DB { float db_data[]; };
++
++shared float s_sum[4][NUM_COLS];
++
++void main() {
++    const uint tid = gl_LocalInvocationID.x;
++    const uint sg = gl_SubgroupID;
++    const uint lane = gl_SubgroupInvocationID;
++    const uint row = gl_WorkGroupID.x;
++    const bool is_a = (row < p.m_a);
++    const uint local_row = is_a ? row : (row - p.m_a);
++
++    float acc[NUM_COLS];
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++        acc[c] = 0.0;
++    }
++
++    const uint w_row_base = (is_a ? p.off_wa : p.off_wb) + local_row * p.n_blocks;
++
++    for (uint b = tid; b < p.n_blocks; b += 128u) {
++        float d;
++        int16_t q[16];
++        if (is_a) {
++            d = float(wa_data[w_row_base + b].d);
++            [[unroll]] for (uint j = 0u; j < 16u; ++j) q[j] = wa_data[w_row_base + b].qs[j];
++        } else {
++            d = float(wb_data[w_row_base + b].d);
++            [[unroll]] for (uint j = 0u; j < 16u; ++j) q[j] = wb_data[w_row_base + b].qs[j];
++        }
++        const uint x_base = p.off_x + b * 32u;
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++            const uint xc = x_base + c * p.k_stride;
++            float bsum = 0.0;
++            [[unroll]] for (uint j = 0u; j < 16u; ++j) {
++                const int pair = int(q[j]);
++                const float w0 = float(bitfieldExtract(pair, 0, 8));
++                const float w1 = float(bitfieldExtract(pair, 8, 8));
++                bsum = fma(w0, x_data[xc + 2u * j], bsum);
++                bsum = fma(w1, x_data[xc + 2u * j + 1u], bsum);
++            }
++            acc[c] = fma(d, bsum, acc[c]);
++        }
++    }
++
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++        const float sg_sum = subgroupAdd(acc[c]);
++        if (lane == 0u) {
++            s_sum[sg][c] = sg_sum;
++        }
++    }
++    barrier();
++
++    if (tid < NUM_COLS) {
++        const uint c = tid;
++        const float total = s_sum[0][c] + s_sum[1][c] + s_sum[2][c] + s_sum[3][c];
++        if (is_a) {
++            const float x_sp = total + dtb_data[p.off_dtb + local_row];
++            float v = (x_sp > 20.0 ? x_sp : log1p(exp(x_sp))) * ssma_data[p.off_ssma + local_row];
++            if (p.has_clamp != 0u) {
++                v = clamp(v, p.clamp_min, p.clamp_max);
++            }
++            dg_data[p.off_dg + c * p.m_a + local_row] = v;
++        } else {
++            db_data[p.off_db + c * p.m_b + local_row] = 1.0 / (1.0 + exp(-total));
++        }
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index a96aeedce..6468c5470 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -784,6 +784,7 @@ void process_shaders() {
+     string_to_spv("gdp_prefill_conv_silu_f32", "gdp_prefill_conv_silu.comp", {});
+     string_to_spv("gdp_gdn_r3_f32", "gdp_gdn_r3.comp", {});
+     string_to_spv("gdn_replay_store_f32", "gdn_replay_store.comp", {});
++    string_to_spv("gdn_wab_q8_0_f32", "gdn_wab_q8_0_f32.comp", {});
+     string_to_spv("mul_mat_vec_id_iq1_s_w32",   "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ1_S", "1"}});
+     string_to_spv("mul_mat_vec_id_iq2_xxs_w32", "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_XXS", "1"}});
+     string_to_spv("mul_mat_vec_id_iq2_xs_w32",  "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_XS", "1"}});
+-- 
+2.53.0
+

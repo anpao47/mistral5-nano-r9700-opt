@@ -1,0 +1,690 @@
+From 9bb6c0e5fb721d877bd2c69b3e4d05a9f518c745 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sat, 19 Dec 2026 23:34:57 -0500
+Subject: [PATCH 19/64] vulkan: add Wave32 fused Householder r=3 GDP_GDN_R3
+ kernel (3A-1b)
+
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |  23 ++
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   1 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 375 ++++++++++++++++++
+ .../vulkan-shaders/gdp_gdn_r3.comp            | 196 +++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 5 files changed, 596 insertions(+)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/gdp_gdn_r3.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index 7a4f2ede1..b8c400d43 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -1451,6 +1451,29 @@ struct vk_op_gdp_qkv_conv_silu_push_constants {
+ };
+ static_assert(sizeof(vk_op_gdp_qkv_conv_silu_push_constants) <= 128);
+ 
++struct vk_op_gdp_gdn_r3_push_constants {
++    uint32_t t_tok;
++    uint32_t n_pend;
++    uint32_t keep;
++    uint32_t n_st;
++    uint32_t q_off;
++    uint32_t k_off;
++    uint32_t v_off;
++    uint32_t g_off;
++    uint32_t b_off;
++    uint32_t sin_off;
++    uint32_t sdst_off;
++    uint32_t out_off;
++    uint32_t pk_off;
++    uint32_t pv_off;
++    uint32_t pgb_off;
++    uint32_t spv_off;
++    uint32_t spgb_off;
++    uint32_t spvd2;
++    uint32_t spgd2;
++};
++static_assert(sizeof(vk_op_gdp_gdn_r3_push_constants) <= 128);
++
+ struct vk_op_fused_prob_sampler_push_constants {
+     uint32_t k;
+     uint32_t has_min_p;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 56a204983..0b76994fd 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -984,6 +984,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_fused_prob_sampler_f32;
+     vk_pipeline pipeline_hc_read_rms_norm_f32;
+     vk_pipeline pipeline_gdp_qkv_conv_silu_f32;
++    vk_pipeline pipeline_gdp_gdn_r3_f32[2];
+     vk_pipeline pipeline_mmid_iq_w32[4]; // 0=IQ1_S, 1=IQ2_XXS, 2=IQ2_XS, 3=IQ2_S
+     vk_pipeline pipeline_matvec_midbatch_q8_0_q8_1[3]; // [0]=c6, [1]=c8, [2]=c12
+     vk_pipeline pipeline_matvec_midbatch_q6_k_q8_1[3];
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 9611dd107..f9cd3632b 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4417,6 +4417,15 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     ggml_vk_create_pipeline(device, device->pipeline_gdp_qkv_conv_silu_f32, "gdp_qkv_conv_silu_f32",
+         gdp_qkv_conv_silu_f32_len, gdp_qkv_conv_silu_f32_data, "main", 9,
+         sizeof(vk_op_gdp_qkv_conv_silu_push_constants), {256, 1, 1}, {}, 1, true);
++    if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
++        device->subgroup_size_control && device->subgroup_min_size <= 32u && device->subgroup_max_size >= 32u) {
++        for (uint32_t rep = 0; rep < 2; ++rep) {
++            ggml_vk_create_pipeline(device, device->pipeline_gdp_gdn_r3_f32[rep],
++                rep ? "gdp_gdn_r3_f32_rep" : "gdp_gdn_r3_f32",
++                gdp_gdn_r3_f32_len, gdp_gdn_r3_f32_data, "main", 12,
++                sizeof(vk_op_gdp_gdn_r3_push_constants), {1, 1, 1}, {rep}, 1, true, true, 32u);
++        }
++    }
+     if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
+         device->subgroup_size_control && device->subgroup_min_size <= 32u && device->subgroup_max_size >= 32u) {
+         ggml_vk_create_pipeline(device, device->pipeline_mmid_iq_w32[0], "mmid_iq1_s_w32",
+@@ -10132,6 +10141,278 @@ static void ggml_vk_gdp_qkv_conv_silu(
+     }, pc, { 16896u, e.s, 1u });
+ }
+ 
++
++struct vk_gdp_gdn_r3_entry {
++    int gdn_idx = -1;
++    uint32_t replay = 0;
++    uint32_t t_tok = 0;
++    uint32_t n_pend = 0;
++    uint32_t keep = 0;
++    uint32_t n_st = 0;
++    const ggml_tensor * q_unpad = nullptr;
++    const ggml_tensor * k_in = nullptr;
++    const ggml_tensor * v_in = nullptr;
++    const ggml_tensor * g_unpad = nullptr;
++    const ggml_tensor * b_in = nullptr;
++    const ggml_tensor * s_in = nullptr;
++    ggml_tensor * s_dst = nullptr;
++    ggml_tensor * out_dst = nullptr;
++    const ggml_tensor * pk = nullptr;
++    const ggml_tensor * pv = nullptr;
++    const ggml_tensor * pgb = nullptr;
++    const ggml_tensor * nrep = nullptr;
++    ggml_tensor * spv_dst = nullptr;
++    ggml_tensor * spgb_dst = nullptr;
++    uint32_t spvd2 = 0;
++    uint32_t spgd2 = 0;
++};
++
++static void ggml_vk_build_gdp_gdn_r3_plan(
++        const ggml_backend_vk_context * ctx,
++        const ggml_cgraph * cgraph,
++        std::vector<uint8_t> & skip_nodes,
++        std::vector<int> & gdn_plan_idx,
++        std::vector<vk_gdp_gdn_r3_entry> & entries) {
++    if (std::getenv("GGML_VK_DISABLE_GDP_GDN_FUSE") != nullptr ||
++        ctx->device->disable_fusion ||
++        !ctx->device->pipeline_gdp_gdn_r3_f32[0]) {
++        return;
++    }
++    const int n_nodes = cgraph->n_nodes;
++    for (int gi = 0; gi < n_nodes; ++gi) {
++        if (skip_nodes[gi] || gdn_plan_idx[gi] >= 0) continue;
++        const ggml_tensor * gdn = cgraph->nodes[gi];
++        if (gdn->op != GGML_OP_GATED_DELTA_NET || gdn->type != GGML_TYPE_F32) continue;
++        const ggml_tensor * q_rsh = gdn->src[0];
++        const ggml_tensor * k_in  = gdn->src[1];
++        const ggml_tensor * v_in  = gdn->src[2];
++        const ggml_tensor * g_rsh = gdn->src[3];
++        const ggml_tensor * b_in  = gdn->src[4];
++        const ggml_tensor * s_in  = gdn->src[5];
++        if (!q_rsh || !k_in || !v_in || !g_rsh || !b_in || !s_in) continue;
++        if (q_rsh->ne[0] != 128 || q_rsh->ne[1] != 24 || q_rsh->ne[3] != 1) continue;
++        if (v_in->ne[0] != 64 || v_in->ne[1] != 24 || v_in->ne[3] != 1) continue;
++        if (v_in->ne[2] % 3 != 0 || v_in->ne[2] <= 0 || v_in->ne[2] > 48) continue;
++        if ((uint32_t)ggml_get_op_params_i32(gdn, 0) != 1u) continue;
++        const uint32_t t_tok = (uint32_t)(v_in->ne[2] / 3);
++        const bool replay = gdn->src[6] != nullptr;
++        if (replay && (!ctx->device->pipeline_gdp_gdn_r3_f32[1] || !gdn->src[7] || !gdn->src[8] || !gdn->src[9])) continue;
++
++        if (q_rsh->op != GGML_OP_RESHAPE || !q_rsh->src[0] || q_rsh->src[0]->op != GGML_OP_PAD) continue;
++        const ggml_tensor * q_pad = q_rsh->src[0];
++        if (q_pad->ne[0] != 128 || q_pad->ne[1] != 24 || q_pad->ne[2] != 3 || q_pad->ne[3] != t_tok) continue;
++        if (ggml_get_op_params_i32(q_pad, 0) != 0 || ggml_get_op_params_i32(q_pad, 1) != 0 ||
++            ggml_get_op_params_i32(q_pad, 2) != 0 || ggml_get_op_params_i32(q_pad, 3) != 0 ||
++            ggml_get_op_params_i32(q_pad, 4) != 2 || ggml_get_op_params_i32(q_pad, 5) != 0 ||
++            ggml_get_op_params_i32(q_pad, 6) != 0 || ggml_get_op_params_i32(q_pad, 7) != 0) continue;
++        const ggml_tensor * q_unpad = q_pad->src[0];
++        if (!q_unpad || !ggml_is_contiguous(q_unpad) || q_unpad->type != GGML_TYPE_F32) continue;
++
++        if (g_rsh->op != GGML_OP_RESHAPE || !g_rsh->src[0] || g_rsh->src[0]->op != GGML_OP_PAD) continue;
++        const ggml_tensor * g_pad = g_rsh->src[0];
++        if (g_pad->ne[0] != 24 || g_pad->ne[1] != 3 || g_pad->ne[2] != t_tok || g_pad->ne[3] != 1) continue;
++        if (ggml_get_op_params_i32(g_pad, 0) != 0 || ggml_get_op_params_i32(g_pad, 1) != 0 ||
++            ggml_get_op_params_i32(g_pad, 2) != 0 || ggml_get_op_params_i32(g_pad, 3) != 2 ||
++            ggml_get_op_params_i32(g_pad, 4) != 0 || ggml_get_op_params_i32(g_pad, 5) != 0 ||
++            ggml_get_op_params_i32(g_pad, 6) != 0 || ggml_get_op_params_i32(g_pad, 7) != 0) continue;
++        const ggml_tensor * g_unpad = g_pad->src[0];
++        if (!g_unpad || !ggml_is_contiguous(g_unpad) || g_unpad->type != GGML_TYPE_F32) continue;
++        if (!ggml_is_contiguous(k_in) || !ggml_is_contiguous(v_in) || !ggml_is_contiguous(b_in) || !ggml_is_contiguous(s_in)) continue;
++
++        int q_pad_i = -1, g_pad_i = -1;
++        for (int k = gi - 1; k >= std::max(0, gi - 60); --k) {
++            if (cgraph->nodes[k] == q_pad) q_pad_i = k;
++            if (cgraph->nodes[k] == g_pad) g_pad_i = k;
++        }
++        if (q_pad_i < 0 || g_pad_i < 0) continue;
++        if (ggml_node_get_use_count(cgraph, q_pad_i) != 1) continue;
++        if (ggml_node_get_use_count(cgraph, g_pad_i) != 1) continue;
++
++        int cpy_s_i = -1, cont_out_i = -1, cpy_v_i = -1, cpy_g_i = -1, cpy_b_i = -1;
++        ggml_tensor * s_dst = nullptr, * out_dst = nullptr, * spv_dst = nullptr, * spgb_dst = nullptr;
++        const uint32_t n_pend = replay ? (uint32_t)ggml_get_op_params_i32(gdn, 1) : 0u;
++        const uint32_t keep   = replay ? (uint32_t)ggml_get_op_params_i32(gdn, 2) : 0u;
++        const uint32_t n_st   = replay ? std::min(t_tok * 3u, n_pend) : 0u;
++        uint32_t spvd2 = 0, spgd2 = 0;
++
++        for (int k = gi + 1; k < std::min(n_nodes, gi + 24); ++k) {
++            ggml_tensor * n = cgraph->nodes[k];
++            if (n->op == GGML_OP_CPY && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
++                n->src[0]->src[0] == gdn && n->src[1] && n->src[1]->type == GGML_TYPE_F32 &&
++                ggml_nelements(n->src[1]) == 196608 && ggml_is_contiguous(n->src[1])) {
++                cpy_s_i = k;
++                s_dst = n->src[1];
++                continue;
++            }
++            if (n->op == GGML_OP_CONT && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
++                n->src[0]->src[0] && n->src[0]->src[0]->op == GGML_OP_VIEW &&
++                n->src[0]->src[0]->src[0] == gdn &&
++                n->ne[0] == 1536 && n->ne[1] == t_tok && n->ne[2] == 1 && ggml_is_contiguous(n)) {
++                cont_out_i = k;
++                out_dst = n;
++                continue;
++            }
++            if (replay && n->op == GGML_OP_CPY && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
++                n->src[0]->src[0] == v_in && n->src[1] && n->src[1]->ne[0] == 64 && n->src[1]->ne[1] == 24 &&
++                n->src[1]->ne[2] == (int64_t)n_st && n->src[1]->ne[3] == 1 &&
++                n->src[1]->nb[0] == sizeof(float) && n->src[1]->nb[1] == 64 * sizeof(float)) {
++                cpy_v_i = k;
++                spv_dst = n->src[1];
++                spvd2 = (uint32_t)(n->src[1]->nb[2] / sizeof(float));
++                continue;
++            }
++            if (replay && n->op == GGML_OP_CPY && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
++                n->src[0]->src[0] == g_rsh && n->src[1] && n->src[1]->ne[0] == 1 && n->src[1]->ne[1] == 24 &&
++                n->src[1]->ne[2] == (int64_t)n_st && n->src[1]->nb[0] == sizeof(float) && n->src[1]->nb[1] == sizeof(float)) {
++                cpy_g_i = k;
++                spgb_dst = n->src[1];
++                spgd2 = (uint32_t)(n->src[1]->nb[2] / sizeof(float));
++                continue;
++            }
++            if (replay && n->op == GGML_OP_CPY && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
++                n->src[0]->src[0] == b_in && n->src[1] && n->src[1]->ne[0] == 1 && n->src[1]->ne[1] == 24 &&
++                n->src[1]->ne[2] == (int64_t)n_st && n->src[1]->nb[0] == sizeof(float) && n->src[1]->nb[1] == sizeof(float)) {
++                cpy_b_i = k;
++                continue;
++            }
++        }
++        if (cpy_s_i < 0 || cont_out_i < 0) continue;
++        (void)cpy_v_i; (void)cpy_g_i; (void)cpy_b_i; (void)spv_dst; (void)spgb_dst;
++        if (replay) {
++            if (gdn->src[6]->nb[1] / sizeof(float) != 128u || gdn->src[6]->nb[2] / sizeof(float) != 3072u) continue;
++            if (gdn->src[7]->nb[1] / sizeof(float) != 64u  || gdn->src[7]->nb[2] / sizeof(float) != 1536u) continue;
++            if (gdn->src[8]->nb[1] / sizeof(float) != 1u   || gdn->src[8]->nb[2] / sizeof(float) != 24u) continue;
++        }
++        int skip_list[8];
++        int n_skip = 0;
++        skip_list[n_skip++] = q_pad_i;
++        skip_list[n_skip++] = g_pad_i;
++        skip_list[n_skip++] = cpy_s_i;
++        skip_list[n_skip++] = cont_out_i;
++        int last_i = cont_out_i;
++        for (int j = 0; j < n_skip; ++j) if (skip_list[j] > last_i) last_i = skip_list[j];
++
++        bool conflict = false;
++        for (int j = 0; j < n_skip; ++j) {
++            if (skip_nodes[skip_list[j]] || gdn_plan_idx[skip_list[j]] >= 0) { conflict = true; break; }
++        }
++        if (conflict) continue;
++
++        const ggml_tensor * ins[] = { q_unpad, k_in, v_in, g_unpad, b_in, s_in, gdn->src[6], gdn->src[7], gdn->src[8], gdn->src[9] };
++        const ggml_tensor * outs[] = { s_dst, out_dst, spv_dst, spgb_dst };
++        for (const ggml_tensor * o : outs) {
++            if (!o || !o->buffer || !ggml_backend_buffer_is_vk(o->buffer)) continue;
++            for (const ggml_tensor * inp : ins) {
++                if (!inp || !inp->buffer || !ggml_backend_buffer_is_vk(inp->buffer)) continue;
++                if (o == s_dst && inp == s_in) continue;
++                if (ggml_vk_tensors_overlap(inp, o, false)) { conflict = true; break; }
++            }
++            if (conflict) break;
++        }
++        if (conflict) continue;
++        for (int k = gi + 1; k <= last_i; ++k) {
++            bool is_sk = false;
++            for (int j = 0; j < n_skip; ++j) if (skip_list[j] == k) { is_sk = true; break; }
++            if (is_sk) continue;
++            const ggml_tensor * n = cgraph->nodes[k];
++            if (ggml_vk_node_is_meta_or_empty(n)) continue;
++            for (int si = 0; si < GGML_MAX_SRC; ++si) {
++                const ggml_tensor * sr = n->src[si];
++                if (!sr || !sr->buffer || !ggml_backend_buffer_is_vk(sr->buffer)) continue;
++                for (const ggml_tensor * o : outs) {
++                    if (o && ggml_vk_tensors_overlap(sr, o, false)) { conflict = true; break; }
++                }
++                if (conflict) break;
++            }
++            if (conflict) break;
++            if (n->buffer && ggml_backend_buffer_is_vk(n->buffer)) {
++                for (const ggml_tensor * inp : ins) {
++                    if (inp && ggml_vk_tensors_overlap(inp, n, false)) { conflict = true; break; }
++                }
++                for (const ggml_tensor * o : outs) {
++                    if (!conflict && o && ggml_vk_tensors_overlap(o, n, false)) { conflict = true; break; }
++                }
++            }
++            if (conflict) break;
++        }
++        if (conflict) continue;
++
++        vk_gdp_gdn_r3_entry e;
++        e.gdn_idx = gi;
++        e.replay = replay ? 1u : 0u;
++        e.t_tok = t_tok;
++        e.n_pend = n_pend;
++        e.keep = keep;
++        e.n_st = n_st;
++        e.q_unpad = q_unpad;
++        e.k_in = k_in;
++        e.v_in = v_in;
++        e.g_unpad = g_unpad;
++        e.b_in = b_in;
++        e.s_in = s_in;
++        e.s_dst = s_dst;
++        e.out_dst = out_dst;
++        e.pk = gdn->src[6];
++        e.pv = gdn->src[7];
++        e.pgb = gdn->src[8];
++        e.nrep = gdn->src[9];
++        e.spv_dst = nullptr;
++        e.spgb_dst = nullptr;
++        e.spvd2 = spvd2;
++        e.spgd2 = spgd2;
++
++        gdn_plan_idx[gi] = (int)entries.size();
++        entries.push_back(e);
++        for (int j = 0; j < n_skip; ++j) skip_nodes[skip_list[j]] = 1;
++    }
++}
++
++static void ggml_vk_gdp_gdn_r3(
++        ggml_backend_vk_context * ctx,
++        vk_context & subctx,
++        const vk_gdp_gdn_r3_entry & e) {
++    vk_pipeline pipe = ctx->device->pipeline_gdp_gdn_r3_f32[e.replay];
++    ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
++
++    const ggml_tensor * pk_t   = e.pk       ? e.pk       : e.q_unpad;
++    const ggml_tensor * pv_t   = e.pv       ? e.pv       : e.q_unpad;
++    const ggml_tensor * pgb_t  = e.pgb      ? e.pgb      : e.q_unpad;
++    const ggml_tensor * nrep_t = e.nrep     ? e.nrep     : e.q_unpad;
++
++    const vk_op_gdp_gdn_r3_push_constants pc = {
++        e.t_tok, e.n_pend, e.keep, e.n_st,
++        (uint32_t)(get_misalign_bytes(ctx, e.q_unpad) / sizeof(float)),
++        (uint32_t)(get_misalign_bytes(ctx, e.k_in)    / sizeof(float)),
++        (uint32_t)(get_misalign_bytes(ctx, e.v_in)    / sizeof(float)),
++        (uint32_t)(get_misalign_bytes(ctx, e.g_unpad) / sizeof(float)),
++        (uint32_t)(get_misalign_bytes(ctx, e.b_in)    / sizeof(float)),
++        (uint32_t)(get_misalign_bytes(ctx, e.s_in)    / sizeof(float)),
++        (uint32_t)(get_misalign_bytes(ctx, e.s_dst)   / sizeof(float)),
++        (uint32_t)(get_misalign_bytes(ctx, e.out_dst) / sizeof(float)),
++        (uint32_t)(e.pk       ? get_misalign_bytes(ctx, e.pk)       / sizeof(float) : 0u),
++        (uint32_t)(e.pv       ? get_misalign_bytes(ctx, e.pv)       / sizeof(float) : 0u),
++        (uint32_t)(e.pgb      ? get_misalign_bytes(ctx, e.pgb)      / sizeof(float) : 0u),
++        (uint32_t)(e.spv_dst  ? get_misalign_bytes(ctx, e.spv_dst)  / sizeof(float) : 0u),
++        (uint32_t)(e.spgb_dst ? get_misalign_bytes(ctx, e.spgb_dst) / sizeof(float) : 0u),
++        e.spvd2, e.spgd2,
++    };
++
++    ggml_vk_dispatch_pipeline(ctx, subctx, pipe, {
++        ggml_vk_tensor_subbuffer(ctx, e.q_unpad, true),
++        ggml_vk_tensor_subbuffer(ctx, e.k_in,    true),
++        ggml_vk_tensor_subbuffer(ctx, e.v_in,    true),
++        ggml_vk_tensor_subbuffer(ctx, e.g_unpad, true),
++        ggml_vk_tensor_subbuffer(ctx, e.b_in,    true),
++        ggml_vk_tensor_subbuffer(ctx, e.s_in,    true),
++        ggml_vk_tensor_subbuffer(ctx, e.s_dst,   true),
++        ggml_vk_tensor_subbuffer(ctx, e.out_dst, true),
++        ggml_vk_tensor_subbuffer(ctx, pk_t,      true),
++        ggml_vk_tensor_subbuffer(ctx, pv_t,      true),
++        ggml_vk_tensor_subbuffer(ctx, pgb_t,     true),
++        ggml_vk_tensor_subbuffer(ctx, nrep_t,    true),
++    }, pc, { 24u, 1u, 64u });
++}
++
+ static void ggml_vk_hc_read_rms_norm(ggml_backend_vk_context * ctx, vk_context & subctx, const ggml_cgraph * cgraph, int node_idx) {
+     const ggml_tensor * mm  = cgraph->nodes[node_idx];
+     const ggml_tensor * rn  = cgraph->nodes[node_idx + 2];
+@@ -20189,11 +20470,69 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+     std::vector<int> vk_gdp_plan_idx(cgraph->n_nodes, -1);
+     std::vector<vk_gdp_qkv_conv_entry> vk_gdp_entries;
+     ggml_vk_build_gdp_qkv_conv_plan(ctx, cgraph, vk_gdp_skip, vk_gdp_plan_idx, vk_gdp_entries);
++    std::vector<int> vk_gdn_plan_idx(cgraph->n_nodes, -1);
++    std::vector<vk_gdp_gdn_r3_entry> vk_gdn_entries;
++    ggml_vk_build_gdp_gdn_r3_plan(ctx, cgraph, vk_gdp_skip, vk_gdn_plan_idx, vk_gdn_entries);
+ 
+     for (int i = 0; i < cgraph->n_nodes; i++) {
+         if (vk_gdp_skip[i]) {
+             continue;
+         }
++        if (vk_gdn_plan_idx[i] >= 0) {
++            const vk_gdp_gdn_r3_entry & ge = vk_gdn_entries[vk_gdn_plan_idx[i]];
++            vk_context cc = ggml_vk_get_compute_ctx(ctx);
++            if (first_node_in_batch) {
++                submit_node_idx = i;
++                ctx->tensor_ctxs[i] = cc;
++            }
++            bool need_sync = false;
++            const ggml_tensor * g_in[] = { ge.q_unpad, ge.k_in, ge.v_in, ge.g_unpad, ge.b_in, ge.s_in, ge.pk, ge.pv, ge.pgb, ge.nrep };
++            const ggml_tensor * g_out[] = { ge.s_dst, ge.out_dst, ge.spv_dst, ge.spgb_dst };
++            for (const ggml_tensor * inp : g_in) {
++                if (!inp) continue;
++                for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
++                    if (ggml_vk_tensors_overlap(inp, w, false)) { need_sync = true; break; }
++                }
++                if (need_sync) break;
++            }
++            if (!need_sync) {
++                for (const ggml_tensor * out : g_out) {
++                    if (!out) continue;
++                    for (const ggml_tensor * r : ctx->unsynced_nodes_read) {
++                        if (ggml_vk_tensors_overlap(out, r, false)) { need_sync = true; break; }
++                    }
++                    if (need_sync) break;
++                    for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
++                        if (ggml_vk_tensors_overlap(out, w, false)) { need_sync = true; break; }
++                    }
++                    if (need_sync) break;
++                }
++            }
++            if (need_sync) {
++                ctx->unsynced_nodes_written.clear();
++                ctx->unsynced_nodes_written_expensive.clear();
++                ctx->unsynced_nodes_read.clear();
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            for (const ggml_tensor * inp : g_in) {
++                if (inp) ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++            }
++            for (const ggml_tensor * out : g_out) {
++                if (out) ctx->unsynced_nodes_written.push_back(const_cast<ggml_tensor *>(out));
++            }
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                ctx->query_nodes[ctx->query_idx] = cgraph->nodes[i];
++                ctx->query_fusion_names[ctx->query_idx] = "GDP_GDN_R3";
++            }
++            ggml_vk_gdp_gdn_r3(ctx, cc, ge);
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                cc->s->buffer->buf.writeTimestamp(vk::PipelineStageFlagBits::eAllCommands, ctx->query_pool, ctx->query_idx++);
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            ++submitted_nodes;
++            first_node_in_batch = false;
++            continue;
++        }
+         if (vk_gdp_plan_idx[i] >= 0) {
+             const vk_gdp_qkv_conv_entry & ge = vk_gdp_entries[vk_gdp_plan_idx[i]];
+             vk_context cc = ggml_vk_get_compute_ctx(ctx);
+@@ -20865,6 +21204,42 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+         }
+     }
+ 
++    // Keep GDP_GDN_R3 inputs alive through its final output node so gallocr does not alias PAD/state buffers.
++    if (std::getenv("GGML_VK_DISABLE_GDP_GDN_FUSE") == nullptr &&
++        !ctx->device->disable_fusion &&
++        ctx->device->pipeline_gdp_gdn_r3_f32[0]) {
++        for (int gi = 0; gi < graph->n_nodes; ++gi) {
++            ggml_tensor * gdn = graph->nodes[gi];
++            if (gdn->op != GGML_OP_GATED_DELTA_NET || gdn->type != GGML_TYPE_F32) continue;
++            if (!gdn->src[0] || !gdn->src[3] || !gdn->src[2]) continue;
++            if (gdn->src[0]->ne[0] != 128 || gdn->src[0]->ne[1] != 24 || gdn->src[0]->ne[3] != 1) continue;
++            if (gdn->src[2]->ne[0] != 64  || gdn->src[2]->ne[1] != 24 || gdn->src[2]->ne[3] != 1) continue;
++            if (gdn->src[2]->ne[2] % 3 != 0 || gdn->src[2]->ne[2] <= 0 || gdn->src[2]->ne[2] > 48) continue;
++            if (gdn->src[0]->op != GGML_OP_RESHAPE || !gdn->src[0]->src[0] || gdn->src[0]->src[0]->op != GGML_OP_PAD) continue;
++            if (gdn->src[3]->op != GGML_OP_RESHAPE || !gdn->src[3]->src[0] || gdn->src[3]->src[0]->op != GGML_OP_PAD) continue;
++            ggml_tensor * q_unpad = gdn->src[0]->src[0]->src[0];
++            ggml_tensor * g_unpad = gdn->src[3]->src[0]->src[0];
++            ggml_tensor * last_out = gdn;
++            for (int k = gi + 1; k < std::min(graph->n_nodes, gi + 24); ++k) {
++                ggml_tensor * n = graph->nodes[k];
++                if (n->op == GGML_OP_CONT && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
++                    n->src[0]->src[0] && n->src[0]->src[0]->op == GGML_OP_VIEW &&
++                    n->src[0]->src[0]->src[0] == gdn) {
++                    last_out = n;
++                }
++                if (n->op == GGML_OP_CPY && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
++                    (n->src[0]->src[0] == gdn || n->src[0]->src[0] == gdn->src[2] ||
++                     n->src[0]->src[0] == gdn->src[3] || n->src[0]->src[0] == gdn->src[4])) {
++                    last_out = n;
++                }
++            }
++            ggml_tensor * deps[] = { q_unpad, g_unpad, gdn->src[1], gdn->src[2], gdn->src[4], gdn->src[5], gdn->src[6], gdn->src[7], gdn->src[8], gdn->src[9] };
++            for (ggml_tensor * d : deps) {
++                if (d) params->add_alloc_dep(params->user_data, d, last_out);
++            }
++        }
++    }
++
+     // scheduled or zero-compute nodes in [lo, hi)
+     auto const &empty_or_scheduled_between = [&](int lo, int hi) -> bool {
+         for (int v = lo; v < hi; ++v) {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/gdp_gdn_r3.comp b/ggml/src/ggml-vulkan/vulkan-shaders/gdp_gdn_r3.comp
+new file mode 100644
+index 000000000..4c839c79e
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/gdp_gdn_r3.comp
+@@ -0,0 +1,196 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++// Specialized Householder r=3 Gated Delta Net for NemoChonk:
++//   S_K = 128, S_V = 64, H = 24, r = 3
++//   Uses Wave32 subgroup (32 lanes x 4 rows/lane = 128 S_K rows), 1 WG = 1 (head, seq, col).
++//   Fuses:
++//     - PAD(q) (only reads unpadded q on step % 3 == 2, skips q@S on steps 0 & 1!)
++//     - PAD(g) (only reads unpadded g on step % 3 == 0, skips exp(g) & decay on steps 1 & 2!)
++//     - CPY(new_state -> state_dst) (writes directly to state_dst!)
++//     - VIEW+CONT(out) (writes contiguous [64, 24, t] directly on step % 3 == 2!)
++//     - REPLAY=1: also fuses post-GDN store(v, g, b) into cache_spv / cache_spgb!
++layout(constant_id = 0) const uint REPLAY = 0;
++
++layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
++
++layout(push_constant) uniform Parameters {
++    uint t_tok;
++    uint n_pend;
++    uint keep;
++    uint n_st;
++    uint q_off;
++    uint k_off;
++    uint v_off;
++    uint g_off;
++    uint b_off;
++    uint sin_off;
++    uint sdst_off;
++    uint out_off;
++    uint pk_off;
++    uint pv_off;
++    uint pgb_off;
++    uint spv_off;
++    uint spgb_off;
++    uint spvd2;
++    uint spgd2;
++};
++
++const uint H = 24u;
++const uint seq_id = 0u;
++const float SCALE = 0.08838834764831845;
++const uint spk1 = 128u, spk2 = 3072u, spk3 = 0u;
++const uint spv1 = 64u,  spv2 = 1536u, spv3 = 0u;
++const uint spg1 = 1u,   spg2 = 24u,   spg3 = 0u;
++const uint spvd1 = 64u, spvd3 = 0u;
++const uint spgd1 = 1u,  spgd3 = 0u;
++
++layout(binding = 0,  std430) readonly  buffer QBuf    { float data_q[]; };
++layout(binding = 1,  std430) readonly  buffer KBuf    { float data_k[]; };
++layout(binding = 2,  std430) readonly  buffer VBuf    { float data_v[]; };
++layout(binding = 3,  std430) readonly  buffer GBuf    { float data_g[]; };
++layout(binding = 4,  std430) readonly  buffer BBuf    { float data_b[]; };
++layout(binding = 5,  std430) readonly  buffer SInBuf  { float data_sin[]; };
++layout(binding = 6,  std430) writeonly buffer SDstBuf { float data_sdst[]; };
++layout(binding = 7,  std430) writeonly buffer OutBuf  { float data_out[]; };
++layout(binding = 8,  std430) readonly  buffer PKBuf   { float data_pk[]; };
++layout(binding = 9,  std430) readonly  buffer PVBuf   { float data_pv[]; };
++layout(binding = 10, std430) readonly  buffer PGBBuf  { float data_pgb[]; };
++layout(binding = 11, std430) readonly  buffer NRepBuf { int   data_nrep[]; };
++
++void main() {
++    const uint head_id = gl_WorkGroupID.x;
++    const uint col     = gl_WorkGroupID.z;
++    const uint lane    = gl_SubgroupInvocationID;
++
++    const uint state_size = 128u * 64u;
++    const uint s_base = (seq_id * H + head_id) * state_size + col * 128u;
++
++    const uint si_base = sin_off + s_base;
++    float s0 = data_sin[si_base + 0u  + lane];
++    float s1 = data_sin[si_base + 32u + lane];
++    float s2 = data_sin[si_base + 64u + lane];
++    float s3 = data_sin[si_base + 96u + lane];
++
++    if (REPLAY != 0u) {
++        const uint n_r = uint(clamp(data_nrep[seq_id], 0, int(n_pend)));
++        for (uint st = 0u; st < n_r; ++st) {
++            const uint k_base = pk_off  + seq_id * spk3 + st * spk2 + head_id * spk1;
++            const uint v_base = pv_off  + seq_id * spv3 + st * spv2 + head_id * spv1;
++            const uint g_base = pgb_off + seq_id * spg3 + st * spg2 + head_id * spg1;
++
++            const float k0 = data_pk[k_base + 0u  + lane];
++            const float k1 = data_pk[k_base + 32u + lane];
++            const float k2 = data_pk[k_base + 64u + lane];
++            const float k3 = data_pk[k_base + 96u + lane];
++            const float g_exp = exp(data_pgb[g_base]);
++            const float beta  = data_pgb[g_base + n_pend * spg2];
++            const float v_val = data_pv[v_base + col];
++
++            const float d0 = g_exp * s0;
++            const float d1 = g_exp * s1;
++            const float d2 = g_exp * s2;
++            const float d3 = g_exp * s3;
++            const float kv = subgroupAdd(d0 * k0 + d1 * k1 + d2 * k2 + d3 * k3);
++            const float delta = (v_val - kv) * beta;
++
++            s0 = d0 + k0 * delta;
++            s1 = d1 + k1 * delta;
++            s2 = d2 + k2 * delta;
++            s3 = d3 + k3 * delta;
++        }
++        if (keep != 0u) {
++            const uint sd = sdst_off + s_base;
++            data_sdst[sd + 0u  + lane] = s0;
++            data_sdst[sd + 32u + lane] = s1;
++            data_sdst[sd + 64u + lane] = s2;
++            data_sdst[sd + 96u + lane] = s3;
++        }
++    }
++
++    for (uint tk = 0u; tk < t_tok; ++tk) {
++        const float g_exp = exp(data_g[g_off + (seq_id * t_tok + tk) * H + head_id]);
++
++        // Step 0: apply decay exp(g) + Householder update
++        {
++            const uint st = tk * 3u;
++            const uint kb = k_off + ((seq_id * t_tok * 3u + st) * H + head_id) * 128u;
++            const uint vb = v_off + ((seq_id * t_tok * 3u + st) * H + head_id) * 64u;
++            const uint bb = b_off +  (seq_id * t_tok * 3u + st) * H + head_id;
++            const float k0 = data_k[kb + 0u  + lane];
++            const float k1 = data_k[kb + 32u + lane];
++            const float k2 = data_k[kb + 64u + lane];
++            const float k3 = data_k[kb + 96u + lane];
++            const float beta  = data_b[bb];
++            const float v_val = data_v[vb + col];
++            const float d0 = g_exp * s0;
++            const float d1 = g_exp * s1;
++            const float d2 = g_exp * s2;
++            const float d3 = g_exp * s3;
++            const float kv = subgroupAdd(d0 * k0 + d1 * k1 + d2 * k2 + d3 * k3);
++            const float delta = (v_val - kv) * beta;
++            s0 = d0 + k0 * delta;
++            s1 = d1 + k1 * delta;
++            s2 = d2 + k2 * delta;
++            s3 = d3 + k3 * delta;
++        }
++        // Step 1: no decay (exp(0)=1), no query read!
++        {
++            const uint st = tk * 3u + 1u;
++            const uint kb = k_off + ((seq_id * t_tok * 3u + st) * H + head_id) * 128u;
++            const uint vb = v_off + ((seq_id * t_tok * 3u + st) * H + head_id) * 64u;
++            const uint bb = b_off +  (seq_id * t_tok * 3u + st) * H + head_id;
++            const float k0 = data_k[kb + 0u  + lane];
++            const float k1 = data_k[kb + 32u + lane];
++            const float k2 = data_k[kb + 64u + lane];
++            const float k3 = data_k[kb + 96u + lane];
++            const float beta  = data_b[bb];
++            const float v_val = data_v[vb + col];
++            const float kv = subgroupAdd(s0 * k0 + s1 * k1 + s2 * k2 + s3 * k3);
++            const float delta = (v_val - kv) * beta;
++            s0 += k0 * delta;
++            s1 += k1 * delta;
++            s2 += k2 * delta;
++            s3 += k3 * delta;
++        }
++        // Step 2: no decay, read unpadded q and write contiguous out!
++        {
++            const uint st = tk * 3u + 2u;
++            const uint kb = k_off + ((seq_id * t_tok * 3u + st) * H + head_id) * 128u;
++            const uint qb = q_off + ((seq_id * t_tok + tk) * H + head_id) * 128u;
++            const uint vb = v_off + ((seq_id * t_tok * 3u + st) * H + head_id) * 64u;
++            const uint bb = b_off +  (seq_id * t_tok * 3u + st) * H + head_id;
++            const float k0 = data_k[kb + 0u  + lane];
++            const float k1 = data_k[kb + 32u + lane];
++            const float k2 = data_k[kb + 64u + lane];
++            const float k3 = data_k[kb + 96u + lane];
++            const float q0 = data_q[qb + 0u  + lane];
++            const float q1 = data_q[qb + 32u + lane];
++            const float q2 = data_q[qb + 64u + lane];
++            const float q3 = data_q[qb + 96u + lane];
++            const float beta  = data_b[bb];
++            const float v_val = data_v[vb + col];
++            const float kv = subgroupAdd(s0 * k0 + s1 * k1 + s2 * k2 + s3 * k3);
++            const float delta = (v_val - kv) * beta;
++            s0 += k0 * delta;
++            s1 += k1 * delta;
++            s2 += k2 * delta;
++            s3 += k3 * delta;
++            const float attn = subgroupAdd(s0 * q0 + s1 * q1 + s2 * q2 + s3 * q3);
++            if (lane == 0u) {
++                data_out[out_off + ((seq_id * t_tok + tk) * H + head_id) * 64u + col] = attn * SCALE;
++            }
++        }
++    }
++
++    if (!(REPLAY != 0u && keep != 0u)) {
++        const uint sd = sdst_off + s_base;
++        data_sdst[sd + 0u  + lane] = s0;
++        data_sdst[sd + 32u + lane] = s1;
++        data_sdst[sd + 64u + lane] = s2;
++        data_sdst[sd + 96u + lane] = s3;
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 184ee03ae..1a9b22c76 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -779,6 +779,7 @@ void process_shaders() {
+     string_to_spv("hc_write_mix_f32", "hc_write_mix.comp", {});
+     string_to_spv("hc_read_rms_norm_f32", "hc_read_rms_norm.comp", {});
+     string_to_spv("gdp_qkv_conv_silu_f32", "gdp_qkv_conv_silu.comp", {});
++    string_to_spv("gdp_gdn_r3_f32", "gdp_gdn_r3.comp", {});
+     string_to_spv("mul_mat_vec_id_iq1_s_w32",   "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ1_S", "1"}});
+     string_to_spv("mul_mat_vec_id_iq2_xxs_w32", "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_XXS", "1"}});
+     string_to_spv("mul_mat_vec_id_iq2_xs_w32",  "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_XS", "1"}});
+-- 
+2.53.0
+

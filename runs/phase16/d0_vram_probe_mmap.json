@@ -1,0 +1,74 @@
+{
+  "stock_2x64k_b1024_d0_mmap": {
+    "peak_vram_mib": 26483.1,
+    "health_vram_mib": 26367.4,
+    "chat_vram_mib": 26483.1,
+    "overhead_vs_excl_embd_mib": 1413.1,
+    "peak_rss_gib": 25.15,
+    "peak_swap_delta_mib": 0.0,
+    "excl_embd_mib": 25070.0
+  },
+  "stock_2x64k_b1024_d2_mmap": {
+    "peak_vram_mib": 28898.8,
+    "health_vram_mib": 28863.3,
+    "chat_vram_mib": 28897.6,
+    "overhead_vs_excl_embd_mib": 3828.8,
+    "peak_rss_gib": 25.15,
+    "peak_swap_delta_mib": 0.0,
+    "excl_embd_mib": 25070.0
+  },
+  "stock_2x64k_b512_d0_mmap": {
+    "peak_vram_mib": 26243.1,
+    "health_vram_mib": 26127.4,
+    "chat_vram_mib": 26243.1,
+    "overhead_vs_excl_embd_mib": 1173.1,
+    "peak_rss_gib": 25.15,
+    "peak_swap_delta_mib": 0.0,
+    "excl_embd_mib": 25070.0
+  },
+  "stock_2x64k_b512_d2_mmap": {
+    "peak_vram_mib": 28652.8,
+    "health_vram_mib": 28617.3,
+    "chat_vram_mib": 28651.6,
+    "overhead_vs_excl_embd_mib": 3582.8,
+    "peak_rss_gib": 25.15,
+    "peak_swap_delta_mib": 0.0,
+    "excl_embd_mib": 25070.0
+  },
+  "promoted_2x64k_b1024_d0_mmap": {
+    "peak_vram_mib": 28859.1,
+    "health_vram_mib": 28743.4,
+    "chat_vram_mib": 28859.1,
+    "overhead_vs_excl_embd_mib": 1413.1,
+    "peak_rss_gib": 27.45,
+    "peak_swap_delta_mib": 87.5,
+    "excl_embd_mib": 27446.0
+  },
+  "promoted_2x64k_b1024_d2_mmap": {
+    "peak_vram_mib": 31719.4,
+    "health_vram_mib": 31239.3,
+    "chat_vram_mib": 31273.6,
+    "overhead_vs_excl_embd_mib": 4273.4,
+    "peak_rss_gib": 27.47,
+    "peak_swap_delta_mib": 411.8,
+    "excl_embd_mib": 27446.0
+  },
+  "promoted_2x64k_b512_d0_mmap": {
+    "peak_vram_mib": 28619.1,
+    "health_vram_mib": 28503.4,
+    "chat_vram_mib": 28619.1,
+    "overhead_vs_excl_embd_mib": 1173.1,
+    "peak_rss_gib": 27.47,
+    "peak_swap_delta_mib": 0.0,
+    "excl_embd_mib": 27446.0
+  },
+  "promoted_2x64k_b512_d2_mmap": {
+    "peak_vram_mib": 31028.9,
+    "health_vram_mib": 30993.3,
+    "chat_vram_mib": 31027.6,
+    "overhead_vs_excl_embd_mib": 3582.9,
+    "peak_rss_gib": 27.47,
+    "peak_swap_delta_mib": 108.8,
+    "excl_embd_mib": 27446.0
+  }
+}

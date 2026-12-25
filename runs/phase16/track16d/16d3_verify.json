@@ -1,0 +1,147 @@
+{
+  "tbo_mmid_on": {
+    "rc": 0,
+    "summary": [
+      "  1780/1780 tests passed"
+    ]
+  },
+  "tbo_mmid_off": {
+    "rc": 0,
+    "summary": [
+      "  1780/1780 tests passed"
+    ]
+  },
+  "perf_off": {
+    "total_us": 10895.7,
+    "moe_down_sum": {
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512": 324.84,
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512": 298.8,
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512": 236.04,
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq3_s m=768 n=10 k=4096 n_expert=512": 61.84,
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq3_xxs m=768 n=10 k=4096 n_expert=512": 246.4
+    }
+  },
+  "perf_on": {
+    "total_us": 10788.3,
+    "moe_down_sum": {
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_s m=768 n=10 k=4096 n_expert=512": 333.16,
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xs m=768 n=10 k=4096 n_expert=512": 296.48,
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq2_xxs m=768 n=10 k=4096 n_expert=512": 229.44,
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq3_s m=768 n=10 k=4096 n_expert=512": 43.68,
+      "MOE_DOWN_SUM MUL_MAT_ID_VEC iq3_xxs m=768 n=10 k=4096 n_expert=512": 164.0
+    }
+  },
+  "bench_abba": {
+    "runs": [
+      [
+        "off1",
+        133.02
+      ],
+      [
+        "on1",
+        133.51
+      ],
+      [
+        "on2",
+        133.43
+      ],
+      [
+        "off2",
+        132.7
+      ]
+    ],
+    "off_mean": 132.86,
+    "on_mean": 133.47,
+    "delta_tps": 0.61,
+    "delta_pct": 0.46
+  },
+  "canon5_abba": {
+    "runs": [
+      {
+        "lbl": "off1",
+        "mean_tg_tps": 141.67,
+        "per_prompt_tps": [
+          137.41,
+          143.19,
+          142.74,
+          142.58,
+          142.45
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31282.8,
+        "peak_swap_delta_mib": 118.4
+      },
+      {
+        "lbl": "on1",
+        "mean_tg_tps": 142.41,
+        "per_prompt_tps": [
+          138.25,
+          143.85,
+          143.42,
+          143.33,
+          143.19
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31282.8,
+        "peak_swap_delta_mib": 41.7
+      },
+      {
+        "lbl": "on2",
+        "mean_tg_tps": 142.45,
+        "per_prompt_tps": [
+          138.33,
+          143.92,
+          143.5,
+          143.28,
+          143.22
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31282.8,
+        "peak_swap_delta_mib": 8.3
+      },
+      {
+        "lbl": "off2",
+        "mean_tg_tps": 141.62,
+        "per_prompt_tps": [
+          137.61,
+          143.02,
+          142.64,
+          142.47,
+          142.38
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31282.8,
+        "peak_swap_delta_mib": 1.2
+      }
+    ],
+    "off_mean": 141.64,
+    "on_mean": 142.43,
+    "delta_tps": 0.79,
+    "delta_pct": 0.55,
+    "parity": "5/5"
+  }
+}
