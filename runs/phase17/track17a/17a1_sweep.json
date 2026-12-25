@@ -1,0 +1,1130 @@
+{
+  "tbo": {
+    "off_lds": {
+      "ok": true,
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed"
+      ],
+      "fails": []
+    },
+    "tpb16_r4_w64": {
+      "ok": true,
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed"
+      ],
+      "fails": []
+    },
+    "tpb32_r4_w64": {
+      "ok": true,
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed"
+      ],
+      "fails": []
+    },
+    "tpb32_r2_w32": {
+      "ok": true,
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed"
+      ],
+      "fails": []
+    }
+  },
+  "sweep": {
+    "off_lds": {
+      "total_us": 10872.7,
+      "iq3_s_us": 2374.04,
+      "iq3_xxs_us": 388.44,
+      "iq3_comb_us": 2762.48,
+      "m9216_s": 42.094,
+      "m3072_s": 16.537,
+      "m4608_s": 15.005,
+      "m9216_xxs": 36.24,
+      "m3072_xxs": 14.81,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 16.896,
+          "tot_us": 253.44
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 15.28,
+          "tot_us": 15.28
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 13.217,
+          "tot_us": 304.0
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 12.4,
+          "tot_us": 62.0
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 10.523,
+          "tot_us": 126.28
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 16.537,
+          "tot_us": 297.68
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 16.514,
+          "tot_us": 247.72
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 15.005,
+          "tot_us": 345.12
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 42.094,
+          "tot_us": 799.8
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 10.146,
+          "tot_us": 30.44
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 14.81,
+          "tot_us": 59.24
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 20.14,
+          "tot_us": 40.28
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 36.24,
+          "tot_us": 181.2
+        }
+      }
+    },
+    "w64_t8_r4": {
+      "total_us": 10987.4,
+      "iq3_s_us": 2513.88,
+      "iq3_xxs_us": 399.72,
+      "iq3_comb_us": 2913.6,
+      "m9216_s": 41.646,
+      "m3072_s": 17.711,
+      "m4608_s": 15.866,
+      "m9216_xxs": 36.2,
+      "m3072_xxs": 15.39,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 16.954,
+          "tot_us": 254.32
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 16.56,
+          "tot_us": 16.56
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 14.104,
+          "tot_us": 324.4
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 12.856,
+          "tot_us": 64.28
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 16.12,
+          "tot_us": 193.44
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 17.711,
+          "tot_us": 318.8
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 17.781,
+          "tot_us": 266.72
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 15.866,
+          "tot_us": 364.92
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 41.646,
+          "tot_us": 791.28
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 10.973,
+          "tot_us": 32.92
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 15.39,
+          "tot_us": 61.56
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 21.7,
+          "tot_us": 43.4
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 36.2,
+          "tot_us": 181.0
+        }
+      }
+    },
+    "w64_t16_r4": {
+      "total_us": 10963.0,
+      "iq3_s_us": 2504.36,
+      "iq3_xxs_us": 402.8,
+      "iq3_comb_us": 2907.16,
+      "m9216_s": 47.155,
+      "m3072_s": 16.468,
+      "m4608_s": 11.386,
+      "m9216_xxs": 37.472,
+      "m3072_xxs": 15.38,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 17.096,
+          "tot_us": 256.44
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 15.68,
+          "tot_us": 15.68
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 13.365,
+          "tot_us": 307.4
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 12.896,
+          "tot_us": 64.48
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 16.0,
+          "tot_us": 192.0
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 16.468,
+          "tot_us": 296.44
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 19.616,
+          "tot_us": 294.24
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 11.386,
+          "tot_us": 261.88
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 47.155,
+          "tot_us": 895.96
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 10.613,
+          "tot_us": 31.84
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 15.38,
+          "tot_us": 61.52
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 20.96,
+          "tot_us": 41.92
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 37.472,
+          "tot_us": 187.36
+        }
+      }
+    },
+    "w64_t32_r4": {
+      "total_us": 11074.0,
+      "iq3_s_us": 2567.08,
+      "iq3_xxs_us": 428.92,
+      "iq3_comb_us": 2996.0,
+      "m9216_s": 49.29,
+      "m3072_s": 17.517,
+      "m4608_s": 11.883,
+      "m9216_xxs": 39.696,
+      "m3072_xxs": 17.02,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 17.882,
+          "tot_us": 268.24
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 17.36,
+          "tot_us": 17.36
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 13.813,
+          "tot_us": 317.72
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 13.424,
+          "tot_us": 67.12
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 12.446,
+          "tot_us": 149.36
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 17.517,
+          "tot_us": 315.32
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 20.44,
+          "tot_us": 306.6
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 11.883,
+          "tot_us": 273.32
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 49.29,
+          "tot_us": 936.52
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 10.533,
+          "tot_us": 31.6
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 17.02,
+          "tot_us": 68.08
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 23.14,
+          "tot_us": 46.28
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 39.696,
+          "tot_us": 198.48
+        }
+      }
+    },
+    "w64_t16_r2": {
+      "total_us": 10825.2,
+      "iq3_s_us": 2380.84,
+      "iq3_xxs_us": 375.76,
+      "iq3_comb_us": 2756.6,
+      "m9216_s": 35.191,
+      "m3072_s": 15.828,
+      "m4608_s": 21.876,
+      "m9216_xxs": 33.256,
+      "m3072_xxs": 14.55,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 15.693,
+          "tot_us": 235.4
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 15.32,
+          "tot_us": 15.32
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 12.7,
+          "tot_us": 292.12
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 12.176,
+          "tot_us": 60.88
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 10.316,
+          "tot_us": 123.8
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 15.828,
+          "tot_us": 284.92
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 18.186,
+          "tot_us": 272.8
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 21.876,
+          "tot_us": 503.16
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 35.191,
+          "tot_us": 668.64
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 10.24,
+          "tot_us": 30.72
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 14.55,
+          "tot_us": 58.2
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 22.18,
+          "tot_us": 44.36
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 33.256,
+          "tot_us": 166.28
+        }
+      }
+    },
+    "w64_t32_r2": {
+      "total_us": 11111.3,
+      "iq3_s_us": 2649.24,
+      "iq3_xxs_us": 420.32,
+      "iq3_comb_us": 3069.56,
+      "m9216_s": 39.484,
+      "m3072_s": 17.655,
+      "m4608_s": 23.688,
+      "m9216_xxs": 38.072,
+      "m3072_xxs": 16.54,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 18.109,
+          "tot_us": 271.64
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 17.56,
+          "tot_us": 17.56
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 13.794,
+          "tot_us": 317.28
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 13.432,
+          "tot_us": 67.16
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 11.543,
+          "tot_us": 138.52
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 17.655,
+          "tot_us": 317.8
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 20.597,
+          "tot_us": 308.96
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 23.688,
+          "tot_us": 544.84
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 39.484,
+          "tot_us": 750.2
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 10.413,
+          "tot_us": 31.24
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 16.54,
+          "tot_us": 66.16
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 23.92,
+          "tot_us": 47.84
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 38.072,
+          "tot_us": 190.36
+        }
+      }
+    },
+    "w64_t16_r1": {
+      "total_us": 10950.6,
+      "iq3_s_us": 2519.0,
+      "iq3_xxs_us": 384.8,
+      "iq3_comb_us": 2903.8,
+      "m9216_s": 37.776,
+      "m3072_s": 15.702,
+      "m4608_s": 22.455,
+      "m9216_xxs": 34.768,
+      "m3072_xxs": 14.79,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 17.384,
+          "tot_us": 260.76
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 15.44,
+          "tot_us": 15.44
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 12.779,
+          "tot_us": 293.92
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 12.16,
+          "tot_us": 60.8
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 10.466,
+          "tot_us": 125.6
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 15.702,
+          "tot_us": 282.64
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 21.456,
+          "tot_us": 321.84
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 22.455,
+          "tot_us": 516.48
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 37.776,
+          "tot_us": 717.76
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 10.373,
+          "tot_us": 31.12
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 14.79,
+          "tot_us": 59.16
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 22.22,
+          "tot_us": 44.44
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 34.768,
+          "tot_us": 173.84
+        }
+      }
+    },
+    "w64_t32_r1": {
+      "total_us": 11278.4,
+      "iq3_s_us": 2852.56,
+      "iq3_xxs_us": 434.4,
+      "iq3_comb_us": 3286.96,
+      "m9216_s": 42.77,
+      "m3072_s": 18.293,
+      "m4608_s": 25.015,
+      "m9216_xxs": 40.176,
+      "m3072_xxs": 16.84,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 21.173,
+          "tot_us": 317.6
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 17.2,
+          "tot_us": 17.2
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 14.227,
+          "tot_us": 327.24
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 13.84,
+          "tot_us": 69.2
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 10.883,
+          "tot_us": 130.6
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 18.293,
+          "tot_us": 329.28
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 23.989,
+          "tot_us": 359.84
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 25.015,
+          "tot_us": 575.36
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 42.77,
+          "tot_us": 812.64
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 10.133,
+          "tot_us": 30.4
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 16.84,
+          "tot_us": 67.36
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 24.68,
+          "tot_us": 49.36
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 40.176,
+          "tot_us": 200.88
+        }
+      }
+    },
+    "w32_t16_r4": {
+      "total_us": 11188.0,
+      "iq3_s_us": 2709.76,
+      "iq3_xxs_us": 446.76,
+      "iq3_comb_us": 3156.52,
+      "m9216_s": 50.974,
+      "m3072_s": 18.404,
+      "m4608_s": 12.295,
+      "m9216_xxs": 39.928,
+      "m3072_xxs": 17.21,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 18.65,
+          "tot_us": 279.76
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 17.16,
+          "tot_us": 17.16
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 14.45,
+          "tot_us": 332.36
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 14.032,
+          "tot_us": 70.16
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 16.003,
+          "tot_us": 192.04
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 18.404,
+          "tot_us": 331.28
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 21.533,
+          "tot_us": 323.0
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 12.295,
+          "tot_us": 282.8
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 50.974,
+          "tot_us": 968.52
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 14.733,
+          "tot_us": 44.2
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 17.21,
+          "tot_us": 68.84
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 23.38,
+          "tot_us": 46.76
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 39.928,
+          "tot_us": 199.64
+        }
+      }
+    },
+    "w32_t32_r4": {
+      "total_us": 11323.8,
+      "iq3_s_us": 2812.4,
+      "iq3_xxs_us": 494.76,
+      "iq3_comb_us": 3307.16,
+      "m9216_s": 52.745,
+      "m3072_s": 18.897,
+      "m4608_s": 12.707,
+      "m9216_xxs": 43.336,
+      "m3072_xxs": 19.5,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 19.656,
+          "tot_us": 294.84
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 20.44,
+          "tot_us": 20.44
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 15.485,
+          "tot_us": 356.16
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 16.368,
+          "tot_us": 81.84
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 16.16,
+          "tot_us": 193.92
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 18.897,
+          "tot_us": 340.16
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 22.192,
+          "tot_us": 332.88
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 12.707,
+          "tot_us": 292.28
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 52.745,
+          "tot_us": 1002.16
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 15.613,
+          "tot_us": 46.84
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 19.5,
+          "tot_us": 78.0
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 25.48,
+          "tot_us": 50.96
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 43.336,
+          "tot_us": 216.68
+        }
+      }
+    },
+    "w32_t16_r2": {
+      "total_us": 10987.1,
+      "iq3_s_us": 2541.72,
+      "iq3_xxs_us": 405.84,
+      "iq3_comb_us": 2947.56,
+      "m9216_s": 37.084,
+      "m3072_s": 16.891,
+      "m4608_s": 22.699,
+      "m9216_xxs": 35.768,
+      "m3072_xxs": 15.96,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 17.245,
+          "tot_us": 258.68
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 16.68,
+          "tot_us": 16.68
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 13.709,
+          "tot_us": 315.32
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 13.496,
+          "tot_us": 67.48
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 11.496,
+          "tot_us": 137.96
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 16.891,
+          "tot_us": 304.04
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 19.936,
+          "tot_us": 299.04
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 22.699,
+          "tot_us": 522.08
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 37.084,
+          "tot_us": 704.6
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 10.386,
+          "tot_us": 31.16
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 15.96,
+          "tot_us": 63.84
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 23.92,
+          "tot_us": 47.84
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 35.768,
+          "tot_us": 178.84
+        }
+      }
+    },
+    "w32_t32_r2": {
+      "total_us": 11280.6,
+      "iq3_s_us": 2799.68,
+      "iq3_xxs_us": 496.36,
+      "iq3_comb_us": 3296.04,
+      "m9216_s": 38.783,
+      "m3072_s": 18.924,
+      "m4608_s": 25.354,
+      "m9216_xxs": 42.168,
+      "m3072_xxs": 19.75,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 18.864,
+          "tot_us": 282.96
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 19.48,
+          "tot_us": 19.48
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 14.586,
+          "tot_us": 335.48
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 16.4,
+          "tot_us": 82.0
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 15.686,
+          "tot_us": 188.24
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 18.924,
+          "tot_us": 340.64
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 22.154,
+          "tot_us": 332.32
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 25.354,
+          "tot_us": 583.16
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 38.783,
+          "tot_us": 736.88
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 15.266,
+          "tot_us": 45.8
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 19.75,
+          "tot_us": 79.0
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 29.62,
+          "tot_us": 59.24
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 42.168,
+          "tot_us": 210.84
+        }
+      }
+    },
+    "w32_t32_r1": {
+      "total_us": 11524.8,
+      "iq3_s_us": 3008.16,
+      "iq3_xxs_us": 533.92,
+      "iq3_comb_us": 3542.08,
+      "m9216_s": 43.13,
+      "m3072_s": 19.64,
+      "m4608_s": 26.246,
+      "m9216_xxs": 48.864,
+      "m3072_xxs": 21.51,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 22.53,
+          "tot_us": 337.96
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 23.04,
+          "tot_us": 23.04
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 16.086,
+          "tot_us": 370.0
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 16.312,
+          "tot_us": 81.56
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 11.483,
+          "tot_us": 137.8
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 19.64,
+          "tot_us": 353.52
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 25.714,
+          "tot_us": 385.72
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 26.246,
+          "tot_us": 603.68
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 43.13,
+          "tot_us": 819.48
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 12.626,
+          "tot_us": 37.88
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 21.51,
+          "tot_us": 86.04
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 30.54,
+          "tot_us": 61.08
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 48.864,
+          "tot_us": 244.32
+        }
+      }
+    },
+    "w128_t32_r4": {
+      "total_us": 10980.4,
+      "iq3_s_us": 2549.44,
+      "iq3_xxs_us": 420.64,
+      "iq3_comb_us": 2970.08,
+      "m9216_s": 37.383,
+      "m3072_s": 16.373,
+      "m4608_s": 22.49,
+      "m9216_xxs": 37.232,
+      "m3072_xxs": 15.58,
+      "shapes": {
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_s m=4096 n=1 k=3072": {
+          "cnt": 15,
+          "avg_us": 15.738,
+          "tot_us": 236.08
+        },
+        "MUL_MAT+SCALE+TANH+SCALE+RELU+SQR MUL_MAT_VEC iq3_xxs m=4096 n=1 k=3072": {
+          "cnt": 1,
+          "avg_us": 16.24,
+          "tot_us": 16.24
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_s m=1536 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 13.078,
+          "tot_us": 300.8
+        },
+        "MUL_MAT+SILU MUL_MAT_VEC iq3_xxs m=1536 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 12.744,
+          "tot_us": 63.72
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=1536": {
+          "cnt": 12,
+          "avg_us": 16.826,
+          "tot_us": 201.92
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=3072": {
+          "cnt": 18,
+          "avg_us": 16.373,
+          "tot_us": 294.72
+        },
+        "MUL_MAT_VEC iq3_s m=3072 n=1 k=4096": {
+          "cnt": 15,
+          "avg_us": 19.224,
+          "tot_us": 288.36
+        },
+        "MUL_MAT_VEC iq3_s m=4608 n=1 k=3072": {
+          "cnt": 23,
+          "avg_us": 22.49,
+          "tot_us": 517.28
+        },
+        "MUL_MAT_VEC iq3_s m=9216 n=1 k=3072": {
+          "cnt": 19,
+          "avg_us": 37.383,
+          "tot_us": 710.28
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=1536": {
+          "cnt": 3,
+          "avg_us": 15.733,
+          "tot_us": 47.2
+        },
+        "MUL_MAT_VEC iq3_xxs m=3072 n=1 k=3072": {
+          "cnt": 4,
+          "avg_us": 15.58,
+          "tot_us": 62.32
+        },
+        "MUL_MAT_VEC iq3_xxs m=4608 n=1 k=3072": {
+          "cnt": 2,
+          "avg_us": 22.5,
+          "tot_us": 45.0
+        },
+        "MUL_MAT_VEC iq3_xxs m=9216 n=1 k=3072": {
+          "cnt": 5,
+          "avg_us": 37.232,
+          "tot_us": 186.16
+        }
+      }
+    }
+  }
+}

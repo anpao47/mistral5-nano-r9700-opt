@@ -1,0 +1,63 @@
+{
+  "decision": "NO_KEEP_REVERT_TO_OPT15_RC1",
+  "llama_cpp_restored_head": "e7258b480e3a59ff51a9f3f305d2d97b4c04cf63",
+  "opt15_baseline_perf_logger": {
+    "total_us": 10795.8,
+    "iq3_s_us": 2349.04,
+    "iq3_xxs_us": 386.16,
+    "iq3_combined_us": 2735.2,
+    "iq3_pct_of_step": 25.34,
+    "iq2_dense_us": 376.04
+  },
+  "track_17a1_zero_lds_and_f32": {
+    "tbo_mul_mat": "3698/3698 PASS (off_lds, tpb16_r4_w64, tpb32_r4_w64, tpb32_r2_w32, f16grid)",
+    "pure_zero_lds_w64_t8_r4_delta_us": 151.1,
+    "best_zero_lds_w64_t16_r2_delta_us": -47.5,
+    "best_zero_lds_w64_t16_r2_delta_pct": -0.44,
+    "best_4kb_f16grid_lds_d0_tg128_warm_pct": -0.17,
+    "best_2kb_lds_t16_r2_d0_tg128_avg_tps": 133.94,
+    "best_2kb_lds_t16_r2_d0_tg128_warm_tps": 135.48,
+    "baseline_d0_tg128_avg_tps": 133.19,
+    "baseline_d0_tg128_warm_tps": 134.65,
+    "best_2kb_lds_t16_r2_delta_pct_avg": 0.56,
+    "best_2kb_lds_t16_r2_delta_pct_warm": 0.61,
+    "hoisted_b_2kb_lds_warm_delta_pct": -0.33,
+    "f16vec2_fma_2kb_lds_warm_delta_pct": -1.47,
+    "keep_bar_pct": 1.5,
+    "verdict": "FAIL_KEEP_BAR"
+  },
+  "track_17a2_mmvq_q8_1_iq3": {
+    "tbo_mul_mat": "3698/3698 PASS (K16 LDS, K16 zero-LDS, K32 LDS)",
+    "perf_logger_serialized_best_delta_us": -83.8,
+    "wall_clock_d0_tg128_nolds_k16_range_pct": [
+      -2.84,
+      -1.69
+    ],
+    "wall_clock_d0_tg128_lds_k32_range_pct": [
+      -4.41,
+      -1.24
+    ],
+    "wall_clock_d0_tg128_lds_k32_w64_r1_tps": 131.82,
+    "wall_clock_d0_tg128_off_tps": 133.47,
+    "wall_clock_d0_tg128_lds_k32_m9216_only_pct": -1.79,
+    "root_cause": "ggml_vk_quantize_q8_1 + ggml_vk_sync_buffers on shared prealloc_y serializes concurrent GPU execution of sibling matvecs (m=3072/9216/4608) and MoE overlaps",
+    "bonus_finding_opt15_disable_mmvq": {
+      "d0_tg128_warm_tps_off": 134.49,
+      "d0_tg128_warm_tps_disable_mmvq": 136.26,
+      "d0_tg128_warm_delta_pct": 1.32,
+      "canon5_d0_greedy_off_tps": 142.46,
+      "canon5_d0_greedy_disable_mmvq_tps": 144.47,
+      "canon5_d0_greedy_delta_tps": 2.01,
+      "canon5_d0_greedy_delta_pct": 1.41,
+      "canon5_greedy_sha_parity": "0/5 (IQ4_XS Q8_1 -> F32)"
+    },
+    "keep_bar_pct": 2.5,
+    "verdict": "FAIL_KEEP_BAR"
+  },
+  "track_17a3_iq2_dense_audit": {
+    "serialized_total_us": 376.04,
+    "estimated_concurrent_recoverable_us": 35.0,
+    "threshold_us": 60.0,
+    "verdict": "SKIPPED_BELOW_THRESHOLD"
+  }
+}
