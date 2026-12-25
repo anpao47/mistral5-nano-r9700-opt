@@ -2,37 +2,33 @@
 
 Optimization, heterogeneous MoE serving, and certification campaign for running **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** on **DISIRI** (AMD Radeon AI PRO R9700, `Vulkan1`, `gfx1201`), combining lessons learned from [`qwen4-35b-a3b-r9700-opt`](https://github.com/anpao47/qwen4-35b-a3b-r9700-opt) and [`DISIRI_strata_qwen3.8-flash-next`](https://github.com/anpao47/DISIRI_strata_qwen3.8-flash-next).
 
-## Current Live Release — `mistral5-nano-opt14-rc1` (LIVE — Production Baseline)
+## Current Live Release — `mistral5-nano-opt15-rc1` (LIVE — Production)
 
-* **Status:** **LIVE** on DISIRI (`fleet-inference.service` @ `http://<DISIRI_HOST>:8000`, `config.yaml.bak-pre-opt14-rc1` intact). Campaign frozen as a stable production baseline after 15 phases (`~88%` of `target_verify(n=3)` at physical GDDR6 weight-bandwidth limit).
-* **`llama.cpp` branch / patches:** `mistral5-nano-opt14` @ `3ef90f100` — **61 patches** off upstream `origin/master @ cbe12fcef` (`patches/mistral5-nano-opt14/`, verified **61/61 clean `git am --3way` tree-SHA match**: `799fc9c1a70ed6bc967689e49bf069d13ed705ab`)
-* **Fallback branches:** `mistral5-nano-opt13` @ `3c756a2a3` · `mistral5-nano-opt12` @ `0da4e9859` (off `cbe12fcef`)
-* **Live endpoints (`llama-swap`):**
-  * `mistral5-nano-coder` (alias `mistral5_nano_opt14_2x64k`, `deep-coder`): `BF16NoIQ1S` `2×64K`, `MXFP4` MTP `d=2`, DVM3, `--prefill-itl-target-ms 80 --prefill-itl-min-chunk 32` (live smoke: greedy **`176.70 t/s`**, sampled **`178.54 t/s`**, `31,317.9 MiB` VRAM, `0.0 MiB` swap)
-  * `mistral5-nano-256k` (alias `mistral5_nano_opt14_1x256k`): `stock UD-IQ2_XXS` `1×256K`, `MXFP4` MTP `d=2`, DVM3 (live smoke: warm greedy **`183.98 t/s`**, `29,849.4 MiB` VRAM, `0.0 MiB` swap)
-  * `mistral5-nano-vision` (alias `mistral5_nano_opt14_vision_1x64k`): `stock UD-IQ2_XXS` + `mmproj-F16.gguf` `1×64K`, no MTP (live smoke: `"The left half is red, and the right half is blue."`, `740.9 ms` prompt, `31.33 t/s`, `30,144.0 MiB` VRAM, `0.0 MiB` swap)
-* **Docs:** [PHASE15_REPORT.md](handoff/PHASE15_REPORT.md) · [MANIFEST.json](runs/phase15/MANIFEST.json) · [PHASE14_REPORT.md](handoff/PHASE14_REPORT.md)
+* **Status:** **LIVE** on DISIRI (`fleet-inference.service` @ `http://<DISIRI_HOST>:8000`, `config.yaml.bak-opt15-multi-20261225` archived) and wired into GYLF LiteLLM (`disiri-coder`, `disiri-reviewer-heavy`) and Hermes (`coder`, `reviewer-heavy`).
+* **`llama.cpp` branch / patches:** `mistral5-nano-opt15` @ `e7258b480e3a59ff51a9f3f305d2d97b4c04cf63` — **64 patches** off upstream `origin/master @ cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` (`patches/opt15/`, exact tree SHA: `4fbae0b5b8e97d2b591959ac7a9214cba3f27926`, **25 kill switches**, `28,574/28,574` `test-backend-ops -b Vulkan1` PASS across `3/3` backends).
+* **Live endpoint (`llama-swap`):**
+  * **`mistral5-nano-max`** (alias `mistral5_nano_opt15_iq2s_2x64k`): **`GSQ-RCO-IQ2_S-TrimR1-WabQ8`** `2×64K`, `d=0`, `-b 1024 -ub 1024`, `--load-mode none --cache-ram 0`, `--prefill-itl-target-ms 80 --prefill-itl-min-chunk 32`, `--backend-sampling`, `--reasoning-budget 8192` (live verified: **`32,032.4 MiB` VRAM**, **`0.0 MiB` swap**, `142.67 t/s` greedy / `138.46 t/s` sampled `canon5 d0`, `129.9 t/s` end-to-end through LiteLLM proxy).
+* **Reserve on DISIRI HDD (unserved):** `UD-IQ2_XXS` (`24.9 GiB`) + `mmproj-F16.gguf` (`3.1 GiB`) kept on disk for `mistral5-nano-vision` (`1×64K`, `30,135.6 MiB` Gate 1); exact stanza archived in `config.yaml.bak-opt15-multi-20261225`.
+* **Docs:** [PHASE17_REPORT.md](handoff/PHASE17_REPORT.md) · [PHASE16_REPORT.md](handoff/PHASE16_REPORT.md) · [PHASE18_MMVQ_MMID_REASONING_BUDGET_HANDOFF.md](handoff/PHASE18_MMVQ_MMID_REASONING_BUDGET_HANDOFF.md) · [PHASE15_REPORT.md](handoff/PHASE15_REPORT.md)
 
-### Certified Phase 15 Results (`opt14-rc1` vs `opt13-rc1`)
+### Certified Phase 16 & Phase 17 Results (`mistral5-nano-max` on `opt15-rc1` vs Retired `mistral5-nano-coder`)
 
-| Benchmark | `opt13-rc1` (Phase 14) | `opt14-rc1` (Phase 15, LIVE) | Delta |
+| Benchmark | `mistral5-nano-coder` (`BF16NoIQ1S`, `2×64K d=2` MTP) | **`mistral5-nano-max` (`GSQ-RCO-IQ2_S-TrimR1-WabQ8`, `2×64K d=0`, LIVE)** | Delta / Verdict |
 | :--- | :---: | :---: | :---: |
-| `d0_greedy` steady step | `10,158.0 us` | **`10,111.9 us`** | `-0.45%` |
-| `d2_greedy` `target_verify(n=3)` | `14,696.04 us` | **`14,677.83 us`** | `-18.21 us` (`MOE_DOWN_SUM` `tok`-first) |
-| `llama-bench` `d0` `pp1124 / tg128` (stock) | `3,049.35 / 125.49` | **`3,062.77 / 125.76`** | **`+0.44% / +0.22%`** |
-| `llama-bench` `d0` `pp1124 / tg128` (`BF16NoIQ1S`) | `2,985.64 / 124.71` | **`2,987.94 / 124.70`** | `+0.08% / -0.01%` |
-| `llama-bench` `d8192` `pp1124 / tg128` (`BF16NoIQ1S`) | `2,728.44 / 117.93` | **`2,730.96 / 119.23`** | **`+0.09% / +1.10%`** |
-| `canon5 d2` greedy (stock / `BF16NoIQ1S`) | `187.83 / 193.75 t/s` | **`188.15 / 194.32 t/s`** (`acc 0.6590 / 0.6782`) | **`+0.17% / +0.29%`** |
-| `canon5` sampled `d2` (stock / `BF16NoIQ1S`) | `175.75 / 180.76 t/s` | **`175.38 / 181.20 t/s`** (`acc 0.6217 / 0.6432`) | `-0.21% / +0.24%` |
-| Gate 2b warm ABBA vs `opt13-rc1` (8 cells) | — | **`stock_d2_g +0.40%`, `bf16_d2_g +0.14%`** | **`8/8` (`5/5` bit-exact, `0.0` swap)** |
-| `code_edit_spec` (stock / `BF16NoIQ1S`) | `422.76 / 371.16 t/s` | **`421.06 / 370.72 t/s`** | **`12/12` SHA-256 bit-exact vs P14** |
-| `stock_q10` / `qwen4_q10` | `10/10 (191.30)` / `10/10 (193.67)` | **`10/10 (191.02)` / `10/10 (193.96)`** | PASS (`186.60 / 188.50` agg) |
-| `Step 1B 16K` | `20/20 (181.92, trunc=0)` | **`20/20 (182.22, trunc=0)`** | PASS (`+0.16%`) |
-| `spb40` (`rb8192, c=2`) | `39/40 (113.70, trunc=0)` | **`40/40 (113.38, trunc=0)`** | **PASS (`planner 20/20, hefix 20/20`)** |
-| `Qualify10 @ 1024` | `8/10 (191.86)` | **`8/10 (192.17)`** (`t09 PASS @ 4096`) | PASS (`+0.16%`) |
-| `test-backend-ops -b Vulkan1` | `28,574/28,574` | **`28,574/28,574` (`3/3`, `0` fail)** | PASS (`22/22` TBO kill switches) |
-| Gate 1 max required VRAM | `31,275.7 MiB / 0.0 swap` | **`31,720.2 MiB / 0.0 swap`** | PASS (`< 32,300 MiB`, idle `57.1 MiB`) |
-| Gate 4 60-min soak | `2,760 req, 0 err, -0.092%` | **`2,761 req, 0 err, -0.475%, 31,671.9 MiB`** | PASS (`0.0` swap, idle `57.1 MiB`) |
+| **WikiText-2 PPL** (`-c 512 --chunks 25`) | `7.3552 ± 0.2383` | **`6.5940 ± 0.2081`** | **`-0.7612` (`-10.35%`)** |
+| **Paired AIME 2025 (`n=30`, `rb=12288`)** | `27/30` (`90.00%`) | **`27/30` (`90.00%`)** | Tie (`p = 1.0`), `-6.7%` think tok |
+| **Paired LiveCodeBench v6 (`n=60`, `rb=12288`)** | `53/60` (`88.33%`: `20/19/14`, `1` trunc) | **`53/60` (`88.33%`: `20/19/14`, `0` trunc)** | Tie (`p = 1.0`), **`-12.5%` think tok** |
+| **Combined Hard Eval (`n=90`, `c=2`) TTS** | `2,998.4 s` (`6,449` mean / `6,039` med think) | **`2,889.4 s` (`5,774` mean / `4,101` med think)** | **`-109.0 s` (`-3.64%` faster)**, **`0` trunc** |
+| `llama-bench` `d0` `pp1024 / tg128` (`d=0`) | `2,987.94 / 124.70 t/s` | **`2,941.47 / 133.29 t/s`** | **`+6.9%` `d0_tg128`** |
+| `llama-bench` `d8192` `pp1024 / tg128` (`d=0`) | `2,730.96 / 119.23 t/s` | **`2,732.70 / 127.29 t/s`** | **`+6.8%` `d8192_tg128`** |
+| `canon5` greedy / sampled (`c=1`) | `195.47` (`d=2`) / `137.09` (`d=0`) | **`142.67 g / 138.46 s`** (`d=0`, `opt15`) | **`+9.9%` g / `+5.8%` s vs `opt14`** |
+| `Step 1B 16K` / `spb40` (`c=2`) / `qwen4_q10` | `20/20` · `40/40` · `10/10` | **`19/20` · `39/40` · `10/10`** (`0` trunc) | PASS (`99.80 t/s` `c=2`) |
+| `Qualify10 @ 1024` / `@ 4096` | `8/10` (`t09 PASS @ 4096`) | **`8/10` / `10/10 @ 4096`** | PASS (`141.04 t/s`) |
+| `hermes` (`cold_5.6k` / `a_warm`) | `3,552.43 ms` (`opt13`) | **`2,868.79 ms` / `87.39 ms`** | PASS (`aux_retained=True`) |
+| `itl` `conc_32k` (`p50 / p99 / s0_tg`) | `11.63 / 82.20 ms` (`opt13`) | **`7.0 / 78.5 ms` / `91.16 t/s`** | PASS (`dual_32k 24.24 s`) |
+| `test-backend-ops -b Vulkan1` | `28,574/28,574` | **`28,574/28,574` (`3/3`, `0` fail)** | PASS (`25` kill switches) |
+| Gate 1 / Gate 3 Peak VRAM (`< 32,300`) | `31,274.8 / 31,446.4 MiB` | **`32,030.5 / 32,199.2 MiB`** | PASS (`0.0` swap, idle `57.1 MiB`) |
+| Gate 4 60-min guarded soak | `2,761 req, 0 err` (`opt14`) | **`2,286 req, 0 err, 32,084.1 MiB, -0.014%`** | PASS (`0.0` swap, idle `57.1 MiB`) |
 
 ## Target Hardware (`DISIRI`)
 
@@ -47,21 +43,22 @@ Optimization, heterogeneous MoE serving, and certification campaign for running 
 
 | Spec | Value |
 |---|---|
-| **Parameters** | `95.2B` total trunk (`+3.3B` MTP) / `5.95B` active per token (`4.19B` dense+head + `1.76B` routed) |
+| **Parameters** | `95.2B` total trunk / `5.95B` active per token (`4.19B` dense+head + `1.76B` routed) |
 | **Layer Mix** | `32` Gated DeltaProduct (`r=3` Householder) + `8` MQA-1 (`n_kv_heads=1`) with DSA Lightning Indexer (`topk=2048`) |
 | **FFN / MoE** | `28` Latent Shortcut MoE (`768 -> 4096`, `512` exps, `top-10` + `1` shared, 2-matrix Squared-ReLU clamp `16.0`, native `MXFP4`), `4` dense FFN, `8` no-FFN |
 | **Vocabulary / Context** | `262,144` (`tekken-num3`) / `1,048,576` native |
 | **KV + Indexer (`Q8_0`)** | `~340 MiB` @ 64K, `~1.36 GiB` @ 256K, `~5.31 GiB` @ 1M |
 | **GDP State / slot** | `~54.2 MiB` (FP32 padded `128×128`) |
-| **Deployed Quants** | `UD-IQ2_XXS` (`stock`, `1×256K`) and `UD-IQ2_XXS-BF16NoIQ1S` (`2×64K`, promoted coder model) |
+| **Deployed Quant** | **`GSQ-RCO-IQ2_S-TrimR1-WabQ8`** (`2×64K d=0`, live `mistral5-nano-max`; `UD-IQ2_XXS` + `mmproj-F16.gguf` retained in reserve for vision) |
 
-## Key Optimizations & Kill Switches (`21/21`)
+## Key Optimizations & Kill Switches (`25/25`)
 
-All kept Vulkan fusions and runtime optimizations live in the 60-patch `mistral5-nano-opt13` series, each guarded by a runtime kill switch:
+All kept Vulkan fusions and runtime optimizations live in the 64-patch `mistral5-nano-opt15` series (`patches/opt15/`), each guarded by a runtime kill switch:
+* **Phase 16 (`opt15-rc1`):** Skip Vulkan async `upload_backend` under `--load-mode none` (`GGML_VK_ENABLE_ASYNC_UPLOAD=1`, eliminates `+1.3 GiB` transient load VRAM spike), extend `LMHEAD_SCREEN_ARGMAX` & `TOPK` to `IQ4_XS` (`GGML_VK_DISABLE_LMHEAD_SCREEN_IQ4_XS=1`, `+6.44%` greedy / `+5.08%` sampled), and Wave64 `ROWS=4` zero-LDS `IQ3_S`/`IQ3_XXS` `MOE_DOWN_SUM` (`GGML_VK_DISABLE_MOE_DOWN_IQ3=1`, `-29.4%` / `-33.4%`).
+* **Phase 15 (`opt14-rc1`):** Token-first `MOE_DOWN_SUM` dispatch for `n>1` L2 reuse.
 * **Phase 14 (`opt13-rc1`):** Unrolled/branch-hoisted Wave64 `GDN_WAB_FUSED` with `NO_SHMEM` & early anchor (`GGML_VK_DISABLE_GDN_WAB_FUSE=1`), non-in-place scratch-buffered batched `n>1` `LMHEAD_SCREEN_TOPK_SEL` (`GGML_VK_DISABLE_TOPK_SEL_BATCH=1`), and 512-expert Wave64 `subgroupMax/Min` 1-row/WG `TOPK_MOE` (`GGML_VK_DISABLE_TOPK_MOE_OPT=1`).
-* **Phase 13 (`opt12-rc1`):** Wave64 bit-exact `GDN_WAB_FUSED` (`q8_0` `w_a`+`w_b`, FP32 for `n=1` & `Q8_1_x4` `dp4a` for `n>1`, `GGML_VK_DISABLE_GDN_WAB_FUSE=1`) and Wave64 `GDN_POST_EPILOGUE` (`CONT+MUL+RMS_NORM+MUL`) with O(1) planner use-counts (`GGML_VK_DISABLE_GDN_EPILOGUE_FUSE=1`), rebased onto `origin/master @ cbe12fcef`.
-* **Phase 12 (`opt11-rc1`):** `GDN_REPLAY_STORE` fusion (`GGML_VK_DISABLE_GDN_REPLAY_FUSE=1`), split draft `LMHEAD_SCREEN_TOPK` cap + `TOPK_SEL` opt (`GGML_VK_DISABLE_LMHEAD_SCREEN_TOPK_OPT=1`, `GGML_VK_LMHEAD_SCREEN_DRAFT_ROWS`), widened triple/dual QKV planner lookback.
-* **Phases 2–11 (`opt2`–`opt10-rc1`):** 1-bit coarse-to-fine `Q5_K` `lm_head` argmax & sampled top-k screening, Infinity-Cache 2-bit proxy draft head, `GDN_PAD_FUSED`, Wave32 `mmid_iq_w32` + `MOE_DOWN_SUM`, triple QKV & dual Q5_K decode matvecs, fused `HC_WRITE_MIX_READ_RMS_NORM` + `Q8_1_x4`, chunked BF16 coopmat1 GDN prefill, prefill `GDP_PREFILL_CONV_SILU` no-copy, `SCALE+TANH+SCALE+RELU+SQR` epilogue, fine-grained hazard tracking, DVM3, busy-aware ITL chunking, Hermes prefix anchor, GPU lossless grammar sampling, and `--load-mode none` fadvise.
+* **Phase 13 (`opt12-rc1`):** Wave64 bit-exact `GDN_WAB_FUSED` (`q8_0` `w_a`+`w_b`, FP32 for `n=1` & `Q8_1_x4` `dp4a` for `n>1`) and Wave64 `GDN_POST_EPILOGUE` (`CONT+MUL+RMS_NORM+MUL`) with O(1) planner use-counts (`GGML_VK_DISABLE_GDN_EPILOGUE_FUSE=1`), rebased onto `origin/master @ cbe12fcef`.
+* **Phases 2–12 (`opt2`–`opt11-rc1`):** 1-bit coarse-to-fine `Q5_K` `lm_head` argmax & sampled top-k screening, Infinity-Cache 2-bit proxy draft head, `GDN_PAD_FUSED`, `GDN_REPLAY_STORE`, Wave32 `mmid_iq_w32` + `MOE_DOWN_SUM`, triple QKV & dual Q5_K decode matvecs, fused `HC_WRITE_MIX_READ_RMS_NORM` + `Q8_1_x4`, chunked BF16 coopmat1 GDN prefill, prefill `GDP_PREFILL_CONV_SILU` no-copy, `SCALE+TANH+SCALE+RELU+SQR` epilogue, fine-grained hazard tracking, DVM3, busy-aware ITL chunking, Hermes prefix anchor, GPU lossless grammar sampling, and `--load-mode none` fadvise.
 
 ## Upstream `llama.cpp` Status
 
@@ -81,19 +78,21 @@ All kept Vulkan fusions and runtime optimizations live in the 60-patch `mistral5
 
 ## Release Tags
 
-`mistral5-nano-opt2-rc1` · `opt4-rc1` · `opt5-rc1` · `opt6-rc1` · `opt7-rc1` · `opt8-rc1` · `opt9-rc1` · `opt10-rc1` · `opt11-rc1` · `opt12-rc1` · **`opt13-rc1` (LIVE)**
+`mistral5-nano-opt2-rc1` · `opt4-rc1` · `opt5-rc1` · `opt6-rc1` · `opt7-rc1` · `opt8-rc1` · `opt9-rc1` · `opt10-rc1` · `opt11-rc1` · `opt12-rc1` · `opt13-rc1` · `opt14-rc1` · **`opt15-rc1` (LIVE)**
 
-## Next Up — Phase 15 (`mistral5-nano-opt14`)
+## Next Up — Phase 18 (`mistral5-nano-opt16` & Reasoning-Budget Quality Track)
 
-See [PHASE15_HANDOFF.md](handoff/phase15-unsloth-mtp-iq3-graft-q8-gdn-moe-handoff/PHASE15_HANDOFF.md):
-* **15A (Unsloth quant, draft & vision audit):** Benchmark Unsloth `mtp-Q8_0.gguf` (`3.29 GiB`) vs `mtp-MXFP4.gguf` (`+mtp-BF16` ceiling check), selective `UD-IQ3_XXS` / `UD-Q2_K_XL` HTTP `Range` MoE grafts on `BF16NoIQ1S` using our `~1.0 GiB` VRAM headroom (`31,275.7 → < 32,300 MiB`), and optional `UD-IQ2_XXS + mmproj-F16.gguf` vision profile.
-* **15B (bit-exact Vulkan kernels):** Diagnose/fix the `d0` `n=1` `GDN_POST_EPILOGUE` (`182.5 us`) + `GDP_QKV_CONV_SILU` (`190.8 us`) stall anomaly (`2.4–3.0×` slower than `d2`!), optimize latent/draft `q8_0` decode matvecs (`634.5 us` target + `103.2 us` draft), and audit `MOE_DOWN_SUM` / `MMID_IQ_W32` `n=3` verify scheduling (`5.57 ms`, `37.9%` of `d2`).
-* **15C (conditional speculative & upstream):** Conditional multi-shape Vulkan graph/cmd-buffer caching (only if `15A` pushes `acc >= 0.70–0.72`), plus read-only upstream `llama.cpp` delta check/rebase (`cbe12fcef+`).
-* **15D (certification):** Gates 1–4 (incl. detached 60-min soak & all `21+` kill switches), patch export + tree-SHA verify, stage `opt14-rc1`, tag & push.
+See [PHASE18_MMVQ_MMID_REASONING_BUDGET_HANDOFF.md](handoff/PHASE18_MMVQ_MMID_REASONING_BUDGET_HANDOFF.md):
+* **Track 18A (Kernel track, `0` extra VRAM, `>= +2.0%` warm ABBA keep bar):**
+  * **18A-1:** Unlock GPU concurrency across dense `Q8_1` MMVQ (`2,324.4 us`, `23.0%` serialized) via bit-exact multi-slot `ctx->prealloc_y` ring + optional selective `n==1` F32 policy (`IQ4_XS`/`Q8_0`), building on Phase 17's `+2.01 t/s` (`+1.41%`) `GGML_VK_DISABLE_MMVQ=1` finding.
+  * **18A-2:** Zero-LDS Wave32 `MMID_IQ_W32_RELU_SQR` for `24/28` MoE UP layers (`1,324.7 us`, `13.1%`): remove the 8 KiB `iq2s_grid[1024]` LDS copy on `10` `IQ2_S` layers (`K=768, nb=3`) and add zero-LDS Wave32 `IQ3_XXS` (`12` layers) + `IQ3_S` (`2` layers).
+  * **18A-3:** Tune exact `F32` MoE router (`m=512, k=3072`) and/or fuse router + `TOPK_MOE_SIGMOID_NORM_BIAS` (`613.9 us` critical path).
+* **Track 18B *(Optional Quality Track)*:** Sweep production `--reasoning-budget` (`8192` live vs `12288` vs `16384`, optional `4096` / conditional `20480`) on AIME 2025 (`n=30`) + LiveCodeBench v6 (`n=60`) + `Step 1B 16K` / `spb40` / `Qualify10 @ 4096`, enforcing `0` truncations and `p99 < 240 s` (safe margin under LiteLLM `timeout: 300 s`).
+* **Track 18C (Conditional certification):** Gates 1–4 on retained `mistral5-nano-max` + reserve `vision` profiles, `opt16-rc1` freeze/tag/cleanup if 18A wins, and `handoff/PHASE18_REPORT.md` with unapplied `llama-swap` / LiteLLM diffs.
 
 ## Directory Layout
 
-* `patches/` — Rebased `llama.cpp` patch series (`patches/mistral5-nano-opt13/` = 60 patches off `cbe12fcef`)
+* `patches/` — Rebased `llama.cpp` patch series (`patches/opt15/` = 64 patches off `cbe12fcef`)
 * `profiles/` — `EPF1` expert routing profiles and `262K` DVM draft vocab shortlists
 * `scripts/` — Build, launcher, verification, and Gate 1–4 certification scripts
 * `tools/` — Profiling, packing, and verification utilities
