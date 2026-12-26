@@ -1,0 +1,162 @@
+From f6e3625545924c9e2636df7827f76422a04d4da3 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 01:00:32 -0500
+Subject: [PATCH 23/72] vulkan: unroll HC_READ_RMS_NORM for n_embd=3072
+ (603->327 us, +1.84% tg128) (3C-1)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |  1 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 10 ++-
+ .../vulkan-shaders/hc_read_rms_norm_1024.comp | 87 +++++++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |  1 +
+ 4 files changed, 98 insertions(+), 1 deletion(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm_1024.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 7d4f12828..4d56e0366 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -983,6 +983,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_hc_write_mix_f32;
+     vk_pipeline pipeline_fused_prob_sampler_f32;
+     vk_pipeline pipeline_hc_read_rms_norm_f32;
++    vk_pipeline pipeline_hc_read_rms_norm_1024_f32;
+     vk_pipeline pipeline_gdp_qkv_conv_silu_f32;
+     vk_pipeline pipeline_gdp_gdn_r3_f32[2];
+     vk_pipeline pipeline_mmid_iq_w32[4]; // 0=IQ1_S, 1=IQ2_XXS, 2=IQ2_XS, 3=IQ2_S
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 2bd232ffa..01eb89628 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4413,6 +4413,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         ggml_vk_create_pipeline(device, device->pipeline_hc_read_rms_norm_f32, "hc_read_rms_norm_f32",
+             hc_read_rms_norm_f32_len, hc_read_rms_norm_f32_data, "main", 4,
+             sizeof(vk_op_hc_read_rms_norm_push_constants), {1, 1, 1}, {}, 1, true, true);
++        if (device->properties.limits.maxComputeWorkGroupInvocations >= 1024u) {
++            ggml_vk_create_pipeline(device, device->pipeline_hc_read_rms_norm_1024_f32, "hc_read_rms_norm_1024_f32",
++                hc_read_rms_norm_1024_f32_len, hc_read_rms_norm_1024_f32_data, "main", 4,
++                sizeof(vk_op_hc_read_rms_norm_push_constants), {1, 1, 1}, {}, 1, true, true);
++        }
+     }
+     ggml_vk_create_pipeline(device, device->pipeline_gdp_qkv_conv_silu_f32, "gdp_qkv_conv_silu_f32",
+         gdp_qkv_conv_silu_f32_len, gdp_qkv_conv_silu_f32_data, "main", 9,
+@@ -10430,7 +10435,10 @@ static void ggml_vk_hc_read_rms_norm(ggml_backend_vk_context * ctx, vk_context &
+     float eps = 0.0f;
+     std::memcpy(&eps, rn->op_params, sizeof(float));
+ 
+-    vk_pipeline pipe = ctx->device->pipeline_hc_read_rms_norm_f32;
++    static const bool hc_opt_disabled = std::getenv("GGML_VK_DISABLE_HC_OPT") != nullptr;
++    vk_pipeline pipe = (!hc_opt_disabled && dst->ne[0] == 3072 && ctx->device->pipeline_hc_read_rms_norm_1024_f32)
++        ? ctx->device->pipeline_hc_read_rms_norm_1024_f32
++        : ctx->device->pipeline_hc_read_rms_norm_f32;
+     ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+ 
+     const vk_op_hc_read_rms_norm_push_constants pc = {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm_1024.comp b/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm_1024.comp
+new file mode 100644
+index 000000000..245fe5a04
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/hc_read_rms_norm_1024.comp
+@@ -0,0 +1,87 @@
++#version 450
++
++#extension GL_KHR_shader_subgroup_basic : enable
++#extension GL_KHR_shader_subgroup_arithmetic : enable
++
++// Bit-exact unrolled 256-thread HC_READ_RMS_NORM for n_embd == 3072.
++// Keeps identical subgroupAdd summation order and float rounding as hc_read_rms_norm.comp while eliminating vals[16] scratch spill.
++layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
++
++layout(push_constant) uniform Parameters {
++    uint  n_embd;
++    uint  n_tokens;
++    float eps;
++    uint  s_off;
++    uint  w_off;
++    uint  nw_off;
++    uint  d_off;
++};
++
++layout(binding = 0, std430) readonly  buffer StreamsBuf { float data_s[];  };
++layout(binding = 1, std430) readonly  buffer WBuf       { float data_w[];  };
++layout(binding = 2, std430) readonly  buffer NormWBuf   { float data_nw[]; };
++layout(binding = 3, std430) writeonly buffer DstBuf     { float data_d[];  };
++
++shared float sg_sum[16];
++
++void main() {
++    const uint t = gl_WorkGroupID.x;
++    if (t >= n_tokens) {
++        return;
++    }
++
++    const uint tid = gl_LocalInvocationID.x;
++    const float w0 = data_w[w_off + 0u];
++    const float w1 = data_w[w_off + 1u];
++    const float w2 = data_w[w_off + 2u];
++
++    const uint base = t * 3072u;
++    const uint sb0  = s_off + (base + tid) * 3u;
++    const uint stride = 256u * 3u;
++
++    float v0 = w0*data_s[sb0 +  0u*stride] + w1*data_s[sb0 +  0u*stride + 1u] + w2*data_s[sb0 +  0u*stride + 2u];
++    float v1 = w0*data_s[sb0 +  1u*stride] + w1*data_s[sb0 +  1u*stride + 1u] + w2*data_s[sb0 +  1u*stride + 2u];
++    float v2 = w0*data_s[sb0 +  2u*stride] + w1*data_s[sb0 +  2u*stride + 1u] + w2*data_s[sb0 +  2u*stride + 2u];
++    float v3 = w0*data_s[sb0 +  3u*stride] + w1*data_s[sb0 +  3u*stride + 1u] + w2*data_s[sb0 +  3u*stride + 2u];
++    float v4 = w0*data_s[sb0 +  4u*stride] + w1*data_s[sb0 +  4u*stride + 1u] + w2*data_s[sb0 +  4u*stride + 2u];
++    float v5 = w0*data_s[sb0 +  5u*stride] + w1*data_s[sb0 +  5u*stride + 1u] + w2*data_s[sb0 +  5u*stride + 2u];
++    float v6 = w0*data_s[sb0 +  6u*stride] + w1*data_s[sb0 +  6u*stride + 1u] + w2*data_s[sb0 +  6u*stride + 2u];
++    float v7 = w0*data_s[sb0 +  7u*stride] + w1*data_s[sb0 +  7u*stride + 1u] + w2*data_s[sb0 +  7u*stride + 2u];
++    float v8 = w0*data_s[sb0 +  8u*stride] + w1*data_s[sb0 +  8u*stride + 1u] + w2*data_s[sb0 +  8u*stride + 2u];
++    float v9 = w0*data_s[sb0 +  9u*stride] + w1*data_s[sb0 +  9u*stride + 1u] + w2*data_s[sb0 +  9u*stride + 2u];
++    float vA = w0*data_s[sb0 + 10u*stride] + w1*data_s[sb0 + 10u*stride + 1u] + w2*data_s[sb0 + 10u*stride + 2u];
++    float vB = w0*data_s[sb0 + 11u*stride] + w1*data_s[sb0 + 11u*stride + 1u] + w2*data_s[sb0 + 11u*stride + 2u];
++
++    float sum_sq = 0.0;
++    sum_sq += v0*v0; sum_sq += v1*v1; sum_sq += v2*v2; sum_sq += v3*v3;
++    sum_sq += v4*v4; sum_sq += v5*v5; sum_sq += v6*v6; sum_sq += v7*v7;
++    sum_sq += v8*v8; sum_sq += v9*v9; sum_sq += vA*vA; sum_sq += vB*vB;
++
++    const float s_val = subgroupAdd(sum_sq);
++    if (subgroupElect()) {
++        sg_sum[gl_SubgroupID] = s_val;
++    }
++    barrier();
++
++    float total_sq = 0.0;
++    const uint n_sg = gl_NumSubgroups;
++    for (uint k = 0u; k < n_sg; ++k) {
++        total_sq += sg_sum[k];
++    }
++
++    const float inv_rms = inversesqrt(total_sq / float(n_embd) + eps);
++    const uint db = d_off + base + tid;
++    const uint nb = nw_off + tid;
++    data_d[db +  0u*256u] = v0 * inv_rms * data_nw[nb +  0u*256u];
++    data_d[db +  1u*256u] = v1 * inv_rms * data_nw[nb +  1u*256u];
++    data_d[db +  2u*256u] = v2 * inv_rms * data_nw[nb +  2u*256u];
++    data_d[db +  3u*256u] = v3 * inv_rms * data_nw[nb +  3u*256u];
++    data_d[db +  4u*256u] = v4 * inv_rms * data_nw[nb +  4u*256u];
++    data_d[db +  5u*256u] = v5 * inv_rms * data_nw[nb +  5u*256u];
++    data_d[db +  6u*256u] = v6 * inv_rms * data_nw[nb +  6u*256u];
++    data_d[db +  7u*256u] = v7 * inv_rms * data_nw[nb +  7u*256u];
++    data_d[db +  8u*256u] = v8 * inv_rms * data_nw[nb +  8u*256u];
++    data_d[db +  9u*256u] = v9 * inv_rms * data_nw[nb +  9u*256u];
++    data_d[db + 10u*256u] = vA * inv_rms * data_nw[nb + 10u*256u];
++    data_d[db + 11u*256u] = vB * inv_rms * data_nw[nb + 11u*256u];
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 9417ab792..a6a558365 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -778,6 +778,7 @@ void process_shaders() {
+     string_to_spv("quantize_q8_1", "quantize_q8_1.comp", {});
+     string_to_spv("hc_write_mix_f32", "hc_write_mix.comp", {});
+     string_to_spv("hc_read_rms_norm_f32", "hc_read_rms_norm.comp", {});
++    string_to_spv("hc_read_rms_norm_1024_f32", "hc_read_rms_norm_1024.comp", {});
+     string_to_spv("gdp_qkv_conv_silu_f32", "gdp_qkv_conv_silu.comp", {});
+     string_to_spv("gdp_gdn_r3_f32", "gdp_gdn_r3.comp", {});
+     string_to_spv("mul_mat_vec_id_iq1_s_w32",   "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ1_S", "1"}});
+-- 
+2.53.0
+

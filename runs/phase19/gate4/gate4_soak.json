@@ -1,0 +1,66 @@
+{
+  "duration_s": 3604.3,
+  "model": "/home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf",
+  "requests": 2426,
+  "c2_waves": 485,
+  "errors": 0,
+  "aborted": false,
+  "abort_reason": [],
+  "peak_vram_mib": 32233.8,
+  "peak_rss_gib": 1.12,
+  "max_proc_vmswap_mib": 0.0,
+  "peak_swap_delta_mib": 0.0,
+  "idle_vram_after_mib": 57.1,
+  "max_hwmon": {
+    "edge": 66.0,
+    "junction": 88.0,
+    "mem": 86.0,
+    "PPT": 300.0
+  },
+  "probe_first10_tps": 148.37,
+  "probe_last10_tps": 148.44,
+  "drift_pct": 0.047,
+  "by_workload": {
+    "probe_mergesort": {
+      "n": 292,
+      "mean_tg_tps": 148.42
+    },
+    "code_lookup": {
+      "n": 291,
+      "mean_tg_tps": 147.47
+    },
+    "json_structured": {
+      "n": 291,
+      "mean_tg_tps": 142.38
+    },
+    "c2_sampled_code": {
+      "n": 194,
+      "mean_tg_tps": 111.64
+    },
+    "c2_sampled_reason": {
+      "n": 194,
+      "mean_tg_tps": 108.2
+    },
+    "sampled_reason": {
+      "n": 291,
+      "mean_tg_tps": 144.38
+    },
+    "c2_json_structured": {
+      "n": 194,
+      "mean_tg_tps": 102.45
+    },
+    "sampled_code": {
+      "n": 291,
+      "mean_tg_tps": 143.45
+    },
+    "c2_code_lookup": {
+      "n": 194,
+      "mean_tg_tps": 124.09
+    },
+    "c2_probe_mergesort": {
+      "n": 194,
+      "mean_tg_tps": 115.47
+    }
+  },
+  "passed": true
+}

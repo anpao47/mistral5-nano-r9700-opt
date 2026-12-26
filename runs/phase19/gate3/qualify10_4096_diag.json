@@ -1,0 +1,20 @@
+{
+  "label": "opt17_gate3",
+  "max_tokens": 4096,
+  "tasks": {
+    "t05_bugfix_rate_limiter": {
+      "passed": true,
+      "error": null,
+      "pred_n": 1406,
+      "finish_reason": "stop",
+      "tg_tps": 140.49
+    },
+    "t07_expr_eval": {
+      "passed": true,
+      "error": null,
+      "pred_n": 1179,
+      "finish_reason": "stop",
+      "tg_tps": 149.46
+    }
+  }
+}

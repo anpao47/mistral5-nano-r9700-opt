@@ -1,0 +1,24 @@
+--- A1_opt16 ---
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |           tg128 |        135.56 ± 3.52 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |   tg128 @ d8192 |        129.18 ± 6.68 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d16384 |        128.51 ± 0.62 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d32768 |        125.21 ± 0.96 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d49152 |        121.46 ± 0.71 |
+--- B1_opt17 ---
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |           tg128 |        135.48 ± 3.44 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |   tg128 @ d8192 |        127.97 ± 7.33 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d16384 |        128.17 ± 0.63 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d32768 |        126.55 ± 0.99 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d49152 |        124.44 ± 0.58 |
+--- B2_opt17 ---
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |           tg128 |        135.43 ± 3.48 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |   tg128 @ d8192 |        127.98 ± 7.37 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d16384 |        128.15 ± 0.64 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d32768 |        126.68 ± 1.00 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d49152 |        124.50 ± 0.61 |
+--- A2_opt16 ---
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |           tg128 |        135.52 ± 3.36 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |   tg128 @ d8192 |        129.15 ± 6.68 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d16384 |        128.43 ± 0.67 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d32768 |        125.21 ± 0.94 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |  tg128 @ d49152 |        121.48 ± 0.67 |

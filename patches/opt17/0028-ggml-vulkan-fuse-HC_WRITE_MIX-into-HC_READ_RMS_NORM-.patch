@@ -1,0 +1,529 @@
+From 2fce678f1920587eb158ad87c0f82e02054a0f03 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 10:51:28 -0500
+Subject: [PATCH 28/72] ggml-vulkan: fuse HC_WRITE_MIX into HC_READ_RMS_NORM
+ (5C-1)
+
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |  18 ++
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   4 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 185 +++++++++++++++-
+ .../hc_write_mix_read_rms_norm.comp           | 204 ++++++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 5 files changed, 407 insertions(+), 5 deletions(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/hc_write_mix_read_rms_norm.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index 6ce5e657c..52a93948d 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -1427,6 +1427,24 @@ struct vk_op_hc_read_rms_norm_push_constants {
+     uint32_t d_off;
+ };
+ 
++struct vk_op_hc_write_mix_read_rms_norm_push_constants {
++    uint32_t n_tokens;
++    uint32_t has_r2;
++    float    eps1;
++    float    eps2;
++    uint32_t s_off;
++    uint32_t m_off;
++    uint32_t w_off;
++    uint32_t u_off;
++    uint32_t ds_off;
++    uint32_t rw1_off;
++    uint32_t nw1_off;
++    uint32_t d1_off;
++    uint32_t rw2_off;
++    uint32_t nw2_off;
++    uint32_t d2_off;
++};
++
+ struct vk_op_gdp_qkv_conv_silu_push_constants {
+     uint32_t C;
+     uint32_t cq;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 4d56e0366..e27332360 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -984,6 +984,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_fused_prob_sampler_f32;
+     vk_pipeline pipeline_hc_read_rms_norm_f32;
+     vk_pipeline pipeline_hc_read_rms_norm_1024_f32;
++    vk_pipeline pipeline_hc_write_mix_read_rms_norm_f32;
+     vk_pipeline pipeline_gdp_qkv_conv_silu_f32;
+     vk_pipeline pipeline_gdp_gdn_r3_f32[2];
+     vk_pipeline pipeline_mmid_iq_w32[4]; // 0=IQ1_S, 1=IQ2_XXS, 2=IQ2_XS, 3=IQ2_S
+@@ -1636,6 +1637,9 @@ struct ggml_backend_vk_context {
+     bool fused_topk_qsa {};
+     bool fused_hc_post_gate {};
+     bool fused_hc_write_mix {};
++    bool fused_hc_write_mix_rn {};
++    int  hc_write_mix_extra {};
++    bool hc_write_mix_has_r2 {};
+     bool fused_prob_sampler {};
+     bool fused_hc_read_rms_norm {};
+     bool fused_mmid_iq_relu_sqr {};
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 01eb89628..9276a8777 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4418,6 +4418,9 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+                 hc_read_rms_norm_1024_f32_len, hc_read_rms_norm_1024_f32_data, "main", 4,
+                 sizeof(vk_op_hc_read_rms_norm_push_constants), {1, 1, 1}, {}, 1, true, true);
+         }
++        ggml_vk_create_pipeline(device, device->pipeline_hc_write_mix_read_rms_norm_f32, "hc_write_mix_read_rms_norm_f32",
++            hc_write_mix_read_rms_norm_f32_len, hc_write_mix_read_rms_norm_f32_data, "main", 11,
++            sizeof(vk_op_hc_write_mix_read_rms_norm_push_constants), {1, 1, 1}, {}, 1, true, true);
+     }
+     ggml_vk_create_pipeline(device, device->pipeline_gdp_qkv_conv_silu_f32, "gdp_qkv_conv_silu_f32",
+         gdp_qkv_conv_silu_f32_len, gdp_qkv_conv_silu_f32_data, "main", 9,
+@@ -10487,6 +10490,153 @@ static void ggml_vk_hc_write_mix(ggml_backend_vk_context * ctx, vk_context & sub
+     }, pc, { (uint32_t) s->ne[1], 1u, 1u });
+ }
+ 
++static bool ggml_vk_can_fuse_hc_write_mix_rn(const ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int i, int write_extra, bool & out_has_r2) {
++    out_has_r2 = false;
++    static const bool disabled = std::getenv("GGML_VK_DISABLE_HC_CHAIN") != nullptr;
++    if (disabled || !ctx->device->pipeline_hc_write_mix_read_rms_norm_f32) {
++        return false;
++    }
++    const ggml_tensor * a   = cgraph->nodes[i];
++    const ggml_tensor * b   = cgraph->nodes[i + write_extra - 1];
++    const ggml_tensor * ds  = cgraph->nodes[i + write_extra];
++    const ggml_tensor * mix = a->src[0];
++    const ggml_tensor * s   = a->src[1];
++    const ggml_tensor * w   = b->src[0];
++    const ggml_tensor * u   = b->src[1];
++    if (!mix || !s || !w || !u || !ds || (s->ne[1] % 3072) != 0) {
++        return false;
++    }
++    const int64_t n_tokens = s->ne[1] / 3072;
++    const int r1_idx = i + write_extra + 1;
++    if (r1_idx + 3 >= cgraph->n_nodes || !ggml_vk_can_fuse_hc_read_rms_norm(ctx, cgraph, r1_idx)) {
++        return false;
++    }
++    const ggml_tensor * r1_mm  = cgraph->nodes[r1_idx];
++    const ggml_tensor * r1_rn  = cgraph->nodes[r1_idx + 2];
++    const ggml_tensor * r1_dst = cgraph->nodes[r1_idx + 3];
++    const ggml_tensor * rw1    = r1_mm->src[0];
++    const ggml_tensor * nw1    = (r1_dst->src[0] == r1_rn) ? r1_dst->src[1] : r1_dst->src[0];
++    if (!rw1 || !nw1 || r1_mm->src[1] != ds || r1_dst->ne[0] != 3072 || r1_dst->ne[1] != n_tokens) {
++        return false;
++    }
++    auto exact_same = [](const ggml_tensor * x, const ggml_tensor * y) {
++        return x->buffer == y->buffer && x->data == y->data && x->view_offs == y->view_offs;
++    };
++    auto out_no_overlap = [](const ggml_tensor * out, const ggml_tensor * in) {
++        return !in || !in->buffer || !ggml_backend_buffer_is_vk(in->buffer) || !ggml_vk_tensors_overlap(out, in, false);
++    };
++    auto out_ok_vs_in = [&](const ggml_tensor * out, const ggml_tensor * in, bool same_stride) {
++        if (out_no_overlap(out, in)) {
++            return true;
++        }
++        // For n_tokens == 1, a single workgroup stages all reads into LDS before memoryBarrierBuffer() + barrier().
++        if (n_tokens == 1) {
++            return true;
++        }
++        // For n_tokens > 1, allow only exact same-layout in-place reuse so each token writes strictly after reading its own element.
++        return same_stride && exact_same(out, in);
++    };
++    if (!out_no_overlap(ds, r1_dst)) {
++        return false;
++    }
++    if (!out_no_overlap(ds, mix) || !out_no_overlap(ds, w) || !out_no_overlap(ds, rw1) || !out_no_overlap(ds, nw1) ||
++        !out_no_overlap(r1_dst, mix) || !out_no_overlap(r1_dst, w) || !out_no_overlap(r1_dst, rw1) || !out_no_overlap(r1_dst, nw1)) {
++        return false;
++    }
++    if (!out_ok_vs_in(ds, s, true) || !out_ok_vs_in(ds, u, false) ||
++        !out_ok_vs_in(r1_dst, s, false) || !out_ok_vs_in(r1_dst, u, true)) {
++        return false;
++    }
++    const int r2_idx = r1_idx + 4;
++    if (r2_idx + 3 < cgraph->n_nodes && ggml_vk_can_fuse_hc_read_rms_norm(ctx, cgraph, r2_idx)) {
++        const ggml_tensor * r2_mm  = cgraph->nodes[r2_idx];
++        const ggml_tensor * r2_rn  = cgraph->nodes[r2_idx + 2];
++        const ggml_tensor * r2_dst = cgraph->nodes[r2_idx + 3];
++        const ggml_tensor * rw2    = r2_mm->src[0];
++        const ggml_tensor * nw2    = (r2_dst->src[0] == r2_rn) ? r2_dst->src[1] : r2_dst->src[0];
++        if (rw2 && nw2 && r2_mm->src[1] == ds && r2_dst->ne[0] == 3072 && r2_dst->ne[1] == n_tokens &&
++            out_no_overlap(r2_dst, ds) && out_no_overlap(r2_dst, r1_dst) &&
++            out_no_overlap(r2_dst, mix) && out_no_overlap(r2_dst, w) &&
++            out_no_overlap(r2_dst, rw1) && out_no_overlap(r2_dst, nw1) &&
++            out_no_overlap(r2_dst, rw2) && out_no_overlap(r2_dst, nw2) &&
++            out_no_overlap(ds, rw2) && out_no_overlap(ds, nw2) &&
++            out_no_overlap(r1_dst, rw2) && out_no_overlap(r1_dst, nw2) &&
++            out_ok_vs_in(r2_dst, s, false) && out_ok_vs_in(r2_dst, u, true)) {
++            out_has_r2 = true;
++        }
++    }
++    return true;
++}
++
++static void ggml_vk_hc_write_mix_read_rms_norm(ggml_backend_vk_context * ctx, vk_context & subctx, const ggml_cgraph * cgraph, int node_idx) {
++    const int write_extra = ctx->hc_write_mix_extra;
++    const bool has_r2 = ctx->hc_write_mix_has_r2;
++    const ggml_tensor * a   = cgraph->nodes[node_idx];
++    const ggml_tensor * b   = cgraph->nodes[node_idx + write_extra - 1];
++    ggml_tensor       * ds  = cgraph->nodes[node_idx + write_extra];
++    const ggml_tensor * mix = a->src[0];
++    const ggml_tensor * s   = a->src[1];
++    const ggml_tensor * w   = b->src[0];
++    const ggml_tensor * u   = b->src[1];
++
++    const int r1_idx = node_idx + write_extra + 1;
++    const ggml_tensor * r1_mm  = cgraph->nodes[r1_idx];
++    const ggml_tensor * r1_rn  = cgraph->nodes[r1_idx + 2];
++    ggml_tensor       * r1_dst = cgraph->nodes[r1_idx + 3];
++    const ggml_tensor * rw1    = r1_mm->src[0];
++    const ggml_tensor * nw1    = r1_dst->src[0] == r1_rn ? r1_dst->src[1] : r1_dst->src[0];
++    float eps1 = 0.0f;
++    std::memcpy(&eps1, r1_rn->op_params, sizeof(float));
++
++    const ggml_tensor * rw2    = rw1;
++    const ggml_tensor * nw2    = nw1;
++    ggml_tensor       * r2_dst = r1_dst;
++    float eps2 = eps1;
++    if (has_r2) {
++        const int r2_idx = r1_idx + 4;
++        const ggml_tensor * r2_mm = cgraph->nodes[r2_idx];
++        const ggml_tensor * r2_rn = cgraph->nodes[r2_idx + 2];
++        r2_dst = cgraph->nodes[r2_idx + 3];
++        rw2 = r2_mm->src[0];
++        nw2 = r2_dst->src[0] == r2_rn ? r2_dst->src[1] : r2_dst->src[0];
++        std::memcpy(&eps2, r2_rn->op_params, sizeof(float));
++    }
++
++    vk_pipeline pipe = ctx->device->pipeline_hc_write_mix_read_rms_norm_f32;
++    ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
++
++    const vk_op_hc_write_mix_read_rms_norm_push_constants pc = {
++        (uint32_t) r1_dst->ne[1],
++        has_r2 ? 1u : 0u,
++        eps1,
++        eps2,
++        (uint32_t) (get_misalign_bytes(ctx, s)      / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, mix)    / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, w)      / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, u)      / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, ds)     / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, rw1)    / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, nw1)    / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, r1_dst) / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, rw2)    / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, nw2)    / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, r2_dst) / sizeof(float)),
++    };
++    ggml_vk_dispatch_pipeline(ctx, subctx, pipe, {
++        ggml_vk_tensor_subbuffer(ctx, s,      true),
++        ggml_vk_tensor_subbuffer(ctx, mix,    true),
++        ggml_vk_tensor_subbuffer(ctx, w,      true),
++        ggml_vk_tensor_subbuffer(ctx, u,      true),
++        ggml_vk_tensor_subbuffer(ctx, ds,     true),
++        ggml_vk_tensor_subbuffer(ctx, rw1,    true),
++        ggml_vk_tensor_subbuffer(ctx, nw1,    true),
++        ggml_vk_tensor_subbuffer(ctx, r1_dst, true),
++        ggml_vk_tensor_subbuffer(ctx, rw2,    true),
++        ggml_vk_tensor_subbuffer(ctx, nw2,    true),
++        ggml_vk_tensor_subbuffer(ctx, r2_dst, true),
++    }, pc, { (uint32_t) r1_dst->ne[1], 1u, 1u });
++}
++
+ struct vk_fused_prob_sampler_info {
+     const ggml_tensor * logits_in;
+     const ggml_tensor * cand_in;
+@@ -18430,6 +18580,10 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+             ggml_vk_hc_read_rms_norm(ctx, compute_ctx, cgraph, node_idx);
+             break;
+         }
++        if (ctx->fused_hc_write_mix_rn) {
++            ggml_vk_hc_write_mix_read_rms_norm(ctx, compute_ctx, cgraph, node_idx);
++            break;
++        }
+         if (ctx->fused_hc_write_mix) {
+             ggml_vk_hc_write_mix(ctx, compute_ctx, cgraph, node_idx);
+             break;
+@@ -20677,6 +20831,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ctx->fused_topk_qsa = false;
+         ctx->fused_hc_post_gate = false;
+         ctx->fused_hc_write_mix = false;
++        ctx->fused_hc_write_mix_rn = false;
++        ctx->hc_write_mix_extra = 0;
++        ctx->hc_write_mix_has_r2 = false;
+         ctx->fused_prob_sampler = false;
+         ctx->fused_hc_read_rms_norm = false;
+         ctx->fused_mmid_iq_relu_sqr = false;
+@@ -20711,10 +20868,25 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 fusion_string = "HC_READ_RMS_NORM";
+                 std::fill_n(op_srcs_fused_elementwise, 4, false);
+             } else if (hc_wm_ok) {
+-                ctx->num_additional_fused_ops = hc_wm_extra;
+-                ctx->fused_hc_write_mix = true;
+-                fusion_string = "HC_WRITE_MIX";
+-                std::fill_n(op_srcs_fused_elementwise, hc_wm_extra + 1, false);
++                bool hc_wm_has_r2 = false;
++                if (ggml_vk_can_fuse_hc_write_mix_rn(ctx, cgraph, i, hc_wm_extra, hc_wm_has_r2)) {
++                    const int extra = hc_wm_extra + (hc_wm_has_r2 ? 8 : 4);
++                    ctx->num_additional_fused_ops = extra;
++                    ctx->fused_hc_write_mix_rn = true;
++                    ctx->hc_write_mix_extra = hc_wm_extra;
++                    ctx->hc_write_mix_has_r2 = hc_wm_has_r2;
++                    ctx->fused_ops_write_mask |= (1ULL << hc_wm_extra);
++                    if (hc_wm_has_r2) {
++                        ctx->fused_ops_write_mask |= (1ULL << (hc_wm_extra + 4));
++                    }
++                    fusion_string = hc_wm_has_r2 ? "HC_WRITE_MIX_READ2_RMS_NORM" : "HC_WRITE_MIX_READ_RMS_NORM";
++                    std::fill_n(op_srcs_fused_elementwise, extra + 1, false);
++                } else {
++                    ctx->num_additional_fused_ops = hc_wm_extra;
++                    ctx->fused_hc_write_mix = true;
++                    fusion_string = "HC_WRITE_MIX";
++                    std::fill_n(op_srcs_fused_elementwise, hc_wm_extra + 1, false);
++                }
+             } else if (mmid_iq_ok) {
+                 ctx->num_additional_fused_ops = 5;
+                 ctx->fused_mmid_iq_relu_sqr = true;
+@@ -20922,7 +21094,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         // Check whether fusion would overwrite src operands while they're still in use.
+         // If so, disable fusion.
+         // A generated epilogue checked its overlaps when it was found.
+-        if (ctx->num_additional_fused_ops && !ctx->epilogue) {
++        if (ctx->num_additional_fused_ops && !ctx->epilogue && !ctx->fused_hc_write_mix_rn) {
+             uint64_t bits = ctx->fused_ops_write_mask & ~(1ULL << ctx->num_additional_fused_ops);
+             ggml_tensor *output_nodes[8] {};
+             int n_output_nodes = 0;
+@@ -20979,6 +21151,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ctx->fused_topk_qsa = false;
+                 ctx->fused_hc_post_gate = false;
+                 ctx->fused_hc_write_mix = false;
++                ctx->fused_hc_write_mix_rn = false;
++                ctx->hc_write_mix_extra = 0;
++                ctx->hc_write_mix_has_r2 = false;
+                 ctx->fused_prob_sampler = false;
+                 ctx->fused_hc_read_rms_norm = false;
+                 ctx->fused_mmid_iq_relu_sqr = false;
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/hc_write_mix_read_rms_norm.comp b/ggml/src/ggml-vulkan/vulkan-shaders/hc_write_mix_read_rms_norm.comp
+new file mode 100644
+index 000000000..8e296663f
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/hc_write_mix_read_rms_norm.comp
+@@ -0,0 +1,204 @@
++#version 450
++
++#extension GL_KHR_shader_subgroup_basic : enable
++#extension GL_KHR_shader_subgroup_arithmetic : enable
++
++// Fused 3-stream hyper-connection write+mix chained directly into 1 or 2 HC_READ_RMS_NORM
++// ops (n_embd == 3072). Stages mixed streams in LDS so all reads of s/u finish before any
++// global write to ds/d1/d2 (race-free even under exact/partial in-place buffer reuse when
++// n_tokens == 1, and exact per-token reuse for any n_tokens). Bit-exact match to
++// hc_write_mix.comp + hc_read_rms_norm_1024.comp.
++layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
++
++layout(push_constant) uniform Parameters {
++    uint  n_tokens;
++    uint  has_r2;
++    float eps1;
++    float eps2;
++    uint  s_off;
++    uint  m_off;
++    uint  w_off;
++    uint  u_off;
++    uint  ds_off;
++    uint  rw1_off;
++    uint  nw1_off;
++    uint  d1_off;
++    uint  rw2_off;
++    uint  nw2_off;
++    uint  d2_off;
++};
++
++layout(binding = 0,  std430) readonly  buffer StreamsBuf { float data_s[];   };
++layout(binding = 1,  std430) readonly  buffer MixBuf     { float data_m[];   };
++layout(binding = 2,  std430) readonly  buffer WBuf       { float data_w[];   };
++layout(binding = 3,  std430) readonly  buffer UpdateBuf  { float data_u[];   };
++layout(binding = 4,  std430) writeonly buffer DstStrBuf  { float data_ds[];  };
++layout(binding = 5,  std430) readonly  buffer RW1Buf     { float data_rw1[]; };
++layout(binding = 6,  std430) readonly  buffer NW1Buf     { float data_nw1[]; };
++layout(binding = 7,  std430) writeonly buffer Dst1Buf    { float data_d1[];  };
++layout(binding = 8,  std430) readonly  buffer RW2Buf     { float data_rw2[]; };
++layout(binding = 9,  std430) readonly  buffer NW2Buf     { float data_nw2[]; };
++layout(binding = 10, std430) writeonly buffer Dst2Buf    { float data_d2[];  };
++
++shared float sg_sum1[16];
++shared float sg_sum2[16];
++shared float sh_ns[3072 * 3];
++
++#define HC_STEP(V1, V2, K) do { \
++    const uint c = base + tid + (K) * 256u; \
++    const uint sb = s_off + c * 3u; \
++    const float s0 = data_s[sb + 0u]; \
++    const float s1 = data_s[sb + 1u]; \
++    const float s2 = data_s[sb + 2u]; \
++    const float u  = data_u[u_off + c]; \
++    const float ns0 = m0 * s0 + m1 * s1 + m2 * s2 + w0 * u; \
++    const float ns1 = m3 * s0 + m4 * s1 + m5 * s2 + w1 * u; \
++    const float ns2 = m6 * s0 + m7 * s1 + m8 * s2 + w2 * u; \
++    const uint lds = (tid + (K) * 256u) * 3u; \
++    sh_ns[lds + 0u] = ns0; \
++    sh_ns[lds + 1u] = ns1; \
++    sh_ns[lds + 2u] = ns2; \
++    V1 = rw1_0 * ns0 + rw1_1 * ns1 + rw1_2 * ns2; \
++    if (has_r2 != 0u) { \
++        V2 = rw2_0 * ns0 + rw2_1 * ns1 + rw2_2 * ns2; \
++    } \
++} while (false)
++
++#define HC_STORE_DS(K) do { \
++    const uint lds = (tid + (K) * 256u) * 3u; \
++    const uint dsb = ds_off + (base + tid + (K) * 256u) * 3u; \
++    data_ds[dsb + 0u] = sh_ns[lds + 0u]; \
++    data_ds[dsb + 1u] = sh_ns[lds + 1u]; \
++    data_ds[dsb + 2u] = sh_ns[lds + 2u]; \
++} while (false)
++
++void main() {
++    const uint t = gl_WorkGroupID.x;
++    if (t >= n_tokens) {
++        return;
++    }
++    const uint tid = gl_LocalInvocationID.x;
++
++    const float m0 = data_m[m_off + 0u];
++    const float m1 = data_m[m_off + 1u];
++    const float m2 = data_m[m_off + 2u];
++    const float m3 = data_m[m_off + 3u];
++    const float m4 = data_m[m_off + 4u];
++    const float m5 = data_m[m_off + 5u];
++    const float m6 = data_m[m_off + 6u];
++    const float m7 = data_m[m_off + 7u];
++    const float m8 = data_m[m_off + 8u];
++    const float w0 = data_w[w_off + 0u];
++    const float w1 = data_w[w_off + 1u];
++    const float w2 = data_w[w_off + 2u];
++
++    const float rw1_0 = data_rw1[rw1_off + 0u];
++    const float rw1_1 = data_rw1[rw1_off + 1u];
++    const float rw1_2 = data_rw1[rw1_off + 2u];
++
++    float rw2_0 = 0.0, rw2_1 = 0.0, rw2_2 = 0.0;
++    if (has_r2 != 0u) {
++        rw2_0 = data_rw2[rw2_off + 0u];
++        rw2_1 = data_rw2[rw2_off + 1u];
++        rw2_2 = data_rw2[rw2_off + 2u];
++    }
++
++    const uint base = t * 3072u;
++
++    float v1_0, v1_1, v1_2, v1_3, v1_4, v1_5, v1_6, v1_7, v1_8, v1_9, v1_A, v1_B;
++    float v2_0 = 0.0, v2_1 = 0.0, v2_2 = 0.0, v2_3 = 0.0, v2_4 = 0.0, v2_5 = 0.0;
++    float v2_6 = 0.0, v2_7 = 0.0, v2_8 = 0.0, v2_9 = 0.0, v2_A = 0.0, v2_B = 0.0;
++
++    HC_STEP(v1_0, v2_0,  0u);
++    HC_STEP(v1_1, v2_1,  1u);
++    HC_STEP(v1_2, v2_2,  2u);
++    HC_STEP(v1_3, v2_3,  3u);
++    HC_STEP(v1_4, v2_4,  4u);
++    HC_STEP(v1_5, v2_5,  5u);
++    HC_STEP(v1_6, v2_6,  6u);
++    HC_STEP(v1_7, v2_7,  7u);
++    HC_STEP(v1_8, v2_8,  8u);
++    HC_STEP(v1_9, v2_9,  9u);
++    HC_STEP(v1_A, v2_A, 10u);
++    HC_STEP(v1_B, v2_B, 11u);
++
++    float sum_sq1 = 0.0;
++    sum_sq1 += v1_0*v1_0; sum_sq1 += v1_1*v1_1; sum_sq1 += v1_2*v1_2; sum_sq1 += v1_3*v1_3;
++    sum_sq1 += v1_4*v1_4; sum_sq1 += v1_5*v1_5; sum_sq1 += v1_6*v1_6; sum_sq1 += v1_7*v1_7;
++    sum_sq1 += v1_8*v1_8; sum_sq1 += v1_9*v1_9; sum_sq1 += v1_A*v1_A; sum_sq1 += v1_B*v1_B;
++
++    const float s_val1 = subgroupAdd(sum_sq1);
++    if (subgroupElect()) {
++        sg_sum1[gl_SubgroupID] = s_val1;
++    }
++
++    if (has_r2 != 0u) {
++        float sum_sq2 = 0.0;
++        sum_sq2 += v2_0*v2_0; sum_sq2 += v2_1*v2_1; sum_sq2 += v2_2*v2_2; sum_sq2 += v2_3*v2_3;
++        sum_sq2 += v2_4*v2_4; sum_sq2 += v2_5*v2_5; sum_sq2 += v2_6*v2_6; sum_sq2 += v2_7*v2_7;
++        sum_sq2 += v2_8*v2_8; sum_sq2 += v2_9*v2_9; sum_sq2 += v2_A*v2_A; sum_sq2 += v2_B*v2_B;
++        const float s_val2 = subgroupAdd(sum_sq2);
++        if (subgroupElect()) {
++            sg_sum2[gl_SubgroupID] = s_val2;
++        }
++    }
++    // Single barrier guarantees every thread has read s/u and written sg_sum/sh_ns before any global store.
++    memoryBarrierBuffer();
++    barrier();
++
++    HC_STORE_DS( 0u);
++    HC_STORE_DS( 1u);
++    HC_STORE_DS( 2u);
++    HC_STORE_DS( 3u);
++    HC_STORE_DS( 4u);
++    HC_STORE_DS( 5u);
++    HC_STORE_DS( 6u);
++    HC_STORE_DS( 7u);
++    HC_STORE_DS( 8u);
++    HC_STORE_DS( 9u);
++    HC_STORE_DS(10u);
++    HC_STORE_DS(11u);
++
++    float total_sq1 = 0.0;
++    const uint n_sg = gl_NumSubgroups;
++    for (uint k = 0u; k < n_sg; ++k) {
++        total_sq1 += sg_sum1[k];
++    }
++    const float inv_rms1 = inversesqrt(total_sq1 / 3072.0 + eps1);
++    const uint db1 = d1_off + base + tid;
++    const uint nb1 = nw1_off + tid;
++    data_d1[db1 +  0u*256u] = v1_0 * inv_rms1 * data_nw1[nb1 +  0u*256u];
++    data_d1[db1 +  1u*256u] = v1_1 * inv_rms1 * data_nw1[nb1 +  1u*256u];
++    data_d1[db1 +  2u*256u] = v1_2 * inv_rms1 * data_nw1[nb1 +  2u*256u];
++    data_d1[db1 +  3u*256u] = v1_3 * inv_rms1 * data_nw1[nb1 +  3u*256u];
++    data_d1[db1 +  4u*256u] = v1_4 * inv_rms1 * data_nw1[nb1 +  4u*256u];
++    data_d1[db1 +  5u*256u] = v1_5 * inv_rms1 * data_nw1[nb1 +  5u*256u];
++    data_d1[db1 +  6u*256u] = v1_6 * inv_rms1 * data_nw1[nb1 +  6u*256u];
++    data_d1[db1 +  7u*256u] = v1_7 * inv_rms1 * data_nw1[nb1 +  7u*256u];
++    data_d1[db1 +  8u*256u] = v1_8 * inv_rms1 * data_nw1[nb1 +  8u*256u];
++    data_d1[db1 +  9u*256u] = v1_9 * inv_rms1 * data_nw1[nb1 +  9u*256u];
++    data_d1[db1 + 10u*256u] = v1_A * inv_rms1 * data_nw1[nb1 + 10u*256u];
++    data_d1[db1 + 11u*256u] = v1_B * inv_rms1 * data_nw1[nb1 + 11u*256u];
++
++    if (has_r2 != 0u) {
++        float total_sq2 = 0.0;
++        for (uint k = 0u; k < n_sg; ++k) {
++            total_sq2 += sg_sum2[k];
++        }
++        const float inv_rms2 = inversesqrt(total_sq2 / 3072.0 + eps2);
++        const uint db2 = d2_off + base + tid;
++        const uint nb2 = nw2_off + tid;
++        data_d2[db2 +  0u*256u] = v2_0 * inv_rms2 * data_nw2[nb2 +  0u*256u];
++        data_d2[db2 +  1u*256u] = v2_1 * inv_rms2 * data_nw2[nb2 +  1u*256u];
++        data_d2[db2 +  2u*256u] = v2_2 * inv_rms2 * data_nw2[nb2 +  2u*256u];
++        data_d2[db2 +  3u*256u] = v2_3 * inv_rms2 * data_nw2[nb2 +  3u*256u];
++        data_d2[db2 +  4u*256u] = v2_4 * inv_rms2 * data_nw2[nb2 +  4u*256u];
++        data_d2[db2 +  5u*256u] = v2_5 * inv_rms2 * data_nw2[nb2 +  5u*256u];
++        data_d2[db2 +  6u*256u] = v2_6 * inv_rms2 * data_nw2[nb2 +  6u*256u];
++        data_d2[db2 +  7u*256u] = v2_7 * inv_rms2 * data_nw2[nb2 +  7u*256u];
++        data_d2[db2 +  8u*256u] = v2_8 * inv_rms2 * data_nw2[nb2 +  8u*256u];
++        data_d2[db2 +  9u*256u] = v2_9 * inv_rms2 * data_nw2[nb2 +  9u*256u];
++        data_d2[db2 + 10u*256u] = v2_A * inv_rms2 * data_nw2[nb2 + 10u*256u];
++        data_d2[db2 + 11u*256u] = v2_B * inv_rms2 * data_nw2[nb2 + 11u*256u];
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index a6a558365..f08fbff33 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -779,6 +779,7 @@ void process_shaders() {
+     string_to_spv("hc_write_mix_f32", "hc_write_mix.comp", {});
+     string_to_spv("hc_read_rms_norm_f32", "hc_read_rms_norm.comp", {});
+     string_to_spv("hc_read_rms_norm_1024_f32", "hc_read_rms_norm_1024.comp", {});
++    string_to_spv("hc_write_mix_read_rms_norm_f32", "hc_write_mix_read_rms_norm.comp", {});
+     string_to_spv("gdp_qkv_conv_silu_f32", "gdp_qkv_conv_silu.comp", {});
+     string_to_spv("gdp_gdn_r3_f32", "gdp_gdn_r3.comp", {});
+     string_to_spv("mul_mat_vec_id_iq1_s_w32",   "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ1_S", "1"}});
+-- 
+2.53.0
+

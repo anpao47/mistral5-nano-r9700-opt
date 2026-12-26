@@ -1,0 +1,30 @@
+{
+  "greedy": {
+    "mean_tg_tps": 148.36,
+    "agg_tg_tps": 148.58,
+    "per_prompt_tps": [
+      143.9,
+      149.94,
+      149.48,
+      149.25,
+      149.23
+    ],
+    "peak_vram_mib": 31283.3,
+    "peak_rss_gib": 0.88,
+    "peak_swap_delta_mib": 0.0
+  },
+  "sampled": {
+    "mean_tg_tps": 143.6,
+    "agg_tg_tps": 143.73,
+    "per_prompt_tps": [
+      137.5,
+      145.99,
+      144.49,
+      145.24,
+      144.77
+    ],
+    "peak_vram_mib": 31286.1,
+    "peak_rss_gib": 0.88,
+    "peak_swap_delta_mib": 0.0
+  }
+}

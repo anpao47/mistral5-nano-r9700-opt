@@ -1,0 +1,26 @@
+From dc44cf886605c9548668926c2662fc1759ac0205 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sat, 19 Dec 2026 21:26:55 -0500
+Subject: [PATCH 17/72] vulkan: guard mmid_iq_w32 fast-path against active
+ multi-op fusions (2C-3 fix)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index ee7756cc2..7e4b36a86 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -11813,7 +11813,7 @@ void ggml_vk_mul_mat_id(ggml_backend_vk_context * ctx, vk_context& subctx, const
+     ggml_tensor * src2 = dst->src[2];
+     VK_LOG_DEBUG("ggml_vk_mul_mat_id(" << src0 << ", " << src1 << ", " << src2 << ", " << dst << ")");
+     bool folded = false;
+-    if (ggml_vk_mmid_iq_w32_ok(ctx, dst, dst)) {
++    if (ctx->num_additional_fused_ops == 0 && ggml_vk_mmid_iq_w32_ok(ctx, dst, dst)) {
+         ggml_vk_mmid_iq_w32(ctx, subctx, dst, dst, 0u, 0.0f, 0.0f);
+         return;
+     }
+-- 
+2.53.0
+

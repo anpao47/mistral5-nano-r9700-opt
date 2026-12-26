@@ -1,0 +1,354 @@
+From fdf47c623acfe10411ff1561409650313d584825 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Mon, 21 Dec 2026 07:56:27 -0500
+Subject: [PATCH 46/72] ggml-vulkan: shrink mmid_iq_w32 WG (NSG=1 IQ2_XXS,
+ NSG=2 others) and unroll K=768 (9A-2b)
+
+- Gate behind runtime kill switch GGML_VK_DISABLE_MMID_W32_OPT=1 (falls back to NSG=4, UNROLL_NB3=0).
+- Keeps ROWS=4 (U-shaped optimum vs ROWS=1,2,8,16); avoids ROW_CHUNKS and global LUT regressions.
+- test-backend-ops -o MUL_MAT_ID: 1780/1780 PASS (ON & OFF). 5/5 bit-exact greedy parity (d0 & d2, stock & BF16NoIQ1S).
+- Warm ABBA llama-bench: stock tg128 120.68->120.91 (+0.19%), pp2 +0.45%, pp3 +0.53%; BF16NoIQ1S tg128 119.71->119.95 (+0.20%), pp1 +0.61%, pp2 +0.41%, pp3 +0.38%.
+- Warm ABBA canon5 d2: stock 158.38->158.95 (+0.36%), BF16NoIQ1S 159.87->160.43 (+0.35%).
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   3 +-
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          |  35 +--
+ .../vulkan-shaders/mul_mat_vec_id_iq_w32.comp | 227 ++++++++++--------
+ 3 files changed, 152 insertions(+), 113 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 057859144..77d2857d3 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -988,7 +988,8 @@ struct vk_device_struct {
+     vk_pipeline pipeline_gdp_qkv_conv_silu_f32;
+     vk_pipeline pipeline_gdp_prefill_conv_silu_f32;
+     vk_pipeline pipeline_gdp_gdn_r3_f32[2];
+-    vk_pipeline pipeline_mmid_iq_w32[4]; // 0=IQ1_S, 1=IQ2_XXS, 2=IQ2_XS, 3=IQ2_S
++    vk_pipeline pipeline_mmid_iq_w32[4];
++    vk_pipeline pipeline_mmid_iq_w32_orig[4]; // 0=IQ1_S, 1=IQ2_XXS, 2=IQ2_XS, 3=IQ2_S
+     vk_pipeline pipeline_matvec_midbatch_q8_0_q8_1[3]; // [0]=c6, [1]=c8, [2]=c12
+     vk_pipeline pipeline_matvec_midbatch_q6_k_q8_1[3];
+     vk_pipeline pipeline_matvec_midbatch_q5_k_q8_1[3];
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index b25b2c8da..6c0cf036b 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4473,18 +4473,23 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     }
+     if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
+         device->subgroup_size_control && device->subgroup_min_size <= 32u && device->subgroup_max_size >= 32u) {
+-        ggml_vk_create_pipeline(device, device->pipeline_mmid_iq_w32[0], "mmid_iq1_s_w32",
+-            mul_mat_vec_id_iq1_s_w32_len, mul_mat_vec_id_iq1_s_w32_data, "main", 4,
+-            sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, {}, 1, true, true, 32u);
+-        ggml_vk_create_pipeline(device, device->pipeline_mmid_iq_w32[1], "mmid_iq2_xxs_w32",
+-            mul_mat_vec_id_iq2_xxs_w32_len, mul_mat_vec_id_iq2_xxs_w32_data, "main", 4,
+-            sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, {}, 1, true, true, 32u);
+-        ggml_vk_create_pipeline(device, device->pipeline_mmid_iq_w32[2], "mmid_iq2_xs_w32",
+-            mul_mat_vec_id_iq2_xs_w32_len, mul_mat_vec_id_iq2_xs_w32_data, "main", 4,
+-            sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, {}, 1, true, true, 32u);
+-        ggml_vk_create_pipeline(device, device->pipeline_mmid_iq_w32[3], "mmid_iq2_s_w32",
+-            mul_mat_vec_id_iq2_s_w32_len, mul_mat_vec_id_iq2_s_w32_data, "main", 4,
+-            sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, {}, 1, true, true, 32u);
++        // 9A-2b optimized: IQ2_XXS (2 KB LDS) uses 1 Wave32/WG, IQ1_S/IQ2_XS/IQ2_S use 2 Wave32/WG, UNROLL_NB3=1.
++        // Runtime kill switch GGML_VK_DISABLE_MMID_W32_OPT=1 falls back to orig (4 Wave32/WG, UNROLL_NB3=0).
++        const struct { const char * name; const char * orig_name; size_t len; const char * data; uint32_t opt_nsg; } mmid_defs[4] = {
++            { "mmid_iq1_s_w32",   "mmid_iq1_s_w32_orig",   mul_mat_vec_id_iq1_s_w32_len,   mul_mat_vec_id_iq1_s_w32_data,   2u },
++            { "mmid_iq2_xxs_w32", "mmid_iq2_xxs_w32_orig", mul_mat_vec_id_iq2_xxs_w32_len, mul_mat_vec_id_iq2_xxs_w32_data, 1u },
++            { "mmid_iq2_xs_w32",  "mmid_iq2_xs_w32_orig",  mul_mat_vec_id_iq2_xs_w32_len,  mul_mat_vec_id_iq2_xs_w32_data,  2u },
++            { "mmid_iq2_s_w32",   "mmid_iq2_s_w32_orig",   mul_mat_vec_id_iq2_s_w32_len,   mul_mat_vec_id_iq2_s_w32_data,   2u },
++        };
++        for (int mi = 0; mi < 4; ++mi) {
++            const uint32_t nsg = mmid_defs[mi].opt_nsg;
++            ggml_vk_create_pipeline(device, device->pipeline_mmid_iq_w32[mi], mmid_defs[mi].name,
++                mmid_defs[mi].len, mmid_defs[mi].data, "main", 4,
++                sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, { nsg, 1u, nsg * 32u }, 1, true, true, 32u);
++            ggml_vk_create_pipeline(device, device->pipeline_mmid_iq_w32_orig[mi], mmid_defs[mi].orig_name,
++                mmid_defs[mi].len, mmid_defs[mi].data, "main", 4,
++                sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, { 4u, 0u, 128u }, 1, true, true, 32u);
++        }
+     }
+ 
+     if (device->coopmat_fp8_support && !device->coopmat2_fp8_support) {
+@@ -11976,7 +11981,9 @@ static void ggml_vk_mmid_iq_w32(ggml_backend_vk_context * ctx, vk_context & subc
+     const ggml_tensor * ids = mm->src[2];
+     const int idx = ggml_vk_mmid_iq_w32_idx(a->type);
+     GGML_ASSERT(idx >= 0);
+-    vk_pipeline pipe = ctx->device->pipeline_mmid_iq_w32[idx];
++    static const bool disable_opt = std::getenv("GGML_VK_DISABLE_MMID_W32_OPT") != nullptr;
++    const uint32_t nsg = disable_opt ? 4u : (idx == 1 ? 1u : 2u);
++    vk_pipeline pipe = disable_opt ? ctx->device->pipeline_mmid_iq_w32_orig[idx] : ctx->device->pipeline_mmid_iq_w32[idx];
+     ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+ 
+     const uint32_t M = (uint32_t) a->ne[1];
+@@ -11999,7 +12006,7 @@ static void ggml_vk_mmid_iq_w32(ggml_backend_vk_context * ctx, vk_context & subc
+         ggml_vk_tensor_subbuffer(ctx, b),
+         ggml_vk_tensor_subbuffer(ctx, ids, true),
+         ggml_vk_tensor_subbuffer(ctx, dst, true),
+-    }, pc, { CEIL_DIV(M, 16u), nei0, nei1 });
++    }, pc, { CEIL_DIV(M, nsg * 4u), nei0, nei1 });
+ }
+ 
+ void ggml_vk_dsv4_hc_post(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * x, const ggml_tensor * residual, const ggml_tensor * post, const ggml_tensor * comb, ggml_tensor * dst, const ggml_tensor * gate_scale_in) {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_id_iq_w32.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_id_iq_w32.comp
+index 7b1d23853..472039aa7 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_id_iq_w32.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_id_iq_w32.comp
+@@ -10,12 +10,14 @@
+ #extension GL_KHR_shader_subgroup_arithmetic : require
+ 
+ // Wave32 single-dispatch MUL_MAT_ID (+ optional clamped ReLU^2) for IQ1_S/IQ2_XXS/IQ2_XS/IQ2_S.
+-// 4 Wave32 subgroups per WG (128 threads), ROWS=4 output rows per subgroup = 16 rows/WG.
+-// Each lane processes 8 elements inside a 256-elem superblock -> 100% lane utilization for K=256*n.
++// Optimized RDNA4 config (9A-2b): ROWS=4, UNROLL_NB3=1 (pipelined K=768 superblocks),
++// WG_SG=1 for IQ2_XXS (2 KB LDS) and WG_SG=2 for IQ1_S/IQ2_XS/IQ2_S (4-8 KB LDS).
+ #define FLOAT_TYPE float
+ #include "types.glsl"
+ 
+-layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
++layout(constant_id = 0) const uint WG_SG = 4u;
++layout(constant_id = 1) const uint UNROLL_NB3 = 0u;
++layout(local_size_x_id = 2, local_size_y = 1, local_size_z = 1) in;
+ 
+ const uint ROWS = 4u;
+ 
+@@ -43,10 +45,105 @@ layout(push_constant) uniform Parameters {
+     float s1;
+ } p;
+ 
++float eval_row_bk(uint ib, vec4 b0, vec4 b1, uint ib32, uint l4, uint lane
++#if defined(DATA_A_IQ2_XS) || defined(DATA_A_IQ2_S)
++    , uint nibble_shift
++#endif
++) {
++#if defined(DATA_A_IQ1_S)
++    const float d = float(data_a[ib].d);
++    const uint qh = uint(data_a[ib].qh[ib32]);
++    const float dl = d * float(2u * bitfieldExtract(qh, 12, 3) + 1u);
++    const uint qs = uint(data_a[ib].qs[4u * ib32 + l4]);
++    const uint idxhi = bitfieldExtract(qh, 3 * int(l4), 3);
++    const int grid = int(iq1s_grid[qs | (idxhi << 8u)]);
++    const float delta_val = ((qh & 0x8000u) != 0u) ? -IQ1S_DELTA : IQ1S_DELTA;
++    const vec4 delta_v = vec4(delta_val);
++    const vec4 fbits0 = vec4(
++        float(bitfieldExtract(grid, 0, 2)),
++        float(bitfieldExtract(grid, 2, 2)),
++        float(bitfieldExtract(grid, 4, 2)),
++        float(bitfieldExtract(grid, 6, 2))
++    );
++    const vec4 fbits1 = vec4(
++        float(bitfieldExtract(grid, 8, 2)),
++        float(bitfieldExtract(grid, 10, 2)),
++        float(bitfieldExtract(grid, 12, 2)),
++        float(bitfieldExtract(grid, 14, 2))
++    );
++    const vec4 sv = fma(b0, fbits0 + delta_v, b1 * (fbits1 + delta_v));
++    return dl * dot(sv, vec4(1.0));
++#elif defined(DATA_A_IQ2_XXS)
++    const float d = float(data_a[ib].d);
++    const uint signscale = pack32(u16vec2(
++        data_a_packed16[ib].qs[4u * ib32 + 2u],
++        data_a_packed16[ib].qs[4u * ib32 + 3u]));
++    const float db = d * 0.25 * (0.5 + float(signscale >> 28u));
++    const uint qs = uint(data_a[ib].qs[8u * ib32 + l4]);
++    const uint sign = bitfieldExtract(signscale, 7 * int(l4), 7);
++    const uint sign7 = bitCount(sign);
++    const uvec2 grid = iq2xxs_grid[qs];
++    const vec4 g0 = vec4(unpack8(grid.x));
++    const vec4 g1 = vec4(unpack8(grid.y));
++    const float sum =
++          fma(b0.x, (sign  &  1u) != 0u ? -g0.x : g0.x,
++          fma(b0.y, (sign  &  2u) != 0u ? -g0.y : g0.y,
++          fma(b0.z, (sign  &  4u) != 0u ? -g0.z : g0.z,
++          fma(b0.w, (sign  &  8u) != 0u ? -g0.w : g0.w,
++          fma(b1.x, (sign  & 16u) != 0u ? -g1.x : g1.x,
++          fma(b1.y, (sign  & 32u) != 0u ? -g1.y : g1.y,
++          fma(b1.z, (sign  & 64u) != 0u ? -g1.z : g1.z,
++          fma(b1.w, (sign7 &  1u) != 0u ? -g1.w : g1.w, 0.0))))))));
++    return db * sum;
++#elif defined(DATA_A_IQ2_XS)
++    const float d = float(data_a[ib].d);
++    const uint scale = (uint(data_a[ib].scales[ib32]) >> nibble_shift) & 0xFu;
++    const float db = d * (0.125 + float(scale) * 0.25);
++    const uint qs = uint(data_a[ib].qs[lane]);
++    const uint sign = qs >> 9u;
++    const uint sign7 = bitCount(sign);
++    const uvec2 grid = iq2xs_grid[qs & 511u];
++    const vec4 g0 = vec4(unpack8(grid.x));
++    const vec4 g1 = vec4(unpack8(grid.y));
++    const float sum =
++          fma(b0.x, (sign  &  1u) != 0u ? -g0.x : g0.x,
++          fma(b0.y, (sign  &  2u) != 0u ? -g0.y : g0.y,
++          fma(b0.z, (sign  &  4u) != 0u ? -g0.z : g0.z,
++          fma(b0.w, (sign  &  8u) != 0u ? -g0.w : g0.w,
++          fma(b1.x, (sign  & 16u) != 0u ? -g1.x : g1.x,
++          fma(b1.y, (sign  & 32u) != 0u ? -g1.y : g1.y,
++          fma(b1.z, (sign  & 64u) != 0u ? -g1.z : g1.z,
++          fma(b1.w, (sign7 &  1u) != 0u ? -g1.w : g1.w, 0.0))))))));
++    return db * sum;
++#elif defined(DATA_A_IQ2_S)
++    const float d = float(data_a[ib].d);
++    const uint scale = (uint(data_a[ib].scales[ib32]) >> nibble_shift) & 0xFu;
++    const float db = d * (0.5 + float(scale)) * 0.25;
++    const uint qh = uint(data_a[ib].qh[ib32]);
++    const uint qs_idx = uint(data_a[ib].qs[lane]) | (((qh >> (2u * l4)) & 3u) << 8u);
++    const uint sign = uint(data_a[ib].qs[32u + lane]);
++    const uvec2 grid = iq2s_grid[qs_idx];
++    const vec4 g0 = vec4(unpack8(grid.x));
++    const vec4 g1 = vec4(unpack8(grid.y));
++    const float sum =
++          fma(b0.x, (sign &   1u) != 0u ? -g0.x : g0.x,
++          fma(b0.y, (sign &   2u) != 0u ? -g0.y : g0.y,
++          fma(b0.z, (sign &   4u) != 0u ? -g0.z : g0.z,
++          fma(b0.w, (sign &   8u) != 0u ? -g0.w : g0.w,
++          fma(b1.x, (sign &  16u) != 0u ? -g1.x : g1.x,
++          fma(b1.y, (sign &  32u) != 0u ? -g1.y : g1.y,
++          fma(b1.z, (sign &  64u) != 0u ? -g1.z : g1.z,
++          fma(b1.w, (sign & 128u) != 0u ? -g1.w : g1.w, 0.0))))))));
++    return db * sum;
++#else
++#error "Unsupported DATA_A type"
++#endif
++}
++
+ void main() {
+     const uint sg   = gl_SubgroupID;
+     const uint lane = gl_SubgroupInvocationID;
+-    const uint r0   = (gl_WorkGroupID.x * 4u + sg) * ROWS;
++    const uint r0   = (gl_WorkGroupID.x * WG_SG + sg) * ROWS;
+     const uint e    = gl_WorkGroupID.y;
+     const uint tok  = gl_WorkGroupID.z;
+ 
+@@ -80,102 +177,36 @@ void main() {
+         acc[i] = 0.0;
+     }
+ 
+-    [[dont_unroll]] for (uint bk = 0u; bk < nb; ++bk) {
+-        const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
+-        const vec4 b0 = data_b4[bi];
+-        const vec4 b1 = data_b4[bi + 1u];
+-
+-        [[unroll]] for (uint i = 0u; i < ROWS; ++i) {
+-            if (r0 + i < p.M) {
+-                const uint ib = ib_first + i * nb + bk;
+-#if defined(DATA_A_IQ1_S)
+-                const float d = float(data_a[ib].d);
+-                const uint qh = uint(data_a[ib].qh[ib32]);
+-                const float dl = d * float(2u * bitfieldExtract(qh, 12, 3) + 1u);
+-                const uint qs = uint(data_a[ib].qs[4u * ib32 + l4]);
+-                const uint idxhi = bitfieldExtract(qh, 3 * int(l4), 3);
+-                const int grid = int(iq1s_grid[qs | (idxhi << 8u)]);
+-                const float delta_val = ((qh & 0x8000u) != 0u) ? -IQ1S_DELTA : IQ1S_DELTA;
+-                const vec4 delta_v = vec4(delta_val);
+-                const vec4 fbits0 = vec4(
+-                    float(bitfieldExtract(grid, 0, 2)),
+-                    float(bitfieldExtract(grid, 2, 2)),
+-                    float(bitfieldExtract(grid, 4, 2)),
+-                    float(bitfieldExtract(grid, 6, 2))
+-                );
+-                const vec4 fbits1 = vec4(
+-                    float(bitfieldExtract(grid, 8, 2)),
+-                    float(bitfieldExtract(grid, 10, 2)),
+-                    float(bitfieldExtract(grid, 12, 2)),
+-                    float(bitfieldExtract(grid, 14, 2))
+-                );
+-                const vec4 sv = fma(b0, fbits0 + delta_v, b1 * (fbits1 + delta_v));
+-                acc[i] = fma(dl, dot(sv, vec4(1.0)), acc[i]);
+-#elif defined(DATA_A_IQ2_XXS)
+-                const float d = float(data_a[ib].d);
+-                const uint signscale = pack32(u16vec2(
+-                    data_a_packed16[ib].qs[4u * ib32 + 2u],
+-                    data_a_packed16[ib].qs[4u * ib32 + 3u]));
+-                const float db = d * 0.25 * (0.5 + float(signscale >> 28u));
+-                const uint qs = uint(data_a[ib].qs[8u * ib32 + l4]);
+-                const uint sign = bitfieldExtract(signscale, 7 * int(l4), 7);
+-                const uint sign7 = bitCount(sign);
+-                const uvec2 grid = iq2xxs_grid[qs];
+-                const vec4 g0 = vec4(unpack8(grid.x));
+-                const vec4 g1 = vec4(unpack8(grid.y));
+-                const float sum =
+-                      fma(b0.x, (sign  &  1u) != 0u ? -g0.x : g0.x,
+-                      fma(b0.y, (sign  &  2u) != 0u ? -g0.y : g0.y,
+-                      fma(b0.z, (sign  &  4u) != 0u ? -g0.z : g0.z,
+-                      fma(b0.w, (sign  &  8u) != 0u ? -g0.w : g0.w,
+-                      fma(b1.x, (sign  & 16u) != 0u ? -g1.x : g1.x,
+-                      fma(b1.y, (sign  & 32u) != 0u ? -g1.y : g1.y,
+-                      fma(b1.z, (sign  & 64u) != 0u ? -g1.z : g1.z,
+-                      fma(b1.w, (sign7 &  1u) != 0u ? -g1.w : g1.w, 0.0))))))));
+-                acc[i] = fma(db, sum, acc[i]);
+-#elif defined(DATA_A_IQ2_XS)
+-                const float d = float(data_a[ib].d);
+-                const uint scale = (uint(data_a[ib].scales[ib32]) >> nibble_shift) & 0xFu;
+-                const float db = d * (0.125 + float(scale) * 0.25);
+-                const uint qs = uint(data_a[ib].qs[lane]);
+-                const uint sign = qs >> 9u;
+-                const uint sign7 = bitCount(sign);
+-                const uvec2 grid = iq2xs_grid[qs & 511u];
+-                const vec4 g0 = vec4(unpack8(grid.x));
+-                const vec4 g1 = vec4(unpack8(grid.y));
+-                const float sum =
+-                      fma(b0.x, (sign  &  1u) != 0u ? -g0.x : g0.x,
+-                      fma(b0.y, (sign  &  2u) != 0u ? -g0.y : g0.y,
+-                      fma(b0.z, (sign  &  4u) != 0u ? -g0.z : g0.z,
+-                      fma(b0.w, (sign  &  8u) != 0u ? -g0.w : g0.w,
+-                      fma(b1.x, (sign  & 16u) != 0u ? -g1.x : g1.x,
+-                      fma(b1.y, (sign  & 32u) != 0u ? -g1.y : g1.y,
+-                      fma(b1.z, (sign  & 64u) != 0u ? -g1.z : g1.z,
+-                      fma(b1.w, (sign7 &  1u) != 0u ? -g1.w : g1.w, 0.0))))))));
+-                acc[i] = fma(db, sum, acc[i]);
+-#elif defined(DATA_A_IQ2_S)
+-                const float d = float(data_a[ib].d);
+-                const uint scale = (uint(data_a[ib].scales[ib32]) >> nibble_shift) & 0xFu;
+-                const float db = d * (0.5 + float(scale)) * 0.25;
+-                const uint qh = uint(data_a[ib].qh[ib32]);
+-                const uint qs_idx = uint(data_a[ib].qs[lane]) | (((qh >> (2u * l4)) & 3u) << 8u);
+-                const uint sign = uint(data_a[ib].qs[32u + lane]);
+-                const uvec2 grid = iq2s_grid[qs_idx];
+-                const vec4 g0 = vec4(unpack8(grid.x));
+-                const vec4 g1 = vec4(unpack8(grid.y));
+-                const float sum =
+-                      fma(b0.x, (sign &   1u) != 0u ? -g0.x : g0.x,
+-                      fma(b0.y, (sign &   2u) != 0u ? -g0.y : g0.y,
+-                      fma(b0.z, (sign &   4u) != 0u ? -g0.z : g0.z,
+-                      fma(b0.w, (sign &   8u) != 0u ? -g0.w : g0.w,
+-                      fma(b1.x, (sign &  16u) != 0u ? -g1.x : g1.x,
+-                      fma(b1.y, (sign &  32u) != 0u ? -g1.y : g1.y,
+-                      fma(b1.z, (sign &  64u) != 0u ? -g1.z : g1.z,
+-                      fma(b1.w, (sign & 128u) != 0u ? -g1.w : g1.w, 0.0))))))));
+-                acc[i] = fma(db, sum, acc[i]);
++    if (UNROLL_NB3 != 0u && nb == 3u) {
++        [[unroll]] for (uint bk = 0u; bk < 3u; ++bk) {
++            const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
++            const vec4 b0 = data_b4[bi];
++            const vec4 b1 = data_b4[bi + 1u];
++            [[unroll]] for (uint i = 0u; i < ROWS; ++i) {
++                if (r0 + i < p.M) {
++                    const uint ib = ib_first + i * 3u + bk;
++#if defined(DATA_A_IQ2_XS) || defined(DATA_A_IQ2_S)
++                    acc[i] += eval_row_bk(ib, b0, b1, ib32, l4, lane, nibble_shift);
+ #else
+-#error "Unsupported DATA_A type"
++                    acc[i] += eval_row_bk(ib, b0, b1, ib32, l4, lane);
++#endif
++                }
++            }
++        }
++    } else {
++        [[dont_unroll]] for (uint bk = 0u; bk < nb; ++bk) {
++            const uint bi = b_base + bk * 64u + 8u * ib32 + 2u * l4;
++            const vec4 b0 = data_b4[bi];
++            const vec4 b1 = data_b4[bi + 1u];
++            [[unroll]] for (uint i = 0u; i < ROWS; ++i) {
++                if (r0 + i < p.M) {
++                    const uint ib = ib_first + i * nb + bk;
++#if defined(DATA_A_IQ2_XS) || defined(DATA_A_IQ2_S)
++                    acc[i] += eval_row_bk(ib, b0, b1, ib32, l4, lane, nibble_shift);
++#else
++                    acc[i] += eval_row_bk(ib, b0, b1, ib32, l4, lane);
+ #endif
++                }
+             }
+         }
+     }
+-- 
+2.53.0
+

@@ -1,0 +1,13 @@
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |      32 |       32 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |          pp2048 |        687.58 ± 1.97 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |      64 |       64 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |          pp2048 |        959.41 ± 1.88 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |     128 |      128 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |          pp2048 |       1321.66 ± 6.32 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |     256 |      256 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |          pp2048 |       1731.01 ± 5.97 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |     512 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |          pp2048 |       2498.65 ± 6.27 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |          pp2048 |       2956.26 ± 7.72 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |      32 |       32 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      | pp2048 @ d16384 |        611.04 ± 0.69 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |      64 |       64 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      | pp2048 @ d16384 |        875.34 ± 1.84 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |     128 |      128 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      | pp2048 @ d16384 |       1199.11 ± 1.25 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |     256 |      256 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      | pp2048 @ d16384 |       1534.08 ± 3.40 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |     512 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      | pp2048 @ d16384 |       2151.93 ± 2.66 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |    1024 |     1024 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      | pp2048 @ d16384 |       2500.16 ± 0.30 |
+| nemochonk ?B IQ2_S - 2.5 bpw   |  31.38 GiB |    95.19 B | Vulkan     | 999 |   q8_0 |   q8_0 |   none |   1 | Vulkan1      |           tg128 |        134.49 ± 4.56 |
