@@ -1,0 +1,14 @@
+{
+  "cand": {
+    "model": "/home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf",
+    "ppl": 6.594,
+    "se": 0.20806,
+    "peak_vram_mib": 31393.3,
+    "peak_swap_delta_mib": 0.0,
+    "wall_s": 26.27,
+    "flags": [
+      "--check-tensors"
+    ]
+  },
+  "vs_bf16noiq1s_7_3552": -0.7612
+}

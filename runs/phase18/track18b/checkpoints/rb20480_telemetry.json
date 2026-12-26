@@ -1,0 +1,14 @@
+{
+  "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt16-rc1/bin",
+  "model": "/home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf",
+  "reasoning_budget": 20480,
+  "max_tokens": 28672,
+  "peak_vram_mib": 32168.5,
+  "peak_rss_gib": 0.87,
+  "proc_vmswap_mib": 0.0,
+  "peak_swap_delta_mib": 0.0,
+  "idle_vram_after_mib": 57.1,
+  "wall_clock_tts_s": 3610.6,
+  "vram_under_32300": true,
+  "zero_proc_vmswap": true
+}

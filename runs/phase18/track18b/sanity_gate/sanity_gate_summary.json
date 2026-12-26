@@ -1,0 +1,83 @@
+{
+  "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt16-rc1/bin",
+  "arms": {
+    "rb8192": {
+      "reasoning_budget": 8192,
+      "max_tokens": 16384,
+      "step1b_16k": {
+        "passed": 20,
+        "total": 20,
+        "truncated": 0,
+        "total_wall_s": 691.69,
+        "p50_wall_s": 37.42,
+        "p95_wall_s": 62.89,
+        "mean_wall_s": 34.42
+      },
+      "spb40": {
+        "passed": 39,
+        "total": 40,
+        "planner_passed": 20,
+        "hefix_passed": 19,
+        "truncated": 0,
+        "total_wall_s": 174.41,
+        "p50_wall_s": 7.18,
+        "p95_wall_s": 18.53,
+        "mean_wall_s": 8.69
+      },
+      "qualify10_4096": {
+        "passed": 10,
+        "total": 10,
+        "truncated": 0,
+        "p50_wall_s": 3.62,
+        "mean_wall_s": 4.15
+      },
+      "telemetry": {
+        "peak_vram_mib": 32179.7,
+        "peak_rss_gib": 0.87,
+        "proc_vmswap_mib": 0.0,
+        "idle_vram_after_mib": 57.1,
+        "vram_under_32300": true,
+        "zero_proc_vmswap": true
+      }
+    },
+    "rb16384": {
+      "reasoning_budget": 16384,
+      "max_tokens": 24576,
+      "step1b_16k": {
+        "passed": 19,
+        "total": 20,
+        "truncated": 0,
+        "total_wall_s": 959.0,
+        "p50_wall_s": 33.37,
+        "p95_wall_s": 122.1,
+        "mean_wall_s": 47.79
+      },
+      "spb40": {
+        "passed": 39,
+        "total": 40,
+        "planner_passed": 20,
+        "hefix_passed": 19,
+        "truncated": 0,
+        "total_wall_s": 170.43,
+        "p50_wall_s": 6.97,
+        "p95_wall_s": 14.01,
+        "mean_wall_s": 8.5
+      },
+      "qualify10_4096": {
+        "passed": 10,
+        "total": 10,
+        "truncated": 0,
+        "p50_wall_s": 3.63,
+        "mean_wall_s": 4.16
+      },
+      "telemetry": {
+        "peak_vram_mib": 32248.6,
+        "peak_rss_gib": 0.87,
+        "proc_vmswap_mib": 0.0,
+        "idle_vram_after_mib": 57.1,
+        "vram_under_32300": true,
+        "zero_proc_vmswap": true
+      }
+    }
+  }
+}

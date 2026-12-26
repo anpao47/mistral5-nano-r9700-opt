@@ -1,0 +1,240 @@
+From ead86f6d2097c27a6aeb570c15f4361c45081648 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Tue, 22 Dec 2026 22:15:58 -0500
+Subject: [PATCH 60/68] ggml-vulkan: optimize 512-expert decode TOPK_MOE with
+ subgroupMax/Min and 1-row/WG (14A-4)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   1 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          |  17 +-
+ .../vulkan-shaders/topk_moe_fast.comp         | 151 ++++++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 4 files changed, 168 insertions(+), 2 deletions(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/topk_moe_fast.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 445eaffd2..b67af9aa6 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1243,6 +1243,7 @@ struct vk_device_struct {
+ 
+     // [2] is for whether to take n_experts from spec constant (0) or push constant (1)
+     vk_pipeline pipeline_topk_moe[num_topk_moe_pipelines][2];
++    vk_pipeline pipeline_topk_moe_fast_512;
+ 
+     std::vector<vk_pipeline_ref> all_pipelines;
+ 
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 56f098d70..23e8f42cc 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5690,6 +5690,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             ggml_vk_create_pipeline2(device, device->pipeline_topk_moe[i][use_push], "topk_moe_f32_"+std::to_string(i), topk_moe_f32_len, topk_moe_f32_data, "main", 4, sizeof(vk_op_topk_moe_push_constants), {1, 1, 1}, {device->subgroup_size, 1u<<i, use_push}, 1, true, true, device->subgroup_size);
+         }
+     }
++    if (device->subgroup_size > 0 && (512u % device->subgroup_size) == 0u) {
++        ggml_vk_create_pipeline2(device, device->pipeline_topk_moe_fast_512, "topk_moe_fast_512_f32",
++            topk_moe_fast_f32_len, topk_moe_fast_f32_data, "main", 4, sizeof(vk_op_topk_moe_push_constants),
++            {1, 1, 1}, {device->subgroup_size, 512u}, 1, true, true, device->subgroup_size);
++    }
+ 
+     // Drop compile_mutex so other threads can walk while we compile.
+     compile_lock.unlock();
+@@ -19612,7 +19617,15 @@ void ggml_vk_topk_moe(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cg
+ 
+     GGML_ASSERT(ids->nb[1] / ggml_type_size(ids->type) == (size_t) n_experts);
+ 
+-    vk_pipeline pipeline = ggml_vk_op_get_pipeline(ctx, nullptr, nullptr, nullptr, cgraph->nodes[node_idx], GGML_OP_SOFT_MAX);
++    static const bool topk_moe_opt_disabled = std::getenv("GGML_VK_DISABLE_TOPK_MOE_OPT") != nullptr;
++    const bool use_fast_512 = !topk_moe_opt_disabled &&
++                              n_experts == 512 &&
++                              n_rows <= 4 &&
++                              n_expert_used <= (int) ctx->device->subgroup_size &&
++                              ctx->device->pipeline_topk_moe_fast_512 != nullptr;
++    vk_pipeline pipeline = use_fast_512
++        ? ctx->device->pipeline_topk_moe_fast_512
++        : ggml_vk_op_get_pipeline(ctx, nullptr, nullptr, nullptr, cgraph->nodes[node_idx], GGML_OP_SOFT_MAX);
+ 
+     ggml_pipeline_request_descriptor_sets(ctx, pipeline, 1);
+ 
+@@ -19663,7 +19676,7 @@ void ggml_vk_topk_moe(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cg
+ 
+     GGML_ASSERT(n_expert_used <= n_experts);
+ 
+-    const uint32_t rows_per_block = 4;
++    const uint32_t rows_per_block = use_fast_512 ? 1u : 4u;
+     std::array<uint32_t, 3> elements = { CEIL_DIV(n_rows, rows_per_block), 1, 1 };
+ 
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, {logits_buf, bias_buf, weights_buf, ids_buf}, pc, elements);
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/topk_moe_fast.comp b/ggml/src/ggml-vulkan/vulkan-shaders/topk_moe_fast.comp
+new file mode 100644
+index 000000000..0b7514fe7
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/topk_moe_fast.comp
+@@ -0,0 +1,151 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++#extension GL_KHR_shader_subgroup_shuffle : require
++
++#include "types.glsl"
++#include "utils.glsl"
++
++#define GATING_FUNC_SOFTMAX 0
++#define GATING_FUNC_SIGMOID 1
++#define GATING_FUNC_SOFTMAX_WEIGHT 2
++#define GATING_FUNC_SQRT_SOFTPLUS 3
++
++layout (push_constant) uniform parameter
++{
++    uint n_rows;
++    uint n_experts_push;
++    uint n_expert_used;
++    float clamp_min;
++    float clamp_max;
++    float norm_bias;
++    uint gating_func;
++    uint has_bias;
++    uint with_norm;
++    float output_scale;
++    float output_bias;
++};
++
++layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
++
++layout(constant_id = 0) const uint WARP_SIZE = 64;
++layout(constant_id = 1) const uint n_experts_spec = 512;
++
++const uint experts_per_thread = n_experts_spec / WARP_SIZE;
++
++layout (binding = 0, std430) readonly buffer Logits { float logits[]; };
++layout (binding = 1, std430) readonly buffer BiasProbs { float bias[]; };
++layout (binding = 2, std430) writeonly buffer Weights { float weights[]; };
++layout (binding = 3, std430) writeonly buffer Ids { uint ids[]; };
++
++const float INFINITY = 1.0 / 0.0;
++
++void softmax_warp_inplace(inout float vals[experts_per_thread]) {
++    float max_val = -INFINITY;
++    [[unroll]] for (uint i = 0u; i < experts_per_thread; ++i) {
++        max_val = max(max_val, vals[i]);
++    }
++    max_val = subgroupMax(max_val);
++    float sum = 0.0f;
++    [[unroll]] for (uint i = 0u; i < experts_per_thread; ++i) {
++        const float val = exp(vals[i] - max_val);
++        vals[i] = val;
++        sum += val;
++    }
++    const float inv_sum = 1.0f / subgroupAdd(sum);
++    [[unroll]] for (uint i = 0u; i < experts_per_thread; ++i) {
++        vals[i] *= inv_sum;
++    }
++}
++
++void main() {
++    const uint row = gl_WorkGroupID.x;
++    if (row >= n_rows) return;
++
++    const uint lane = gl_SubgroupInvocationID;
++    const uint logits_offset  = n_experts_spec * row;
++    const uint weights_offset = n_expert_used * row;
++    const uint ids_offset     = n_experts_spec * row;
++
++    float probs[experts_per_thread];
++    [[unroll]] for (uint i = 0u; i < experts_per_thread; ++i) {
++        probs[i] = logits[logits_offset + i * WARP_SIZE + lane];
++    }
++
++    if (gating_func == GATING_FUNC_SIGMOID) {
++        [[unroll]] for (uint i = 0u; i < experts_per_thread; ++i) {
++            probs[i] = 1.0f / (1.0f + exp(-probs[i]));
++        }
++    } else if (gating_func == GATING_FUNC_SOFTMAX) {
++        softmax_warp_inplace(probs);
++    } else if (gating_func == GATING_FUNC_SQRT_SOFTPLUS) {
++        [[unroll]] for (uint i = 0u; i < experts_per_thread; ++i) {
++            const float val = probs[i];
++            probs[i] = sqrt(val > 20.0f ? val : log1p(exp(val)));
++        }
++    }
++
++    float sel[experts_per_thread];
++    if (has_bias != 0u) {
++        [[unroll]] for (uint i = 0u; i < experts_per_thread; ++i) {
++            sel[i] = probs[i] + bias[i * WARP_SIZE + lane];
++        }
++    } else {
++        [[unroll]] for (uint i = 0u; i < experts_per_thread; ++i) {
++            sel[i] = probs[i];
++        }
++    }
++
++    float wt_sum = 0.0f;
++    float out_w = 0.0f;
++
++    for (uint k = 0u; k < n_expert_used; ++k) {
++        float max_val = probs[0];
++        float max_sel = sel[0];
++        uint  max_exp = lane;
++
++        [[unroll]] for (uint i = 1u; i < experts_per_thread; ++i) {
++            if (sel[i] > max_sel) {
++                max_val = probs[i];
++                max_sel = sel[i];
++                max_exp = i * WARP_SIZE + lane;
++            }
++        }
++
++        const float sg_max_s = subgroupMax(max_sel);
++        const uint  win_exp  = subgroupMin((max_sel == sg_max_s) ? max_exp : 0xFFFFFFFFu);
++        const uint  win_lane = win_exp & (WARP_SIZE - 1u);
++        const float win_val  = subgroupShuffle(max_val, win_lane);
++
++        if (lane == k) {
++            out_w = win_val;
++        }
++        if (lane == win_lane) {
++            const uint win_i = win_exp / WARP_SIZE;
++            [[unroll]] for (uint i = 0u; i < experts_per_thread; ++i) {
++                if (i == win_i) sel[i] = -INFINITY;
++            }
++            ids[ids_offset + k] = win_exp;
++            wt_sum += max_val;
++        }
++    }
++
++    if (with_norm != 0u) {
++        wt_sum = subgroupAdd(wt_sum);
++        wt_sum = clamp(wt_sum, clamp_min, clamp_max) + norm_bias;
++        out_w *= (1.0f / wt_sum);
++    }
++
++    if (gating_func == GATING_FUNC_SOFTMAX_WEIGHT) {
++        const float mv = subgroupMax(lane < n_expert_used ? out_w : -INFINITY);
++        const float ev = (lane < n_expert_used) ? exp(out_w - mv) : 0.0f;
++        const float inv_s = 1.0f / subgroupAdd(ev);
++        out_w = ev * inv_s;
++    }
++
++    if (lane < n_expert_used) {
++        weights[weights_offset + lane] = output_scale * out_w + output_bias;
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index fbc8d5b2f..5115290af 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -1130,6 +1130,7 @@ void process_shaders() {
+     string_to_spv("ssm_conv_f32", "ssm_conv.comp", {{"A_TYPE", "float"}});
+ 
+     string_to_spv("topk_moe_f32", "topk_moe.comp", {});
++    string_to_spv("topk_moe_fast_f32", "topk_moe_fast.comp", {});
+ 
+ }
+ 
+-- 
+2.53.0
+

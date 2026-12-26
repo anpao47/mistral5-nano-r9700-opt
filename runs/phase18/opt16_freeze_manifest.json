@@ -1,0 +1,12 @@
+{
+  "release": "mistral5-nano-opt16-rc1",
+  "base_commit": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+  "head_commit": "a0898333493ad37a10fbcd57378cc9b6619b7fff",
+  "tree_sha": "4d95b5379b8181f43417b96e9a1fa69a1b72bc55",
+  "replay_tree_sha": "4d95b5379b8181f43417b96e9a1fa69a1b72bc55",
+  "tree_sha_match": true,
+  "patch_count": 68,
+  "version_output": "version: 1.2.0-dev (build 13706, commit a08983334)\nbuilt with GNU 15.2.0 for Linux x86_64",
+  "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt16-rc1/bin",
+  "ldd_clean": true
+}

@@ -1,0 +1,62 @@
+From 93ccdadce7e01bf9f4668bd6a8c685549c697caf Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Wed, 23 Dec 2026 11:36:55 -0500
+Subject: [PATCH 61/68] ggml-vulkan: dispatch MOE_DOWN_SUM token-first for n>1
+ verify L2 reuse (15B-3A)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp                     | 9 ++++++++-
+ ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe.comp | 7 ++++---
+ 2 files changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 23e8f42cc..0e4a07ed9 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -14003,10 +14003,17 @@ static void ggml_vk_moe_down_sum(ggml_backend_vk_context * ctx, vk_context & sub
+     const vk_subbuffer scale_buf = ggml_vk_moe_subbuffer(ctx, weight_scale, pc.scale_offset0, b_buf);
+     vk_pipeline pipeline = ggml_vk_moe_vec_pipeline(ctx, key);
+     // The sum doesn't use the bindings of the up projection.
++    // 15B-3A: for n_tok > 1, put token index in X so tokens 0..n_tok-1 execute the same
++    // row-block simultaneously for L2/Infinity-Cache reuse across shared experts (bit-exact).
++    static const bool disable_sched_opt = std::getenv("GGML_VK_DISABLE_MOE_N3_SCHED_OPT") != nullptr;
++    const uint32_t n_tok = (uint32_t)ids->ne[1];
++    const bool tok_first = !disable_sched_opt && n_tok > 1u;
++    if (tok_first) pc.scale_row |= 0x80000000u;
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline,
+         { b_buf, ggml_vk_tensor_subbuffer(ctx, ids), ggml_vk_tensor_subbuffer(ctx, dst), ggml_vk_tensor_subbuffer(ctx, w),
+           a_buf, a_buf, bias_buf, b_buf, scale_buf, b_buf },
+-        pc, { pc.M / c.rows, (uint32_t)ids->ne[1], 1 });
++        pc, tok_first ? std::array<uint32_t, 3>{ n_tok, pc.M / c.rows, 1 }
++                      : std::array<uint32_t, 3>{ pc.M / c.rows, n_tok, 1 });
+ }
+ 
+ // See ggml_vk_moe_gate_up_nodes.
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe.comp
+index 550f6704d..7c84fddda 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_moe.comp
+@@ -119,7 +119,7 @@ float wscale(const bool up, const int expert, const uint row) {
+     if (offset == NO_OFFSET) {
+         return 1.0;
+     }
+-    const uint i = offset + uint(expert) * p.scale_stride + row * p.scale_row;
++    const uint i = offset + uint(expert) * p.scale_stride + row * (p.scale_row & 0x7FFFFFFFu);
+     return up ? data_scale1[i] : data_scale0[i];
+ }
+ 
+@@ -172,8 +172,9 @@ void main() {
+     if (DOWN_SUM) {
+         // The workgroup computes ROWS output rows, with one subgroup per expert slot. The slots are summed in shared memory.
+         const uint e = gl_SubgroupID;
+-        const uint r0 = gl_WorkGroupID.x * ROWS;
+-        const uint tok = gl_WorkGroupID.y;
++        const bool tok_first = (p.scale_row & 0x80000000u) != 0u;
++        const uint r0 = (tok_first ? gl_WorkGroupID.y : gl_WorkGroupID.x) * ROWS;
++        const uint tok = tok_first ? gl_WorkGroupID.x : gl_WorkGroupID.y;
+         const int expert = e < p.nei0 ? data_ids[tok * p.nbi1 + e] : -1;
+ #ifdef NEEDS_INIT_IQ_SHMEM
+         // This comes after the expert id load, so that the load overlaps the table init and its barrier.
+-- 
+2.53.0
+

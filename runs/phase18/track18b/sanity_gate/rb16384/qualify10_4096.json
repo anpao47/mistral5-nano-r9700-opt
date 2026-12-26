@@ -1,0 +1,96 @@
+{
+  "passed": 10,
+  "total": 10,
+  "tasks": [
+    {
+      "id": "t01_merge_intervals",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 736,
+      "wall_s": 5.02,
+      "tg_tps": 148.52,
+      "error": null
+    },
+    {
+      "id": "t02_lru_cache",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 590,
+      "wall_s": 4.09,
+      "tg_tps": 148.49,
+      "error": null
+    },
+    {
+      "id": "t03_toposort",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 650,
+      "wall_s": 4.46,
+      "tg_tps": 148.62,
+      "error": null
+    },
+    {
+      "id": "t04_binary_search_left",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 185,
+      "wall_s": 1.38,
+      "tg_tps": 147.49,
+      "error": null
+    },
+    {
+      "id": "t05_bugfix_rate_limiter",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 1093,
+      "wall_s": 7.48,
+      "tg_tps": 148.53,
+      "error": null
+    },
+    {
+      "id": "t06_dijkstra",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 452,
+      "wall_s": 3.18,
+      "tg_tps": 148.22,
+      "error": null
+    },
+    {
+      "id": "t07_expr_eval",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 1511,
+      "wall_s": 10.25,
+      "tg_tps": 148.53,
+      "error": null
+    },
+    {
+      "id": "t08_math_zeros",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 222,
+      "wall_s": 1.59,
+      "tg_tps": 147.65,
+      "error": null
+    },
+    {
+      "id": "t09_math_modexp",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 442,
+      "wall_s": 3.03,
+      "tg_tps": 148.57,
+      "error": null
+    },
+    {
+      "id": "t10_strict_json",
+      "passed": true,
+      "finish_reason": "stop",
+      "pred_n": 139,
+      "wall_s": 1.08,
+      "tg_tps": 148.05,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "step1b_16k": {
+    "server_telemetry": {
+      "peak_vram_mib": 32105.1,
+      "peak_rss_gib": 0.88,
+      "peak_swap_delta_mib": 0.4
+    },
+    "passed": 18,
+    "total": 20
+  },
+  "spb40": {
+    "server_telemetry": {
+      "peak_vram_mib": 32170.2,
+      "peak_rss_gib": 0.88,
+      "peak_swap_delta_mib": 0.4
+    },
+    "passed": 39,
+    "total": 40
+  },
+  "qwen4_q10": {
+    "server_telemetry": {
+      "peak_vram_mib": 32170.2,
+      "peak_rss_gib": 0.88,
+      "peak_swap_delta_mib": 0.4
+    },
+    "passed": 10,
+    "total": 10
+  },
+  "hermes": {
+    "server_telemetry": {
+      "peak_vram_mib": 32199.1,
+      "peak_rss_gib": 0.88,
+      "peak_swap_delta_mib": 0.4
+    },
+    "passed": null,
+    "total": null
+  },
+  "itl": {
+    "server_telemetry": {
+      "peak_vram_mib": 32200.2,
+      "peak_rss_gib": 0.88,
+      "peak_swap_delta_mib": 0.4
+    },
+    "passed": null,
+    "total": null
+  },
+  "final_peak_vram_mib": 32200.2,
+  "final_peak_rss_gib": 0.88,
+  "final_peak_swap_delta_mib": 0.4
+}

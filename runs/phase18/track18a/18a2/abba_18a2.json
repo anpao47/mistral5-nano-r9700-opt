@@ -1,0 +1,132 @@
+{
+  "off_env": {
+    "GGML_VK_DISABLE_MMID_W32_IQ3_NOLDS": "1"
+  },
+  "on_env": {},
+  "bench_abba": {
+    "runs": [
+      [
+        "off1",
+        134.55
+      ],
+      [
+        "on1",
+        134.8
+      ],
+      [
+        "on2",
+        134.74
+      ],
+      [
+        "off2",
+        134.62
+      ]
+    ],
+    "off_mean": 134.59,
+    "on_mean": 134.77,
+    "delta_tps": 0.18,
+    "delta_pct": 0.13
+  },
+  "canon5_abba": {
+    "runs": [
+      {
+        "lbl": "off1",
+        "mean_tg_tps": 143.98,
+        "agg_tg_tps": 144.19,
+        "per_prompt_tps": [
+          139.62,
+          145.48,
+          145.05,
+          144.94,
+          144.82
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31283.3,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      },
+      {
+        "lbl": "on1",
+        "mean_tg_tps": 143.88,
+        "agg_tg_tps": 144.11,
+        "per_prompt_tps": [
+          139.92,
+          145.21,
+          144.86,
+          144.65,
+          144.78
+        ],
+        "shas": [
+          "98397b1221de9015b945a34eea05a9ffe0eb0df4d49e9dbff5c65332aba45919",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "42da6a3a98d830ffea124dfd55e55a444a1b9db3487703da6a25c9ae8bc22288",
+          "d649f35f077ab7363a6c9571134cc469653d3f039728e75768b6b2d0084f73b5"
+        ],
+        "peak_vram_mib": 31283.3,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.1,
+        "idle_after_mib": 57.1
+      },
+      {
+        "lbl": "on2",
+        "mean_tg_tps": 143.75,
+        "agg_tg_tps": 143.97,
+        "per_prompt_tps": [
+          139.83,
+          145.06,
+          144.71,
+          144.61,
+          144.53
+        ],
+        "shas": [
+          "98397b1221de9015b945a34eea05a9ffe0eb0df4d49e9dbff5c65332aba45919",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "42da6a3a98d830ffea124dfd55e55a444a1b9db3487703da6a25c9ae8bc22288",
+          "d649f35f077ab7363a6c9571134cc469653d3f039728e75768b6b2d0084f73b5"
+        ],
+        "peak_vram_mib": 31283.3,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.1,
+        "idle_after_mib": 57.1
+      },
+      {
+        "lbl": "off2",
+        "mean_tg_tps": 143.67,
+        "agg_tg_tps": 143.9,
+        "per_prompt_tps": [
+          139.49,
+          144.93,
+          144.73,
+          144.67,
+          144.55
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31283.3,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      }
+    ],
+    "off_mean": 143.82,
+    "on_mean": 143.81,
+    "delta_tps": -0.01,
+    "delta_pct": -0.01,
+    "parity_vs_off": "2/5",
+    "parity_on_self": "5/5"
+  }
+}

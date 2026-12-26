@@ -1,0 +1,163 @@
+From 375dff52fe3bc00c2579f8c48ac85de306439cf5 Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Fri, 25 Dec 2026 17:57:09 -0500
+Subject: [PATCH 66/68] ggml-vulkan: zero-LDS Wave32 MMID_IQ_W32_RELU_SQR
+ (WG_SG=1, ROWS=2) for IQ2_S (18A-2)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |  1 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 21 +++++++++++++------
+ .../vulkan-shaders/mul_mat_vec_id_iq_w32.comp |  9 +++++---
+ .../src/ggml-vulkan/vulkan-shaders/types.glsl |  6 ++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |  1 +
+ 5 files changed, 29 insertions(+), 9 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index ce8875453..c96ea141b 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -995,6 +995,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_gdn_post_epilogue_f32;
+     vk_pipeline pipeline_mmid_iq_w32[4];
+     vk_pipeline pipeline_mmid_iq_w32_orig[4]; // 0=IQ1_S, 1=IQ2_XXS, 2=IQ2_XS, 3=IQ2_S
++    vk_pipeline pipeline_mmid_iq2_s_w32_nolds; // 18A-2: zero-LDS IQ2_S (WG_SG=1, ROWS=2, UNROLL_NB3=1)
+     vk_pipeline pipeline_matvec_midbatch_q8_0_q8_1[3]; // [0]=c6, [1]=c8, [2]=c12
+     vk_pipeline pipeline_matvec_midbatch_q6_k_q8_1[3];
+     vk_pipeline pipeline_matvec_midbatch_q5_k_q8_1[3];
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 4a1b83db8..63d607b26 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4684,11 +4684,16 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             const uint32_t nsg = mmid_defs[mi].opt_nsg;
+             ggml_vk_create_pipeline(device, device->pipeline_mmid_iq_w32[mi], mmid_defs[mi].name,
+                 mmid_defs[mi].len, mmid_defs[mi].data, "main", 4,
+-                sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, { nsg, 1u, nsg * 32u }, 1, true, true, 32u);
++                sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, { nsg, 1u, nsg * 32u, 4u }, 1, true, true, 32u);
+             ggml_vk_create_pipeline(device, device->pipeline_mmid_iq_w32_orig[mi], mmid_defs[mi].orig_name,
+                 mmid_defs[mi].len, mmid_defs[mi].data, "main", 4,
+-                sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, { 4u, 0u, 128u }, 1, true, true, 32u);
++                sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, { 4u, 0u, 128u, 4u }, 1, true, true, 32u);
+         }
++        // 18A-2: zero-LDS IQ2_S (WG_SG=1, ROWS=2, UNROLL_NB3=1) avoids 8 KiB LDS copy/barrier when nb=3.
++        // Kill switch: GGML_VK_DISABLE_MMID_W32_IQ3_NOLDS=1.
++        ggml_vk_create_pipeline(device, device->pipeline_mmid_iq2_s_w32_nolds, "mmid_iq2_s_w32_nolds",
++            mul_mat_vec_id_iq2_s_w32_nolds_len, mul_mat_vec_id_iq2_s_w32_nolds_data, "main", 4,
++            sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, { 1u, 1u, 32u, 2u }, 1, true, true, 32u);
+     }
+ 
+     if (device->coopmat_fp8_support && !device->coopmat2_fp8_support) {
+@@ -12919,9 +12924,13 @@ static void ggml_vk_mmid_iq_w32(ggml_backend_vk_context * ctx, vk_context & subc
+     const ggml_tensor * ids = mm->src[2];
+     const int idx = ggml_vk_mmid_iq_w32_idx(a->type);
+     GGML_ASSERT(idx >= 0);
+-    static const bool disable_opt = std::getenv("GGML_VK_DISABLE_MMID_W32_OPT") != nullptr;
+-    const uint32_t nsg = disable_opt ? 4u : (idx == 1 ? 1u : 2u);
+-    vk_pipeline pipe = disable_opt ? ctx->device->pipeline_mmid_iq_w32_orig[idx] : ctx->device->pipeline_mmid_iq_w32[idx];
++    static const bool disable_opt   = std::getenv("GGML_VK_DISABLE_MMID_W32_OPT") != nullptr;
++    static const bool disable_nolds = std::getenv("GGML_VK_DISABLE_MMID_W32_IQ3_NOLDS") != nullptr;
++    const bool use_iq2s_nolds = (!disable_opt && !disable_nolds && idx == 3 && ctx->device->pipeline_mmid_iq2_s_w32_nolds != nullptr);
++    const uint32_t nsg  = use_iq2s_nolds ? 1u : (disable_opt ? 4u : (idx == 1 ? 1u : 2u));
++    const uint32_t rows = use_iq2s_nolds ? 2u : 4u;
++    vk_pipeline pipe = use_iq2s_nolds ? ctx->device->pipeline_mmid_iq2_s_w32_nolds :
++                       (disable_opt ? ctx->device->pipeline_mmid_iq_w32_orig[idx] : ctx->device->pipeline_mmid_iq_w32[idx]);
+     ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+ 
+     const uint32_t M = (uint32_t) a->ne[1];
+@@ -12944,7 +12953,7 @@ static void ggml_vk_mmid_iq_w32(ggml_backend_vk_context * ctx, vk_context & subc
+         ggml_vk_tensor_subbuffer(ctx, b),
+         ggml_vk_tensor_subbuffer(ctx, ids, true),
+         ggml_vk_tensor_subbuffer(ctx, dst, true),
+-    }, pc, { CEIL_DIV(M, nsg * 4u), nei0, nei1 });
++    }, pc, { CEIL_DIV(M, nsg * rows), nei0, nei1 });
+ }
+ 
+ void ggml_vk_dsv4_hc_post(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * x, const ggml_tensor * residual, const ggml_tensor * post, const ggml_tensor * comb, ggml_tensor * dst, const ggml_tensor * gate_scale_in) {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_id_iq_w32.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_id_iq_w32.comp
+index 472039aa7..f8d39b166 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_id_iq_w32.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_id_iq_w32.comp
+@@ -18,8 +18,7 @@
+ layout(constant_id = 0) const uint WG_SG = 4u;
+ layout(constant_id = 1) const uint UNROLL_NB3 = 0u;
+ layout(local_size_x_id = 2, local_size_y = 1, local_size_z = 1) in;
+-
+-const uint ROWS = 4u;
++layout(constant_id = 3) const uint ROWS = 4u;
+ 
+ layout(binding = 0, std430) readonly  buffer A   { A_TYPE data_a[]; };
+ #if defined(DATA_A_IQ2_XXS)
+@@ -122,7 +121,11 @@ float eval_row_bk(uint ib, vec4 b0, vec4 b1, uint ib32, uint l4, uint lane
+     const uint qh = uint(data_a[ib].qh[ib32]);
+     const uint qs_idx = uint(data_a[ib].qs[lane]) | (((qh >> (2u * l4)) & 3u) << 8u);
+     const uint sign = uint(data_a[ib].qs[32u + lane]);
++#if defined(IQ_GRID_NO_LDS)
++    const uvec2 grid = iq_grid[IQ2S_GRID_OFFSET / 8u + qs_idx];
++#else
+     const uvec2 grid = iq2s_grid[qs_idx];
++#endif
+     const vec4 g0 = vec4(unpack8(grid.x));
+     const vec4 g1 = vec4(unpack8(grid.y));
+     const float sum =
+@@ -172,7 +175,7 @@ void main() {
+     const uint nibble_shift = (l4 >= 2u) ? 4u : 0u;
+ #endif
+ 
+-    float acc[ROWS];
++    float acc[4];
+     [[unroll]] for (uint i = 0u; i < ROWS; ++i) {
+         acc[i] = 0.0;
+     }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/types.glsl b/ggml/src/ggml-vulkan/vulkan-shaders/types.glsl
+index 246d4dbb6..9edd09c11 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/types.glsl
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/types.glsl
+@@ -666,6 +666,7 @@ void init_iq_shmem(uvec3 wgsize)
+ #if defined(DATA_A_IQ2_XXS) || defined(DATA_A_IQ2_XS) || defined(DATA_A_IQ2_S)
+ layout (binding = IQ_GRID_BINDING) readonly buffer IQGrid { uvec2 iq_grid[]; };
+ 
++#if !defined(IQ_GRID_NO_LDS)
+ #if defined(DATA_A_IQ2_S)
+ shared uvec2 iq2s_grid[1024];
+ #elif defined(DATA_A_IQ2_XS)
+@@ -674,6 +675,7 @@ shared uvec2 iq2xs_grid[512];
+ shared uvec2 iq2xxs_grid[256];
+ #endif
+ #endif
++#endif
+ 
+ #define QUANT_K_IQ2_XXS 256
+ #define QUANT_R_IQ2_XXS 1
+@@ -765,6 +767,7 @@ struct block_iq2_s_packed16
+ };
+ 
+ #if defined(DATA_A_IQ2_S)
++#if !defined(IQ_GRID_NO_LDS)
+ #define NEEDS_INIT_IQ_SHMEM
+ void init_iq_shmem(uvec3 wgsize)
+ {
+@@ -776,6 +779,9 @@ void init_iq_shmem(uvec3 wgsize)
+     }
+     barrier();
+ }
++#else
++void init_iq_shmem(uvec3 wgsize) {}
++#endif
+ 
+ #define QUANT_K QUANT_K_IQ2_S
+ #define QUANT_R QUANT_R_IQ2_S
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index be8d823f9..eff5dc0aa 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -791,6 +791,7 @@ void process_shaders() {
+     string_to_spv("mul_mat_vec_id_iq2_xxs_w32", "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_XXS", "1"}});
+     string_to_spv("mul_mat_vec_id_iq2_xs_w32",  "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_XS", "1"}});
+     string_to_spv("mul_mat_vec_id_iq2_s_w32",   "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_S", "1"}});
++    string_to_spv("mul_mat_vec_id_iq2_s_w32_nolds", "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_S", "1"}, {"IQ_GRID_NO_LDS", "1"}});
+ #if defined(GGML_VULKAN_INTEGER_DOT_GLSLC_SUPPORT)
+     string_to_spv("matvec_midbatch_q8_0_q8_1",   "matvec_midbatch_q8_1.comp", {{"DATA_A_Q8_0", "1"}});
+     string_to_spv("matvec_midbatch_q6_k_q8_1",   "matvec_midbatch_q8_1.comp", {{"DATA_A_Q6_K", "1"}});
+-- 
+2.53.0
+

@@ -1,0 +1,476 @@
+From e0d04aa4d19d21c2724b4d2385d00ad0e81dcc2e Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Fri, 25 Dec 2026 17:29:09 -0500
+Subject: [PATCH 65/68] ggml-vulkan: add 4-slot prealloc_y ring for n<=4 Q8_1
+ decode and extend HC fused Q8_1 lookahead (18A-1a)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h |  13 ++
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp     | 277 ++++++++++++++++++-----
+ 2 files changed, 233 insertions(+), 57 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 71def0f21..ce8875453 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1644,6 +1644,19 @@ struct ggml_backend_vk_context {
+     // True when the K dimension in prealloc_y is padded.
+     bool prealloc_y_last_k_padded {};
+ 
++    // Multi-slot prealloc_y ring for small n<=4 Q8_1 decode activations (512 KiB total).
++    static constexpr size_t VK_PREALLOC_Y_RING_SLOTS = 4;
++    static constexpr size_t VK_PREALLOC_Y_RING_SLOT_SIZE = 131072; // 128 KiB/slot
++    struct vk_prealloc_y_ring_slot {
++        vk_pipeline_struct * last_pipeline {};
++        const ggml_tensor * last_tensor {};
++        bool last_k_padded {};
++        bool need_sync {};
++    };
++    vk_buffer prealloc_y_ring;
++    vk_prealloc_y_ring_slot prealloc_y_ring_slots[VK_PREALLOC_Y_RING_SLOTS] {};
++    size_t prealloc_y_ring_next {0};
++
+     // Track which nodes have been used since the last sync, and whether they were written to
+     std::vector<const ggml_tensor *> unsynced_nodes_written;
+     std::vector<const ggml_tensor *> unsynced_nodes_read;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 6e57d2b36..4a1b83db8 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -1266,6 +1266,9 @@ void ggml_vk_sync_buffers(ggml_backend_vk_context* ctx, vk_context& subctx) {
+ 
+     if (ctx) {
+         ctx->prealloc_x_need_sync = ctx->prealloc_y_need_sync = ctx->prealloc_split_k_need_sync = false;
++        for (size_t i = 0; i < ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOTS; ++i) {
++            ctx->prealloc_y_ring_slots[i].need_sync = false;
++        }
+     }
+ 
+     subctx->s->buffer->buf.pipelineBarrier(
+@@ -1281,6 +1284,61 @@ void ggml_vk_sync_buffers(ggml_backend_vk_context* ctx, vk_context& subctx) {
+     );
+ }
+ 
++static bool ggml_vk_prealloc_y_ring_enabled() {
++    static const bool disabled = std::getenv("GGML_VK_DISABLE_PREALLOC_Y_RING") != nullptr;
++    return !disabled;
++}
++
++static void ggml_vk_prealloc_y_ring_invalidate_all(ggml_backend_vk_context * ctx) {
++    for (size_t i = 0; i < ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOTS; ++i) {
++        ctx->prealloc_y_ring_slots[i] = {};
++    }
++    ctx->prealloc_y_ring_next = 0;
++}
++
++static vk_subbuffer ggml_vk_prealloc_y_ring_acquire(
++        ggml_backend_vk_context * ctx, vk_context & subctx,
++        vk_pipeline_struct * pipe, const ggml_tensor * tensor, bool k_padded,
++        bool & cache_hit, size_t & slot_idx) {
++    if (ctx->prealloc_y_ring == nullptr) {
++        ctx->prealloc_y_ring = ggml_vk_create_buffer_device(
++            ctx->device,
++            ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOTS * ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOT_SIZE);
++    }
++    for (size_t i = 0; i < ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOTS; ++i) {
++        auto & sl = ctx->prealloc_y_ring_slots[i];
++        if (sl.last_pipeline == pipe && sl.last_tensor == tensor && sl.last_k_padded == k_padded) {
++            cache_hit = true;
++            slot_idx = i;
++            return { ctx->prealloc_y_ring, i * ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOT_SIZE,
++                     ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOT_SIZE };
++        }
++    }
++    size_t chosen = ctx->prealloc_y_ring_next;
++    bool found_free = false;
++    for (size_t k = 0; k < ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOTS; ++k) {
++        const size_t cand = (ctx->prealloc_y_ring_next + k) % ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOTS;
++        if (!ctx->prealloc_y_ring_slots[cand].need_sync) {
++            chosen = cand;
++            found_free = true;
++            break;
++        }
++    }
++    if (!found_free && ctx->prealloc_y_ring_slots[chosen].need_sync) {
++        ggml_vk_sync_buffers(ctx, subctx);
++    }
++    ctx->prealloc_y_ring_next = (chosen + 1) % ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOTS;
++    auto & sl = ctx->prealloc_y_ring_slots[chosen];
++    sl.last_pipeline = pipe;
++    sl.last_tensor = tensor;
++    sl.last_k_padded = k_padded;
++    sl.need_sync = false;
++    cache_hit = false;
++    slot_idx = chosen;
++    return { ctx->prealloc_y_ring, chosen * ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOT_SIZE,
++             ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOT_SIZE };
++}
++
+ static void ggml_vk_reset_event(vk_context& ctx, vk::Event& event) {
+     VK_LOG_DEBUG("ggml_vk_set_event()");
+ 
+@@ -9323,7 +9381,10 @@ static void ggml_vk_mul_mat_vec_q_f16(ggml_backend_vk_context * ctx, vk_context&
+         d_X = d_Qx;
+         GGML_ASSERT(qx_sz == x_sz);
+     }
+-    if (y_needs_copy || quantize_y) {
++    const bool use_y_ring = quantize_y && ggml_vk_prealloc_y_ring_enabled() &&
++                            ne11 <= 4 && y_sz <= ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOT_SIZE;
++    size_t y_ring_slot = 0;
++    if (y_needs_copy || (quantize_y && !use_y_ring)) {
+         d_Y = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
+     } else {
+         d_Y = d_Qy;
+@@ -9352,9 +9413,15 @@ static void ggml_vk_mul_mat_vec_q_f16(ggml_backend_vk_context * ctx, vk_context&
+         }
+     }
+     if (quantize_y) {
+-        if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
+-            ctx->prealloc_y_last_tensor_used != src1 ||
+-            ctx->prealloc_y_last_k_padded) {
++        if (use_y_ring) {
++            bool hit = false;
++            d_Y = ggml_vk_prealloc_y_ring_acquire(ctx, subctx, to_q8_1.get(), src1, false, hit, y_ring_slot);
++            if (!hit) {
++                ggml_vk_quantize_q8_1(ctx, subctx, d_Qy, d_Y, y_ne, src1->type);
++            }
++        } else if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
++                   ctx->prealloc_y_last_tensor_used != src1 ||
++                   ctx->prealloc_y_last_k_padded) {
+             if (ctx->prealloc_y_need_sync) {
+                 ggml_vk_sync_buffers(ctx, subctx);
+             }
+@@ -9449,7 +9516,9 @@ static void ggml_vk_mul_mat_vec_q_f16(ggml_backend_vk_context * ctx, vk_context&
+     if (x_non_contig) {
+         ctx->prealloc_x_need_sync = true;
+     }
+-    if (y_needs_copy || quantize_y) {
++    if (use_y_ring) {
++        ctx->prealloc_y_ring_slots[y_ring_slot].need_sync = true;
++    } else if (y_needs_copy || quantize_y) {
+         ctx->prealloc_y_need_sync = true;
+     }
+ }
+@@ -11176,22 +11245,45 @@ static bool ggml_vk_hc_consumer_uses_q8_1(ggml_backend_vk_context * ctx, const g
+     if (!target || target->type != GGML_TYPE_F32 || !ggml_is_contiguous(target) || target->ne[0] != 3072) {
+         return false;
+     }
+-    const int lim = std::min(cgraph->n_nodes, start_k + 24);
++    const bool ring = ggml_vk_prealloc_y_ring_enabled();
++    const int lim = std::min(cgraph->n_nodes, start_k + (ring ? 64 : 24));
++    size_t other_q8_ops = 0;
+     for (int k = start_k; k < lim; ++k) {
+         const ggml_tensor * cn = cgraph->nodes[k];
+-        if (!cn || (cn->op != GGML_OP_MUL_MAT && cn->op != GGML_OP_MUL_MAT_ID)) continue;
++        if (!cn) continue;
++        if (ring && !ggml_op_is_empty(cn->op) && ggml_vk_tensors_overlap(target, cn, false)) {
++            return false;
++        }
++        if (cn->op != GGML_OP_MUL_MAT && cn->op != GGML_OP_MUL_MAT_ID) continue;
+         if (!cn->src[0] || !ggml_is_quantized(cn->src[0]->type)) continue;
+         if (cn->src[1] != target) {
+-            // An intervening quantized matmul/mmid on a different input may overwrite prealloc_y.
+-            return false;
++            if (!ring) {
++                return false;
++            }
++            if (cn->op == GGML_OP_MUL_MAT && ggml_vk_mul_mat_path(ctx, cn) == VK_MUL_MAT_VEC) {
++                bool qy = false;
++                ggml_vk_mat_vec_pipeline(ctx, cn, false, qy);
++                if (qy && ++other_q8_ops >= ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOTS - 1) {
++                    return false;
++                }
++            }
++            continue;
+         }
+         if (cn->op == GGML_OP_MUL_MAT) {
+             if (ggml_vk_mul_mat_path(ctx, cn) != VK_MUL_MAT_VEC) continue;
+             bool qy = false;
+             ggml_vk_mat_vec_pipeline(ctx, cn, false, qy);
+-            return qy;
++            if (qy) {
++                return true;
++            }
++            if (!ring) {
++                return false;
++            }
++            continue;
++        }
++        if (!ring) {
++            return false;
+         }
+-        return false;
+     }
+     return false;
+ }
+@@ -11222,16 +11314,26 @@ static void ggml_vk_hc_read_rms_norm(ggml_backend_vk_context * ctx, vk_context &
+     const bool write_q8 = q8_cap && ggml_vk_hc_consumer_uses_q8_1(ctx, cgraph, node_idx + 4, dst);
+ 
+     vk_subbuffer d_Q8 = ggml_vk_tensor_subbuffer(ctx, dst, true);
++    const bool use_y_ring = write_q8 && ggml_vk_prealloc_y_ring_enabled();
++    size_t y_ring_slot = 0;
+     if (write_q8) {
+         const size_t q8_sz = (size_t) n_tokens * 24u * 144u;
+-        if (ctx->prealloc_size_y < q8_sz) {
+-            ctx->prealloc_size_y = q8_sz;
+-            ggml_vk_preallocate_buffers(ctx, subctx);
+-        }
+-        if (ctx->prealloc_y_need_sync) {
+-            ggml_vk_sync_buffers(ctx, subctx);
++        if (use_y_ring) {
++            bool hit = false;
++            d_Q8 = ggml_vk_prealloc_y_ring_acquire(ctx, subctx, ctx->device->pipeline_quantize_q8_1_x4.get(), dst, false, hit, y_ring_slot);
++            if (hit && ctx->prealloc_y_ring_slots[y_ring_slot].need_sync) {
++                ggml_vk_sync_buffers(ctx, subctx);
++            }
++        } else {
++            if (ctx->prealloc_size_y < q8_sz) {
++                ctx->prealloc_size_y = q8_sz;
++                ggml_vk_preallocate_buffers(ctx, subctx);
++            }
++            if (ctx->prealloc_y_need_sync) {
++                ggml_vk_sync_buffers(ctx, subctx);
++            }
++            d_Q8 = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
+         }
+-        d_Q8 = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
+     }
+ 
+     ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+@@ -11255,10 +11357,14 @@ static void ggml_vk_hc_read_rms_norm(ggml_backend_vk_context * ctx, vk_context &
+     }, pc, { (uint32_t) n_tokens, 1u, 1u });
+ 
+     if (write_q8) {
+-        ctx->prealloc_y_last_pipeline_used = ctx->device->pipeline_quantize_q8_1_x4.get();
+-        ctx->prealloc_y_last_tensor_used = dst;
+-        ctx->prealloc_y_last_k_padded = false;
+-        ctx->prealloc_y_need_sync = true;
++        if (use_y_ring) {
++            ctx->prealloc_y_ring_slots[y_ring_slot].need_sync = true;
++        } else {
++            ctx->prealloc_y_last_pipeline_used = ctx->device->pipeline_quantize_q8_1_x4.get();
++            ctx->prealloc_y_last_tensor_used = dst;
++            ctx->prealloc_y_last_k_padded = false;
++            ctx->prealloc_y_need_sync = true;
++        }
+     }
+ }
+ 
+@@ -11422,16 +11528,26 @@ static void ggml_vk_hc_write_mix_read_rms_norm(ggml_backend_vk_context * ctx, vk
+     }
+ 
+     vk_subbuffer d_Q8 = ggml_vk_tensor_subbuffer(ctx, r1_dst, true);
++    const bool use_y_ring = (q8_target != 0u) && ggml_vk_prealloc_y_ring_enabled();
++    size_t y_ring_slot = 0;
+     if (q8_target != 0u) {
+         const size_t q8_sz = (size_t) n_tokens * 24u * 144u;
+-        if (ctx->prealloc_size_y < q8_sz) {
+-            ctx->prealloc_size_y = q8_sz;
+-            ggml_vk_preallocate_buffers(ctx, subctx);
+-        }
+-        if (ctx->prealloc_y_need_sync) {
+-            ggml_vk_sync_buffers(ctx, subctx);
++        if (use_y_ring) {
++            bool hit = false;
++            d_Q8 = ggml_vk_prealloc_y_ring_acquire(ctx, subctx, ctx->device->pipeline_quantize_q8_1_x4.get(), q8_dst_t, false, hit, y_ring_slot);
++            if (hit && ctx->prealloc_y_ring_slots[y_ring_slot].need_sync) {
++                ggml_vk_sync_buffers(ctx, subctx);
++            }
++        } else {
++            if (ctx->prealloc_size_y < q8_sz) {
++                ctx->prealloc_size_y = q8_sz;
++                ggml_vk_preallocate_buffers(ctx, subctx);
++            }
++            if (ctx->prealloc_y_need_sync) {
++                ggml_vk_sync_buffers(ctx, subctx);
++            }
++            d_Q8 = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
+         }
+-        d_Q8 = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
+     }
+ 
+     vk_pipeline pipe = ctx->device->pipeline_hc_write_mix_read_rms_norm_f32;
+@@ -11471,10 +11587,14 @@ static void ggml_vk_hc_write_mix_read_rms_norm(ggml_backend_vk_context * ctx, vk
+     }, pc, { (uint32_t) n_tokens, 1u, 1u });
+ 
+     if (q8_target != 0u) {
+-        ctx->prealloc_y_last_pipeline_used = ctx->device->pipeline_quantize_q8_1_x4.get();
+-        ctx->prealloc_y_last_tensor_used = q8_dst_t;
+-        ctx->prealloc_y_last_k_padded = false;
+-        ctx->prealloc_y_need_sync = true;
++        if (use_y_ring) {
++            ctx->prealloc_y_ring_slots[y_ring_slot].need_sync = true;
++        } else {
++            ctx->prealloc_y_last_pipeline_used = ctx->device->pipeline_quantize_q8_1_x4.get();
++            ctx->prealloc_y_last_tensor_used = q8_dst_t;
++            ctx->prealloc_y_last_k_padded = false;
++            ctx->prealloc_y_need_sync = true;
++        }
+     }
+ }
+ 
+@@ -13188,11 +13308,20 @@ void ggml_vk_mul_mat(ggml_backend_vk_context * ctx, vk_context& subctx, const st
+             vk_subbuffer d_X  = ggml_vk_tensor_subbuffer(ctx, src0);
+             vk_subbuffer d_Qy = ggml_vk_tensor_subbuffer(ctx, src1);
+             vk_subbuffer d_D  = ggml_vk_tensor_subbuffer(ctx, dst, true);
++            const bool use_y_ring = ggml_vk_prealloc_y_ring_enabled() &&
++                                    ncols <= 4 && y_sz <= ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOT_SIZE;
++            size_t y_ring_slot = 0;
+             vk_subbuffer d_Y  = { ctx->prealloc_y, 0, y_sz };
+ 
+-            if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
+-                ctx->prealloc_y_last_tensor_used != src1 ||
+-                ctx->prealloc_y_last_k_padded) {
++            if (use_y_ring) {
++                bool hit = false;
++                d_Y = ggml_vk_prealloc_y_ring_acquire(ctx, subctx, to_q8_1.get(), src1, false, hit, y_ring_slot);
++                if (!hit) {
++                    ggml_vk_quantize_q8_1(ctx, subctx, d_Qy, d_Y, y_ne, src1->type);
++                }
++            } else if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
++                       ctx->prealloc_y_last_tensor_used != src1 ||
++                       ctx->prealloc_y_last_k_padded) {
+                 if (ctx->prealloc_y_need_sync) {
+                     ggml_vk_sync_buffers(ctx, subctx);
+                 }
+@@ -13214,7 +13343,11 @@ void ggml_vk_mul_mat(ggml_backend_vk_context * ctx, vk_context& subctx, const st
+             const uint32_t gx = (uint32_t)CEIL_DIV((uint64_t)src0->ne[1], 4ull);
+             const uint32_t gy = (uint32_t)CEIL_DIV((uint64_t)ncols, (uint64_t)tile_c);
+             ggml_vk_dispatch_pipeline(ctx, subctx, pipe, { d_X, d_Y, d_D }, pc, { gx, gy, 1u });
+-            ctx->prealloc_y_need_sync = true;
++            if (use_y_ring) {
++                ctx->prealloc_y_ring_slots[y_ring_slot].need_sync = true;
++            } else {
++                ctx->prealloc_y_need_sync = true;
++            }
+             folded = false;
+             break;
+         }
+@@ -14248,10 +14381,19 @@ static void ggml_vk_mul_mat_vec_id_q_f16(ggml_backend_vk_context * ctx, vk_conte
+             ctx->prealloc_y_last_k_padded = false;
+         }
+     }
++    const bool use_y_ring = quantize_y && ggml_vk_prealloc_y_ring_enabled() &&
++                            ne11 <= 4 && y_sz <= ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOT_SIZE;
++    size_t y_ring_slot = 0;
+     if (quantize_y) {
+-        if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
+-            ctx->prealloc_y_last_tensor_used != src1 ||
+-            ctx->prealloc_y_last_k_padded) {
++        if (use_y_ring) {
++            bool hit = false;
++            d_Y = ggml_vk_prealloc_y_ring_acquire(ctx, subctx, to_q8_1.get(), src1, false, hit, y_ring_slot);
++            if (!hit) {
++                ggml_vk_quantize_q8_1(ctx, subctx, d_Qy, d_Y, y_ne, src1->type);
++            }
++        } else if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
++                   ctx->prealloc_y_last_tensor_used != src1 ||
++                   ctx->prealloc_y_last_k_padded) {
+             if (ctx->prealloc_y_need_sync) {
+                 ggml_vk_sync_buffers(ctx, subctx);
+             }
+@@ -14333,7 +14475,9 @@ static void ggml_vk_mul_mat_vec_id_q_f16(ggml_backend_vk_context * ctx, vk_conte
+     if (x_non_contig) {
+         ctx->prealloc_x_need_sync = true;
+     }
+-    if (y_needs_copy || quantize_y) {
++    if (use_y_ring) {
++        ctx->prealloc_y_ring_slots[y_ring_slot].need_sync = true;
++    } else if (y_needs_copy || quantize_y) {
+         ctx->prealloc_y_need_sync = true;
+     }
+ }
+@@ -17905,26 +18049,39 @@ static void ggml_vk_gdn_wab_fused(ggml_backend_vk_context * ctx, vk_context & su
+     vk_subbuffer b_wa   = sub_with_off_sz(e.w_a, 34u, off_wa);
+     vk_subbuffer b_wb   = sub_with_off_sz(e.w_b, 34u, off_wb);
+     vk_subbuffer b_x;
++    bool wab_use_ring = false;
++    size_t wab_ring_slot = 0;
+     if (use_q8_1) {
+         const uint64_t y_ne = ggml_nelements(e.x);
+         const uint64_t y_sz = ggml_vk_align_size(y_ne, 128) * ggml_type_size(GGML_TYPE_Q8_1) / ggml_blck_size(GGML_TYPE_Q8_1);
+-        if (ctx->prealloc_size_y < y_sz) {
+-            ctx->prealloc_size_y = y_sz;
+-            ggml_vk_preallocate_buffers(ctx, subctx);
+-        }
++        wab_use_ring = ggml_vk_prealloc_y_ring_enabled() &&
++                       e.n_tok <= 4 && y_sz <= ggml_backend_vk_context::VK_PREALLOC_Y_RING_SLOT_SIZE;
+         vk_subbuffer d_Qy = ggml_vk_tensor_subbuffer(ctx, e.x);
+-        b_x = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
+-        if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
+-            ctx->prealloc_y_last_tensor_used != e.x ||
+-            ctx->prealloc_y_last_k_padded) {
+-            if (ctx->prealloc_y_need_sync) {
+-                ggml_vk_sync_buffers(ctx, subctx);
++        if (wab_use_ring) {
++            bool hit = false;
++            b_x = ggml_vk_prealloc_y_ring_acquire(ctx, subctx, to_q8_1.get(), e.x, false, hit, wab_ring_slot);
++            if (!hit) {
++                ggml_pipeline_request_descriptor_sets(ctx, to_q8_1, 1);
++                ggml_vk_quantize_q8_1(ctx, subctx, d_Qy, b_x, y_ne, e.x->type);
++            }
++        } else {
++            if (ctx->prealloc_size_y < y_sz) {
++                ctx->prealloc_size_y = y_sz;
++                ggml_vk_preallocate_buffers(ctx, subctx);
++            }
++            b_x = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
++            if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
++                ctx->prealloc_y_last_tensor_used != e.x ||
++                ctx->prealloc_y_last_k_padded) {
++                if (ctx->prealloc_y_need_sync) {
++                    ggml_vk_sync_buffers(ctx, subctx);
++                }
++                ggml_pipeline_request_descriptor_sets(ctx, to_q8_1, 1);
++                ggml_vk_quantize_q8_1(ctx, subctx, d_Qy, b_x, y_ne, e.x->type);
++                ctx->prealloc_y_last_pipeline_used = to_q8_1.get();
++                ctx->prealloc_y_last_tensor_used = e.x;
++                ctx->prealloc_y_last_k_padded = false;
+             }
+-            ggml_pipeline_request_descriptor_sets(ctx, to_q8_1, 1);
+-            ggml_vk_quantize_q8_1(ctx, subctx, d_Qy, b_x, y_ne, e.x->type);
+-            ctx->prealloc_y_last_pipeline_used = to_q8_1.get();
+-            ctx->prealloc_y_last_tensor_used = e.x;
+-            ctx->prealloc_y_last_k_padded = false;
+         }
+     } else {
+         b_x = sub_with_off_sz(e.x, sizeof(float), off_x);
+@@ -17944,7 +18101,9 @@ static void ggml_vk_gdn_wab_fused(ggml_backend_vk_context * ctx, vk_context & su
+         e.clamp_min, e.clamp_max, 0u, 0u,
+     };
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipe, { b_wa, b_wb, b_x, b_dtb, b_ssma, b_dg, b_db }, pc, { e.m_a + e.m_b, 1u, 1u });
+-    if (use_q8_1) {
++    if (wab_use_ring) {
++        ctx->prealloc_y_ring_slots[wab_ring_slot].need_sync = true;
++    } else if (use_q8_1) {
+         ctx->prealloc_y_need_sync = true;
+     }
+ }
+@@ -21637,6 +21796,7 @@ void ggml_vk_graph_cleanup(ggml_backend_vk_context * ctx) {
+     ctx->prealloc_y_last_pipeline_used = {};
+     ctx->prealloc_y_last_tensor_used = nullptr;
+     ctx->prealloc_y_last_k_padded = false;
++    ggml_vk_prealloc_y_ring_invalidate_all(ctx);
+ 
+     ctx->unsynced_nodes_written.clear();
+     ctx->unsynced_nodes_written_expensive.clear();
+@@ -21690,6 +21850,8 @@ void ggml_vk_cleanup(ggml_backend_vk_context * ctx) {
+ 
+     ggml_vk_destroy_buffer(ctx->prealloc_x);
+     ggml_vk_destroy_buffer(ctx->prealloc_y);
++    ggml_vk_destroy_buffer(ctx->prealloc_y_ring);
++    ggml_vk_prealloc_y_ring_invalidate_all(ctx);
+     ggml_vk_destroy_buffer(ctx->prealloc_split_k);
+     ggml_vk_destroy_buffer(ctx->prealloc_add_rms_partials);
+     ggml_vk_destroy_buffer(ctx->prealloc_lmhead_screen);
+@@ -23454,6 +23616,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+     ctx->prealloc_y_last_pipeline_used = nullptr;
+     ctx->prealloc_y_last_tensor_used = nullptr;
+     ctx->prealloc_y_last_k_padded = false;
++    ggml_vk_prealloc_y_ring_invalidate_all(ctx);
+ 
+     if (ctx->prealloc_size_add_rms_partials) {
+         ggml_vk_preallocate_buffers(ctx, nullptr);
+-- 
+2.53.0
+

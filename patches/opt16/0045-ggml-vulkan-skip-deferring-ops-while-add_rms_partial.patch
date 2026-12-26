@@ -1,0 +1,32 @@
+From dc995e003bd6fdfdd3d24fbd4bd7e7b88005645a Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Mon, 21 Dec 2026 01:02:46 -0500
+Subject: [PATCH 45/68] ggml-vulkan: skip deferring ops while add_rms_partials
+ is active or pending (8A-3 fix 2)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 1c3d8d87b..b25b2c8da 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -22533,10 +22533,14 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                                      (almost_ready && !ctx->almost_ready_fence_pending) ||
+                                      deferred_singles.size() >= 16u;
+             flush_deferred_singles(force_flush, i, ctx->num_additional_fused_ops + 1);
++            bool add_rms_partials_fits = false;
+             if (!force_flush &&
+                 !first_node_in_batch &&
+                 i != submit_node_idx &&
+                 !ctx->tensor_ctxs[submit_node_idx].expired() &&
++                !ctx->do_add_rms_partials &&
++                !ctx->do_add_rms_partials_offset_calculation &&
++                !ggml_vk_add_rms_partials(ctx, cgraph, i, 0, nullptr, add_rms_partials_fits) &&
+                 ctx->num_additional_fused_ops == 0 &&
+                 !ctx->epilogue &&
+                 !ctx->fused_hc_read_rms_norm && !ctx->fused_hc_write_mix && !ctx->fused_hc_write_mix_rn &&
+-- 
+2.53.0
+

@@ -1,0 +1,45 @@
+{
+  "duration_s": 3604.8,
+  "model": "/home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf",
+  "requests": 2191,
+  "errors": 0,
+  "aborted": false,
+  "abort_reason": [],
+  "peak_vram_mib": 32092.3,
+  "peak_rss_gib": 0.88,
+  "max_proc_vmswap_mib": 0.0,
+  "peak_swap_delta_mib": 0.0,
+  "idle_vram_after_mib": 57.1,
+  "max_hwmon": {
+    "edge": 64.0,
+    "junction": 86.0,
+    "mem": 84.0,
+    "PPT": 300.0
+  },
+  "probe_first10_tps": 148.63,
+  "probe_last10_tps": 148.53,
+  "drift_pct": -0.067,
+  "by_workload": {
+    "probe_mergesort": {
+      "n": 439,
+      "mean_tg_tps": 148.58
+    },
+    "code_lookup": {
+      "n": 438,
+      "mean_tg_tps": 147.65
+    },
+    "json_structured": {
+      "n": 438,
+      "mean_tg_tps": 142.66
+    },
+    "sampled_code_11a": {
+      "n": 438,
+      "mean_tg_tps": 143.55
+    },
+    "sampled_reason_11a": {
+      "n": 438,
+      "mean_tg_tps": 144.57
+    }
+  },
+  "passed": true
+}

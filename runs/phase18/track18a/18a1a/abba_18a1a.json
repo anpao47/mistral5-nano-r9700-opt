@@ -1,0 +1,148 @@
+{
+  "off_env": {
+    "GGML_VK_DISABLE_PREALLOC_Y_RING": "1"
+  },
+  "on_env": {},
+  "tbo_on": {
+    "rc": 0,
+    "passed": true,
+    "summary": [
+      "3698/3698 tests passed"
+    ],
+    "fails": []
+  },
+  "tbo_off": {
+    "rc": 0,
+    "passed": true,
+    "summary": [
+      "3698/3698 tests passed"
+    ],
+    "fails": []
+  },
+  "bench_abba": {
+    "runs": [
+      [
+        "off1",
+        133.6
+      ],
+      [
+        "on1",
+        134.62
+      ],
+      [
+        "on2",
+        134.66
+      ],
+      [
+        "off2",
+        133.5
+      ]
+    ],
+    "off_mean": 133.55,
+    "on_mean": 134.64,
+    "delta_tps": 1.09,
+    "delta_pct": 0.82
+  },
+  "canon5_abba": {
+    "runs": [
+      {
+        "lbl": "off1",
+        "mean_tg_tps": 142.88,
+        "agg_tg_tps": 143.1,
+        "per_prompt_tps": [
+          138.51,
+          144.29,
+          143.94,
+          143.82,
+          143.86
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31282.8,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1
+      },
+      {
+        "lbl": "on1",
+        "mean_tg_tps": 143.87,
+        "agg_tg_tps": 144.09,
+        "per_prompt_tps": [
+          139.62,
+          145.31,
+          144.86,
+          144.83,
+          144.75
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31283.3,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 1.0,
+        "idle_after_mib": 57.1
+      },
+      {
+        "lbl": "on2",
+        "mean_tg_tps": 143.95,
+        "agg_tg_tps": 144.17,
+        "per_prompt_tps": [
+          139.78,
+          145.39,
+          144.96,
+          144.9,
+          144.74
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31283.3,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.3,
+        "idle_after_mib": 57.1
+      },
+      {
+        "lbl": "off2",
+        "mean_tg_tps": 142.59,
+        "agg_tg_tps": 142.8,
+        "per_prompt_tps": [
+          138.37,
+          144.01,
+          143.61,
+          143.56,
+          143.39
+        ],
+        "shas": [
+          "5ee5b7cccc93a4a210bdb1e4a830068085b8900b3ce3f604074d7433f6df2ae7",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "53a7807690264099c8a800478295043a7b4d5c088e111ab4fc1d6321f61a4306",
+          "ba9363ea78d3352bbae33c8188c231eaa780da6d48f040b492c35a89c2d5ed20"
+        ],
+        "peak_vram_mib": 31282.8,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.6,
+        "idle_after_mib": 57.1
+      }
+    ],
+    "off_mean": 142.74,
+    "on_mean": 143.91,
+    "delta_tps": 1.17,
+    "delta_pct": 0.82,
+    "parity_vs_off": "5/5",
+    "parity_on_self": "5/5"
+  }
+}

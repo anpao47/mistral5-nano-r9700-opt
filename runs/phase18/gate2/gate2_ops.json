@@ -1,0 +1,183 @@
+{
+  "kill_switches": {
+    "disable_prealloc_y_ring": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_PREALLOC_Y_RING": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_mmid_w32_iq3_nolds": {
+      "op": "MUL_MAT_ID",
+      "env": {
+        "GGML_VK_DISABLE_MMID_W32_IQ3_NOLDS": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_moe_router_opt_mm": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_MOE_ROUTER_OPT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_moe_router_opt_argsort": {
+      "op": "ARGSORT",
+      "env": {
+        "GGML_VK_DISABLE_MOE_ROUTER_OPT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "101/101 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_iq3_matvec_tpb16": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_IQ3_MATVEC_TPB16": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_q8_matvec_r2": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_Q8_MATVEC_R2": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_lmhead_screen_iq4_xs": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_LMHEAD_SCREEN_IQ4_XS": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_moe_down_iq3": {
+      "op": "MUL_MAT_ID",
+      "env": {
+        "GGML_VK_DISABLE_MOE_DOWN_IQ3": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_mmid_w32_opt": {
+      "op": "MUL_MAT_ID",
+      "env": {
+        "GGML_VK_DISABLE_MMID_W32_OPT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_fused_q8_1": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_FUSED_Q8_1": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_gdn_wab_fuse": {
+      "op": "GATED_DELTA_NET",
+      "env": {
+        "GGML_VK_DISABLE_GDN_WAB_FUSE": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "105/105 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_gdn_epilogue_fuse": {
+      "op": "GATED_DELTA_NET",
+      "env": {
+        "GGML_VK_DISABLE_GDN_EPILOGUE_FUSE": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "105/105 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_topk_moe_fast": {
+      "op": "ARGSORT",
+      "env": {
+        "GGML_VK_DISABLE_TOPK_MOE_FAST": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "101/101 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    }
+  },
+  "full_tbo": {
+    "rc": 0,
+    "summary": [
+      "28574/28574 tests passed",
+      "3/3 backends passed"
+    ],
+    "fails": [],
+    "passed": true
+  },
+  "all_passed": true
+}
