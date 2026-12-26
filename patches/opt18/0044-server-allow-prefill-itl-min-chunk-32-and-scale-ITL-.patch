@@ -1,0 +1,50 @@
+From a9396161b5076529b495eff8d181643da644689e Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Mon, 21 Dec 2026 00:48:37 -0500
+Subject: [PATCH 44/75] server: allow --prefill-itl-min-chunk >= 32 and scale
+ ITL alignment to min_chunk (8C-1)
+
+---
+ common/arg.cpp                  | 4 ++--
+ tools/server/server-context.cpp | 7 ++++---
+ 2 files changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/common/arg.cpp b/common/arg.cpp
+index ad297ba26..98c085cea 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -2672,8 +2672,8 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+         {"--prefill-itl-min-chunk"}, "N",
+         string_format("minimum prompt chunk size in tokens when --prefill-itl-target-ms is active (default: %d)", params.prefill_itl_min_chunk),
+         [](common_params & params, int value) {
+-            if (value < 64) {
+-                throw std::invalid_argument("prefill-itl-min-chunk must be >= 64");
++            if (value < 32) {
++                throw std::invalid_argument("prefill-itl-min-chunk must be >= 32");
+             }
+             params.prefill_itl_min_chunk = value;
+         }
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 8ddef502f..395c19558 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -4399,12 +4399,13 @@ private:
+         const bool has_decoding_slots = batch.size() > 0;
+         int32_t n_batch_prompt_limit = n_batch;
+         if (has_decoding_slots && params_base.prefill_itl_target_ms > 0) {
+-            int32_t cap = (int32_t) (ewma_prefill_tok_s * (params_base.prefill_itl_target_ms / 1000.0));
+-            cap = (cap / 64) * 64;
+             const int32_t min_chunk = std::min(params_base.prefill_itl_min_chunk, n_batch);
++            const int32_t align_chunk = min_chunk < 64 ? 16 : 64;
++            int32_t cap = (int32_t) (ewma_prefill_tok_s * (params_base.prefill_itl_target_ms / 1000.0));
++            cap = (cap / align_chunk) * align_chunk;
+             cap = std::clamp(cap, min_chunk, n_batch);
+             // Keep total batch aligned to cap (avoiding a stray 2nd ubatch) while guaranteeing forward progress
+-            n_batch_prompt_limit = std::min(n_batch, std::max<int32_t>(cap, (int32_t) batch.size() + 64));
++            n_batch_prompt_limit = std::min(n_batch, std::max<int32_t>(cap, (int32_t) batch.size() + min_chunk));
+         }
+ 
+         bool allow_prompt_batching = params_base.cont_batching || !has_decoding_slots;
+-- 
+2.53.0
+

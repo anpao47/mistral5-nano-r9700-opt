@@ -1,0 +1,142 @@
+[
+  {
+    "name": "baseline",
+    "sha_match": true,
+    "tg": 74.3929923367387,
+    "preview": "```python\nfrom typing import TypeVar, Sequence\n\nT = TypeVar(\"T\", bound=SupportsLessThan)  # or use a simpler approach\n\nd",
+    "tel": {
+      "peak_vram_mib": 32020.6,
+      "peak_rss_gib": 0.88,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32020.6,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "m2_on",
+    "sha_match": false,
+    "tg": 15.324235278092303,
+    "preview": "[THINK][/THINK]```python: [[/THINK]",
+    "tel": {
+      "peak_vram_mib": 32040.6,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32042.0,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "m6_all7_off",
+    "sha_match": false,
+    "tg": 65.79234412581712,
+    "preview": "```python\nfrom typing import TypeVar, Sequence\n\nT = TypeVar(\"T\", bound=\"SupportsLessThan\")\n\nclass SupportsLessThan(T):\n ",
+    "tel": {
+      "peak_vram_mib": 32072.5,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32072.5,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "m6_off_replay_fuse",
+    "sha_match": false,
+    "tg": 71.37748017960077,
+    "preview": "```python\nfrom typing import TypeVar, Sequence\n\nT = TypeVar(\"T\", bound=\"SupportsLessThan\")\n\nclass SupportsLessThan(T):\n ",
+    "tel": {
+      "peak_vram_mib": 32072.4,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32072.4,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "m6_off_gdp_gdn",
+    "sha_match": false,
+    "tg": 47.539529118462,
+    "preview": "[THINK][/THINK]  I  4 unit testneoneoneoneoneoneoneoneoneoneoneoneoneoneoneoneoneoneoneoneoneoneoneoneo",
+    "tel": {
+      "peak_vram_mib": 32076.2,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32074.8,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "m6_off_gdp_conv",
+    "sha_match": false,
+    "tg": 51.5990547053178,
+    "preview": "[THINK][/THINK] for implementing",
+    "tel": {
+      "peak_vram_mib": 32076.4,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32074.8,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "m6_off_pad",
+    "sha_match": false,
+    "tg": 15.512560865256173,
+    "preview": "[THINK][/THINK]```python: [[/THINK]",
+    "tel": {
+      "peak_vram_mib": 32072.1,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32072.1,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "m6_off_wab",
+    "sha_match": false,
+    "tg": 70.34405648257503,
+    "preview": "```python\nfrom typing import TypeVar, Sequence\n\nT = TypeVar(\"T\", bound=\"SupportsLessThan\")\n\nclass SupportsLessThan(T):\n ",
+    "tel": {
+      "peak_vram_mib": 32072.1,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32072.1,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "m6_off_epi",
+    "sha_match": false,
+    "tg": 15.284832860352672,
+    "preview": "[THINK][/THINK]```python: [[/THINK]",
+    "tel": {
+      "peak_vram_mib": 32070.8,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32072.1,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "m6_off_prefill",
+    "sha_match": false,
+    "tg": 15.27310863762174,
+    "preview": "[THINK][/THINK]```python: [[/THINK]",
+    "tel": {
+      "peak_vram_mib": 32070.7,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 32072.1,
+      "aborted_reason": null
+    }
+  }
+]

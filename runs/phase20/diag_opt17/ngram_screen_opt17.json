@@ -1,0 +1,481 @@
+{
+  "legs": {
+    "baseline": {
+      "name": "baseline",
+      "spec_args": [
+        "--spec-type",
+        "none"
+      ],
+      "ok": true,
+      "code_edit": {
+        "predicted_n": 512,
+        "predicted_per_second": 138.15,
+        "wall_s": 4.6796,
+        "draft_n": null,
+        "draft_n_accepted": null,
+        "metrics_drafts": 0.0,
+        "metrics_draft_tokens": 0.0,
+        "metrics_accepted_tokens": 0.0,
+        "accept_rate": 0.0,
+        "sha": "754894d390ced9c86feeacfe30ea69ddf21791ed779a8844c5dfd0fdb9a41676",
+        "sha_match_base": true
+      },
+      "canon5": {
+        "mean_tg_tps": 148.07,
+        "metrics_drafts": 0.0,
+        "metrics_draft_tokens": 0.0,
+        "metrics_accepted_tokens": 0.0,
+        "accept_rate": 0.0,
+        "sha_matches": 5,
+        "prompts": [
+          {
+            "prompt": "py_quicksort",
+            "predicted_n": 256,
+            "predicted_per_second": 148.16,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "01497d1f6701ded395a7e64c7793c4ed539cc80ca7bff31b7e7bb5d145ecff2a",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "json_schema",
+            "predicted_n": 256,
+            "predicted_per_second": 148.22,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "1ddad5c20540cb7d08e183523a0e865ea8422a72cda2be45f3092d1bca3ff885",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "code_edit",
+            "predicted_n": 256,
+            "predicted_per_second": 148.08,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "2158777f8b263519ee4e299d7a73267abd635e71504c72a8af4a1a7c45700774",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "cpp_explain",
+            "predicted_n": 256,
+            "predicted_per_second": 148.01,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "1631fd1a5d8673b7fe8bcf76de3766b34ac66b4abbcc4c5e227d2e283490bdb0",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "reasoning_math",
+            "predicted_n": 256,
+            "predicted_per_second": 147.9,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "8d56d601a4900ffb9a28928c3c0abc1b343fdd2e6388ad8e7ad7999758eb7eac",
+            "sha_match_base": true
+          }
+        ]
+      },
+      "telemetry": {
+        "peak_vram_mib": 32100.7,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.1,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      },
+      "log_snippets": [
+        "WARNING: radv is not a conformant Vulkan implementation, testing use only.",
+        "0.20.406.553 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 65536, kv_unified = 'false'",
+        "0.20.406.565 I srv    load_model: prompt sharing between slots is disabled: it needs --kv-unified"
+      ]
+    },
+    "ngram_simple_n12_m6": {
+      "name": "ngram_simple_n12_m6",
+      "spec_args": [
+        "--spec-type",
+        "ngram-simple",
+        "--spec-ngram-simple-size-n",
+        "12",
+        "--spec-ngram-simple-size-m",
+        "6",
+        "--spec-ngram-simple-min-hits",
+        "1"
+      ],
+      "ok": true,
+      "code_edit": {
+        "predicted_n": 512,
+        "predicted_per_second": 137.63,
+        "wall_s": 4.6813,
+        "draft_n": null,
+        "draft_n_accepted": null,
+        "metrics_drafts": 0.0,
+        "metrics_draft_tokens": 0.0,
+        "metrics_accepted_tokens": 0.0,
+        "accept_rate": 0.0,
+        "sha": "754894d390ced9c86feeacfe30ea69ddf21791ed779a8844c5dfd0fdb9a41676",
+        "sha_match_base": true
+      },
+      "canon5": {
+        "mean_tg_tps": 147.78,
+        "metrics_drafts": 0.0,
+        "metrics_draft_tokens": 0.0,
+        "metrics_accepted_tokens": 0.0,
+        "accept_rate": 0.0,
+        "sha_matches": 5,
+        "prompts": [
+          {
+            "prompt": "py_quicksort",
+            "predicted_n": 256,
+            "predicted_per_second": 147.84,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "01497d1f6701ded395a7e64c7793c4ed539cc80ca7bff31b7e7bb5d145ecff2a",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "json_schema",
+            "predicted_n": 256,
+            "predicted_per_second": 147.75,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "1ddad5c20540cb7d08e183523a0e865ea8422a72cda2be45f3092d1bca3ff885",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "code_edit",
+            "predicted_n": 256,
+            "predicted_per_second": 147.65,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "2158777f8b263519ee4e299d7a73267abd635e71504c72a8af4a1a7c45700774",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "cpp_explain",
+            "predicted_n": 256,
+            "predicted_per_second": 147.87,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "1631fd1a5d8673b7fe8bcf76de3766b34ac66b4abbcc4c5e227d2e283490bdb0",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "reasoning_math",
+            "predicted_n": 256,
+            "predicted_per_second": 147.79,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "8d56d601a4900ffb9a28928c3c0abc1b343fdd2e6388ad8e7ad7999758eb7eac",
+            "sha_match_base": true
+          }
+        ]
+      },
+      "telemetry": {
+        "peak_vram_mib": 32100.6,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      },
+      "log_snippets": [
+        "WARNING: radv is not a conformant Vulkan implementation, testing use only.",
+        "0.20.556.282 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 65536, kv_unified = 'false'",
+        "0.20.569.857 I srv    load_model: prompt sharing between slots is disabled: it needs --kv-unified"
+      ]
+    },
+    "ngram_simple_n8_m6": {
+      "name": "ngram_simple_n8_m6",
+      "spec_args": [
+        "--spec-type",
+        "ngram-simple",
+        "--spec-ngram-simple-size-n",
+        "8",
+        "--spec-ngram-simple-size-m",
+        "6",
+        "--spec-ngram-simple-min-hits",
+        "1"
+      ],
+      "ok": true,
+      "code_edit": {
+        "predicted_n": 512,
+        "predicted_per_second": 137.93,
+        "wall_s": 4.688,
+        "draft_n": null,
+        "draft_n_accepted": null,
+        "metrics_drafts": 0.0,
+        "metrics_draft_tokens": 0.0,
+        "metrics_accepted_tokens": 0.0,
+        "accept_rate": 0.0,
+        "sha": "754894d390ced9c86feeacfe30ea69ddf21791ed779a8844c5dfd0fdb9a41676",
+        "sha_match_base": true
+      },
+      "canon5": {
+        "mean_tg_tps": 147.72,
+        "metrics_drafts": 0.0,
+        "metrics_draft_tokens": 0.0,
+        "metrics_accepted_tokens": 0.0,
+        "accept_rate": 0.0,
+        "sha_matches": 5,
+        "prompts": [
+          {
+            "prompt": "py_quicksort",
+            "predicted_n": 256,
+            "predicted_per_second": 147.87,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "01497d1f6701ded395a7e64c7793c4ed539cc80ca7bff31b7e7bb5d145ecff2a",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "json_schema",
+            "predicted_n": 256,
+            "predicted_per_second": 147.76,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "1ddad5c20540cb7d08e183523a0e865ea8422a72cda2be45f3092d1bca3ff885",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "code_edit",
+            "predicted_n": 256,
+            "predicted_per_second": 147.74,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "2158777f8b263519ee4e299d7a73267abd635e71504c72a8af4a1a7c45700774",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "cpp_explain",
+            "predicted_n": 256,
+            "predicted_per_second": 147.53,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "1631fd1a5d8673b7fe8bcf76de3766b34ac66b4abbcc4c5e227d2e283490bdb0",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "reasoning_math",
+            "predicted_n": 256,
+            "predicted_per_second": 147.69,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "8d56d601a4900ffb9a28928c3c0abc1b343fdd2e6388ad8e7ad7999758eb7eac",
+            "sha_match_base": true
+          }
+        ]
+      },
+      "telemetry": {
+        "peak_vram_mib": 32100.6,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.1,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      },
+      "log_snippets": [
+        "WARNING: radv is not a conformant Vulkan implementation, testing use only.",
+        "0.20.560.476 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 65536, kv_unified = 'false'",
+        "0.20.560.519 I srv    load_model: prompt sharing between slots is disabled: it needs --kv-unified"
+      ]
+    },
+    "ngram_mod_n12_m6": {
+      "name": "ngram_mod_n12_m6",
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "4",
+        "--spec-ngram-mod-n-max",
+        "6",
+        "--spec-ngram-mod-n-match",
+        "12"
+      ],
+      "ok": true,
+      "code_edit": {
+        "predicted_n": 512,
+        "predicted_per_second": 134.01,
+        "wall_s": 4.7972,
+        "draft_n": 421,
+        "draft_n_accepted": 411,
+        "metrics_drafts": 71.0,
+        "metrics_draft_tokens": 421.0,
+        "metrics_accepted_tokens": 411.0,
+        "accept_rate": 0.9762,
+        "sha": "754894d390ced9c86feeacfe30ea69ddf21791ed779a8844c5dfd0fdb9a41676",
+        "sha_match_base": true
+      },
+      "canon5": {
+        "mean_tg_tps": 147.95,
+        "metrics_drafts": 12.0,
+        "metrics_draft_tokens": 72.0,
+        "metrics_accepted_tokens": 54.0,
+        "accept_rate": 0.75,
+        "sha_matches": 4,
+        "prompts": [
+          {
+            "prompt": "py_quicksort",
+            "predicted_n": 256,
+            "predicted_per_second": 144.85,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "01497d1f6701ded395a7e64c7793c4ed539cc80ca7bff31b7e7bb5d145ecff2a",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "json_schema",
+            "predicted_n": 256,
+            "predicted_per_second": 149.82,
+            "draft_n": 48,
+            "draft_n_accepted": 36,
+            "sha": "10c67f9eaeb1b7dd9844093957ceeb4e0290970658b577cae712d4f93eb57d4a",
+            "sha_match_base": false
+          },
+          {
+            "prompt": "code_edit",
+            "predicted_n": 256,
+            "predicted_per_second": 150.15,
+            "draft_n": 24,
+            "draft_n_accepted": 18,
+            "sha": "2158777f8b263519ee4e299d7a73267abd635e71504c72a8af4a1a7c45700774",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "cpp_explain",
+            "predicted_n": 256,
+            "predicted_per_second": 147.51,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "1631fd1a5d8673b7fe8bcf76de3766b34ac66b4abbcc4c5e227d2e283490bdb0",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "reasoning_math",
+            "predicted_n": 256,
+            "predicted_per_second": 147.42,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "sha": "8d56d601a4900ffb9a28928c3c0abc1b343fdd2e6388ad8e7ad7999758eb7eac",
+            "sha_match_base": true
+          }
+        ]
+      },
+      "telemetry": {
+        "peak_vram_mib": 32104.6,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 2.9,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      },
+      "log_snippets": [
+        "WARNING: radv is not a conformant Vulkan implementation, testing use only.",
+        "0.20.620.200 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 65536, kv_unified = 'false'",
+        "0.20.622.458 W spec common_specu: ngram_mod n_match=12 is too small - poor quality is possible, see: https://github.com/ggml-org/llama.cpp/pull/19164",
+        "0.20.622.465 I srv    load_model: prompt sharing between slots is disabled: it needs --kv-unified",
+        "0.26.669.516 I slot print_timing: id  1 | task 8 | draft acceptance = 0.97625 (  411 accepted /   421 generated), mean len =  6.79",
+        "0.30.333.101 I slot print_timing: id  1 | task 370 | draft acceptance = 0.75000 (   36 accepted /    48 generated), mean len =  5.50",
+        "0.32.144.891 I slot print_timing: id  0 | task 592 | draft acceptance = 0.75000 (   18 accepted /    24 generated), mean len =  5.50"
+      ]
+    },
+    "ngram_cache_m6": {
+      "name": "ngram_cache_m6",
+      "spec_args": [
+        "--spec-type",
+        "ngram-cache",
+        "--spec-draft-n-min",
+        "4",
+        "--spec-draft-n-max",
+        "6"
+      ],
+      "ok": true,
+      "code_edit": {
+        "predicted_n": 512,
+        "predicted_per_second": 77.23,
+        "wall_s": 7.6025,
+        "draft_n": 543,
+        "draft_n_accepted": 396,
+        "metrics_drafts": 74.0,
+        "metrics_draft_tokens": 543.0,
+        "metrics_accepted_tokens": 396.0,
+        "accept_rate": 0.7293,
+        "sha": "754894d390ced9c86feeacfe30ea69ddf21791ed779a8844c5dfd0fdb9a41676",
+        "sha_match_base": true
+      },
+      "canon5": {
+        "mean_tg_tps": 74.92,
+        "metrics_drafts": 178.0,
+        "metrics_draft_tokens": 1222.0,
+        "metrics_accepted_tokens": 238.0,
+        "accept_rate": 0.1948,
+        "sha_matches": 2,
+        "prompts": [
+          {
+            "prompt": "py_quicksort",
+            "predicted_n": 256,
+            "predicted_per_second": 86.77,
+            "draft_n": 202,
+            "draft_n_accepted": 12,
+            "sha": "b62149a3135f042cd20be0929f65ee4a5008ff085ffd7f4fe457c1d061d8ac16",
+            "sha_match_base": false
+          },
+          {
+            "prompt": "json_schema",
+            "predicted_n": 256,
+            "predicted_per_second": 76.38,
+            "draft_n": 303,
+            "draft_n_accepted": 132,
+            "sha": "1ddad5c20540cb7d08e183523a0e865ea8422a72cda2be45f3092d1bca3ff885",
+            "sha_match_base": true
+          },
+          {
+            "prompt": "code_edit",
+            "predicted_n": 256,
+            "predicted_per_second": 75.76,
+            "draft_n": 197,
+            "draft_n_accepted": 40,
+            "sha": "9b7acf9d1a28338f8bc0a0a23f331d05f2b0c0645855b846f021e9e0bdbf4e87",
+            "sha_match_base": false
+          },
+          {
+            "prompt": "cpp_explain",
+            "predicted_n": 256,
+            "predicted_per_second": 73.62,
+            "draft_n": 221,
+            "draft_n_accepted": 19,
+            "sha": "0d1dfd85042fcd2203a8e347d97da43f32f3235500e96abce3c100bc00990811",
+            "sha_match_base": false
+          },
+          {
+            "prompt": "reasoning_math",
+            "predicted_n": 256,
+            "predicted_per_second": 62.08,
+            "draft_n": 299,
+            "draft_n_accepted": 35,
+            "sha": "8d56d601a4900ffb9a28928c3c0abc1b343fdd2e6388ad8e7ad7999758eb7eac",
+            "sha_match_base": true
+          }
+        ]
+      },
+      "telemetry": {
+        "peak_vram_mib": 32113.2,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.1,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      },
+      "log_snippets": [
+        "WARNING: radv is not a conformant Vulkan implementation, testing use only.",
+        "0.20.547.159 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 65536, kv_unified = 'false'",
+        "0.20.547.185 I srv    load_model: prompt sharing between slots is disabled: it needs --kv-unified",
+        "0.29.475.157 I slot print_timing: id  1 | task 8 | draft acceptance = 0.72928 (  396 accepted /   543 generated), mean len =  6.35",
+        "0.32.530.545 I slot print_timing: id  0 | task 128 | draft acceptance = 0.05941 (   12 accepted /   202 generated), mean len =  1.44",
+        "0.36.009.161 I slot print_timing: id  1 | task 373 | draft acceptance = 0.43564 (  132 accepted /   303 generated), mean len =  3.75",
+        "0.39.545.188 I slot print_timing: id  0 | task 499 | draft acceptance = 0.20305 (   40 accepted /   197 generated), mean len =  2.33",
+        "0.43.147.129 I slot print_timing: id  1 | task 716 | draft acceptance = 0.08597 (   19 accepted /   221 generated), mean len =  1.59",
+        "0.47.354.299 I slot print_timing: id  0 | task 955 | draft acceptance = 0.11706 (   35 accepted /   299 generated), mean len =  1.85"
+      ]
+    }
+  }
+}

@@ -1,0 +1,529 @@
+From 6ae98e5ccf305e8412dd115db570673b7946b155 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Fri, 25 Dec 2026 10:48:28 -0500
+Subject: [PATCH 63/75] ggml-vulkan: extend LMHEAD_SCREEN_ARGMAX and TOPK to
+ IQ4_XS (16D-2)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   3 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          |  47 ++++--
+ .../lmhead_screen_pack_iq4_xs.comp            |  81 +++++++++++
+ .../lmhead_screen_refine_iq4_xs.comp          | 135 ++++++++++++++++++
+ .../lmhead_screen_refine_rows_iq4_xs.comp     | 107 ++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   7 +-
+ 6 files changed, 370 insertions(+), 10 deletions(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_pack_iq4_xs.comp
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_refine_iq4_xs.comp
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_refine_rows_iq4_xs.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index b67af9aa6..71def0f21 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1002,6 +1002,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_mul_mat_vecq_dual_q5_k_f32[4];
+     vk_pipeline pipeline_mul_mat_vecq_triple_q5_q4_q5_f32[4];
+     vk_pipeline pipeline_lmhead_screen_pack_q5_k;
++    vk_pipeline pipeline_lmhead_screen_pack_iq4_xs;
+     vk_pipeline pipeline_lmhead_screen_coarse[8];
+     vk_pipeline pipeline_lmhead_screen_coarse_rows[8];
+     vk_pipeline pipeline_lmhead_screen_row_minmax;
+@@ -1011,6 +1012,8 @@ struct vk_device_struct {
+     vk_pipeline pipeline_lmhead_screen_topb;
+     vk_pipeline pipeline_lmhead_screen_refine_q5_k;
+     vk_pipeline pipeline_lmhead_screen_refine_rows_q5_k;
++    vk_pipeline pipeline_lmhead_screen_refine_iq4_xs;
++    vk_pipeline pipeline_lmhead_screen_refine_rows_iq4_xs;
+     vk_pipeline pipeline_lmhead_screen_argmax;
+     vk_pipeline pipeline_lmhead_screen_topk;
+     vk_pipeline pipeline_lmhead_screen_topk_opt;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 0e4a07ed9..afe3e65ed 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4449,6 +4449,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             lmhead_screen_pack_q5_k_len, lmhead_screen_pack_q5_k_data,
+             "main", 3, 4 * sizeof(uint32_t),
+             {1, 1, 1}, {}, 1, true);
++        ggml_vk_create_pipeline(device, device->pipeline_lmhead_screen_pack_iq4_xs,
++            "lmhead_screen_pack_iq4_xs",
++            lmhead_screen_pack_iq4_xs_len, lmhead_screen_pack_iq4_xs_data,
++            "main", 3, 4 * sizeof(uint32_t),
++            {1, 1, 1}, {}, 1, true);
+         for (uint32_t nc = 1u; nc <= 8u; ++nc) {
+             ggml_vk_create_pipeline(device, device->pipeline_lmhead_screen_coarse[nc - 1u],
+                 ("lmhead_screen_coarse_c" + std::to_string(nc)).c_str(),
+@@ -4466,6 +4471,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             lmhead_screen_refine_q5_k_len, lmhead_screen_refine_q5_k_data,
+             "main", 4, 4 * sizeof(uint32_t),
+             {1, 1, 1}, {sg_sz}, 1, true, true, sg_sz);
++        ggml_vk_create_pipeline(device, device->pipeline_lmhead_screen_refine_iq4_xs,
++            "lmhead_screen_refine_iq4_xs",
++            lmhead_screen_refine_iq4_xs_len, lmhead_screen_refine_iq4_xs_data,
++            "main", 4, 4 * sizeof(uint32_t),
++            {1, 1, 1}, {sg_sz}, 1, true, true, sg_sz);
+         for (uint32_t nc = 1u; nc <= 8u; ++nc) {
+             ggml_vk_create_pipeline(device, device->pipeline_lmhead_screen_coarse_rows[nc - 1u],
+                 ("lmhead_screen_coarse_rows_c" + std::to_string(nc)).c_str(),
+@@ -4498,6 +4508,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             lmhead_screen_refine_rows_q5_k_len, lmhead_screen_refine_rows_q5_k_data,
+             "main", 5, 3 * sizeof(uint32_t),
+             {1, 1, 1}, {sg_sz}, 1, true, true, sg_sz);
++        ggml_vk_create_pipeline(device, device->pipeline_lmhead_screen_refine_rows_iq4_xs,
++            "lmhead_screen_refine_rows_iq4_xs",
++            lmhead_screen_refine_rows_iq4_xs_len, lmhead_screen_refine_rows_iq4_xs_data,
++            "main", 5, 3 * sizeof(uint32_t),
++            {1, 1, 1}, {sg_sz}, 1, true, true, sg_sz);
+         ggml_vk_create_pipeline(device, device->pipeline_lmhead_screen_argmax,
+             "lmhead_screen_argmax",
+             lmhead_screen_argmax_len, lmhead_screen_argmax_data,
+@@ -12019,16 +12034,20 @@ static void ggml_vk_build_lmhead_screen_plan(
+         std::vector<vk_lmhead_screen_entry> & entries) {
+     static const bool disabled = std::getenv("GGML_VK_DISABLE_LMHEAD_SCREEN") != nullptr;
+     static const bool sampled_disabled = std::getenv("GGML_VK_DISABLE_LMHEAD_SCREEN_SAMPLED") != nullptr;
++    static const bool iq4_xs_disabled = std::getenv("GGML_VK_DISABLE_LMHEAD_SCREEN_IQ4_XS") != nullptr;
+     if (disabled || ctx->device->disable_fusion) {
+         return;
+     }
+-    if (!ctx->device->pipeline_lmhead_screen_pack_q5_k ||
+-        !ctx->device->pipeline_lmhead_screen_topb ||
+-        !ctx->device->pipeline_lmhead_screen_refine_q5_k ||
++    if (!ctx->device->pipeline_lmhead_screen_topb ||
+         !ctx->device->pipeline_lmhead_screen_argmax ||
+         !ctx->device->pipeline_quantize_q8_1_x4) {
+         return;
+     }
++    const bool q5k_ok = ctx->device->pipeline_lmhead_screen_pack_q5_k && ctx->device->pipeline_lmhead_screen_refine_q5_k;
++    const bool iq4xs_ok = !iq4_xs_disabled && ctx->device->pipeline_lmhead_screen_pack_iq4_xs && ctx->device->pipeline_lmhead_screen_refine_iq4_xs;
++    if (!q5k_ok && !iq4xs_ok) {
++        return;
++    }
+ 
+     const int n_nodes = cgraph->n_nodes;
+     for (int i = 0; i < n_nodes; ++i) {
+@@ -12044,7 +12063,12 @@ static void ggml_vk_build_lmhead_screen_plan(
+         }
+         const ggml_tensor * src0 = mm->src[0];
+         const ggml_tensor * src1 = mm->src[1];
+-        if (!src0 || !src1 || src0->type != GGML_TYPE_Q5_K || src1->type != GGML_TYPE_F32) {
++        if (!src0 || !src1 || src1->type != GGML_TYPE_F32) {
++            continue;
++        }
++        const bool is_q5k = (src0->type == GGML_TYPE_Q5_K && q5k_ok);
++        const bool is_iq4xs = (src0->type == GGML_TYPE_IQ4_XS && iq4xs_ok);
++        if (!is_q5k && !is_iq4xs) {
+             continue;
+         }
+         if (!ggml_is_contiguous(src0) || !ggml_is_contiguous(src1) || !ggml_is_contiguous(mm)) {
+@@ -12161,7 +12185,8 @@ static void ggml_vk_build_lmhead_screen_plan(
+                            ctx->device->pipeline_lmhead_screen_row_hist &&
+                            ctx->device->pipeline_lmhead_screen_row_thresh &&
+                            ctx->device->pipeline_lmhead_screen_row_gather &&
+-                           ctx->device->pipeline_lmhead_screen_refine_rows_q5_k &&
++                           (is_iq4xs ? (bool)ctx->device->pipeline_lmhead_screen_refine_rows_iq4_xs
++                                     : (bool)ctx->device->pipeline_lmhead_screen_refine_rows_q5_k) &&
+                            ctx->device->pipeline_lmhead_screen_topk &&
+                            n->op == GGML_OP_TOP_K && n->type == GGML_TYPE_I32 &&
+                            n->ne[0] >= 1 && n->ne[0] <= 64 && ggml_nrows(n) == 1 &&
+@@ -12256,7 +12281,9 @@ static void ggml_vk_lmhead_screen_argmax(ggml_backend_vk_context * ctx, vk_conte
+     }
+ 
+     if (need_pack) {
+-        vk_pipeline p_pack = ctx->device->pipeline_lmhead_screen_pack_q5_k;
++        vk_pipeline p_pack = (info.src0->type == GGML_TYPE_IQ4_XS)
++            ? ctx->device->pipeline_lmhead_screen_pack_iq4_xs
++            : ctx->device->pipeline_lmhead_screen_pack_q5_k;
+         ggml_pipeline_request_descriptor_sets(ctx, p_pack, 1);
+         const std::array<uint32_t, 4> pc_pack = { info.m, info.k, n_blocks, n_groups };
+         ggml_vk_dispatch_pipeline(ctx, subctx, p_pack,
+@@ -12343,7 +12370,9 @@ static void ggml_vk_lmhead_screen_argmax(ggml_backend_vk_context * ctx, vk_conte
+             { b_block_max, b_topb }, pc_topb, { info.t, 1u, 1u });
+         ggml_vk_sync_buffers(ctx, subctx);
+ 
+-        vk_pipeline p_refine = ctx->device->pipeline_lmhead_screen_refine_q5_k;
++        vk_pipeline p_refine = (info.src0->type == GGML_TYPE_IQ4_XS)
++            ? ctx->device->pipeline_lmhead_screen_refine_iq4_xs
++            : ctx->device->pipeline_lmhead_screen_refine_q5_k;
+         ggml_pipeline_request_descriptor_sets(ctx, p_refine, 1);
+         const std::array<uint32_t, 4> pc_refine = { info.k, info.k, k_top, n_partials_per_tok };
+         ggml_vk_dispatch_pipeline(ctx, subctx, p_refine,
+@@ -12398,7 +12427,9 @@ static void ggml_vk_lmhead_screen_argmax(ggml_backend_vk_context * ctx, vk_conte
+         ggml_vk_dispatch_pipeline(ctx, subctx, p_gat, { b_row_scores, b_meta, b_sel_rows }, pc_gat, { 64u, info.t, 1u });
+         ggml_vk_sync_buffers(ctx, subctx);
+ 
+-        vk_pipeline p_refine_r = ctx->device->pipeline_lmhead_screen_refine_rows_q5_k;
++        vk_pipeline p_refine_r = (info.src0->type == GGML_TYPE_IQ4_XS)
++            ? ctx->device->pipeline_lmhead_screen_refine_rows_iq4_xs
++            : ctx->device->pipeline_lmhead_screen_refine_rows_q5_k;
+         ggml_pipeline_request_descriptor_sets(ctx, p_refine_r, 1);
+         const std::array<uint32_t, 3> pc_refine_r = { info.k, info.k, m_cap };
+         ggml_vk_dispatch_pipeline(ctx, subctx, p_refine_r,
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_pack_iq4_xs.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_pack_iq4_xs.comp
+new file mode 100644
+index 000000000..3cb97dfbb
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_pack_iq4_xs.comp
+@@ -0,0 +1,81 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : enable
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_8bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
++
++#define DATA_A_IQ4_XS
++#define KVALUES_IQ4NL_I8
++#define FLOAT_TYPE float
++
++#include "types.glsl"
++
++layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
++
++layout(binding = 0) readonly buffer A { block_iq4_xs data_a[]; };
++layout(binding = 1) writeonly buffer S { uvec4 signs[]; };
++layout(binding = 2) writeonly buffer L { float16_t scales[]; };
++
++layout(push_constant) uniform parameter {
++    uint nrows;
++    uint ncols;
++    uint n_blocks;
++    uint n_groups;
++} p;
++
++void unpack_iq4_xs_half(const uint ib, const uint half_idx, out uvec4 out_signs, out float out_l1) {
++    const float d_all = float(data_a[ib].d);
++    const uint sh_all = uint(data_a[ib].scales_h);
++    uint w[4] = uint[4](0u, 0u, 0u, 0u);
++    float abs_sum = 0.0f;
++
++    [[unroll]] for (uint j = 0u; j < 4u; ++j) {
++        const uint ib32 = half_idx * 4u + j;
++        const uint sl = (uint(data_a[ib].scales_l[ib32 >> 1u]) >> (4u * (ib32 & 1u))) & 0xFu;
++        const uint sh = (sh_all >> (2u * ib32)) & 3u;
++        const float dl = d_all * float(int(sl | (sh << 4u)) - 32);
++        const uint qs_base = 16u * ib32;
++
++        uint bits = 0u;
++        [[unroll]] for (uint c = 0u; c < 16u; ++c) {
++            const uint qb = uint(data_a[ib].qs[qs_base + c]);
++            const float v_lo = dl * float(kvalues_iq4nl_const[qb & 0xFu]);
++            const float v_hi = dl * float(kvalues_iq4nl_const[qb >> 4u]);
++            if (v_lo >= 0.0f) bits |= (1u << c);
++            if (v_hi >= 0.0f) bits |= (1u << (c + 16u));
++            abs_sum += abs(v_lo) + abs(v_hi);
++        }
++        w[j] = bits;
++    }
++
++    out_signs = uvec4(w[0], w[1], w[2], w[3]);
++    out_l1 = abs_sum * (1.0f / 128.0f);
++}
++
++void main() {
++    const uint blk = gl_WorkGroupID.x;
++    const uint sb  = gl_WorkGroupID.y;
++    const uint r   = gl_LocalInvocationID.x;
++    const uint row = blk * 128u + r;
++    if (row >= p.nrows) {
++        return;
++    }
++    const uint n_sb = p.ncols / 256u;
++    const uint ib = row * n_sb + sb;
++
++    uvec4 s0, s1;
++    float l0, l1;
++    unpack_iq4_xs_half(ib, 0u, s0, l0);
++    unpack_iq4_xs_half(ib, 1u, s1, l1);
++
++    const uint g0 = sb * 2u;
++    const uint g1 = g0 + 1u;
++    const uint idx0 = (blk * p.n_groups + g0) * 128u + r;
++    const uint idx1 = (blk * p.n_groups + g1) * 128u + r;
++    signs[idx0] = s0;
++    scales[idx0] = float16_t(l0);
++    signs[idx1] = s1;
++    scales[idx1] = float16_t(l1);
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_refine_iq4_xs.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_refine_iq4_xs.comp
+new file mode 100644
+index 000000000..d81f899e3
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_refine_iq4_xs.comp
+@@ -0,0 +1,135 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : enable
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_8bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
++#extension GL_EXT_integer_dot_product : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++#define DATA_A_IQ4_XS
++#define KVALUES_IQ4NL_I8
++#define FLOAT_TYPE float
++
++#include "types.glsl"
++
++#define K_PER_ITER 32u
++#define QUANT_K_Q81 32u
++
++layout(constant_id = 0) const uint BLOCK_SIZE = 64;
++layout(local_size_x_id = 0, local_size_y = 4, local_size_z = 1) in;
++
++layout(binding = 0) readonly buffer A { block_iq4_xs_packed32 data_a_packed32[]; };
++layout(binding = 1) readonly buffer B { block_q8_1_x4 data_b[]; };
++layout(binding = 2) readonly buffer T { uint top_blocks[]; };
++layout(binding = 3) writeonly buffer P { vec2 partials[]; };
++
++layout(push_constant) uniform parameter {
++    uint ncols;
++    uint batch_stride_b;
++    uint k_top;
++    uint n_partials_per_tok;
++} p;
++
++float dot_iq4_xs_subblock(const uint a_block_idx, const uint b_outer, const uint b_inner) {
++    const uint ib = a_block_idx / 8u;
++    const uint ib32 = a_block_idx % 8u;
++
++    const uint sl = (data_a_packed32[ib].scales_l >> (4u * ib32)) & 0xFu;
++    const uint sh = (data_a_packed32[ib].scales_h >> (2u * ib32)) & 3u;
++    const float dl = float(data_a_packed32[ib].d) * float(int(sl | (sh << 4u)) - 32);
++
++    const i32vec2 a0 = iq4nl_to_i8x8(data_a_packed32[ib].qs[4u * ib32 + 0u]);
++    const i32vec2 a1 = iq4nl_to_i8x8(data_a_packed32[ib].qs[4u * ib32 + 1u]);
++    const i32vec2 a2 = iq4nl_to_i8x8(data_a_packed32[ib].qs[4u * ib32 + 2u]);
++    const i32vec2 a3 = iq4nl_to_i8x8(data_a_packed32[ib].qs[4u * ib32 + 3u]);
++
++    const uint bq = b_inner * 8u;
++    const float b_d = float(data_b[b_outer].ds[b_inner].x);
++
++    int32_t q_sum = 0;
++    q_sum += dotPacked4x8EXT(a0.x, data_b[b_outer].qs[bq + 0u]);
++    q_sum += dotPacked4x8EXT(a0.y, data_b[b_outer].qs[bq + 4u]);
++    q_sum += dotPacked4x8EXT(a1.x, data_b[b_outer].qs[bq + 1u]);
++    q_sum += dotPacked4x8EXT(a1.y, data_b[b_outer].qs[bq + 5u]);
++    q_sum += dotPacked4x8EXT(a2.x, data_b[b_outer].qs[bq + 2u]);
++    q_sum += dotPacked4x8EXT(a2.y, data_b[b_outer].qs[bq + 6u]);
++    q_sum += dotPacked4x8EXT(a3.x, data_b[b_outer].qs[bq + 3u]);
++    q_sum += dotPacked4x8EXT(a3.y, data_b[b_outer].qs[bq + 7u]);
++
++    return b_d * dl * float(q_sum);
++}
++
++shared float s_v[4];
++shared uint  s_r[4];
++
++void main() {
++    init_iq_shmem(uvec3(BLOCK_SIZE, 4u, 1u));
++
++    const uint wg_block = gl_WorkGroupID.x >> 2u;
++    const uint chunk    = gl_WorkGroupID.x & 3u;
++    const uint tok      = gl_WorkGroupID.y;
++    const uint tid      = gl_LocalInvocationID.x;
++    const uint sg_row   = gl_LocalInvocationID.y;
++
++    const uint blk = top_blocks[tok * p.k_top + wg_block];
++    const uint base_row = blk * 128u + chunk * 32u + sg_row * 8u;
++    const uint b_offset = (tok * p.batch_stride_b) / QUANT_K_Q81;
++    const uint col_stride = K_PER_ITER * BLOCK_SIZE;
++
++    float best_v = -3.402823466e+38f;
++    uint  best_r = 0xFFFFFFFFu;
++
++    for (uint rr = 0u; rr < 8u; ++rr) {
++        const uint row = base_row + rr;
++        const uint ibi = row * p.ncols;
++        float temp = 0.0f;
++        uint col = tid * K_PER_ITER;
++        uint num_iters = p.ncols / col_stride;
++        if (num_iters * col_stride + K_PER_ITER * tid < p.ncols) {
++            num_iters++;
++        }
++
++        while (num_iters >= 2u) {
++            [[unroll]] for (uint k = 0u; k < 2u; ++k) {
++                const uint a_block_idx = (ibi + col) / QUANT_K_Q81;
++                const uint b_block_idx = col / QUANT_K_Q81 + b_offset;
++                temp += dot_iq4_xs_subblock(a_block_idx, b_block_idx / 4u, b_block_idx % 4u);
++                col += col_stride;
++            }
++            num_iters -= 2u;
++        }
++        if (num_iters > 0u) {
++            const uint a_block_idx = (ibi + col) / QUANT_K_Q81;
++            const uint b_block_idx = col / QUANT_K_Q81 + b_offset;
++            temp += dot_iq4_xs_subblock(a_block_idx, b_block_idx / 4u, b_block_idx % 4u);
++        }
++
++        const float logit = subgroupAdd(temp);
++        if (tid == 0u) {
++            if (logit > best_v || (logit == best_v && row < best_r)) {
++                best_v = logit;
++                best_r = row;
++            }
++        }
++    }
++
++    if (tid == 0u) {
++        s_v[sg_row] = best_v;
++        s_r[sg_row] = best_r;
++    }
++    barrier();
++
++    if (tid == 0u && sg_row == 0u) {
++        float wv = s_v[0];
++        uint  wr = s_r[0];
++        [[unroll]] for (uint s = 1u; s < 4u; ++s) {
++            if (s_v[s] > wv || (s_v[s] == wv && s_r[s] < wr)) {
++                wv = s_v[s];
++                wr = s_r[s];
++            }
++        }
++        partials[tok * p.n_partials_per_tok + gl_WorkGroupID.x] = vec2(wv, uintBitsToFloat(wr));
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_refine_rows_iq4_xs.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_refine_rows_iq4_xs.comp
+new file mode 100644
+index 000000000..0ed412bee
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_refine_rows_iq4_xs.comp
+@@ -0,0 +1,107 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : enable
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_8bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
++#extension GL_EXT_integer_dot_product : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++#define DATA_A_IQ4_XS
++#define KVALUES_IQ4NL_I8
++#define FLOAT_TYPE float
++
++#include "types.glsl"
++
++#define K_PER_ITER 32u
++#define QUANT_K_Q81 32u
++
++layout(constant_id = 0) const uint BLOCK_SIZE = 64;
++layout(local_size_x_id = 0, local_size_y = 4, local_size_z = 1) in;
++
++layout(binding = 0) readonly buffer A { block_iq4_xs_packed32 data_a_packed32[]; };
++layout(binding = 1) readonly buffer B { block_q8_1_x4 data_b[]; };
++layout(binding = 2) readonly buffer M { uint meta[]; };
++layout(binding = 3) readonly buffer S { uint sel_rows[]; };
++layout(binding = 4) writeonly buffer C { float cand_logits[]; };
++
++layout(push_constant) uniform parameter {
++    uint ncols;
++    uint batch_stride_b;
++    uint m_cap;
++} p;
++
++float dot_iq4_xs_subblock(const uint a_block_idx, const uint b_outer, const uint b_inner) {
++    const uint ib = a_block_idx / 8u;
++    const uint ib32 = a_block_idx % 8u;
++
++    const uint sl = (data_a_packed32[ib].scales_l >> (4u * ib32)) & 0xFu;
++    const uint sh = (data_a_packed32[ib].scales_h >> (2u * ib32)) & 3u;
++    const float dl = float(data_a_packed32[ib].d) * float(int(sl | (sh << 4u)) - 32);
++
++    const i32vec2 a0 = iq4nl_to_i8x8(data_a_packed32[ib].qs[4u * ib32 + 0u]);
++    const i32vec2 a1 = iq4nl_to_i8x8(data_a_packed32[ib].qs[4u * ib32 + 1u]);
++    const i32vec2 a2 = iq4nl_to_i8x8(data_a_packed32[ib].qs[4u * ib32 + 2u]);
++    const i32vec2 a3 = iq4nl_to_i8x8(data_a_packed32[ib].qs[4u * ib32 + 3u]);
++
++    const uint bq = b_inner * 8u;
++    const float b_d = float(data_b[b_outer].ds[b_inner].x);
++
++    int32_t q_sum = 0;
++    q_sum += dotPacked4x8EXT(a0.x, data_b[b_outer].qs[bq + 0u]);
++    q_sum += dotPacked4x8EXT(a0.y, data_b[b_outer].qs[bq + 4u]);
++    q_sum += dotPacked4x8EXT(a1.x, data_b[b_outer].qs[bq + 1u]);
++    q_sum += dotPacked4x8EXT(a1.y, data_b[b_outer].qs[bq + 5u]);
++    q_sum += dotPacked4x8EXT(a2.x, data_b[b_outer].qs[bq + 2u]);
++    q_sum += dotPacked4x8EXT(a2.y, data_b[b_outer].qs[bq + 6u]);
++    q_sum += dotPacked4x8EXT(a3.x, data_b[b_outer].qs[bq + 3u]);
++    q_sum += dotPacked4x8EXT(a3.y, data_b[b_outer].qs[bq + 7u]);
++
++    return b_d * dl * float(q_sum);
++}
++
++void main() {
++    init_iq_shmem(uvec3(BLOCK_SIZE, 4u, 1u));
++
++    const uint tok = gl_WorkGroupID.y;
++    const uint tid = gl_LocalInvocationID.x;
++    const uint sg_row = gl_LocalInvocationID.y;
++    const uint n_sel = min(meta[tok * 4u + 1u], p.m_cap);
++    const uint row_slot = gl_WorkGroupID.x * 4u + sg_row;
++    if (row_slot >= n_sel) {
++        return;
++    }
++
++    const uint row = sel_rows[tok * p.m_cap + row_slot];
++    const uint ibi = row * p.ncols;
++    const uint b_offset = (tok * p.batch_stride_b) / QUANT_K_Q81;
++    const uint col_stride = K_PER_ITER * BLOCK_SIZE;
++
++    float temp = 0.0f;
++    uint col = tid * K_PER_ITER;
++    uint num_iters = p.ncols / col_stride;
++    if (num_iters * col_stride + K_PER_ITER * tid < p.ncols) {
++        num_iters++;
++    }
++
++    while (num_iters >= 2u) {
++        [[unroll]] for (uint k = 0u; k < 2u; ++k) {
++            const uint a_block_idx = (ibi + col) / QUANT_K_Q81;
++            const uint b_block_idx = col / QUANT_K_Q81 + b_offset;
++            temp += dot_iq4_xs_subblock(a_block_idx, b_block_idx / 4u, b_block_idx % 4u);
++            col += col_stride;
++        }
++        num_iters -= 2u;
++    }
++    if (num_iters > 0u) {
++        const uint a_block_idx = (ibi + col) / QUANT_K_Q81;
++        const uint b_block_idx = col / QUANT_K_Q81 + b_offset;
++        temp += dot_iq4_xs_subblock(a_block_idx, b_block_idx / 4u, b_block_idx % 4u);
++    }
++
++    const float logit = subgroupAdd(temp);
++    if (tid == 0u) {
++        cand_logits[tok * p.m_cap + row_slot] = logit;
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 5115290af..be8d823f9 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -800,6 +800,7 @@ void process_shaders() {
+     string_to_spv("mul_mat_vecq_dual_q5_k_f32", "mul_mat_vecq_dual_q5_k.comp", {});
+     string_to_spv("mul_mat_vecq_triple_q5_q4_q5_f32", "mul_mat_vecq_triple_q5_q4_q5.comp", {});
+     string_to_spv("lmhead_screen_pack_q5_k",   "lmhead_screen_pack_q5_k.comp",   {});
++    string_to_spv("lmhead_screen_pack_iq4_xs", "lmhead_screen_pack_iq4_xs.comp", {});
+     string_to_spv("lmhead_screen_coarse",      "lmhead_screen_coarse.comp",      {});
+     string_to_spv("lmhead_screen_topb",        "lmhead_screen_topb.comp",        {});
+     string_to_spv("lmhead_screen_coarse_rows",      "lmhead_screen_coarse_rows.comp",      {});
+@@ -807,8 +808,10 @@ void process_shaders() {
+     string_to_spv("lmhead_screen_row_hist",         "lmhead_screen_row_hist.comp",         {});
+     string_to_spv("lmhead_screen_row_thresh",       "lmhead_screen_row_thresh.comp",       {});
+     string_to_spv("lmhead_screen_row_gather",       "lmhead_screen_row_gather.comp",       {});
+-    string_to_spv("lmhead_screen_refine_q5_k",      "lmhead_screen_refine_q5_k.comp",      {});
+-    string_to_spv("lmhead_screen_refine_rows_q5_k", "lmhead_screen_refine_rows_q5_k.comp", {});
++    string_to_spv("lmhead_screen_refine_q5_k",        "lmhead_screen_refine_q5_k.comp",        {});
++    string_to_spv("lmhead_screen_refine_rows_q5_k",   "lmhead_screen_refine_rows_q5_k.comp",   {});
++    string_to_spv("lmhead_screen_refine_iq4_xs",      "lmhead_screen_refine_iq4_xs.comp",      {});
++    string_to_spv("lmhead_screen_refine_rows_iq4_xs", "lmhead_screen_refine_rows_iq4_xs.comp", {});
+     string_to_spv("lmhead_screen_argmax",           "lmhead_screen_argmax.comp",           {});
+     string_to_spv("lmhead_screen_topk",             "lmhead_screen_topk.comp",             {});
+     string_to_spv("lmhead_screen_topk_opt", "lmhead_screen_topk_opt.comp", {});
+-- 
+2.53.0
+

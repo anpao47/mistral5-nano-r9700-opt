@@ -1,0 +1,440 @@
+{
+  "summary": {
+    "name_a": "opt17",
+    "name_b": "opt18",
+    "order": "abba",
+    "c2_greedy_stream_a": 108.03,
+    "c2_greedy_stream_b": 109.4,
+    "c2_greedy_stream_delta_pct": 1.27,
+    "c2_greedy_agg_a": 212.69,
+    "c2_greedy_agg_b": 218.12,
+    "c2_greedy_agg_delta_pct": 2.55,
+    "c2_greedy_sha_match": "0/6",
+    "max_peak_vram_mib": 32078.8,
+    "max_proc_vmswap_mib": 0.0,
+    "c2_sampled_stream_a": 105.43,
+    "c2_sampled_stream_b": 106.24,
+    "c2_sampled_stream_delta_pct": 0.77,
+    "c2_sampled_agg_a": 210.5,
+    "c2_sampled_agg_b": 211.93,
+    "c2_sampled_agg_delta_pct": 0.68,
+    "c1_greedy_a": 148.28,
+    "c1_greedy_b": 147.93,
+    "c1_greedy_delta_pct": -0.24,
+    "c1_greedy_sha_match": "2/5"
+  },
+  "legs": [
+    {
+      "label": "A1_opt17",
+      "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt17-rc1/bin",
+      "env": {},
+      "c2_greedy": {
+        "mean_stream_tps": 106.43,
+        "agg_c2_tps": 209.11,
+        "pairs": [
+          {
+            "pair": "p0_sort_eq",
+            "wall_s": 5.414,
+            "s0_tg": 105.72,
+            "s1_tg": 98.31,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 197.0
+          },
+          {
+            "pair": "p1_math_eq",
+            "wall_s": 4.953,
+            "s0_tg": 106.21,
+            "s1_tg": 108.64,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 212.85
+          },
+          {
+            "pair": "p2_code_eq",
+            "wall_s": 4.767,
+            "s0_tg": 109.14,
+            "s1_tg": 110.54,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 218.71
+          }
+        ],
+        "shas": [
+          "98397b1221de9015b945a34eea05a9ffe0eb0df4d49e9dbff5c65332aba45919",
+          "730de573f174df18ad6578cccfaf923f805d4234fd5cfa5db9529b58e963ac97",
+          "9ea109c0e5841817f402cd4d767c8621b3e49463fa311003180988431ae9a850",
+          "36d8e7d2ceafb730616495d1c17dae258253351c6871639b4e511999d0b4f54b",
+          "70b889435db41247b6a63904b000a2f827f2518df4ca0ef7f477797913fcea92",
+          "3d96f2755bb475965600083f98cd48170442a089d420b8a54fde6de8bc8b51a7"
+        ]
+      },
+      "c2_sampled": {
+        "mean_stream_tps": 105.96,
+        "agg_c2_tps": 211.63,
+        "pairs": [
+          {
+            "pair": "p0_sort_eq",
+            "wall_s": 5.01,
+            "s0_tg": 104.49,
+            "s1_tg": 105.4,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 209.39
+          },
+          {
+            "pair": "p1_math_eq",
+            "wall_s": 4.886,
+            "s0_tg": 106.96,
+            "s1_tg": 106.96,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 214.34
+          },
+          {
+            "pair": "p2_code_eq",
+            "wall_s": 4.935,
+            "s0_tg": 106.54,
+            "s1_tg": 105.41,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 211.23
+          }
+        ],
+        "shas": []
+      },
+      "c1_canon5_greedy": {
+        "mean_tg_tps": 148.21,
+        "per_prompt_tps": [
+          148.43,
+          147.23,
+          148.42,
+          148.39,
+          148.57
+        ],
+        "shas": [
+          "98397b1221de9015b945a34eea05a9ffe0eb0df4d49e9dbff5c65332aba45919",
+          "ab48f878eac35a2d6c8c752894afa30f82db4700eefbcc603e27d3d34401e499",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "30b551af5c2694a9169605579b50cb8ec2d1f7dbe7aab47bd5136bf7b058b926",
+          "4aef47f8a486f7e1637c01c808c49a82c91a09f6026a53c3de474d7d16c9806e"
+        ]
+      },
+      "peak_vram_mib": 32077.7,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1,
+      "side": "A"
+    },
+    {
+      "label": "B1_opt18",
+      "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/build-vk/bin",
+      "env": {},
+      "c2_greedy": {
+        "mean_stream_tps": 109.79,
+        "agg_c2_tps": 219.52,
+        "pairs": [
+          {
+            "pair": "p0_sort_eq",
+            "wall_s": 4.829,
+            "s0_tg": 108.44,
+            "s1_tg": 108.44,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 217.3
+          },
+          {
+            "pair": "p1_math_eq",
+            "wall_s": 4.7,
+            "s0_tg": 111.19,
+            "s1_tg": 111.19,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 222.82
+          },
+          {
+            "pair": "p2_code_eq",
+            "wall_s": 4.784,
+            "s0_tg": 109.05,
+            "s1_tg": 110.44,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 218.52
+          }
+        ],
+        "shas": [
+          "5d91eea4fbb233220fc9b3f149f7c756b6dc903a069f14695fbb4e0c4506234f",
+          "89b6fcc6ad32ace2ea9cbc22f48132ed60eede1693c021f35b11059e2eeb912c",
+          "cecc13166d00b7753660062d4db272757be797f04a2b47804d9484b942f88296",
+          "06c6330d4655fb0fcbde1f2a3c2a778254eb5ecaab93e82b716ea5a3befddb14",
+          "6606f902c9488d189040901341e2ad7afb798a3c0907d25a93cc1fcd353c89ac",
+          "dd1abf23f35587572165cdbcf11b4e70dd79f635973336e27948e63cd7f5e74a"
+        ]
+      },
+      "c2_sampled": {
+        "mean_stream_tps": 106.18,
+        "agg_c2_tps": 211.94,
+        "pairs": [
+          {
+            "pair": "p0_sort_eq",
+            "wall_s": 5.023,
+            "s0_tg": 104.32,
+            "s1_tg": 105.23,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 209.04
+          },
+          {
+            "pair": "p1_math_eq",
+            "wall_s": 4.959,
+            "s0_tg": 105.33,
+            "s1_tg": 106.84,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 211.08
+          },
+          {
+            "pair": "p2_code_eq",
+            "wall_s": 4.842,
+            "s0_tg": 107.7,
+            "s1_tg": 107.7,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 215.82
+          }
+        ],
+        "shas": []
+      },
+      "c1_canon5_greedy": {
+        "mean_tg_tps": 148.58,
+        "per_prompt_tps": [
+          148.82,
+          148.22,
+          148.54,
+          148.61,
+          148.71
+        ],
+        "shas": [
+          "98397b1221de9015b945a34eea05a9ffe0eb0df4d49e9dbff5c65332aba45919",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "5ec2b2aa4c99993214d83eab6da5271a2ea4e73394ae9f676f72cd27a39c4a0c",
+          "30b551af5c2694a9169605579b50cb8ec2d1f7dbe7aab47bd5136bf7b058b926",
+          "ef9ee4fde3c6d361b924de6d22f7f1b2ba4329f1bfb2e1dd895fd1aa5e684f35"
+        ]
+      },
+      "peak_vram_mib": 32076.1,
+      "peak_rss_gib": 0.88,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1,
+      "side": "B"
+    },
+    {
+      "label": "B2_opt18",
+      "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/build-vk/bin",
+      "env": {},
+      "c2_greedy": {
+        "mean_stream_tps": 109.0,
+        "agg_c2_tps": 216.72,
+        "pairs": [
+          {
+            "pair": "p0_sort_eq",
+            "wall_s": 4.957,
+            "s0_tg": 107.69,
+            "s1_tg": 105.79,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 211.99
+          },
+          {
+            "pair": "p1_math_eq",
+            "wall_s": 4.786,
+            "s0_tg": 110.85,
+            "s1_tg": 109.18,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 218.79
+          },
+          {
+            "pair": "p2_code_eq",
+            "wall_s": 4.749,
+            "s0_tg": 110.95,
+            "s1_tg": 109.55,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 219.53
+          }
+        ],
+        "shas": [
+          "98397b1221de9015b945a34eea05a9ffe0eb0df4d49e9dbff5c65332aba45919",
+          "98397b1221de9015b945a34eea05a9ffe0eb0df4d49e9dbff5c65332aba45919",
+          "3ad86dd4362b3d8345f8b55ee9d037ac11f506b249f9df5c672b5b901bb99c1b",
+          "80ea1ac5b8115c8725cc371bc80572f8fac7f4842604a6257eb6a0adf8257ccf",
+          "dd1abf23f35587572165cdbcf11b4e70dd79f635973336e27948e63cd7f5e74a",
+          "6606f902c9488d189040901341e2ad7afb798a3c0907d25a93cc1fcd353c89ac"
+        ]
+      },
+      "c2_sampled": {
+        "mean_stream_tps": 106.29,
+        "agg_c2_tps": 211.91,
+        "pairs": [
+          {
+            "pair": "p0_sort_eq",
+            "wall_s": 4.995,
+            "s0_tg": 105.72,
+            "s1_tg": 104.84,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 210.1
+          },
+          {
+            "pair": "p1_math_eq",
+            "wall_s": 4.99,
+            "s0_tg": 104.77,
+            "s1_tg": 107.07,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 209.94
+          },
+          {
+            "pair": "p2_code_eq",
+            "wall_s": 4.822,
+            "s0_tg": 107.69,
+            "s1_tg": 107.69,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 215.79
+          }
+        ],
+        "shas": []
+      },
+      "c1_canon5_greedy": {
+        "mean_tg_tps": 147.27,
+        "per_prompt_tps": [
+          148.6,
+          141.97,
+          148.61,
+          148.53,
+          148.66
+        ],
+        "shas": [
+          "98397b1221de9015b945a34eea05a9ffe0eb0df4d49e9dbff5c65332aba45919",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "5ec2b2aa4c99993214d83eab6da5271a2ea4e73394ae9f676f72cd27a39c4a0c",
+          "30b551af5c2694a9169605579b50cb8ec2d1f7dbe7aab47bd5136bf7b058b926",
+          "ef9ee4fde3c6d361b924de6d22f7f1b2ba4329f1bfb2e1dd895fd1aa5e684f35"
+        ]
+      },
+      "peak_vram_mib": 32078.8,
+      "peak_rss_gib": 0.88,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1,
+      "side": "B"
+    },
+    {
+      "label": "A2_opt17",
+      "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt17-rc1/bin",
+      "env": {},
+      "c2_greedy": {
+        "mean_stream_tps": 109.63,
+        "agg_c2_tps": 216.28,
+        "pairs": [
+          {
+            "pair": "p0_sort_eq",
+            "wall_s": 4.754,
+            "s0_tg": 110.08,
+            "s1_tg": 110.08,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 220.6
+          },
+          {
+            "pair": "p1_math_eq",
+            "wall_s": 4.604,
+            "s0_tg": 113.53,
+            "s1_tg": 113.53,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 227.5
+          },
+          {
+            "pair": "p2_code_eq",
+            "wall_s": 5.213,
+            "s0_tg": 100.98,
+            "s1_tg": 109.56,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 202.35
+          }
+        ],
+        "shas": [
+          "41d8e5d7d86b665d81200160bd755e50653185dfe7e7854200ad99b635334433",
+          "41d8e5d7d86b665d81200160bd755e50653185dfe7e7854200ad99b635334433",
+          "cb0293bea8d9228c5aea761d1ce7a2aa84878e1bef585eed7fd0f30fcdf8ef4a",
+          "cb0293bea8d9228c5aea761d1ce7a2aa84878e1bef585eed7fd0f30fcdf8ef4a",
+          "3d96f2755bb475965600083f98cd48170442a089d420b8a54fde6de8bc8b51a7",
+          "70b889435db41247b6a63904b000a2f827f2518df4ca0ef7f477797913fcea92"
+        ]
+      },
+      "c2_sampled": {
+        "mean_stream_tps": 104.9,
+        "agg_c2_tps": 209.37,
+        "pairs": [
+          {
+            "pair": "p0_sort_eq",
+            "wall_s": 5.107,
+            "s0_tg": 102.45,
+            "s1_tg": 102.45,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 205.31
+          },
+          {
+            "pair": "p1_math_eq",
+            "wall_s": 4.96,
+            "s0_tg": 105.61,
+            "s1_tg": 106.77,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 211.63
+          },
+          {
+            "pair": "p2_code_eq",
+            "wall_s": 4.932,
+            "s0_tg": 105.44,
+            "s1_tg": 106.66,
+            "s0_n": 512,
+            "s1_n": 512,
+            "agg_tg": 211.29
+          }
+        ],
+        "shas": []
+      },
+      "c1_canon5_greedy": {
+        "mean_tg_tps": 148.34,
+        "per_prompt_tps": [
+          148.57,
+          147.68,
+          148.5,
+          148.41,
+          148.54
+        ],
+        "shas": [
+          "98397b1221de9015b945a34eea05a9ffe0eb0df4d49e9dbff5c65332aba45919",
+          "bdbc57109ad282fc119af53b6bff0ffe8d0273e8185a582e5129c7d75f162358",
+          "54d818496d02f83f6d791626d76a077d5d18d3fdebc50c2740e0e56c13f3f028",
+          "0a609c21ecbb312f8610564aff3ddf8bb3cc9cdc97b0ae7ccc12cb962e0e6808",
+          "4aef47f8a486f7e1637c01c808c49a82c91a09f6026a53c3de474d7d16c9806e"
+        ]
+      },
+      "peak_vram_mib": 32074.7,
+      "peak_rss_gib": 0.87,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1,
+      "side": "A"
+    }
+  ]
+}

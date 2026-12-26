@@ -1,0 +1,16 @@
+{
+  "strategy": "path_b_consolidate_on_cbe12fcef",
+  "base_sha": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+  "opt17_tip_0072": "da259f156ad9a1b59fed78cd9eeb264c5065b81f",
+  "pre_tree_sha": "d15c3a80d66985fb1376794194dbdab5a5f1fb44",
+  "post_tree_sha": "d15c3a80d66985fb1376794194dbdab5a5f1fb44",
+  "replay_tree_sha": "d15c3a80d66985fb1376794194dbdab5a5f1fb44",
+  "tree_exact_match": true,
+  "head_sha": "c6272ce632254ce83db2b1b8a6eeedecd40168b7",
+  "patch_count": 75,
+  "new_commits_0073_0075": [
+    "ad7ed4c1a ggml-vulkan: Wave32 Q8_0 decode LIGHTNING_INDEXER with coalesced loads",
+    "93934efed ggml-vulkan: fix GDN_WAB_FUSED sync/overlap, epilogue skip_nodes guard, and rs_replay t=1 fusions",
+    "c6272ce63 server: enable rs_replay for draftless ngram speculation"
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "legs": [
+    {
+      "label": "baseline",
+      "sargs": [
+        "--spec-type",
+        "none"
+      ],
+      "env": {},
+      "ok": true,
+      "match_base": true,
+      "tg_tps": 74.36,
+      "draft_n": null,
+      "draft_acc": null,
+      "sha": "af142a709a9d230e3750b014f8948efedef3aaa3b8c724131e9007ed218468a2",
+      "preview": "```python\nfrom typing import TypeVar, Sequence\n\nT = TypeVar(\"T\", bound=SupportsLessThan)  # or use a simpler approach\n\nd",
+      "telemetry": {
+        "peak_vram_mib": 32020.6,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 2.9,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      }
+    },
+    {
+      "label": "m6_default_on",
+      "sargs": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "4",
+        "--spec-ngram-mod-n-max",
+        "6",
+        "--spec-ngram-mod-n-match",
+        "16"
+      ],
+      "env": {},
+      "ok": true,
+      "match_base": false,
+      "tg_tps": 15.29,
+      "draft_n": null,
+      "draft_acc": null,
+      "sha": "d0a2c436000a01c9f58d13b074a24e353276b532aa08cf37c6b58c7c86fd9947",
+      "preview": "[THINK][/THINK]```python: [[/THINK]",
+      "telemetry": {
+        "peak_vram_mib": 32070.7,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 2.9,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      }
+    },
+    {
+      "label": "m6_all7_off",
+      "sargs": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "4",
+        "--spec-ngram-mod-n-max",
+        "6",
+        "--spec-ngram-mod-n-match",
+        "16"
+      ],
+      "env": {
+        "GGML_VK_DISABLE_GDN_REPLAY_FUSE": "1",
+        "GGML_VK_DISABLE_GDP_GDN_FUSE": "1",
+        "GGML_VK_DISABLE_GDP_CONV_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_PAD_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_WAB_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_EPILOGUE_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_PREFILL_OPT": "1"
+      },
+      "error": "guard_tripped: vram=57.1 MiB proc_vmswap=41.1 MiB",
+      "match_base": false
+    },
+    {
+      "label": "m2_all7_off",
+      "sargs": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "1",
+        "--spec-ngram-mod-n-max",
+        "2",
+        "--spec-ngram-mod-n-match",
+        "16"
+      ],
+      "env": {
+        "GGML_VK_DISABLE_GDN_REPLAY_FUSE": "1",
+        "GGML_VK_DISABLE_GDP_GDN_FUSE": "1",
+        "GGML_VK_DISABLE_GDP_CONV_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_PAD_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_WAB_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_EPILOGUE_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_PREFILL_OPT": "1"
+      },
+      "ok": true,
+      "match_base": false,
+      "tg_tps": 64.43,
+      "draft_n": null,
+      "draft_acc": null,
+      "sha": "ac443af60b953022357741c6e3e27de311ad62440019e17c6336451009fb0349",
+      "preview": "```python\nfrom typing import TypeVar, Sequence\n\nT = TypeVar(\"T\", bound=\"SupportsLessThan\")\n\nclass SupportsLessThan(T):\n ",
+      "telemetry": {
+        "peak_vram_mib": 32042.4,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 8.8,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      }
+    },
+    {
+      "label": "m6_nobackend_samp",
+      "sargs": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "4",
+        "--spec-ngram-mod-n-max",
+        "6",
+        "--spec-ngram-mod-n-match",
+        "16",
+        "--no-backend-sampling"
+      ],
+      "env": {
+        "GGML_VK_DISABLE_GDN_REPLAY_FUSE": "1",
+        "GGML_VK_DISABLE_GDP_GDN_FUSE": "1",
+        "GGML_VK_DISABLE_GDP_CONV_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_PAD_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_WAB_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_EPILOGUE_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_PREFILL_OPT": "1"
+      },
+      "error": "llama-server exited early rc=1:\nWARNING: radv is not a conformant Vulkan implementation, testing use only.\nerror: invalid argument: --no-backend-sampling\n",
+      "match_base": false
+    },
+    {
+      "label": "m6_no_lmhead_scr",
+      "sargs": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "4",
+        "--spec-ngram-mod-n-max",
+        "6",
+        "--spec-ngram-mod-n-match",
+        "16"
+      ],
+      "env": {
+        "GGML_VK_DISABLE_GDN_REPLAY_FUSE": "1",
+        "GGML_VK_DISABLE_GDP_GDN_FUSE": "1",
+        "GGML_VK_DISABLE_GDP_CONV_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_PAD_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_WAB_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_EPILOGUE_FUSE": "1",
+        "GGML_VK_DISABLE_GDN_PREFILL_OPT": "1",
+        "GGML_VK_DISABLE_LMHEAD_SCREEN_IQ4_XS": "1"
+      },
+      "error": "guard_tripped: vram=57.1 MiB proc_vmswap=21.5 MiB",
+      "match_base": false
+    },
+    {
+      "label": "m6_dl_opt_off",
+      "sargs": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "4",
+        "--spec-ngram-mod-n-max",
+        "6",
+        "--spec-ngram-mod-n-match",
+        "16"
+      ],
+      "env": {
+        "LLAMA_SERVER_DISABLE_DRAFTLESS_SPEC_OPT": "1"
+      },
+      "ok": true,
+      "match_base": true,
+      "tg_tps": 74.13,
+      "draft_n": null,
+      "draft_acc": null,
+      "sha": "af142a709a9d230e3750b014f8948efedef3aaa3b8c724131e9007ed218468a2",
+      "preview": "```python\nfrom typing import TypeVar, Sequence\n\nT = TypeVar(\"T\", bound=SupportsLessThan)  # or use a simpler approach\n\nd",
+      "telemetry": {
+        "peak_vram_mib": 32020.5,
+        "peak_rss_gib": 0.87,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 23.4,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      }
+    }
+  ]
+}

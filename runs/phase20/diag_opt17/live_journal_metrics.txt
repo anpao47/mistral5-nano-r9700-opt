@@ -1,0 +1,161 @@
+=== TIMESTAMP ===
+2026-12-26T12:08:35-05:00
+=== CARD1 VRAM ===
+card1 VRAM used: 32021 MiB (33577115648 bytes)
+=== JOURNAL (24h, last 100) ===
+Dec 25 16:33:23 DISIRI systemd[7747]: Stopping fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000)...
+Dec 25 16:33:23 DISIRI llama-swap[10931]: [INFO] received signal terminated, shutting down
+Dec 25 16:33:23 DISIRI llama-swap[10931]: [INFO] shutdown complete
+Dec 25 16:33:23 DISIRI systemd[7747]: Stopped fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 25 16:33:23 DISIRI systemd[7747]: fleet-inference.service: Consumed 2h 18min 3.319s CPU time over 1d 18h 32min 35.495s wall clock time, 4.7G memory peak, 65.5M memory swap peak.
+Dec 25 16:33:23 DISIRI systemd[7747]: Started fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 25 16:33:23 DISIRI llama-swap[2444553]: [INFO] performance: auto detected monitors: sysmon, sysfs
+Dec 25 16:33:23 DISIRI llama-swap[2444553]: [INFO] llama-swap is reachable by all hosts on the network, use -listen localhost:8000 to restrict to loopback only
+Dec 25 16:33:23 DISIRI llama-swap[2444553]: [INFO] llama-swap listening on http://<DISIRI_HOST>:8000
+Dec 25 16:33:53 DISIRI llama-swap[2444553]: [INFO] performance: running monitors: sysmon, sysfs
+Dec 25 16:33:54 DISIRI llama-swap[2444553]: [INFO] <mistral5-nano-vision> Health check passed on http://localhost:5803/health
+Dec 25 16:34:12 DISIRI llama-swap[2444553]: [INFO] <mistral5-nano-256k> Health check passed on http://localhost:5800/health
+Dec 25 16:34:31 DISIRI llama-swap[2444553]: [INFO] <mistral5-nano-coder> Health check passed on http://localhost:5801/health
+Dec 25 16:34:51 DISIRI llama-swap[2444553]: [INFO] <mistral5-nano-max> Health check passed on http://localhost:5802/health
+Dec 25 16:41:35 DISIRI llama-swap[2444553]: [INFO] received signal terminated, shutting down
+Dec 25 16:41:35 DISIRI systemd[7747]: Stopping fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000)...
+Dec 25 16:41:35 DISIRI llama-swap[2444553]: [INFO] shutdown complete
+Dec 25 16:41:35 DISIRI systemd[7747]: Stopped fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 25 16:41:35 DISIRI systemd[7747]: fleet-inference.service: Consumed 37.149s CPU time over 8min 12.154s wall clock time, 2G memory peak.
+Dec 25 16:41:35 DISIRI systemd[7747]: Started fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 25 16:41:35 DISIRI llama-swap[2445785]: [INFO] performance: auto detected monitors: sysmon, sysfs
+Dec 25 16:41:35 DISIRI llama-swap[2445785]: [INFO] llama-swap is reachable by all hosts on the network, use -listen localhost:8000 to restrict to loopback only
+Dec 25 16:41:35 DISIRI llama-swap[2445785]: [INFO] llama-swap listening on http://<DISIRI_HOST>:8000
+Dec 25 16:42:50 DISIRI llama-swap[2445785]: [INFO] performance: running monitors: sysmon, sysfs
+Dec 25 16:42:54 DISIRI llama-swap[2445785]: [INFO] <mistral5-nano-max> Health check passed on http://localhost:5800/health
+Dec 25 16:52:55 DISIRI llama-swap[2445785]: [INFO] performance: periodic check, checking which monitors are needed
+Dec 25 16:52:59 DISIRI llama-swap[2445785]: [INFO] <mistral5-nano-max> Unloading model, TTL of 600s reached
+Dec 26 07:30:14 DISIRI llama-swap[2445785]: [INFO] received signal terminated, shutting down
+Dec 26 07:30:14 DISIRI systemd[7747]: Stopping fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000)...
+Dec 26 07:30:14 DISIRI llama-swap[2445785]: [INFO] shutdown complete
+Dec 26 07:30:14 DISIRI systemd[7747]: Stopped fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 26 07:30:14 DISIRI systemd[7747]: fleet-inference.service: Consumed 16.790s CPU time over 14h 48min 38.841s wall clock time, 1.4G memory peak.
+Dec 26 07:30:14 DISIRI systemd[7747]: Started fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 26 07:30:14 DISIRI llama-swap[114482]: [INFO] performance: auto detected monitors: sysmon, sysfs
+Dec 26 07:30:14 DISIRI llama-swap[114482]: [INFO] llama-swap is reachable by all hosts on the network, use -listen localhost:8000 to restrict to loopback only
+Dec 26 07:30:14 DISIRI llama-swap[114482]: [INFO] llama-swap listening on http://<DISIRI_HOST>:8000
+Dec 26 07:30:29 DISIRI llama-swap[114482]: [INFO] performance: running monitors: sysmon, sysfs
+Dec 26 07:30:34 DISIRI llama-swap[114482]: [INFO] <mistral5-nano-max> Health check passed on http://localhost:5800/health
+Dec 26 07:40:29 DISIRI llama-swap[114482]: [INFO] performance: periodic check, checking which monitors are needed
+Dec 26 07:40:44 DISIRI llama-swap[114482]: [INFO] performance: running monitors: sysmon, sysfs
+Dec 26 07:44:52 DISIRI llama-swap[114482]: [INFO] <mistral5-nano-max> Unloading model, TTL of 600s reached
+Dec 26 07:50:49 DISIRI llama-swap[114482]: [INFO] performance: periodic check, checking which monitors are needed
+Dec 26 08:45:38 DISIRI systemd[7747]: fleet-inference.service: The kernel OOM killer killed some processes in this unit.
+Dec 26 08:45:38 DISIRI systemd[7747]: fleet-inference.service: Main process exited, code=killed, status=9/KILL
+Dec 26 08:45:38 DISIRI systemd[7747]: fleet-inference.service: Failed with result 'oom-kill'.
+Dec 26 08:45:38 DISIRI systemd[7747]: fleet-inference.service: Consumed 14.144s CPU time over 1h 15min 24.402s wall clock time, 1.4G memory peak, 38.4M memory swap peak.
+Dec 26 08:45:51 DISIRI systemd[7747]: fleet-inference.service: Scheduled restart job, restart counter is at 1.
+Dec 26 08:45:51 DISIRI systemd[7747]: Started fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 26 08:45:59 DISIRI llama-swap[371120]: [INFO] performance: auto detected monitors: sysmon, sysfs
+Dec 26 08:46:05 DISIRI llama-swap[371120]: [INFO] llama-swap is reachable by all hosts on the network, use -listen localhost:8000 to restrict to loopback only
+Dec 26 08:46:05 DISIRI llama-swap[371120]: [INFO] llama-swap listening on http://<DISIRI_HOST>:8000
+Dec 26 08:46:05 DISIRI systemd[7747]: fleet-inference.service: The kernel OOM killer killed some processes in this unit.
+Dec 26 08:46:05 DISIRI systemd[7747]: fleet-inference.service: Main process exited, code=killed, status=9/KILL
+Dec 26 08:46:05 DISIRI systemd[7747]: fleet-inference.service: Failed with result 'oom-kill'.
+Dec 26 08:46:05 DISIRI systemd[7747]: fleet-inference.service: Consumed 14.260s CPU time over 27.224s wall clock time, 33.4M memory peak, 508K memory swap peak.
+Dec 26 08:46:17 DISIRI systemd[7747]: fleet-inference.service: Scheduled restart job, restart counter is at 2.
+Dec 26 08:46:17 DISIRI systemd[7747]: Started fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 26 08:46:31 DISIRI systemd[372831]: Started fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 26 08:46:31 DISIRI llama-swap[372854]: [INFO] performance: auto detected monitors: sysmon, sysfs
+Dec 26 08:46:31 DISIRI llama-swap[372854]: [INFO] llama-swap is reachable by all hosts on the network, use -listen localhost:8000 to restrict to loopback only
+Dec 26 08:46:31 DISIRI llama-swap[372854]: [INFO] llama-swap listening on http://<DISIRI_HOST>:8000
+Dec 26 12:00:28 DISIRI llama-swap[372854]: [INFO] received signal terminated, shutting down
+Dec 26 12:00:28 DISIRI systemd[372831]: Stopping fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000)...
+Dec 26 12:00:28 DISIRI llama-swap[372854]: [INFO] shutdown complete
+Dec 26 12:00:28 DISIRI systemd[372831]: Stopped fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 26 12:00:28 DISIRI systemd[372831]: fleet-inference.service: Consumed 1.215s CPU time over 3h 13min 57.241s wall clock time, 51.1M memory peak.
+Dec 26 12:00:28 DISIRI systemd[372831]: Started fleet-inference.service - DISIRI Fleet Multi-Model Inference Proxy (llama-swap on Tailscale :8000).
+Dec 26 12:00:28 DISIRI llama-swap[2828036]: [INFO] performance: auto detected monitors: sysmon, sysfs
+Dec 26 12:00:28 DISIRI llama-swap[2828036]: [INFO] llama-swap is reachable by all hosts on the network, use -listen localhost:8000 to restrict to loopback only
+Dec 26 12:00:28 DISIRI llama-swap[2828036]: [INFO] llama-swap listening on http://<DISIRI_HOST>:8000
+Dec 26 12:00:58 DISIRI llama-swap[2828036]: [INFO] performance: running monitors: sysmon, sysfs
+Dec 26 12:01:02 DISIRI llama-swap[2828036]: [INFO] <mistral5-nano-max> Health check passed on http://localhost:5800/health
+=== LIVE :5800 /metrics (read-only) ===
+# HELP llamacpp:prompt_tokens_total Number of prompt tokens processed, excluding cached tokens
+# TYPE llamacpp:prompt_tokens_total counter
+llamacpp:prompt_tokens_total 80
+# HELP llamacpp:prompt_tokens_cached_total Number of prompt tokens reused from the cache
+# TYPE llamacpp:prompt_tokens_cached_total counter
+llamacpp:prompt_tokens_cached_total 0
+# HELP llamacpp:prompt_seconds_total Total time spent processing prompts
+# TYPE llamacpp:prompt_seconds_total counter
+llamacpp:prompt_seconds_total 0.921919
+# HELP llamacpp:tokens_predicted_total Number of generation tokens processed
+# TYPE llamacpp:tokens_predicted_total counter
+llamacpp:tokens_predicted_total 67
+# HELP llamacpp:tokens_predicted_seconds_total Total time spent generating tokens
+# TYPE llamacpp:tokens_predicted_seconds_total counter
+llamacpp:tokens_predicted_seconds_total 1.0695
+# HELP llamacpp:n_decode_total Total number of llama_decode() calls, excluding speculative decoding and multimodal decoding
+# TYPE llamacpp:n_decode_total counter
+llamacpp:n_decode_total 70
+# HELP llamacpp:n_tokens_max Largest observed sequence length (prompt + generation)
+# TYPE llamacpp:n_tokens_max counter
+llamacpp:n_tokens_max 80
+# HELP llamacpp:kv_preemptions_total Requests paused to recompute later because the KV cache was full
+# TYPE llamacpp:kv_preemptions_total counter
+llamacpp:kv_preemptions_total 0
+# HELP llamacpp:kv_preempted_tokens_total Tokens whose KV cells were freed by preemption and must be recomputed
+# TYPE llamacpp:kv_preempted_tokens_total counter
+llamacpp:kv_preempted_tokens_total 0
+# HELP llamacpp:spec_decode_num_draft_tokens_total Speculative: Total draft tokens generated
+# TYPE llamacpp:spec_decode_num_draft_tokens_total counter
+llamacpp:spec_decode_num_draft_tokens_total 0
+# HELP llamacpp:spec_decode_num_accepted_tokens_total Speculative: Total draft tokens accepted by the target model
+# TYPE llamacpp:spec_decode_num_accepted_tokens_total counter
+llamacpp:spec_decode_num_accepted_tokens_total 0
+# HELP llamacpp:spec_decode_num_drafts_total Speculative: Total speculative decoding verification steps
+# TYPE llamacpp:spec_decode_num_drafts_total counter
+llamacpp:spec_decode_num_drafts_total 0
+# HELP llamacpp:prompt_cache_disk_saves_total Disk prompt cache: Number of prompts saved
+# TYPE llamacpp:prompt_cache_disk_saves_total counter
+llamacpp:prompt_cache_disk_saves_total 0
+# HELP llamacpp:prompt_cache_disk_save_bytes_total Disk prompt cache: Number of bytes written
+# TYPE llamacpp:prompt_cache_disk_save_bytes_total counter
+llamacpp:prompt_cache_disk_save_bytes_total 0
+# HELP llamacpp:prompt_cache_disk_save_seconds_total Disk prompt cache: Total time spent saving prompts
+# TYPE llamacpp:prompt_cache_disk_save_seconds_total counter
+llamacpp:prompt_cache_disk_save_seconds_total 0
+# HELP llamacpp:prompt_cache_disk_loads_total Disk prompt cache: Number of prompts loaded
+# TYPE llamacpp:prompt_cache_disk_loads_total counter
+llamacpp:prompt_cache_disk_loads_total 0
+# HELP llamacpp:prompt_cache_disk_load_bytes_total Disk prompt cache: Number of bytes read
+# TYPE llamacpp:prompt_cache_disk_load_bytes_total counter
+llamacpp:prompt_cache_disk_load_bytes_total 0
+# HELP llamacpp:prompt_cache_disk_load_seconds_total Disk prompt cache: Total time spent loading prompts
+# TYPE llamacpp:prompt_cache_disk_load_seconds_total counter
+llamacpp:prompt_cache_disk_load_seconds_total 0
+# HELP llamacpp:prompt_cache_disk_evictions_total Disk prompt cache: Number of files removed to stay under the size limit
+# TYPE llamacpp:prompt_cache_disk_evictions_total counter
+llamacpp:prompt_cache_disk_evictions_total 0
+# HELP llamacpp:prompt_tokens_seconds Average prompt throughput in tokens/s
+# TYPE llamacpp:prompt_tokens_seconds gauge
+llamacpp:prompt_tokens_seconds 0
+# HELP llamacpp:predicted_tokens_seconds Average generation throughput in tokens/s
+# TYPE llamacpp:predicted_tokens_seconds gauge
+llamacpp:predicted_tokens_seconds 0
+# HELP llamacpp:requests_processing Number of requests processing
+# TYPE llamacpp:requests_processing gauge
+llamacpp:requests_processing 0
+# HELP llamacpp:requests_deferred Number of requests deferred
+# TYPE llamacpp:requests_deferred gauge
+llamacpp:requests_deferred 0
+# HELP llamacpp:n_busy_slots_per_decode Average number of busy slots per llama_decode() call
+# TYPE llamacpp:n_busy_slots_per_decode gauge
+llamacpp:n_busy_slots_per_decode 1
+# HELP llamacpp:prompt_cache_disk_files Disk prompt cache: Number of files in the directory
+# TYPE llamacpp:prompt_cache_disk_files gauge
+llamacpp:prompt_cache_disk_files 0
+# HELP llamacpp:prompt_cache_disk_bytes Disk prompt cache: Size of the directory in bytes
+# TYPE llamacpp:prompt_cache_disk_bytes gauge
+llamacpp:prompt_cache_disk_bytes 0
+# HELP llamacpp:prompt_cache_disk_skips_total Disk prompt cache: Number of saves skipped by reason
+# TYPE llamacpp:prompt_cache_disk_skips_total counter
+llamacpp:prompt_cache_disk_skips_total{reason="lora"} 0
+llamacpp:prompt_cache_disk_skips_total{reason="min_tokens"} 0
+llamacpp:prompt_cache_disk_skips_total{reason="quota"} 0

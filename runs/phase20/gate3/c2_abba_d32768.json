@@ -1,0 +1,95 @@
+{
+  "depth_target": 32768,
+  "opt17_agg_mean": 153.64,
+  "opt18_agg_mean": 133.59,
+  "agg_delta_pct": -13.05,
+  "opt17_stream_mean": 85.72,
+  "opt18_stream_mean": 84.16,
+  "stream_delta_pct": -1.82,
+  "legs": [
+    {
+      "label": "A1_opt17",
+      "side": "A",
+      "cache_n0": 34273,
+      "cache_n1": 34273,
+      "n0": 124,
+      "n1": 124,
+      "tg0": 68.05,
+      "tg1": 89.75,
+      "mean_stream_tps": 78.9,
+      "agg_tps": 131.92,
+      "wall_s": 1.88,
+      "telemetry": {
+        "peak_vram_mib": 32130.8,
+        "peak_rss_gib": 0.87,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      }
+    },
+    {
+      "label": "B1_opt18",
+      "side": "B",
+      "cache_n0": 34273,
+      "cache_n1": 34273,
+      "n0": 124,
+      "n1": 124,
+      "tg0": 87.47,
+      "tg1": 87.46,
+      "mean_stream_tps": 87.46,
+      "agg_tps": 133.16,
+      "wall_s": 1.862,
+      "telemetry": {
+        "peak_vram_mib": 32136.1,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      }
+    },
+    {
+      "label": "B2_opt18",
+      "side": "B",
+      "cache_n0": 34273,
+      "cache_n1": 34273,
+      "n0": 127,
+      "n1": 124,
+      "tg0": 69.1,
+      "tg1": 92.6,
+      "mean_stream_tps": 80.85,
+      "agg_tps": 134.02,
+      "wall_s": 1.873,
+      "telemetry": {
+        "peak_vram_mib": 32130.8,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      }
+    },
+    {
+      "label": "A2_opt17",
+      "side": "A",
+      "cache_n0": 34273,
+      "cache_n1": 34273,
+      "n0": 124,
+      "n1": 124,
+      "tg0": 93.35,
+      "tg1": 91.71,
+      "mean_stream_tps": 92.53,
+      "agg_tps": 175.37,
+      "wall_s": 1.414,
+      "telemetry": {
+        "peak_vram_mib": 32130.8,
+        "peak_rss_gib": 0.87,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+From 93934efeda757c48f059bfd3493b2388343ae2da Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Sat, 26 Dec 2026 14:31:21 -0500
+Subject: [PATCH 74/75] ggml-vulkan: fix GDN_WAB_FUSED sync/overlap, epilogue
+ skip_nodes guard, and rs_replay t=1 fusions
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp |  8 ++---
+ ggml/src/ggml-vulkan/ggml-vulkan-codegen.h   |  2 +-
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp         | 32 ++++++++++++++++----
+ 3 files changed, 31 insertions(+), 11 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+index b574da731..6d5882b77 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+@@ -1521,7 +1521,7 @@ static bool ggml_vk_epilogue_overlaps_ok(const ggml_tensor * anchor, vk_epilogue
+     return true;
+ }
+ 
+-static bool ggml_vk_find_epilogue(ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int node_idx, vk_epilogue & ep) {
++static bool ggml_vk_find_epilogue(ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int node_idx, vk_epilogue & ep, const std::vector<uint8_t> * skip_nodes = nullptr) {
+     const ggml_tensor * node = cgraph->nodes[node_idx];
+     const vk_epilogue_anchor_info anchor = ggml_vk_epilogue_anchor(ctx, cgraph, node_idx);
+     if (anchor.push_constant_size == 0 || !ggml_vk_epilogue_node_ok(ctx, cgraph, node_idx)) {
+@@ -1554,7 +1554,7 @@ static bool ggml_vk_find_epilogue(ggml_backend_vk_context * ctx, const ggml_cgra
+         return !computed_after_anchor(t) &&
+                (!ggml_vk_overlaps_unsynced(t, ctx->unsynced_nodes_written_expensive) || anchor_syncs());
+     };
+-    rules.node_ok  = [&](int i) { return ggml_vk_epilogue_node_ok(ctx, cgraph, i); };
++    rules.node_ok  = [&](int i) { return (!skip_nodes || !(*skip_nodes)[i]) && ggml_vk_epilogue_node_ok(ctx, cgraph, i); };
+     rules.max_node = node_idx + VK_EPILOGUE_MAX_NODES;
+ 
+     // The fused nodes must be consecutive, apart from views. If another node is in the way, search
+@@ -1586,14 +1586,14 @@ static bool ggml_vk_find_epilogue(ggml_backend_vk_context * ctx, const ggml_cgra
+     return true;
+ }
+ 
+-bool ggml_vk_fuse_epilogue(ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int node_idx) {
++bool ggml_vk_fuse_epilogue(ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int node_idx, const std::vector<uint8_t> * skip_nodes) {
+     if (!ggml_vk_codegen_enabled(ctx->device)) {
+         return false;
+     }
+     // The epilogue found for a graph is reused while the graph keeps its uid (e.g. for every token).
+     vk_epilogue & ep = (*ctx->graph_epilogues)[node_idx];
+     if (cgraph->uid == 0 || ep.graph_uid != cgraph->uid) {
+-        if (!ggml_vk_find_epilogue(ctx, cgraph, node_idx, ep)) {
++        if (!ggml_vk_find_epilogue(ctx, cgraph, node_idx, ep, skip_nodes)) {
+             ep.clear();
+         }
+         ep.graph_uid = cgraph->uid;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.h b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.h
+index 2beec90e5..a90985f5b 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.h
+@@ -259,7 +259,7 @@ std::string ggml_vk_codegen_describe(const ggml_tensor * anchor, const vk_epilog
+ const char * ggml_vk_codegen_name(const ggml_tensor * anchor, const vk_epilogue & ep);
+ 
+ // Fuses the nodes that follow an anchor into it as a generated epilogue, if possible.
+-bool ggml_vk_fuse_epilogue(ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int node_idx);
++bool ggml_vk_fuse_epilogue(ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int node_idx, const std::vector<uint8_t> * skip_nodes = nullptr);
+ 
+ // Plans the generated epilogues for graph_optimize. For each anchor, it returns the nodes of the
+ // epilogue that can move to right after the anchor, where graph_compute can fuse them.
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 1201eecd9..35e312ca2 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -18303,6 +18303,7 @@ static void ggml_vk_gdn_wab_fused(ggml_backend_vk_context * ctx, vk_context & su
+             if (!hit) {
+                 ggml_pipeline_request_descriptor_sets(ctx, to_q8_1, 1);
+                 ggml_vk_quantize_q8_1(ctx, subctx, d_Qy, b_x, y_ne, e.x->type);
++                ggml_vk_sync_buffers(ctx, subctx);
+             }
+         } else {
+             if (ctx->prealloc_size_y < y_sz) {
+@@ -18321,6 +18322,7 @@ static void ggml_vk_gdn_wab_fused(ggml_backend_vk_context * ctx, vk_context & su
+                 ctx->prealloc_y_last_pipeline_used = to_q8_1.get();
+                 ctx->prealloc_y_last_tensor_used = e.x;
+                 ctx->prealloc_y_last_k_padded = false;
++                ggml_vk_sync_buffers(ctx, subctx);
+             }
+         }
+     } else {
+@@ -18502,9 +18504,19 @@ static void ggml_vk_build_gdn_wab_plan(
+                 if (k == bmm_i || k == sig_i || k == amm_i || k == add_i || k == sp_i || k == mul_i || k == cl_i || skip_nodes[k]) continue;
+                 const ggml_tensor * n = cgraph->nodes[k];
+                 if (!n || ggml_op_is_empty(n->op)) continue;
+-                if (n->buffer && ggml_vk_tensors_overlap(n, x, false)) { ok = false; break; }
++                if (n->buffer && (ggml_vk_tensors_overlap(n, x, false) ||
++                                  ggml_vk_tensors_overlap(n, beta_sig, false) ||
++                                  ggml_vk_tensors_overlap(n, g_out, false))) {
++                    ok = false; break;
++                }
+                 for (int si = 0; si < GGML_MAX_SRC; ++si) {
+-                    if (n->src[si] == beta_sig || n->src[si] == g_out) { ok = false; break; }
++                    const ggml_tensor * s = n->src[si];
++                    if (!s) continue;
++                    if (s == beta_sig || s == g_out ||
++                        (s->buffer && (ggml_vk_tensors_overlap(s, beta_sig, false) ||
++                                       ggml_vk_tensors_overlap(s, g_out, false)))) {
++                        ok = false; break;
++                    }
+                 }
+                 if (!ok) break;
+             }
+@@ -18695,12 +18707,17 @@ static void ggml_vk_build_gdn_epilogue_plan(
+             continue;
+         }
+         const int first_i = oc_i;
++        int z_silu_i = -1;
++        for (int k = first_i + 1; k < fi; ++k) {
++            if (cgraph->nodes[k] == z_silu) { z_silu_i = k; break; }
++        }
+         bool clobbered = false;
+         for (int k = first_i + 1; k < fi; ++k) {
+-            if (k == g_i || k == r3_i || k == rn_i || k == r2_i || skip_nodes[k]) continue;
++            if (k == g_i || k == r3_i || k == rn_i || k == r2_i || k == z_silu_i || skip_nodes[k]) continue;
+             const ggml_tensor * n = cgraph->nodes[k];
+             if (!n || ggml_op_is_empty(n->op) || !n->buffer) continue;
+-            if (ggml_vk_tensors_overlap(n, out_view, false) || ggml_vk_tensors_overlap(n, z_silu, false)) {
++            if (ggml_vk_tensors_overlap(n, out_view, false) ||
++                ((z_silu_i < 0 || k > z_silu_i) && ggml_vk_tensors_overlap(n, z_silu, false))) {
+                 clobbered = true; break;
+             }
+         }
+@@ -18921,7 +18938,10 @@ static void ggml_vk_build_gdn_pad_fuse_plan(
+                     continue;
+                 }
+                 if (replay && n->op == GGML_OP_CPY && n->src[0] && n->src[0]->op == GGML_OP_VIEW &&
+-                    n->src[0]->view_offs == 0 && n->src[1] && n->src[1]->type == GGML_TYPE_F32 &&
++                    n->src[0]->src[0] && n->src[0]->view_offs == n->src[0]->src[0]->view_offs &&
++                    (n->src[0]->view_offs % sizeof(float)) == 0 &&
++                    (n->src[0]->src[0]->nb[3] % sizeof(float)) == 0 &&
++                    n->src[1] && n->src[1]->type == GGML_TYPE_F32 &&
+                     n->src[0]->type == GGML_TYPE_F32 && n->src[1]->buffer && ggml_backend_buffer_is_vk(n->src[1]->buffer) &&
+                     n->src[0]->ne[3] == n_seqs && n->src[1]->ne[3] == n_seqs &&
+                     n->src[0]->ne[0] == n->src[1]->ne[0] && n->src[0]->ne[1] == n->src[1]->ne[1] &&
+@@ -25122,7 +25142,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             const bool mmid_prefill_act_ok = !moe_ok && !hc_rn_ok && !hc_wm_ok && !mmid_iq_ok && ggml_vk_can_fuse_mmid_prefill_relu_sqr(ctx, cgraph, i);
+             const bool mmid_prefill_mul_ok = !moe_ok && !hc_rn_ok && !hc_wm_ok && !mmid_iq_ok && !mmid_prefill_act_ok && ggml_vk_can_fuse_mmid_prefill_mul(ctx, cgraph, i);
+             const bool qkv_concat_ok = !moe_ok && !hc_rn_ok && !hc_wm_ok && !mmid_iq_ok && !mmid_prefill_act_ok && !mmid_prefill_mul_ok && ggml_vk_can_fuse_qkv_concat(ctx, cgraph, i, true);
+-            const bool fused_epilogue = !moe_ok && !hc_rn_ok && !hc_wm_ok && !mmid_iq_ok && !mmid_prefill_act_ok && !mmid_prefill_mul_ok && !qkv_concat_ok && ggml_vk_fuse_epilogue(ctx, cgraph, i);
++            const bool fused_epilogue = !moe_ok && !hc_rn_ok && !hc_wm_ok && !mmid_iq_ok && !mmid_prefill_act_ok && !mmid_prefill_mul_ok && !qkv_concat_ok && ggml_vk_fuse_epilogue(ctx, cgraph, i, &vk_gdp_skip);
+             uint32_t num_adds = fused_epilogue ? 0 : ggml_vk_fuse_multi_add(ctx, cgraph, i);
+             if (fused_epilogue) {
+                 const vk_epilogue & epilogue = *ctx->epilogue;
+-- 
+2.53.0
+

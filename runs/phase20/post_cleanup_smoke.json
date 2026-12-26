@@ -1,0 +1,26 @@
+{
+  "freeze_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt18-rc1/bin",
+  "version": "version: 1.2.0-dev (build 13713, commit c6272ce63)\nbuilt with GNU 15.2.0 for Linux x86_64",
+  "ldd_clean": true,
+  "ldd_no_build_vk": true,
+  "greedy_answer": "391",
+  "greedy_ok": true,
+  "sampled_answer": "Red and blue are two primary colors.",
+  "sampled_ok": true,
+  "peak_vram_mib": 32041.4,
+  "max_proc_vmswap_mib": 0.0,
+  "peak_swap_delta_mib": 0.0,
+  "idle_vram_after_mib": 57.1,
+  "deleted_dirs": [
+    "/home/<user>/Projects/mistral5-nano-r9700-opt/llama.cpp",
+    "/home/<user>/Projects/mistral5-nano-r9700-opt/build-vk",
+    "/home/<user>/Projects/mistral5-nano-r9700-opt/.venv-build"
+  ],
+  "preserved_builds": [
+    "opt15-rc1",
+    "opt16-rc1",
+    "opt17-rc1",
+    "opt18-rc1"
+  ],
+  "passed": true
+}

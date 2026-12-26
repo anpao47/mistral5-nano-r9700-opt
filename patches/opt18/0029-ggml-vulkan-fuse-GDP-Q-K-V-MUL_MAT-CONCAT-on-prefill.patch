@@ -1,0 +1,229 @@
+From c8e501865dae0139ec21c07476adb2014ad1910e Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 11:10:17 -0500
+Subject: [PATCH 29/75] ggml-vulkan: fuse GDP Q/K/V MUL_MAT+CONCAT on prefill
+ via strided writes (+3.05% pp) (5C-3)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h |   1 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp     | 136 ++++++++++++++++++++++-
+ 2 files changed, 134 insertions(+), 3 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index e27332360..152803dec 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1638,6 +1638,7 @@ struct ggml_backend_vk_context {
+     bool fused_hc_post_gate {};
+     bool fused_hc_write_mix {};
+     bool fused_hc_write_mix_rn {};
++    bool fused_qkv_concat {};
+     int  hc_write_mix_extra {};
+     bool hc_write_mix_has_r2 {};
+     bool fused_prob_sampler {};
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 9276a8777..bd4dbfa43 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -8543,7 +8543,7 @@ static bool ggml_vk_mul_mat_q_f16(ggml_backend_vk_context * ctx, vk_context& sub
+     // If src0 is BF16, try to use a BF16 x BF16 multiply
+     ggml_type f16_type = src0->type == GGML_TYPE_BF16 ? GGML_TYPE_BF16 : GGML_TYPE_F16;
+ 
+-    const bool disable_split_k = split_m;
++    const bool disable_split_k = split_m || (stride_d != ne01);
+     const bool is_coopmat = ctx->device->coopmat_support || ctx->device->coopmat2;
+     const bool can_quantize_y = ggml_vk_can_use_mmq(ctx->device, dst);
+     const ggml_tensor * weight_scale = ggml_get_src_scale(dst, 0);
+@@ -8671,7 +8671,7 @@ static bool ggml_vk_mul_mat_q_f16(ggml_backend_vk_context * ctx, vk_context& sub
+     const uint64_t qy_sz = ggml_type_size(src1->type) * y_ne / ggml_blck_size(src1->type);
+     const uint64_t x_sz = !qx_needs_dequant ? qx_sz : sizeof(ggml_fp16_t) * x_ne;
+     const uint64_t y_sz = quantize_y_fp8 ? fp8_stride * (fp8_rows + padded_n - ne11) : quantize_y ? (ggml_vk_align_size(y_ne, 128) * ggml_type_size(GGML_TYPE_Q8_1) / ggml_blck_size(GGML_TYPE_Q8_1)) : (y_f32_kernel ? sizeof(float) * y_ne : sizeof(ggml_fp16_t) * y_ne);
+-    const uint64_t d_sz = ggml_nbytes(dst);
++    const uint64_t d_sz = (dst->ne[2] == 1 && dst->ne[3] == 1 && stride_d != ne01) ? ((ne21 - 1) * dst->nb[1] + dst->ne[0] * ggml_type_size(dst->type)) : ggml_nbytes(dst);
+ 
+     vk_pipeline to_fp16_vk_0 = nullptr;
+     vk_pipeline to_fp16_vk_1 = nullptr;
+@@ -10637,6 +10637,118 @@ static void ggml_vk_hc_write_mix_read_rms_norm(ggml_backend_vk_context * ctx, vk
+     }, pc, { (uint32_t) r1_dst->ne[1], 1u, 1u });
+ }
+ 
++static bool ggml_vk_can_fuse_qkv_concat(const ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int i, bool require_alloc = true) {
++    static const bool disabled = std::getenv("GGML_VK_DISABLE_FUSED_QKV") != nullptr;
++    if (disabled || i + 4 >= cgraph->n_nodes) {
++        return false;
++    }
++    const ggml_tensor * n0 = cgraph->nodes[i];
++    const ggml_tensor * n1 = cgraph->nodes[i + 1];
++    const ggml_tensor * c1 = cgraph->nodes[i + 2];
++    const ggml_tensor * n2 = cgraph->nodes[i + 3];
++    const ggml_tensor * c2 = cgraph->nodes[i + 4];
++    if (n0->op != GGML_OP_MUL_MAT || n1->op != GGML_OP_MUL_MAT || n2->op != GGML_OP_MUL_MAT ||
++        c1->op != GGML_OP_CONCAT  || c2->op != GGML_OP_CONCAT) {
++        return false;
++    }
++    if (ggml_get_op_params_i32(c1, 0) != 0 || ggml_get_op_params_i32(c2, 0) != 0) {
++        return false;
++    }
++    const bool order_01 = (c1->src[0] == n0 && c1->src[1] == n1);
++    const bool order_10 = (c1->src[0] == n1 && c1->src[1] == n0);
++    if ((!order_01 && !order_10) || c2->src[0] != c1 || c2->src[1] != n2) {
++        return false;
++    }
++    const ggml_tensor * m0 = order_01 ? n0 : n1;
++    const ggml_tensor * m1 = order_01 ? n1 : n0;
++    const ggml_tensor * m2 = n2;
++    const ggml_tensor * x  = m0->src[1];
++    if (!x || m1->src[1] != x || m2->src[1] != x || x->ne[1] < 128) {
++        return false;
++    }
++    if (m0->src[2] != nullptr || m1->src[2] != nullptr || m2->src[2] != nullptr) {
++        return false;
++    }
++    if (m0->type != GGML_TYPE_F32 || m1->type != GGML_TYPE_F32 || m2->type != GGML_TYPE_F32 ||
++        c1->type != GGML_TYPE_F32 || c2->type != GGML_TYPE_F32) {
++        return false;
++    }
++    if (m0->ne[2] != 1 || m0->ne[3] != 1 || m1->ne[2] != 1 || m1->ne[3] != 1 ||
++        m2->ne[2] != 1 || m2->ne[3] != 1 || c2->ne[2] != 1 || c2->ne[3] != 1) {
++        return false;
++    }
++    if (!ggml_is_contiguous(c2) || c2->ne[0] != m0->ne[0] + m1->ne[0] + m2->ne[0] || c2->ne[1] != x->ne[1]) {
++        return false;
++    }
++    const size_t align = std::max<size_t>(1, (size_t) ctx->device->properties.limits.minStorageBufferOffsetAlignment);
++    const size_t off1  = (size_t) m0->ne[0] * sizeof(float);
++    const size_t off2  = (size_t) (m0->ne[0] + m1->ne[0]) * sizeof(float);
++    if ((off1 % align) != 0 || (off2 % align) != 0) {
++        return false;
++    }
++    if (ggml_node_get_use_count(cgraph, i) != 1 || ggml_node_get_use_count(cgraph, i + 1) != 1 ||
++        ggml_node_get_use_count(cgraph, i + 2) != 1 || ggml_node_get_use_count(cgraph, i + 3) != 1) {
++        return false;
++    }
++    if (require_alloc) {
++        if (!c2->buffer || !ggml_backend_buffer_is_vk(c2->buffer)) {
++            return false;
++        }
++        auto no_ov = [](const ggml_tensor * a, const ggml_tensor * b) {
++            return !b || !b->buffer || !ggml_backend_buffer_is_vk(b->buffer) || !ggml_vk_tensors_overlap(a, b, false);
++        };
++        if (!no_ov(c2, x) || !no_ov(c2, m0->src[0]) || !no_ov(c2, m1->src[0]) || !no_ov(c2, m2->src[0])) {
++            return false;
++        }
++        auto path_ok = [&](const ggml_tensor * mm) {
++            return ggml_vk_mul_mat_path(ctx, mm) == VK_MUL_MAT_MAT;
++        };
++        if (!path_ok(m0) || !path_ok(m1) || !path_ok(m2)) {
++            return false;
++        }
++    }
++    return true;
++}
++
++static void ggml_vk_fused_qkv_concat(ggml_backend_vk_context * ctx, vk_context & subctx, const ggml_cgraph * cgraph, int node_idx) {
++    ggml_tensor * n0 = cgraph->nodes[node_idx];
++    ggml_tensor * n1 = cgraph->nodes[node_idx + 1];
++    ggml_tensor * c1 = cgraph->nodes[node_idx + 2];
++    ggml_tensor * n2 = cgraph->nodes[node_idx + 3];
++    ggml_tensor * c2 = cgraph->nodes[node_idx + 4];
++    const bool order_01 = (c1->src[0] == n0 && c1->src[1] == n1);
++    ggml_tensor * src_mm[3] = { order_01 ? n0 : n1, order_01 ? n1 : n0, n2 };
++
++    const int saved_extra = ctx->num_additional_fused_ops;
++    const bool saved_qkv  = ctx->fused_qkv_concat;
++    ctx->num_additional_fused_ops = 0;
++    ctx->fused_qkv_concat = false;
++
++    size_t byte_offs = 0;
++    for (int k = 0; k < 3; ++k) {
++        ggml_tensor dst_v = *src_mm[k];
++        dst_v.buffer    = c2->buffer;
++        dst_v.view_src  = c2->view_src ? c2->view_src : c2;
++        dst_v.view_offs = c2->view_offs + byte_offs;
++        dst_v.data      = (char *) c2->data + byte_offs;
++        dst_v.nb[0]     = sizeof(float);
++        dst_v.nb[1]     = c2->nb[1];
++        dst_v.nb[2]     = c2->nb[2];
++        dst_v.nb[3]     = c2->nb[3];
++
++        ggml_tensor * node_ptr = &dst_v;
++        ggml_cgraph fake_cg = {};
++        fake_cg.n_nodes = 1;
++        fake_cg.nodes   = &node_ptr;
++        ggml_vk_mul_mat(ctx, subctx, &fake_cg, 0);
++
++        byte_offs += (size_t) src_mm[k]->ne[0] * sizeof(float);
++    }
++
++    ctx->num_additional_fused_ops = saved_extra;
++    ctx->fused_qkv_concat = saved_qkv;
++}
++
+ struct vk_fused_prob_sampler_info {
+     const ggml_tensor * logits_in;
+     const ggml_tensor * cand_in;
+@@ -18588,6 +18700,10 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+             ggml_vk_hc_write_mix(ctx, compute_ctx, cgraph, node_idx);
+             break;
+         }
++        if (ctx->fused_qkv_concat) {
++            ggml_vk_fused_qkv_concat(ctx, compute_ctx, cgraph, node_idx);
++            break;
++        }
+         if (ctx->fused_moe == VK_MOE_GATE_UP) {
+             ggml_vk_moe_gate_up(ctx, compute_ctx, cgraph, node_idx);
+             break;
+@@ -20832,6 +20948,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ctx->fused_hc_post_gate = false;
+         ctx->fused_hc_write_mix = false;
+         ctx->fused_hc_write_mix_rn = false;
++        ctx->fused_qkv_concat = false;
+         ctx->hc_write_mix_extra = 0;
+         ctx->hc_write_mix_has_r2 = false;
+         ctx->fused_prob_sampler = false;
+@@ -20852,7 +20969,8 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             const bool hc_rn_ok = !moe_ok && ggml_vk_can_fuse_hc_read_rms_norm(ctx, cgraph, i);
+             const bool hc_wm_ok = !moe_ok && !hc_rn_ok && ggml_vk_can_fuse_hc_write_mix(ctx, cgraph, i, hc_wm_extra);
+             const bool mmid_iq_ok = !moe_ok && !hc_rn_ok && !hc_wm_ok && ggml_vk_can_fuse_mmid_iq_relu_sqr(ctx, cgraph, i);
+-            const bool fused_epilogue = !moe_ok && !hc_rn_ok && !hc_wm_ok && !mmid_iq_ok && ggml_vk_fuse_epilogue(ctx, cgraph, i);
++            const bool qkv_concat_ok = !moe_ok && !hc_rn_ok && !hc_wm_ok && !mmid_iq_ok && ggml_vk_can_fuse_qkv_concat(ctx, cgraph, i, true);
++            const bool fused_epilogue = !moe_ok && !hc_rn_ok && !hc_wm_ok && !mmid_iq_ok && !qkv_concat_ok && ggml_vk_fuse_epilogue(ctx, cgraph, i);
+             uint32_t num_adds = fused_epilogue ? 0 : ggml_vk_fuse_multi_add(ctx, cgraph, i);
+             if (fused_epilogue) {
+                 const vk_epilogue & epilogue = *ctx->epilogue;
+@@ -20892,6 +21010,11 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ctx->fused_mmid_iq_relu_sqr = true;
+                 fusion_string = "MMID_IQ_W32_RELU_SQR";
+                 std::fill_n(op_srcs_fused_elementwise, 6, false);
++            } else if (qkv_concat_ok) {
++                ctx->num_additional_fused_ops = 4;
++                ctx->fused_qkv_concat = true;
++                fusion_string = "FUSED_QKV_CONCAT";
++                std::fill_n(op_srcs_fused_elementwise, 5, false);
+             } else if (vk_fused_prob_sampler_info fps_info {}; !moe_ok && !hc_rn_ok && !hc_wm_ok && ggml_vk_parse_fused_prob_sampler(ctx, cgraph, i, true, fps_info)) {
+                 ctx->num_additional_fused_ops = fps_info.n_extra;
+                 ctx->fused_ops_write_mask |= fps_info.write_mask;
+@@ -21152,6 +21275,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ctx->fused_hc_post_gate = false;
+                 ctx->fused_hc_write_mix = false;
+                 ctx->fused_hc_write_mix_rn = false;
++                ctx->fused_qkv_concat = false;
+                 ctx->hc_write_mix_extra = 0;
+                 ctx->hc_write_mix_has_r2 = false;
+                 ctx->fused_prob_sampler = false;
+@@ -21361,6 +21485,12 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+             i += 5;
+             continue;
+         }
++        if (ggml_vk_can_fuse_qkv_concat(ctx, graph, i, false)) {
++            moe_chain[i] = 4;
++            std::fill(in_moe_chain.begin() + i, in_moe_chain.begin() + i + 5, true);
++            i += 4;
++            continue;
++        }
+         if (vk_fused_prob_sampler_info fps_tmp {}; ggml_vk_parse_fused_prob_sampler(ctx, graph, i, false, fps_tmp)) {
+             moe_chain[i] = fps_tmp.n_extra;
+             std::fill(in_moe_chain.begin() + i, in_moe_chain.begin() + i + fps_tmp.n_extra + 1, true);
+-- 
+2.53.0
+

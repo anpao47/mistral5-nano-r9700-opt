@@ -1,0 +1,512 @@
+From 37f3ba124fdac8bb99fe0d16477e7af9203082c5 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Tue, 22 Dec 2026 17:49:53 -0500
+Subject: [PATCH 57/75] ggml-vulkan: align GDN_WAB_FUSED (Wave64 F32/Q8_1) and
+ GDN_POST_EPILOGUE (Wave64) for bit-exact parity (13C-3)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   1 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          |  82 +++++++++--
+ .../vulkan-shaders/gdn_post_epilogue_f32.comp |  36 +++--
+ .../vulkan-shaders/gdn_wab_q8_0_f32.comp      |  95 ++++++++-----
+ .../vulkan-shaders/gdn_wab_q8_0_q8_1.comp     | 134 ++++++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 6 files changed, 286 insertions(+), 63 deletions(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_q8_1.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 5e530d5e9..68f4d9953 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -991,6 +991,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_gdp_gdn_r3_f32[2];
+     vk_pipeline pipeline_gdn_replay_store_f32;
+     vk_pipeline pipeline_gdn_wab_q8_0_f32[4];
++    vk_pipeline pipeline_gdn_wab_q8_0_q8_1[4];
+     vk_pipeline pipeline_gdn_post_epilogue_f32;
+     vk_pipeline pipeline_mmid_iq_w32[4];
+     vk_pipeline pipeline_mmid_iq_w32_orig[4]; // 0=IQ1_S, 1=IQ2_XXS, 2=IQ2_XS, 3=IQ2_S
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 8276290ca..1244e5dff 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4565,18 +4565,29 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     ggml_vk_create_pipeline(device, device->pipeline_gdn_replay_store_f32, "gdn_replay_store_f32",
+         gdn_replay_store_f32_len, gdn_replay_store_f32_data, "main", 8,
+         sizeof(vk_op_gdn_replay_store_push_constants), {256, 1, 1}, {}, 1, true);
+-    if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
+-        device->subgroup_size_control && device->subgroup_min_size <= 32u && device->subgroup_max_size >= 32u) {
+-        for (uint32_t nc = 1u; nc <= 4u; ++nc) {
+-            ggml_vk_create_pipeline(device, device->pipeline_gdn_wab_q8_0_f32[nc - 1u],
+-                ("gdn_wab_q8_0_f32_c" + std::to_string(nc)).c_str(),
+-                gdn_wab_q8_0_f32_len, gdn_wab_q8_0_f32_data, "main", 7,
+-                sizeof(vk_op_gdn_wab_push_constants), {1, 1, 1}, {nc}, 1, true, true, 32u);
++    {
++        const uint32_t gdn_req_sg = (device->subgroup_min_size <= 64u && device->subgroup_max_size >= 64u) ? 64u : 32u;
++        if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
++            device->subgroup_size_control && device->subgroup_min_size <= gdn_req_sg && device->subgroup_max_size >= gdn_req_sg) {
++            for (uint32_t nc = 1u; nc <= 4u; ++nc) {
++                ggml_vk_create_pipeline(device, device->pipeline_gdn_wab_q8_0_f32[nc - 1u],
++                    ("gdn_wab_q8_0_f32_c" + std::to_string(nc)).c_str(),
++                    gdn_wab_q8_0_f32_len, gdn_wab_q8_0_f32_data, "main", 7,
++                    sizeof(vk_op_gdn_wab_push_constants), {1, 1, 1}, {nc}, 1, true, true, gdn_req_sg);
++            }
++            if (device->integer_dot_product) {
++                for (uint32_t nc = 1u; nc <= 4u; ++nc) {
++                    ggml_vk_create_pipeline(device, device->pipeline_gdn_wab_q8_0_q8_1[nc - 1u],
++                        ("gdn_wab_q8_0_q8_1_c" + std::to_string(nc)).c_str(),
++                        gdn_wab_q8_0_q8_1_len, gdn_wab_q8_0_q8_1_data, "main", 7,
++                        sizeof(vk_op_gdn_wab_push_constants), {1, 1, 1}, {nc}, 1, true, true, gdn_req_sg);
++                }
++            }
++            ggml_vk_create_pipeline(device, device->pipeline_gdn_post_epilogue_f32,
++                "gdn_post_epilogue_f32",
++                gdn_post_epilogue_f32_len, gdn_post_epilogue_f32_data, "main", 4,
++                sizeof(vk_op_gdn_post_epilogue_push_constants), {1, 1, 1}, {}, 1, true, true, gdn_req_sg);
+         }
+-        ggml_vk_create_pipeline(device, device->pipeline_gdn_post_epilogue_f32,
+-            "gdn_post_epilogue_f32",
+-            gdn_post_epilogue_f32_len, gdn_post_epilogue_f32_data, "main", 4,
+-            sizeof(vk_op_gdn_post_epilogue_push_constants), {1, 1, 1}, {}, 1, true, true, 32u);
+     }
+     if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
+         device->subgroup_size_control && device->subgroup_min_size <= 32u && device->subgroup_max_size >= 32u) {
+@@ -17760,8 +17771,6 @@ struct vk_gdn_wab_entry {
+ };
+ 
+ static void ggml_vk_gdn_wab_fused(ggml_backend_vk_context * ctx, vk_context & subctx, const vk_gdn_wab_entry & e) {
+-    vk_pipeline pipe = ctx->device->pipeline_gdn_wab_q8_0_f32[e.n_tok - 1u];
+-    ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+     auto sub_with_off_sz = [&](const ggml_tensor * ten, size_t elem_sz, uint32_t & off_elems) -> vk_subbuffer {
+         vk_subbuffer sb = ggml_vk_tensor_subbuffer(ctx, ten, true);
+         vk_buffer buf = nullptr;
+@@ -17776,20 +17785,63 @@ static void ggml_vk_gdn_wab_fused(ggml_backend_vk_context * ctx, vk_context & su
+         off_elems = (uint32_t)((abs_off - sb.offset) / elem_sz);
+         return sb;
+     };
+-    uint32_t off_wa, off_wb, off_x, off_dtb, off_ssma, off_dg, off_db;
++    const bool can_q8_1 = e.n_tok > 1u &&
++                          ctx->device->integer_dot_signed &&
++                          (e.k_stride % 128u) == 0u &&
++                          e.x->type == GGML_TYPE_F32 &&
++                          ggml_is_contiguous(e.x) &&
++                          ggml_vk_src1_prec_allows_q8(e.w_a) &&
++                          ctx->device->pipeline_gdn_wab_q8_0_q8_1[e.n_tok - 1u] != nullptr;
++    vk_pipeline to_q8_1 = can_q8_1 ? ggml_vk_get_quantize_pipeline(ctx, GGML_TYPE_Q8_1, e.x->type) : nullptr;
++    const bool use_q8_1 = (to_q8_1 != nullptr);
++
++    uint32_t off_wa, off_wb, off_x = 0u, off_dtb, off_ssma, off_dg, off_db;
+     vk_subbuffer b_wa   = sub_with_off_sz(e.w_a, 34u, off_wa);
+     vk_subbuffer b_wb   = sub_with_off_sz(e.w_b, 34u, off_wb);
+-    vk_subbuffer b_x    = sub_with_off_sz(e.x, sizeof(float), off_x);
++    vk_subbuffer b_x;
++    if (use_q8_1) {
++        const uint64_t y_ne = ggml_nelements(e.x);
++        const uint64_t y_sz = ggml_vk_align_size(y_ne, 128) * ggml_type_size(GGML_TYPE_Q8_1) / ggml_blck_size(GGML_TYPE_Q8_1);
++        if (ctx->prealloc_size_y < y_sz) {
++            ctx->prealloc_size_y = y_sz;
++            ggml_vk_preallocate_buffers(ctx, subctx);
++        }
++        vk_subbuffer d_Qy = ggml_vk_tensor_subbuffer(ctx, e.x);
++        b_x = { ctx->prealloc_y, 0, ctx->prealloc_y->size };
++        if (ctx->prealloc_y_last_pipeline_used != to_q8_1.get() ||
++            ctx->prealloc_y_last_tensor_used != e.x ||
++            ctx->prealloc_y_last_k_padded) {
++            if (ctx->prealloc_y_need_sync) {
++                ggml_vk_sync_buffers(ctx, subctx);
++            }
++            ggml_pipeline_request_descriptor_sets(ctx, to_q8_1, 1);
++            ggml_vk_quantize_q8_1(ctx, subctx, d_Qy, b_x, y_ne, e.x->type);
++            ctx->prealloc_y_last_pipeline_used = to_q8_1.get();
++            ctx->prealloc_y_last_tensor_used = e.x;
++            ctx->prealloc_y_last_k_padded = false;
++            ggml_vk_sync_buffers(ctx, subctx);
++        }
++    } else {
++        b_x = sub_with_off_sz(e.x, sizeof(float), off_x);
++    }
+     vk_subbuffer b_dtb  = sub_with_off_sz(e.dt_b, sizeof(float), off_dtb);
+     vk_subbuffer b_ssma = sub_with_off_sz(e.ssm_a, sizeof(float), off_ssma);
+     vk_subbuffer b_dg   = sub_with_off_sz(e.dst_g, sizeof(float), off_dg);
+     vk_subbuffer b_db   = sub_with_off_sz(e.dst_beta, sizeof(float), off_db);
++
++    vk_pipeline pipe = use_q8_1
++        ? ctx->device->pipeline_gdn_wab_q8_0_q8_1[e.n_tok - 1u]
++        : ctx->device->pipeline_gdn_wab_q8_0_f32[e.n_tok - 1u];
++    ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
+     const vk_op_gdn_wab_push_constants pc = {
+         e.m_a, e.m_b, e.n_blocks, e.has_clamp,
+         off_wa, off_wb, off_x, off_dtb, off_ssma, off_dg, off_db, e.k_stride,
+         e.clamp_min, e.clamp_max, 0u, 0u,
+     };
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipe, { b_wa, b_wb, b_x, b_dtb, b_ssma, b_dg, b_db }, pc, { e.m_a + e.m_b, 1u, 1u });
++    if (use_q8_1) {
++        ctx->prealloc_y_need_sync = true;
++    }
+ }
+ 
+ static void ggml_vk_build_gdn_wab_plan(
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_post_epilogue_f32.comp b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_post_epilogue_f32.comp
+index abb6deb4e..fc0857bba 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_post_epilogue_f32.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_post_epilogue_f32.comp
+@@ -4,7 +4,7 @@
+ #extension GL_KHR_shader_subgroup_basic : require
+ #extension GL_KHR_shader_subgroup_arithmetic : require
+ 
+-layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
++layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+ 
+ layout(push_constant) uniform Parameters {
+     uint V;
+@@ -26,8 +26,10 @@ layout(binding = 1, std430) readonly  buffer ZBuf    { float z_data[]; };
+ layout(binding = 2, std430) readonly  buffer NormBuf { float norm_data[]; };
+ layout(binding = 3, std430) writeonly buffer DstBuf  { float dst_data[]; };
+ 
++shared float s_sum[2];
++
+ void main() {
+-    const uint lane = gl_SubgroupInvocationID;
++    const uint tid = gl_LocalInvocationID.x;
+     const uint h = gl_WorkGroupID.x;
+     const uint t = gl_WorkGroupID.y;
+     const uint vh = p.V * p.H;
+@@ -37,25 +39,35 @@ void main() {
+     const uint nbase = p.norm_off + h * p.norm_stride;
+ 
+     if (p.V <= 64u) {
+-        const float y0 = (lane < p.V)       ? (out_data[obase + lane]       * z_data[zbase + lane])       : 0.0;
+-        const float y1 = (lane + 32u < p.V) ? (out_data[obase + lane + 32u] * z_data[zbase + lane + 32u]) : 0.0;
+-        const float ss = subgroupAdd(y0 * y0 + y1 * y1);
+-        const float scale = inversesqrt(ss / float(p.V) + p.eps);
+-        if (lane < p.V) {
+-            dst_data[dbase + lane] = scale * y0 * norm_data[nbase + lane];
++        const float y = (tid < p.V) ? (out_data[obase + tid] * z_data[zbase + tid]) : 0.0;
++        float ss = subgroupAdd(y * y);
++        if (gl_NumSubgroups > 1u) {
++            if (gl_SubgroupInvocationID == 0u) {
++                s_sum[gl_SubgroupID] = ss;
++            }
++            barrier();
++            ss = s_sum[0] + s_sum[1];
+         }
+-        if (lane + 32u < p.V) {
+-            dst_data[dbase + lane + 32u] = scale * y1 * norm_data[nbase + lane + 32u];
++        const float scale = inversesqrt(ss / float(p.V) + p.eps);
++        if (tid < p.V) {
++            dst_data[dbase + tid] = scale * y * norm_data[nbase + tid];
+         }
+     } else {
+         float ss = 0.0;
+-        for (uint i = lane; i < p.V; i += 32u) {
++        for (uint i = tid; i < p.V; i += 64u) {
+             const float y = out_data[obase + i] * z_data[zbase + i];
+             ss += y * y;
+         }
+         ss = subgroupAdd(ss);
++        if (gl_NumSubgroups > 1u) {
++            if (gl_SubgroupInvocationID == 0u) {
++                s_sum[gl_SubgroupID] = ss;
++            }
++            barrier();
++            ss = s_sum[0] + s_sum[1];
++        }
+         const float scale = inversesqrt(ss / float(p.V) + p.eps);
+-        for (uint i = lane; i < p.V; i += 32u) {
++        for (uint i = tid; i < p.V; i += 64u) {
+             const float y = out_data[obase + i] * z_data[zbase + i];
+             dst_data[dbase + i] = scale * y * norm_data[nbase + i];
+         }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp
+index a3ddff1c3..ef27cfc10 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp
+@@ -10,7 +10,7 @@
+ 
+ #include "utils.glsl"
+ 
+-layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
++layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+ 
+ layout(constant_id = 0) const uint NUM_COLS = 1;
+ 
+@@ -46,12 +46,10 @@ layout(binding = 4, std430) readonly buffer SSMA { float ssma_data[]; };
+ layout(binding = 5, std430) writeonly buffer DG { float dg_data[]; };
+ layout(binding = 6, std430) writeonly buffer DB { float db_data[]; };
+ 
+-shared float s_sum[4][NUM_COLS];
++shared float s_sum[2][NUM_COLS];
+ 
+ void main() {
+     const uint tid = gl_LocalInvocationID.x;
+-    const uint sg = gl_SubgroupID;
+-    const uint lane = gl_SubgroupInvocationID;
+     const uint row = gl_WorkGroupID.x;
+     const bool is_a = (row < p.m_a);
+     const uint local_row = is_a ? row : (row - p.m_a);
+@@ -61,53 +59,78 @@ void main() {
+         acc[c] = 0.0;
+     }
+ 
++    const uint K = p.n_blocks * 32u;
+     const uint w_row_base = (is_a ? p.off_wa : p.off_wb) + local_row * p.n_blocks;
++    const uint q_off = (tid & 3u) * 4u;
+ 
+-    for (uint b = tid; b < p.n_blocks; b += 128u) {
+-        float d;
+-        int16_t q[16];
++    for (uint col = tid * 8u; col < K; col += 512u) {
++        const uint ib = col >> 5u;
++        float da;
++        int16_t q0, q1, q2, q3;
+         if (is_a) {
+-            d = float(wa_data[w_row_base + b].d);
+-            [[unroll]] for (uint j = 0u; j < 16u; ++j) q[j] = wa_data[w_row_base + b].qs[j];
++            da = float(wa_data[w_row_base + ib].d);
++            q0 = wa_data[w_row_base + ib].qs[q_off + 0u];
++            q1 = wa_data[w_row_base + ib].qs[q_off + 1u];
++            q2 = wa_data[w_row_base + ib].qs[q_off + 2u];
++            q3 = wa_data[w_row_base + ib].qs[q_off + 3u];
+         } else {
+-            d = float(wb_data[w_row_base + b].d);
+-            [[unroll]] for (uint j = 0u; j < 16u; ++j) q[j] = wb_data[w_row_base + b].qs[j];
++            da = float(wb_data[w_row_base + ib].d);
++            q0 = wb_data[w_row_base + ib].qs[q_off + 0u];
++            q1 = wb_data[w_row_base + ib].qs[q_off + 1u];
++            q2 = wb_data[w_row_base + ib].qs[q_off + 2u];
++            q3 = wb_data[w_row_base + ib].qs[q_off + 3u];
+         }
+-        const uint x_base = p.off_x + b * 32u;
++        const vec4 v = vec4(
++            float(bitfieldExtract(int(q0), 0, 8)),
++            float(bitfieldExtract(int(q0), 8, 8)),
++            float(bitfieldExtract(int(q1), 0, 8)),
++            float(bitfieldExtract(int(q1), 8, 8)));
++        const vec4 v2 = vec4(
++            float(bitfieldExtract(int(q2), 0, 8)),
++            float(bitfieldExtract(int(q2), 8, 8)),
++            float(bitfieldExtract(int(q3), 0, 8)),
++            float(bitfieldExtract(int(q3), 8, 8)));
++        const uint x_base = p.off_x + col;
+         [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+             const uint xc = x_base + c * p.k_stride;
+-            float bsum = 0.0;
+-            [[unroll]] for (uint j = 0u; j < 16u; ++j) {
+-                const int pair = int(q[j]);
+-                const float w0 = float(bitfieldExtract(pair, 0, 8));
+-                const float w1 = float(bitfieldExtract(pair, 8, 8));
+-                bsum = fma(w0, x_data[xc + 2u * j], bsum);
+-                bsum = fma(w1, x_data[xc + 2u * j + 1u], bsum);
+-            }
+-            acc[c] = fma(d, bsum, acc[c]);
++            const vec4 bv0 = vec4(x_data[xc + 0u], x_data[xc + 1u], x_data[xc + 2u], x_data[xc + 3u]);
++            const vec4 bv1 = vec4(x_data[xc + 4u], x_data[xc + 5u], x_data[xc + 6u], x_data[xc + 7u]);
++            float rowtmp = dot(bv0, v);
++            rowtmp += dot(bv1, v2);
++            rowtmp *= da;
++            acc[c] += rowtmp;
+         }
+     }
+ 
++    float totals[NUM_COLS];
+     [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-        const float sg_sum = subgroupAdd(acc[c]);
+-        if (lane == 0u) {
+-            s_sum[sg][c] = sg_sum;
++        totals[c] = subgroupAdd(acc[c]);
++    }
++    if (gl_NumSubgroups > 1u) {
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++            if (gl_SubgroupInvocationID == 0u) {
++                s_sum[gl_SubgroupID][c] = totals[c];
++            }
++        }
++        barrier();
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++            totals[c] = s_sum[0][c] + s_sum[1][c];
+         }
+     }
+-    barrier();
+ 
+-    if (tid < NUM_COLS) {
+-        const uint c = tid;
+-        const float total = s_sum[0][c] + s_sum[1][c] + s_sum[2][c] + s_sum[3][c];
+-        if (is_a) {
+-            const float x_sp = total + dtb_data[p.off_dtb + local_row];
+-            float v = (x_sp > 20.0 ? x_sp : log1p(exp(x_sp))) * ssma_data[p.off_ssma + local_row];
+-            if (p.has_clamp != 0u) {
+-                v = clamp(v, p.clamp_min, p.clamp_max);
++    if (tid == 0u) {
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++            const float total = totals[c];
++            if (is_a) {
++                const float x_sp = total + dtb_data[p.off_dtb + local_row];
++                float v = (x_sp > 20.0 ? x_sp : log1p(exp(x_sp))) * ssma_data[p.off_ssma + local_row];
++                if (p.has_clamp != 0u) {
++                    v = clamp(v, p.clamp_min, p.clamp_max);
++                }
++                dg_data[p.off_dg + c * p.m_a + local_row] = v;
++            } else {
++                db_data[p.off_db + c * p.m_b + local_row] = 1.0 / (1.0 + exp(-total));
+             }
+-            dg_data[p.off_dg + c * p.m_a + local_row] = v;
+-        } else {
+-            db_data[p.off_db + c * p.m_b + local_row] = 1.0 / (1.0 + exp(-total));
+         }
+     }
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_q8_1.comp b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_q8_1.comp
+new file mode 100644
+index 000000000..7e218e4ed
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_q8_1.comp
+@@ -0,0 +1,134 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : require
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_8bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int16 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
++#extension GL_EXT_integer_dot_product : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++#include "utils.glsl"
++
++layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
++
++layout(constant_id = 0) const uint NUM_COLS = 1;
++
++struct block_q8_0_p16 {
++    float16_t d;
++    int16_t qs[16];
++};
++
++struct block_q8_1_x4 {
++    f16vec2 ds[4];
++    int32_t qs[32];
++};
++
++layout(push_constant) uniform Parameters {
++    uint m_a;
++    uint m_b;
++    uint n_blocks; // k / 32
++    uint has_clamp;
++    uint off_wa;   // block_q8_0 units
++    uint off_wb;   // block_q8_0 units
++    uint off_x;    // unused (prealloc_y offset = 0)
++    uint off_dtb;  // float units
++    uint off_ssma; // float units
++    uint off_dg;   // float units
++    uint off_db;   // float units
++    uint k_stride; // k in elements
++    float clamp_min;
++    float clamp_max;
++    uint pad0;
++    uint pad1;
++} p;
++
++layout(binding = 0, std430) readonly buffer WA { block_q8_0_p16 wa_data[]; };
++layout(binding = 1, std430) readonly buffer WB { block_q8_0_p16 wb_data[]; };
++layout(binding = 2, std430) readonly buffer XQ { block_q8_1_x4 x_q8[]; };
++layout(binding = 3, std430) readonly buffer DTB { float dtb_data[]; };
++layout(binding = 4, std430) readonly buffer SSMA { float ssma_data[]; };
++layout(binding = 5, std430) writeonly buffer DG { float dg_data[]; };
++layout(binding = 6, std430) writeonly buffer DB { float db_data[]; };
++
++shared float s_sum[2][NUM_COLS];
++
++void main() {
++    const uint tid = gl_LocalInvocationID.x;
++    const uint row = gl_WorkGroupID.x;
++    const bool is_a = (row < p.m_a);
++    const uint local_row = is_a ? row : (row - p.m_a);
++
++    float acc[NUM_COLS];
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++        acc[c] = 0.0;
++    }
++
++    const uint K = p.n_blocks * 32u;
++    const uint w_row_base = (is_a ? p.off_wa : p.off_wb) + local_row * p.n_blocks;
++    const uint b_qs_idx = tid & 3u;
++    const uint q_off = b_qs_idx * 4u;
++
++    for (uint col = tid * 8u; col < K; col += 512u) {
++        const uint ib = col >> 5u;
++        float da;
++        int32_t a_qs0, a_qs1;
++        if (is_a) {
++            da = float(wa_data[w_row_base + ib].d);
++            a_qs0 = pack32(i16vec2(wa_data[w_row_base + ib].qs[q_off + 0u],
++                                   wa_data[w_row_base + ib].qs[q_off + 1u]));
++            a_qs1 = pack32(i16vec2(wa_data[w_row_base + ib].qs[q_off + 2u],
++                                   wa_data[w_row_base + ib].qs[q_off + 3u]));
++        } else {
++            da = float(wb_data[w_row_base + ib].d);
++            a_qs0 = pack32(i16vec2(wb_data[w_row_base + ib].qs[q_off + 0u],
++                                   wb_data[w_row_base + ib].qs[q_off + 1u]));
++            a_qs1 = pack32(i16vec2(wb_data[w_row_base + ib].qs[q_off + 2u],
++                                   wb_data[w_row_base + ib].qs[q_off + 3u]));
++        }
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++            const uint b_block = (c * p.k_stride + col) >> 5u;
++            const uint outer = b_block >> 2u;
++            const uint inner = b_block & 3u;
++            const float db = float(x_q8[outer].ds[inner].x);
++            int32_t q_sum = 0;
++            q_sum += dotPacked4x8EXT(a_qs0, x_q8[outer].qs[inner * 8u + b_qs_idx * 2u + 0u]);
++            q_sum += dotPacked4x8EXT(a_qs1, x_q8[outer].qs[inner * 8u + b_qs_idx * 2u + 1u]);
++            acc[c] += float(q_sum) * da * db;
++        }
++    }
++
++    float totals[NUM_COLS];
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++        totals[c] = subgroupAdd(acc[c]);
++    }
++    if (gl_NumSubgroups > 1u) {
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++            if (gl_SubgroupInvocationID == 0u) {
++                s_sum[gl_SubgroupID][c] = totals[c];
++            }
++        }
++        barrier();
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++            totals[c] = s_sum[0][c] + s_sum[1][c];
++        }
++    }
++
++    if (tid == 0u) {
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++            const float total = totals[c];
++            if (is_a) {
++                const float x_sp = total + dtb_data[p.off_dtb + local_row];
++                float v = (x_sp > 20.0 ? x_sp : log1p(exp(x_sp))) * ssma_data[p.off_ssma + local_row];
++                if (p.has_clamp != 0u) {
++                    v = clamp(v, p.clamp_min, p.clamp_max);
++                }
++                dg_data[p.off_dg + c * p.m_a + local_row] = v;
++            } else {
++                db_data[p.off_db + c * p.m_b + local_row] = 1.0 / (1.0 + exp(-total));
++            }
++        }
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 769b68925..9ccb27c0e 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -785,6 +785,7 @@ void process_shaders() {
+     string_to_spv("gdp_gdn_r3_f32", "gdp_gdn_r3.comp", {});
+     string_to_spv("gdn_replay_store_f32", "gdn_replay_store.comp", {});
+     string_to_spv("gdn_wab_q8_0_f32", "gdn_wab_q8_0_f32.comp", {});
++    string_to_spv("gdn_wab_q8_0_q8_1", "gdn_wab_q8_0_q8_1.comp", {});
+     string_to_spv("gdn_post_epilogue_f32", "gdn_post_epilogue_f32.comp", {});
+     string_to_spv("mul_mat_vec_id_iq1_s_w32",   "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ1_S", "1"}});
+     string_to_spv("mul_mat_vec_id_iq2_xxs_w32", "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_XXS", "1"}});
+-- 
+2.53.0
+

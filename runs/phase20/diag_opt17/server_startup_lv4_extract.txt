@@ -1,0 +1,35 @@
+0.00.411.624 I cmn  common_param:   - Vulkan1 : AMD Radeon AI PRO R9700 (RADV GFX1201) (32624 MiB, 32566 MiB free)
+0.00.518.305 I llama_model_loader: - kv  26:     nemochonk.attention.indexer.head_count u32              = 4
+0.00.518.305 I llama_model_loader: - kv  27:     nemochonk.attention.indexer.key_length u32              = 128
+0.00.518.305 I llama_model_loader: - kv  28:          nemochonk.attention.indexer.top_k u32              = 2048
+0.00.518.478 I llama_prepare_model_devices: using device Vulkan1 (AMD Radeon AI PRO R9700 (RADV GFX1201)) (0000:03:00.0) - 32566 MiB free
+0.00.641.213 I print_info: n_layer               = 40
+0.00.641.214 I print_info: n_layer_all           = 40
+0.00.653.407 I load_tensors:      Vulkan1 model buffer size = 30599.47 MiB
+0.00.653.408 I load_tensors:  Vulkan_Host model buffer size =  1536.00 MiB
+0.18.240.396 I llama_context: n_rs_seq              = 0
+0.18.617.133 I llama_context: Vulkan_Host  output buffer size =     8.00 MiB
+0.20.014.938 I llama_kv_cache:    Vulkan1 KV buffer size =   544.00 MiB
+0.20.014.949 I llama_kv_cache: size =  544.00 MiB ( 65536 cells,   8 layers,  2/2 seqs), K (q8_0):  272.00 MiB, V (q8_0):  272.00 MiB
+0.20.014.951 I llama_kv_cache: n_rot_k = 256, n_embd_head_k_all = 256
+0.20.014.951 I llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 256
+0.20.015.951 I init_rotation:    Vulkan1 rotation buffer size =     2.12 MiB
+0.20.018.153 I llama_memory_recurrent:    Vulkan1 RS buffer size =    60.38 MiB
+0.20.018.160 I llama_memory_recurrent: size =   60.38 MiB (     2 cells,  40 layers,  2 seqs  0 rs_seq), R (f32):   12.38 MiB, S (f32):   48.00 MiB, P (f32):    0.00 MiB
+0.20.018.163 I operator(): creating indexer KV cache, size = 65536 cells
+0.20.022.930 I llama_kv_cache:    Vulkan1 KV buffer size =   136.00 MiB
+0.20.022.931 I llama_kv_cache: size =  136.00 MiB ( 65536 cells,   8 layers,  2/2 seqs), K (q8_0):  136.00 MiB, V (q8_0):    0.00 MiB
+0.20.022.932 I llama_kv_cache: n_rot_k = 128, n_embd_head_k_all = 128
+0.20.022.932 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0
+0.20.023.073 I init_rotation:    Vulkan1 rotation buffer size =     0.50 MiB
+0.20.042.198 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB
+0.20.042.199 I sched_reserve: Vulkan_Host compute buffer size =   188.05 MiB
+0.20.042.202 I sched_reserve: graph (pp bs=1024, tg bs=2): nodes = 5092 / 5060, splits = 2 / 2, input objects = 4 / 4, input tensors = 11 / 11
+0.21.779.975 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB
+0.21.779.977 I sched_reserve: Vulkan_Host compute buffer size =   188.05 MiB
+0.21.779.978 I sched_reserve: graph (pp bs=1024, tg bs=2): nodes = 5057 / 5025, splits = 2 / 2, input objects = 4 / 4, input tensors = 9 / 9
+0.21.964.285 I sched_graph_realloc: graph reallocation: nodes = 5578 (changed = 0), splits = 2, n_same = 1, n_diff = 0
+0.22.420.831 I sched_graph_realloc: graph reallocation: nodes = 5546 (changed = 1), splits = 2, n_same = 1, n_diff = 1
+0.22.935.976 I slot print_timing: id  0 | task 0 |    graphs reused =          2
+0.22.935.976 I slot print_timing: id  0 | task 0 |   graph reallocs =          1    /     1        (same size) / (changed size)
+0.22.936.911 I common_memory_breakdown_print: |   - Vulkan1 (AI PRO R9700 (RADV GFX1201)) | 32624 =  611 + (31822 = 30599 +     743 +     480) +         190 |

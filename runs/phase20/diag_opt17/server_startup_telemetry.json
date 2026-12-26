@@ -1,0 +1,8 @@
+{
+  "peak_vram_mib": 32011.5,
+  "peak_rss_gib": 0.88,
+  "proc_vmswap_mib": 0.0,
+  "peak_swap_delta_mib": 0.0,
+  "idle_after_mib": 57.1,
+  "aborted_reason": null
+}

@@ -1,0 +1,98 @@
+{
+  "depths": {
+    "16384": {
+      "target_tokens": 16384,
+      "prompt_tokens_s0": 16364,
+      "prompt_tokens_s1": 16364,
+      "mean_stream_tg": 95.03,
+      "mean_agg_tg": 122.14,
+      "iters": [
+        {
+          "iter": 0,
+          "wall_s": 14.588,
+          "s0_prompt_n": 16394,
+          "s1_prompt_n": 16394,
+          "s0_pp_tps": 1990.97,
+          "s1_pp_tps": 2249.68,
+          "s0_pred_n": 37,
+          "s1_pred_n": 37,
+          "s0_tg_tps": 122.32,
+          "s1_tg_tps": 30.62,
+          "mean_stream_tg": 76.47,
+          "agg_tg_tps": 62.93
+        },
+        {
+          "iter": 1,
+          "wall_s": 14.678,
+          "s0_prompt_n": 16394,
+          "s1_prompt_n": 16394,
+          "s0_pp_tps": 2045.05,
+          "s1_pp_tps": 2367.53,
+          "s0_pred_n": 128,
+          "s1_pred_n": 128,
+          "s0_tg_tps": 137.24,
+          "s1_tg_tps": 89.97,
+          "mean_stream_tg": 113.6,
+          "agg_tg_tps": 181.35
+        }
+      ]
+    },
+    "32768": {
+      "target_tokens": 32768,
+      "prompt_tokens_s0": 32780,
+      "prompt_tokens_s1": 32780,
+      "mean_stream_tg": 113.86,
+      "mean_agg_tg": 173.74,
+      "iters": [
+        {
+          "iter": 0,
+          "wall_s": 27.902,
+          "s0_prompt_n": 32737,
+          "s1_prompt_n": 32737,
+          "s0_pp_tps": 2384.62,
+          "s1_pp_tps": 2236.28,
+          "s0_pred_n": 33,
+          "s1_pred_n": 128,
+          "s0_tg_tps": 99.95,
+          "s1_tg_tps": 133.62,
+          "mean_stream_tg": 116.78,
+          "agg_tg_tps": 169.4
+        },
+        {
+          "iter": 1,
+          "wall_s": 29.067,
+          "s0_prompt_n": 32737,
+          "s1_prompt_n": 32737,
+          "s0_pp_tps": 2079.76,
+          "s1_pp_tps": 2376.79,
+          "s0_pred_n": 128,
+          "s1_pred_n": 128,
+          "s0_tg_tps": 133.51,
+          "s1_tg_tps": 88.35,
+          "mean_stream_tg": 110.93,
+          "agg_tg_tps": 178.08
+        }
+      ]
+    }
+  },
+  "asymmetric": {
+    "49k_16k": {
+      "wall_s": 1.412,
+      "s0_ctx": 49139,
+      "s1_ctx": 16364,
+      "s0_cache_n": 49136,
+      "s1_cache_n": 16361,
+      "s0_tg_tps": 96.09,
+      "s1_tg_tps": 94.35,
+      "agg_tg_tps": 190.19
+    }
+  },
+  "telemetry": {
+    "peak_vram_mib": 32167.2,
+    "peak_rss_gib": 0.88,
+    "proc_vmswap_mib": 0.0,
+    "peak_swap_delta_mib": 0.0,
+    "idle_after_mib": 57.1,
+    "aborted_reason": null
+  }
+}

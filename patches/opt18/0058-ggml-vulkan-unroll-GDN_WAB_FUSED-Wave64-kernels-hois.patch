@@ -1,0 +1,434 @@
+From 3a5d9e6714cea885df29c67c686667ebea555a05 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Tue, 22 Dec 2026 20:42:29 -0500
+Subject: [PATCH 58/75] ggml-vulkan: unroll GDN_WAB_FUSED Wave64 kernels, hoist
+ branch/NO_SHMEM, and hoist anchor (14A-1)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          |  31 +++-
+ .../vulkan-shaders/gdn_wab_q8_0_f32.comp      | 132 ++++++++++--------
+ .../vulkan-shaders/gdn_wab_q8_0_q8_1.comp     | 114 ++++++++-------
+ 3 files changed, 163 insertions(+), 114 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 1244e5dff..41d676faa 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4569,18 +4569,20 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         const uint32_t gdn_req_sg = (device->subgroup_min_size <= 64u && device->subgroup_max_size >= 64u) ? 64u : 32u;
+         if (device->subgroup_arithmetic && device->subgroup_require_full_support &&
+             device->subgroup_size_control && device->subgroup_min_size <= gdn_req_sg && device->subgroup_max_size >= gdn_req_sg) {
++            const uint32_t gdn_no_shmem_f32 = (gdn_req_sg == 64u) ? 1u : 0u;
+             for (uint32_t nc = 1u; nc <= 4u; ++nc) {
+                 ggml_vk_create_pipeline(device, device->pipeline_gdn_wab_q8_0_f32[nc - 1u],
+                     ("gdn_wab_q8_0_f32_c" + std::to_string(nc)).c_str(),
+                     gdn_wab_q8_0_f32_len, gdn_wab_q8_0_f32_data, "main", 7,
+-                    sizeof(vk_op_gdn_wab_push_constants), {1, 1, 1}, {nc}, 1, true, true, gdn_req_sg);
++                    sizeof(vk_op_gdn_wab_push_constants), {1, 1, 1}, {nc, gdn_no_shmem_f32}, 1, true, true, gdn_req_sg);
+             }
+             if (device->integer_dot_product) {
++                const uint32_t gdn_no_shmem = (gdn_req_sg == 64u) ? 1u : 0u;
+                 for (uint32_t nc = 1u; nc <= 4u; ++nc) {
+                     ggml_vk_create_pipeline(device, device->pipeline_gdn_wab_q8_0_q8_1[nc - 1u],
+                         ("gdn_wab_q8_0_q8_1_c" + std::to_string(nc)).c_str(),
+                         gdn_wab_q8_0_q8_1_len, gdn_wab_q8_0_q8_1_data, "main", 7,
+-                        sizeof(vk_op_gdn_wab_push_constants), {1, 1, 1}, {nc}, 1, true, true, gdn_req_sg);
++                        sizeof(vk_op_gdn_wab_push_constants), {1, 1, 1}, {nc, gdn_no_shmem}, 1, true, true, gdn_req_sg);
+                 }
+             }
+             ggml_vk_create_pipeline(device, device->pipeline_gdn_post_epilogue_f32,
+@@ -17819,7 +17821,6 @@ static void ggml_vk_gdn_wab_fused(ggml_backend_vk_context * ctx, vk_context & su
+             ctx->prealloc_y_last_pipeline_used = to_q8_1.get();
+             ctx->prealloc_y_last_tensor_used = e.x;
+             ctx->prealloc_y_last_k_padded = false;
+-            ggml_vk_sync_buffers(ctx, subctx);
+         }
+     } else {
+         b_x = sub_with_off_sz(e.x, sizeof(float), off_x);
+@@ -17969,7 +17970,29 @@ static void ggml_vk_build_gdn_wab_plan(
+             if (!check_align(w_a, 34u) || !check_align(w_b, 34u)) continue;
+ 
+             const int first_i = std::min({ bmm_i, sig_i, amm_i, add_i, sp_i, mul_i, (cl_i >= 0 ? cl_i : mul_i) });
+-            const int anchor  = std::max(sig_i, g_i);
++            int anchor = std::max(sig_i, g_i);
++            // Hoist anchor to first_i (earliest op in WAB chain) if no intermediate node writes/reads overlapping buffers
++            // Actually check if we can hoist to first_i (often bmm_i, which is BEFORE q/k RMS_NORM or even earlier!)
++            {
++                bool can_early = (first_i < anchor);
++                for (int k = first_i + 1; can_early && k < anchor; ++k) {
++                    if (k == bmm_i || k == sig_i || k == amm_i || k == add_i || k == sp_i || k == mul_i || k == cl_i || skip_nodes[k]) continue;
++                    const ggml_tensor * n = cgraph->nodes[k];
++                    if (!n || ggml_op_is_empty(n->op)) continue;
++                    if (n->buffer && (ggml_vk_tensors_overlap(n, g_out, false) || ggml_vk_tensors_overlap(n, beta_sig, false))) {
++                        can_early = false; break;
++                    }
++                    for (int si = 0; si < GGML_MAX_SRC; ++si) {
++                        if (n->src[si] && n->src[si]->buffer &&
++                            (ggml_vk_tensors_overlap(n->src[si], g_out, false) || ggml_vk_tensors_overlap(n->src[si], beta_sig, false))) {
++                            can_early = false; break;
++                        }
++                    }
++                }
++                if (can_early) {
++                    anchor = first_i;
++                }
++            }
+             // Verify x not overwritten in (first_i, anchor) and neither output read before anchor
+             bool ok = true;
+             for (int k = first_i; k < anchor; ++k) {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp
+index ef27cfc10..77fddb12a 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_f32.comp
+@@ -13,6 +13,7 @@
+ layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+ 
+ layout(constant_id = 0) const uint NUM_COLS = 1;
++layout(constant_id = 1) const uint NO_SHMEM = 0;
+ 
+ struct block_q8_0_p16 {
+     float16_t d;
+@@ -22,16 +23,16 @@ struct block_q8_0_p16 {
+ layout(push_constant) uniform Parameters {
+     uint m_a;
+     uint m_b;
+-    uint n_blocks; // k / 32
++    uint n_blocks;
+     uint has_clamp;
+-    uint off_wa;   // block_q8_0 units
+-    uint off_wb;   // block_q8_0 units
+-    uint off_x;    // float units
+-    uint off_dtb;  // float units
+-    uint off_ssma; // float units
+-    uint off_dg;   // float units
+-    uint off_db;   // float units
+-    uint k_stride; // k in float units
++    uint off_wa;
++    uint off_wb;
++    uint off_x;
++    uint off_dtb;
++    uint off_ssma;
++    uint off_dg;
++    uint off_db;
++    uint k_stride;
+     float clamp_min;
+     float clamp_max;
+     uint pad0;
+@@ -48,6 +49,46 @@ layout(binding = 6, std430) writeonly buffer DB { float db_data[]; };
+ 
+ shared float s_sum[2][NUM_COLS];
+ 
++void iter_a(inout float acc[NUM_COLS], const uint w_row_base, const uint col, const uint q_off) {
++    const uint ib = col >> 5u;
++    const float da = float(wa_data[w_row_base + ib].d);
++    const int16_t q0 = wa_data[w_row_base + ib].qs[q_off + 0u];
++    const int16_t q1 = wa_data[w_row_base + ib].qs[q_off + 1u];
++    const int16_t q2 = wa_data[w_row_base + ib].qs[q_off + 2u];
++    const int16_t q3 = wa_data[w_row_base + ib].qs[q_off + 3u];
++    const vec4 v  = vec4(float(bitfieldExtract(int(q0), 0, 8)), float(bitfieldExtract(int(q0), 8, 8)),
++                         float(bitfieldExtract(int(q1), 0, 8)), float(bitfieldExtract(int(q1), 8, 8)));
++    const vec4 v2 = vec4(float(bitfieldExtract(int(q2), 0, 8)), float(bitfieldExtract(int(q2), 8, 8)),
++                         float(bitfieldExtract(int(q3), 0, 8)), float(bitfieldExtract(int(q3), 8, 8)));
++    const uint x_base = p.off_x + col;
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++        const uint xc = x_base + c * p.k_stride;
++        const vec4 bv0 = vec4(x_data[xc + 0u], x_data[xc + 1u], x_data[xc + 2u], x_data[xc + 3u]);
++        const vec4 bv1 = vec4(x_data[xc + 4u], x_data[xc + 5u], x_data[xc + 6u], x_data[xc + 7u]);
++        acc[c] += (dot(bv0, v) + dot(bv1, v2)) * da;
++    }
++}
++
++void iter_b(inout float acc[NUM_COLS], const uint w_row_base, const uint col, const uint q_off) {
++    const uint ib = col >> 5u;
++    const float da = float(wb_data[w_row_base + ib].d);
++    const int16_t q0 = wb_data[w_row_base + ib].qs[q_off + 0u];
++    const int16_t q1 = wb_data[w_row_base + ib].qs[q_off + 1u];
++    const int16_t q2 = wb_data[w_row_base + ib].qs[q_off + 2u];
++    const int16_t q3 = wb_data[w_row_base + ib].qs[q_off + 3u];
++    const vec4 v  = vec4(float(bitfieldExtract(int(q0), 0, 8)), float(bitfieldExtract(int(q0), 8, 8)),
++                         float(bitfieldExtract(int(q1), 0, 8)), float(bitfieldExtract(int(q1), 8, 8)));
++    const vec4 v2 = vec4(float(bitfieldExtract(int(q2), 0, 8)), float(bitfieldExtract(int(q2), 8, 8)),
++                         float(bitfieldExtract(int(q3), 0, 8)), float(bitfieldExtract(int(q3), 8, 8)));
++    const uint x_base = p.off_x + col;
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++        const uint xc = x_base + c * p.k_stride;
++        const vec4 bv0 = vec4(x_data[xc + 0u], x_data[xc + 1u], x_data[xc + 2u], x_data[xc + 3u]);
++        const vec4 bv1 = vec4(x_data[xc + 4u], x_data[xc + 5u], x_data[xc + 6u], x_data[xc + 7u]);
++        acc[c] += (dot(bv0, v) + dot(bv1, v2)) * da;
++    }
++}
++
+ void main() {
+     const uint tid = gl_LocalInvocationID.x;
+     const uint row = gl_WorkGroupID.x;
+@@ -55,67 +96,40 @@ void main() {
+     const uint local_row = is_a ? row : (row - p.m_a);
+ 
+     float acc[NUM_COLS];
+-    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-        acc[c] = 0.0;
+-    }
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) acc[c] = 0.0;
+ 
+     const uint K = p.n_blocks * 32u;
+     const uint w_row_base = (is_a ? p.off_wa : p.off_wb) + local_row * p.n_blocks;
+     const uint q_off = (tid & 3u) * 4u;
+ 
+-    for (uint col = tid * 8u; col < K; col += 512u) {
+-        const uint ib = col >> 5u;
+-        float da;
+-        int16_t q0, q1, q2, q3;
+-        if (is_a) {
+-            da = float(wa_data[w_row_base + ib].d);
+-            q0 = wa_data[w_row_base + ib].qs[q_off + 0u];
+-            q1 = wa_data[w_row_base + ib].qs[q_off + 1u];
+-            q2 = wa_data[w_row_base + ib].qs[q_off + 2u];
+-            q3 = wa_data[w_row_base + ib].qs[q_off + 3u];
+-        } else {
+-            da = float(wb_data[w_row_base + ib].d);
+-            q0 = wb_data[w_row_base + ib].qs[q_off + 0u];
+-            q1 = wb_data[w_row_base + ib].qs[q_off + 1u];
+-            q2 = wb_data[w_row_base + ib].qs[q_off + 2u];
+-            q3 = wb_data[w_row_base + ib].qs[q_off + 3u];
++    uint num_iters = K / 512u;
++    if (num_iters * 512u + tid * 8u < K) num_iters++;
++    uint col = tid * 8u;
++
++    if (is_a) {
++        while (num_iters >= 4u) {
++            [[unroll]] for (uint k = 0u; k < 4u; ++k) { iter_a(acc, w_row_base, col, q_off); col += 512u; }
++            num_iters -= 4u;
+         }
+-        const vec4 v = vec4(
+-            float(bitfieldExtract(int(q0), 0, 8)),
+-            float(bitfieldExtract(int(q0), 8, 8)),
+-            float(bitfieldExtract(int(q1), 0, 8)),
+-            float(bitfieldExtract(int(q1), 8, 8)));
+-        const vec4 v2 = vec4(
+-            float(bitfieldExtract(int(q2), 0, 8)),
+-            float(bitfieldExtract(int(q2), 8, 8)),
+-            float(bitfieldExtract(int(q3), 0, 8)),
+-            float(bitfieldExtract(int(q3), 8, 8)));
+-        const uint x_base = p.off_x + col;
+-        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-            const uint xc = x_base + c * p.k_stride;
+-            const vec4 bv0 = vec4(x_data[xc + 0u], x_data[xc + 1u], x_data[xc + 2u], x_data[xc + 3u]);
+-            const vec4 bv1 = vec4(x_data[xc + 4u], x_data[xc + 5u], x_data[xc + 6u], x_data[xc + 7u]);
+-            float rowtmp = dot(bv0, v);
+-            rowtmp += dot(bv1, v2);
+-            rowtmp *= da;
+-            acc[c] += rowtmp;
++        if (num_iters >= 2u) { iter_a(acc, w_row_base, col, q_off); col += 512u; iter_a(acc, w_row_base, col, q_off); col += 512u; num_iters -= 2u; }
++        if (num_iters > 0u)  { iter_a(acc, w_row_base, col, q_off); }
++    } else {
++        while (num_iters >= 4u) {
++            [[unroll]] for (uint k = 0u; k < 4u; ++k) { iter_b(acc, w_row_base, col, q_off); col += 512u; }
++            num_iters -= 4u;
+         }
++        if (num_iters >= 2u) { iter_b(acc, w_row_base, col, q_off); col += 512u; iter_b(acc, w_row_base, col, q_off); col += 512u; num_iters -= 2u; }
++        if (num_iters > 0u)  { iter_b(acc, w_row_base, col, q_off); }
+     }
+ 
+     float totals[NUM_COLS];
+-    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-        totals[c] = subgroupAdd(acc[c]);
+-    }
+-    if (gl_NumSubgroups > 1u) {
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) totals[c] = subgroupAdd(acc[c]);
++    if (NO_SHMEM == 0u && gl_NumSubgroups > 1u) {
+         [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-            if (gl_SubgroupInvocationID == 0u) {
+-                s_sum[gl_SubgroupID][c] = totals[c];
+-            }
++            if (gl_SubgroupInvocationID == 0u) s_sum[gl_SubgroupID][c] = totals[c];
+         }
+         barrier();
+-        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-            totals[c] = s_sum[0][c] + s_sum[1][c];
+-        }
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) totals[c] = s_sum[0][c] + s_sum[1][c];
+     }
+ 
+     if (tid == 0u) {
+@@ -124,9 +138,7 @@ void main() {
+             if (is_a) {
+                 const float x_sp = total + dtb_data[p.off_dtb + local_row];
+                 float v = (x_sp > 20.0 ? x_sp : log1p(exp(x_sp))) * ssma_data[p.off_ssma + local_row];
+-                if (p.has_clamp != 0u) {
+-                    v = clamp(v, p.clamp_min, p.clamp_max);
+-                }
++                if (p.has_clamp != 0u) v = clamp(v, p.clamp_min, p.clamp_max);
+                 dg_data[p.off_dg + c * p.m_a + local_row] = v;
+             } else {
+                 db_data[p.off_db + c * p.m_b + local_row] = 1.0 / (1.0 + exp(-total));
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_q8_1.comp b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_q8_1.comp
+index 7e218e4ed..527981fbd 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_q8_1.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/gdn_wab_q8_0_q8_1.comp
+@@ -15,6 +15,7 @@
+ layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+ 
+ layout(constant_id = 0) const uint NUM_COLS = 1;
++layout(constant_id = 1) const uint NO_SHMEM = 0;
+ 
+ struct block_q8_0_p16 {
+     float16_t d;
+@@ -29,16 +30,16 @@ struct block_q8_1_x4 {
+ layout(push_constant) uniform Parameters {
+     uint m_a;
+     uint m_b;
+-    uint n_blocks; // k / 32
++    uint n_blocks;
+     uint has_clamp;
+-    uint off_wa;   // block_q8_0 units
+-    uint off_wb;   // block_q8_0 units
+-    uint off_x;    // unused (prealloc_y offset = 0)
+-    uint off_dtb;  // float units
+-    uint off_ssma; // float units
+-    uint off_dg;   // float units
+-    uint off_db;   // float units
+-    uint k_stride; // k in elements
++    uint off_wa;
++    uint off_wb;
++    uint off_x;
++    uint off_dtb;
++    uint off_ssma;
++    uint off_dg;
++    uint off_db;
++    uint k_stride;
+     float clamp_min;
+     float clamp_max;
+     uint pad0;
+@@ -55,6 +56,38 @@ layout(binding = 6, std430) writeonly buffer DB { float db_data[]; };
+ 
+ shared float s_sum[2][NUM_COLS];
+ 
++void iter_a(inout float acc[NUM_COLS], const uint w_row_base, const uint col, const uint b_qs_idx, const uint q_off) {
++    const uint ib = col >> 5u;
++    const float da = float(wa_data[w_row_base + ib].d);
++    const int32_t a0 = pack32(i16vec2(wa_data[w_row_base + ib].qs[q_off + 0u], wa_data[w_row_base + ib].qs[q_off + 1u]));
++    const int32_t a1 = pack32(i16vec2(wa_data[w_row_base + ib].qs[q_off + 2u], wa_data[w_row_base + ib].qs[q_off + 3u]));
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++        const uint b_block = (c * p.k_stride + col) >> 5u;
++        const uint outer = b_block >> 2u;
++        const uint inner = b_block & 3u;
++        const float db = float(x_q8[outer].ds[inner].x);
++        int32_t q_sum = dotPacked4x8EXT(a0, x_q8[outer].qs[inner * 8u + b_qs_idx * 2u + 0u])
++                      + dotPacked4x8EXT(a1, x_q8[outer].qs[inner * 8u + b_qs_idx * 2u + 1u]);
++        acc[c] += float(q_sum) * da * db;
++    }
++}
++
++void iter_b(inout float acc[NUM_COLS], const uint w_row_base, const uint col, const uint b_qs_idx, const uint q_off) {
++    const uint ib = col >> 5u;
++    const float da = float(wb_data[w_row_base + ib].d);
++    const int32_t a0 = pack32(i16vec2(wb_data[w_row_base + ib].qs[q_off + 0u], wb_data[w_row_base + ib].qs[q_off + 1u]));
++    const int32_t a1 = pack32(i16vec2(wb_data[w_row_base + ib].qs[q_off + 2u], wb_data[w_row_base + ib].qs[q_off + 3u]));
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
++        const uint b_block = (c * p.k_stride + col) >> 5u;
++        const uint outer = b_block >> 2u;
++        const uint inner = b_block & 3u;
++        const float db = float(x_q8[outer].ds[inner].x);
++        int32_t q_sum = dotPacked4x8EXT(a0, x_q8[outer].qs[inner * 8u + b_qs_idx * 2u + 0u])
++                      + dotPacked4x8EXT(a1, x_q8[outer].qs[inner * 8u + b_qs_idx * 2u + 1u]);
++        acc[c] += float(q_sum) * da * db;
++    }
++}
++
+ void main() {
+     const uint tid = gl_LocalInvocationID.x;
+     const uint row = gl_WorkGroupID.x;
+@@ -62,58 +95,41 @@ void main() {
+     const uint local_row = is_a ? row : (row - p.m_a);
+ 
+     float acc[NUM_COLS];
+-    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-        acc[c] = 0.0;
+-    }
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) acc[c] = 0.0;
+ 
+     const uint K = p.n_blocks * 32u;
+     const uint w_row_base = (is_a ? p.off_wa : p.off_wb) + local_row * p.n_blocks;
+     const uint b_qs_idx = tid & 3u;
+     const uint q_off = b_qs_idx * 4u;
+ 
+-    for (uint col = tid * 8u; col < K; col += 512u) {
+-        const uint ib = col >> 5u;
+-        float da;
+-        int32_t a_qs0, a_qs1;
+-        if (is_a) {
+-            da = float(wa_data[w_row_base + ib].d);
+-            a_qs0 = pack32(i16vec2(wa_data[w_row_base + ib].qs[q_off + 0u],
+-                                   wa_data[w_row_base + ib].qs[q_off + 1u]));
+-            a_qs1 = pack32(i16vec2(wa_data[w_row_base + ib].qs[q_off + 2u],
+-                                   wa_data[w_row_base + ib].qs[q_off + 3u]));
+-        } else {
+-            da = float(wb_data[w_row_base + ib].d);
+-            a_qs0 = pack32(i16vec2(wb_data[w_row_base + ib].qs[q_off + 0u],
+-                                   wb_data[w_row_base + ib].qs[q_off + 1u]));
+-            a_qs1 = pack32(i16vec2(wb_data[w_row_base + ib].qs[q_off + 2u],
+-                                   wb_data[w_row_base + ib].qs[q_off + 3u]));
++    uint num_iters = K / 512u;
++    if (num_iters * 512u + tid * 8u < K) num_iters++;
++    uint col = tid * 8u;
++
++    if (is_a) {
++        while (num_iters >= 4u) {
++            [[unroll]] for (uint k = 0u; k < 4u; ++k) { iter_a(acc, w_row_base, col, b_qs_idx, q_off); col += 512u; }
++            num_iters -= 4u;
+         }
+-        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-            const uint b_block = (c * p.k_stride + col) >> 5u;
+-            const uint outer = b_block >> 2u;
+-            const uint inner = b_block & 3u;
+-            const float db = float(x_q8[outer].ds[inner].x);
+-            int32_t q_sum = 0;
+-            q_sum += dotPacked4x8EXT(a_qs0, x_q8[outer].qs[inner * 8u + b_qs_idx * 2u + 0u]);
+-            q_sum += dotPacked4x8EXT(a_qs1, x_q8[outer].qs[inner * 8u + b_qs_idx * 2u + 1u]);
+-            acc[c] += float(q_sum) * da * db;
++        if (num_iters >= 2u) { iter_a(acc, w_row_base, col, b_qs_idx, q_off); col += 512u; iter_a(acc, w_row_base, col, b_qs_idx, q_off); col += 512u; num_iters -= 2u; }
++        if (num_iters > 0u)  { iter_a(acc, w_row_base, col, b_qs_idx, q_off); }
++    } else {
++        while (num_iters >= 4u) {
++            [[unroll]] for (uint k = 0u; k < 4u; ++k) { iter_b(acc, w_row_base, col, b_qs_idx, q_off); col += 512u; }
++            num_iters -= 4u;
+         }
++        if (num_iters >= 2u) { iter_b(acc, w_row_base, col, b_qs_idx, q_off); col += 512u; iter_b(acc, w_row_base, col, b_qs_idx, q_off); col += 512u; num_iters -= 2u; }
++        if (num_iters > 0u)  { iter_b(acc, w_row_base, col, b_qs_idx, q_off); }
+     }
+ 
+     float totals[NUM_COLS];
+-    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-        totals[c] = subgroupAdd(acc[c]);
+-    }
+-    if (gl_NumSubgroups > 1u) {
++    [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) totals[c] = subgroupAdd(acc[c]);
++    if (NO_SHMEM == 0u && gl_NumSubgroups > 1u) {
+         [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-            if (gl_SubgroupInvocationID == 0u) {
+-                s_sum[gl_SubgroupID][c] = totals[c];
+-            }
++            if (gl_SubgroupInvocationID == 0u) s_sum[gl_SubgroupID][c] = totals[c];
+         }
+         barrier();
+-        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) {
+-            totals[c] = s_sum[0][c] + s_sum[1][c];
+-        }
++        [[unroll]] for (uint c = 0u; c < NUM_COLS; ++c) totals[c] = s_sum[0][c] + s_sum[1][c];
+     }
+ 
+     if (tid == 0u) {
+@@ -122,9 +138,7 @@ void main() {
+             if (is_a) {
+                 const float x_sp = total + dtb_data[p.off_dtb + local_row];
+                 float v = (x_sp > 20.0 ? x_sp : log1p(exp(x_sp))) * ssma_data[p.off_ssma + local_row];
+-                if (p.has_clamp != 0u) {
+-                    v = clamp(v, p.clamp_min, p.clamp_max);
+-                }
++                if (p.has_clamp != 0u) v = clamp(v, p.clamp_min, p.clamp_max);
+                 dg_data[p.off_dg + c * p.m_a + local_row] = v;
+             } else {
+                 db_data[p.off_db + c * p.m_b + local_row] = 1.0 / (1.0 + exp(-total));
+-- 
+2.53.0
+

@@ -1,0 +1,574 @@
+From 8652aa0d09abe4cef69172b969d22a9ed0f0c8a6 Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Fri, 25 Dec 2026 18:11:38 -0500
+Subject: [PATCH 67/75] ggml-vulkan: fuse exact-F32 MoE router (64-WG 4-sg/WG
+ ROWS=2) + TOPK_MOE_SIGMOID_NORM_BIAS and tune F32 matvec ROWS=2 (18A-3)
+
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |  17 ++
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   3 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 272 ++++++++++++++++++
+ .../vulkan-shaders/moe_router_topk_f32.comp   | 164 +++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 5 files changed, 457 insertions(+)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/moe_router_topk_f32.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index 6a5a754fc..e30e81b7b 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -650,6 +650,23 @@ static_assert(MAX_PARAMETER_COUNT == 12);
+ 
+ static_assert(sizeof(vk_op_multi_add_push_constants) <= 256);
+ 
++struct vk_op_moe_router_topk_f32_push_constants {
++    uint32_t K;
++    uint32_t n_rows;
++    uint32_t n_expert_used;
++    uint32_t cnt_base;
++    float clamp_min;
++    float clamp_max;
++    float norm_bias;
++    uint32_t with_norm;
++    float output_scale;
++    float output_bias;
++    uint32_t bias_off;
++    uint32_t logits_off;
++    uint32_t weights_off;
++    uint32_t ids_off;
++};
++
+ struct vk_op_topk_moe_push_constants {
+     uint32_t n_rows;
+     uint32_t n_experts_push;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index c96ea141b..7b878ee61 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -996,6 +996,8 @@ struct vk_device_struct {
+     vk_pipeline pipeline_mmid_iq_w32[4];
+     vk_pipeline pipeline_mmid_iq_w32_orig[4]; // 0=IQ1_S, 1=IQ2_XXS, 2=IQ2_XS, 3=IQ2_S
+     vk_pipeline pipeline_mmid_iq2_s_w32_nolds; // 18A-2: zero-LDS IQ2_S (WG_SG=1, ROWS=2, UNROLL_NB3=1)
++    vk_pipeline pipeline_dmmv_f32_r2;        // 18A-3: exact F32 ROWS=2 matvec
++    vk_pipeline pipeline_moe_router_topk_f32; // 18A-3: fused exact-F32 router + TOPK_MOE_SIGMOID_NORM_BIAS
+     vk_pipeline pipeline_matvec_midbatch_q8_0_q8_1[3]; // [0]=c6, [1]=c8, [2]=c12
+     vk_pipeline pipeline_matvec_midbatch_q6_k_q8_1[3];
+     vk_pipeline pipeline_matvec_midbatch_q5_k_q8_1[3];
+@@ -1655,6 +1657,7 @@ struct ggml_backend_vk_context {
+         bool need_sync {};
+     };
+     vk_buffer prealloc_y_ring;
++    vk_buffer prealloc_router_cnt;
+     vk_prealloc_y_ring_slot prealloc_y_ring_slots[VK_PREALLOC_Y_RING_SLOTS] {};
+     size_t prealloc_y_ring_next {0};
+ 
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 63d607b26..1086f1fe2 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4107,6 +4107,12 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+ 
+         for (uint32_t i = 0; i < mul_mat_vec_max_cols; ++i) {
+             create_mat_vec_f32_bf16_pipelines(device->pipeline_dequant_mul_mat_vec_f32_bf16[w][GGML_TYPE_F32 ][i], arr_dmmv_f32_f32[reduc], mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {1, 1, 1}, {wg_size_subgroup, 1, i+1}, false, use_subgroups, force_subgroup_size);
++            if (w == DMMV_WG_SIZE_SUBGROUP && i == 0) {
++                ggml_vk_create_pipeline(device, device->pipeline_dmmv_f32_r2, "dmmv_f32_r2",
++                    arr_dmmv_f32_f32[reduc][0].len, arr_dmmv_f32_f32[reduc][0].data, "main",
++                    mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants),
++                    {2, 1, 1}, {wg_size_subgroup, 2u, 1u, 0u}, 1, false, use_subgroups, force_subgroup_size);
++            }
+             create_mat_vec_f32_bf16_pipelines(device->pipeline_dequant_mul_mat_vec_f32_bf16[w][GGML_TYPE_F16 ][i], arr_dmmv_f16_f32[reduc], mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {2, 1, 1}, {wg_size_subgroup, 2, i+1}, false, use_subgroups, force_subgroup_size);
+             create_mat_vec_f32_bf16_pipelines(device->pipeline_dequant_mul_mat_vec_f32_bf16[w][GGML_TYPE_BF16][i], BF16_DMMV_SHADERS(arr_dmmv_bf16_f32, reduc), mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {2, 1, 1}, {wg_size_subgroup, 2, i+1}, false, use_subgroups, force_subgroup_size);
+             create_mat_vec_f32_bf16_pipelines(device->pipeline_dequant_mul_mat_vec_f32_bf16[w][GGML_TYPE_Q1_0][i], arr_dmmv_q1_0_f32[reduc], mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {2*rm_stdq, 1, 1}, {wg_size_subgroup, 2*rm_stdq, i+1}, true, use_subgroups, force_subgroup_size);
+@@ -4695,6 +4701,12 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             mul_mat_vec_id_iq2_s_w32_nolds_len, mul_mat_vec_id_iq2_s_w32_nolds_data, "main", 4,
+             sizeof(vk_op_mmid_iq_w32_push_constants), {1, 1, 1}, { 1u, 1u, 32u, 2u }, 1, true, true, 32u);
+     }
++    if (device->subgroup_arithmetic && device->subgroup_shuffle && device->subgroup_require_full_support &&
++        device->subgroup_size == 64u) {
++        ggml_vk_create_pipeline(device, device->pipeline_moe_router_topk_f32, "moe_router_topk_f32",
++            moe_router_topk_f32_len, moe_router_topk_f32_data, "main", 7,
++            sizeof(vk_op_moe_router_topk_f32_push_constants), {1, 1, 1}, {}, 1, false, true, 64u);
++    }
+ 
+     if (device->coopmat_fp8_support && !device->coopmat2_fp8_support) {
+         const std::vector<vk_tile_config> tc_fp8 = {
+@@ -7686,6 +7698,12 @@ static vk_pipeline ggml_vk_get_dequantize_mul_mat_vec(ggml_backend_vk_context *
+         return ctx->device->pipeline_dequant_mul_mat_vec_f16[dmmv_wg][a_type][num_cols-1][dst_idx];
+     }
+     const size_t src1_idx = b_type == GGML_TYPE_BF16;
++    if (a_type == GGML_TYPE_F32 && b_type == GGML_TYPE_F32 && d_type == GGML_TYPE_F32 && num_cols == 1 &&
++        dmmv_wg == DMMV_WG_SIZE_SUBGROUP && m >= 16 &&
++        ctx->device->pipeline_dmmv_f32_r2 != nullptr &&
++        std::getenv("GGML_VK_DISABLE_MOE_ROUTER_OPT") == nullptr) {
++        return ctx->device->pipeline_dmmv_f32_r2;
++    }
+     return ctx->device->pipeline_dequant_mul_mat_vec_f32_bf16[dmmv_wg][a_type][num_cols-1][src1_idx][dst_idx];
+ }
+ 
+@@ -21860,6 +21878,7 @@ void ggml_vk_cleanup(ggml_backend_vk_context * ctx) {
+     ggml_vk_destroy_buffer(ctx->prealloc_x);
+     ggml_vk_destroy_buffer(ctx->prealloc_y);
+     ggml_vk_destroy_buffer(ctx->prealloc_y_ring);
++    ggml_vk_destroy_buffer(ctx->prealloc_router_cnt);
+     ggml_vk_prealloc_y_ring_invalidate_all(ctx);
+     ggml_vk_destroy_buffer(ctx->prealloc_split_k);
+     ggml_vk_destroy_buffer(ctx->prealloc_add_rms_partials);
+@@ -23502,6 +23521,197 @@ static bool ggml_vk_graph_replay(ggml_backend_vk_context * ctx, vk_cached_graph
+     return true;
+ }
+ 
++struct vk_moe_router_topk_entry {
++    const ggml_tensor * w {};
++    const ggml_tensor * x {};
++    const ggml_tensor * bias {};
++    ggml_tensor * logits {};
++    ggml_tensor * weights {};
++    ggml_tensor * ids {};
++    uint32_t K {};
++    uint32_t n_rows {};
++    uint32_t n_expert_used {};
++    float clamp_min {};
++    float clamp_max {};
++    float norm_bias {};
++    uint32_t with_norm {};
++    float output_scale {};
++    float output_bias {};
++};
++
++static void ggml_vk_build_moe_router_topk_plan(
++        ggml_backend_vk_context * ctx,
++        const ggml_cgraph * cgraph,
++        std::vector<uint8_t> & skip_nodes,
++        std::vector<int> & plan_idx,
++        std::vector<vk_moe_router_topk_entry> & entries) {
++    static const bool disabled =
++        std::getenv("GGML_VK_DISABLE_MOE_ROUTER_OPT") != nullptr ||
++        std::getenv("GGML_VK_DISABLE_TOPK_MOE_OPT") != nullptr ||
++        std::getenv("GGML_VK_DISABLE_TOPK_MOE_FAST") != nullptr;
++    if (disabled || !ctx->device->pipeline_moe_router_topk_f32 || ctx->device->subgroup_size != 64u) {
++        return;
++    }
++    const int n_base_add = (int) topk_moe_sigmoid_norm_bias<GGML_OP_CLAMP>.size() - 1;
++    for (int t = 0; t < cgraph->n_nodes; ++t) {
++        if (skip_nodes[t]) continue;
++        if (!ggml_vk_can_fuse_topk_moe_sigmoid_norm_bias(ctx, cgraph, t)) continue;
++
++        int n_add = n_base_add;
++        bool has_scale = false;
++        if (ggml_can_fuse_subgraph(cgraph, t + n_add - 1, { GGML_OP_DIV, GGML_OP_RESHAPE, GGML_OP_SCALE }, { t + n_add + 1 }) ||
++            ggml_can_fuse_subgraph(cgraph, t + n_add, { GGML_OP_GET_ROWS, GGML_OP_SCALE }, { t + n_add + 1 })) {
++            has_scale = true;
++            n_add++;
++        }
++        bool any_skip = false;
++        for (int k = 0; k <= n_add; ++k) {
++            if (skip_nodes[t + k]) { any_skip = true; break; }
++        }
++        if (any_skip) continue;
++
++        ggml_tensor * logits     = cgraph->nodes[t + 0]->src[0];
++        const ggml_tensor * bias = cgraph->nodes[t + 2]->src[1];
++        ggml_tensor * ids        = cgraph->nodes[t + 4];
++        ggml_tensor * weights    = cgraph->nodes[t + n_add];
++        const ggml_tensor * denom = cgraph->nodes[t + 8];
++        if (!logits || !bias || !ids || !weights || !denom) continue;
++        if (logits->op != GGML_OP_MUL_MAT || logits->type != GGML_TYPE_F32) continue;
++        if (logits->ne[0] != 512 || logits->ne[1] < 1 || logits->ne[1] > 4 || logits->ne[2] != 1 || logits->ne[3] != 1) continue;
++        if (weights->ne[1] <= 0 || weights->ne[1] > 64) continue;
++        if (ids->nb[1] / ggml_type_size(ids->type) != 512u) continue;
++        if (bias->type != GGML_TYPE_F32 || !ggml_is_contiguous(bias) || bias->ne[0] != 512) continue;
++
++        const ggml_tensor * w = logits->src[0];
++        const ggml_tensor * x = logits->src[1];
++        if (!w || !x || w->type != GGML_TYPE_F32 || x->type != GGML_TYPE_F32) continue;
++        if (!ggml_is_contiguous(w) || !ggml_is_contiguous(x)) continue;
++        if (w->ne[0] <= 0 || (w->ne[0] % 256) != 0 || w->ne[1] != 512 || w->ne[2] != 1 || w->ne[3] != 1) continue;
++        if (x->ne[0] != w->ne[0] || x->ne[1] != logits->ne[1] || x->ne[2] != 1 || x->ne[3] != 1) continue;
++        if (get_misalign_bytes(ctx, w) != 0 || get_misalign_bytes(ctx, x) != 0) continue;
++        if ((get_misalign_bytes(ctx, bias) % 4) != 0 || (get_misalign_bytes(ctx, logits) % 4) != 0 ||
++            (get_misalign_bytes(ctx, weights) % 4) != 0 || (get_misalign_bytes(ctx, ids) % 4) != 0) continue;
++
++        int r = -1;
++        for (int j = t - 1; j >= std::max(0, t - 16); --j) {
++            if (cgraph->nodes[j] == logits) { r = j; break; }
++        }
++        if (r < 0 || skip_nodes[r]) continue;
++
++        bool bad_between = false;
++        bool can_emit_at_r = true;
++        for (int j = r + 1; j < t; ++j) {
++            const ggml_tensor * m = cgraph->nodes[j];
++            if (!m) continue;
++            if (!ggml_op_is_empty(m->op)) {
++                if (ggml_vk_tensors_overlap(m, logits, false) ||
++                    ggml_vk_tensors_overlap(m, w, false) ||
++                    ggml_vk_tensors_overlap(m, x, false) ||
++                    ggml_vk_tensors_overlap(m, bias, false)) {
++                    bad_between = true;
++                    break;
++                }
++                if (ggml_vk_tensors_overlap(m, weights, false) ||
++                    ggml_vk_tensors_overlap(m, ids, false)) {
++                    can_emit_at_r = false;
++                }
++            }
++            for (int si = 0; si < GGML_MAX_SRC; ++si) {
++                const ggml_tensor * s = m->src[si];
++                if (!s) continue;
++                if (ggml_vk_tensors_overlap(s, logits, false)) {
++                    bad_between = true;
++                    break;
++                }
++                if (ggml_vk_tensors_overlap(s, weights, false) ||
++                    ggml_vk_tensors_overlap(s, ids, false)) {
++                    can_emit_at_r = false;
++                }
++            }
++            if (bad_between) break;
++        }
++        if (bad_between) continue;
++
++        vk_moe_router_topk_entry e {};
++        e.w = w;
++        e.x = x;
++        e.bias = bias;
++        e.logits = logits;
++        e.weights = weights;
++        e.ids = ids;
++        e.K = (uint32_t) w->ne[0];
++        e.n_rows = (uint32_t) logits->ne[1];
++        e.n_expert_used = (uint32_t) weights->ne[1];
++        e.clamp_min = -std::numeric_limits<float>::infinity();
++        e.clamp_max =  std::numeric_limits<float>::infinity();
++        e.norm_bias = 0.0f;
++        e.with_norm = 1u;
++        if (denom->op == GGML_OP_SCALE) {
++            e.norm_bias = ggml_get_op_params_f32(denom, 1);
++        } else {
++            e.clamp_min = ggml_get_op_params_f32(denom, 0);
++            e.clamp_max = ggml_get_op_params_f32(denom, 1);
++        }
++        if (has_scale) {
++            e.output_scale = ggml_get_op_params_f32(weights, 0);
++            e.output_bias  = ggml_get_op_params_f32(weights, 1);
++        } else {
++            e.output_scale = 1.0f;
++            e.output_bias  = 0.0f;
++        }
++
++        const int ei = (int) entries.size();
++        entries.push_back(e);
++        skip_nodes[r] = 1;
++        for (int k = 0; k <= n_add; ++k) {
++            skip_nodes[t + k] = 1;
++        }
++        const int emit_idx = can_emit_at_r ? r : t;
++        skip_nodes[emit_idx] = 0;
++        plan_idx[emit_idx] = ei;
++    }
++}
++
++static void ggml_vk_moe_router_topk_f32(
++        ggml_backend_vk_context * ctx,
++        vk_context & subctx,
++        const vk_moe_router_topk_entry & e,
++        int ei) {
++    if (ctx->prealloc_router_cnt == nullptr) {
++        ctx->prealloc_router_cnt = ggml_vk_create_buffer_device(ctx->device, 256u * sizeof(uint32_t));
++        std::vector<uint32_t> zeros(256u, 0u);
++        ggml_vk_buffer_write(ctx->prealloc_router_cnt, 0, zeros.data(), zeros.size() * sizeof(uint32_t));
++    }
++    vk_pipeline pipe = ctx->device->pipeline_moe_router_topk_f32;
++    ggml_pipeline_request_descriptor_sets(ctx, pipe, 1);
++
++    const vk_op_moe_router_topk_f32_push_constants pc = {
++        e.K,
++        e.n_rows,
++        e.n_expert_used,
++        (uint32_t) ((ei & 63) * 4),
++        e.clamp_min,
++        e.clamp_max,
++        e.norm_bias,
++        e.with_norm,
++        e.output_scale,
++        e.output_bias,
++        (uint32_t) (get_misalign_bytes(ctx, e.bias)    / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, e.logits)  / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, e.weights) / sizeof(float)),
++        (uint32_t) (get_misalign_bytes(ctx, e.ids)     / sizeof(int32_t)),
++    };
++    ggml_vk_dispatch_pipeline(ctx, subctx, pipe, {
++        ggml_vk_tensor_subbuffer(ctx, e.w),
++        ggml_vk_tensor_subbuffer(ctx, e.x),
++        ggml_vk_tensor_subbuffer(ctx, e.bias,    true),
++        ggml_vk_tensor_subbuffer(ctx, e.logits,  true),
++        ggml_vk_tensor_subbuffer(ctx, e.weights, true),
++        ggml_vk_tensor_subbuffer(ctx, e.ids,     true),
++        vk_subbuffer{ ctx->prealloc_router_cnt, 0, ctx->prealloc_router_cnt->size },
++    }, pc, { 64u, e.n_rows, 1u });
++}
++
+ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cgraph * cgraph) {
+     VK_LOG_DEBUG("ggml_backend_vk_graph_compute(" << cgraph->n_nodes << " nodes)");
+     ggml_backend_vk_context * ctx = (ggml_backend_vk_context *)backend->context;
+@@ -23717,6 +23927,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+     std::vector<int> vk_dual_q5k_plan_idx(cgraph->n_nodes, -1);
+     std::vector<vk_dual_q5k_entry> vk_dual_q5k_entries;
+     ggml_vk_build_dual_q5k_plan(ctx, cgraph, vk_gdp_entries, vk_gdp_skip, vk_dual_q5k_plan_idx, vk_dual_q5k_entries);
++    std::vector<int> vk_router_topk_plan_idx(cgraph->n_nodes, -1);
++    std::vector<vk_moe_router_topk_entry> vk_router_topk_entries;
++    ggml_vk_build_moe_router_topk_plan(ctx, cgraph, vk_gdp_skip, vk_router_topk_plan_idx, vk_router_topk_entries);
+     std::vector<int> vk_lmhead_screen_plan_idx(cgraph->n_nodes, -1);
+     std::vector<vk_lmhead_screen_entry> vk_lmhead_screen_entries;
+     ggml_vk_build_lmhead_screen_plan(ctx, cgraph, vk_gdp_skip, vk_lmhead_screen_plan_idx, vk_lmhead_screen_entries);
+@@ -23847,6 +24060,65 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         if (vk_gdp_skip[i]) {
+             continue;
+         }
++        if (vk_router_topk_plan_idx[i] >= 0) {
++            const int rei = vk_router_topk_plan_idx[i];
++            const vk_moe_router_topk_entry & re = vk_router_topk_entries[rei];
++            vk_context cc = ggml_vk_get_compute_ctx(ctx);
++            if (first_node_in_batch) {
++                submit_node_idx = i;
++                ctx->tensor_ctxs[i] = cc;
++            }
++            const ggml_tensor * g_in[]  = { re.w, re.x, re.bias };
++            const ggml_tensor * g_out[] = { re.logits, re.weights, re.ids };
++            flush_deferred_for_io(g_in, 3, g_out, 3);
++            bool need_sync = false;
++            for (const ggml_tensor * inp : g_in) {
++                if (!inp) continue;
++                for (const ggml_tensor * w_t : ctx->unsynced_nodes_written) {
++                    if (ggml_vk_tensors_overlap(inp, w_t, false)) { need_sync = true; break; }
++                }
++                if (need_sync) break;
++            }
++            if (!need_sync) {
++                for (const ggml_tensor * out : g_out) {
++                    if (!out) continue;
++                    for (const ggml_tensor * r_t : ctx->unsynced_nodes_read) {
++                        if (ggml_vk_tensors_overlap(out, r_t, false)) { need_sync = true; break; }
++                    }
++                    if (need_sync) break;
++                    for (const ggml_tensor * w_t : ctx->unsynced_nodes_written) {
++                        if (ggml_vk_tensors_overlap(out, w_t, false)) { need_sync = true; break; }
++                    }
++                    if (need_sync) break;
++                }
++            }
++            if (need_sync) {
++                ctx->unsynced_nodes_written.clear();
++                ctx->unsynced_nodes_written_expensive.clear();
++                ctx->unsynced_nodes_read.clear();
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            for (const ggml_tensor * inp : g_in) {
++                if (inp && !(ggml_vk_fine_sync_enabled() && ggml_vk_is_readonly_weight(inp))) {
++                    ctx->unsynced_nodes_read.push_back(const_cast<ggml_tensor *>(inp));
++                }
++            }
++            for (const ggml_tensor * out : g_out) {
++                if (out) ctx->unsynced_nodes_written.push_back(const_cast<ggml_tensor *>(out));
++            }
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                ctx->query_nodes[ctx->query_idx] = re.logits;
++                ctx->query_fusion_names[ctx->query_idx] = "MOE_ROUTER_TOPK_F32";
++            }
++            ggml_vk_moe_router_topk_f32(ctx, cc, re, rei);
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                cc->s->buffer->buf.writeTimestamp(vk::PipelineStageFlagBits::eAllCommands, ctx->query_pool, ctx->query_idx++);
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            ++submitted_nodes;
++            first_node_in_batch = false;
++            continue;
++        }
+         if (vk_triple_qkv_plan_idx[i] >= 0) {
+             const vk_triple_qkv_entry & te = vk_triple_qkv_entries[vk_triple_qkv_plan_idx[i]];
+             vk_context cc = ggml_vk_get_compute_ctx(ctx);
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/moe_router_topk_f32.comp b/ggml/src/ggml-vulkan/vulkan-shaders/moe_router_topk_f32.comp
+new file mode 100644
+index 000000000..c69b058ca
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/moe_router_topk_f32.comp
+@@ -0,0 +1,164 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++#extension GL_KHR_shader_subgroup_shuffle : require
++
++// Fused exact-F32 MoE router (m=512, k%256==0, 64 WGs x 4 Wave64 subgroups x 2 rows = 512 rows,
++// only 64 global atomics/token) + TOPK_MOE_SIGMOID_NORM_BIAS.
++// Exact F32 weights and math; bit-exact with mul_mat_vec_f32 (Wave64) + topk_moe_fast.comp.
++
++layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
++
++layout(binding = 0, std430) readonly  buffer A       { vec4  data_a4[];     };
++layout(binding = 1, std430) readonly  buffer B       { vec4  data_b4[];     };
++layout(binding = 2, std430) readonly  buffer Bias    { float data_bias[];   };
++layout(binding = 3, std430) coherent  buffer Logits  { float data_logits[]; };
++layout(binding = 4, std430) writeonly buffer Weights { float data_weights[];};
++layout(binding = 5, std430) writeonly buffer Ids     { uint  data_ids[];    };
++layout(binding = 6, std430) coherent  buffer Counter { uint  done_cnt[];    };
++
++layout(push_constant) uniform Parameters {
++    uint  K;
++    uint  n_rows;
++    uint  n_expert_used;
++    uint  cnt_base;
++    float clamp_min;
++    float clamp_max;
++    float norm_bias;
++    uint  with_norm;
++    float output_scale;
++    float output_bias;
++    uint  bias_off;
++    uint  logits_off;
++    uint  weights_off;
++    uint  ids_off;
++} p;
++
++const float INFINITY = 1.0 / 0.0;
++shared uint is_last_wg;
++
++void main() {
++    const uint sg        = gl_SubgroupID;           // 0..3
++    const uint lane      = gl_SubgroupInvocationID; // 0..63
++    const uint first_row = (gl_WorkGroupID.x * 4u + sg) * 2u; // 0, 2, ..., 510
++    const uint tok       = gl_WorkGroupID.y;        // 0..n_rows-1
++    if (tok >= p.n_rows) {
++        return;
++    }
++
++    const uint k4     = p.K >> 2u;
++    const uint b_base = tok * k4;
++    const uint a0     = first_row * k4;
++    const uint a1     = a0 + k4;
++
++    float acc0 = 0.0f;
++    float acc1 = 0.0f;
++
++    // 4-way unrolled vec4 loop matching mul_mat_vec.comp iter_aligned_nonquant exact F32 dot order
++    uint col4 = lane;
++    for (; col4 + 192u < k4; col4 += 256u) {
++        const vec4 b0 = data_b4[b_base + col4];
++        acc0 += dot(data_a4[a0 + col4], b0);
++        acc1 += dot(data_a4[a1 + col4], b0);
++
++        const vec4 b1 = data_b4[b_base + col4 + 64u];
++        acc0 += dot(data_a4[a0 + col4 + 64u], b1);
++        acc1 += dot(data_a4[a1 + col4 + 64u], b1);
++
++        const vec4 b2 = data_b4[b_base + col4 + 128u];
++        acc0 += dot(data_a4[a0 + col4 + 128u], b2);
++        acc1 += dot(data_a4[a1 + col4 + 128u], b2);
++
++        const vec4 b3 = data_b4[b_base + col4 + 192u];
++        acc0 += dot(data_a4[a0 + col4 + 192u], b3);
++        acc1 += dot(data_a4[a1 + col4 + 192u], b3);
++    }
++    for (; col4 < k4; col4 += 64u) {
++        const vec4 b = data_b4[b_base + col4];
++        acc0 += dot(data_a4[a0 + col4], b);
++        acc1 += dot(data_a4[a1 + col4], b);
++    }
++
++    acc0 = subgroupAdd(acc0);
++    acc1 = subgroupAdd(acc1);
++
++    const uint logits_offset = p.logits_off + tok * 512u;
++    if (lane == 0u) {
++        data_logits[logits_offset + first_row + 0u] = acc0;
++        data_logits[logits_offset + first_row + 1u] = acc1;
++    }
++    barrier();
++    if (gl_LocalInvocationID.x == 0u) {
++        memoryBarrierBuffer();
++        const uint prev = atomicAdd(done_cnt[p.cnt_base + tok], 1u);
++        is_last_wg = (prev == 63u) ? 1u : 0u;
++    }
++    barrier();
++    if (is_last_wg == 0u || sg != 0u) {
++        return;
++    }
++    if (lane == 0u) {
++        done_cnt[p.cnt_base + tok] = 0u;
++    }
++    memoryBarrierBuffer();
++
++    // Last WG subgroup 0: exact topk_moe_fast.comp SIGMOID + BIAS + NORM Wave64 selection
++    float probs[8];
++    float sel[8];
++    [[unroll]] for (uint i = 0u; i < 8u; ++i) {
++        const uint eidx = i * 64u + lane;
++        const float lg = data_logits[logits_offset + eidx];
++        const float pr = 1.0f / (1.0f + exp(-lg));
++        probs[i] = pr;
++        sel[i] = pr + data_bias[p.bias_off + eidx];
++    }
++
++    const uint weights_offset = p.weights_off + p.n_expert_used * tok;
++    const uint ids_offset     = p.ids_off     + 512u * tok;
++
++    float wt_sum = 0.0f;
++    float out_w  = 0.0f;
++
++    for (uint k = 0u; k < p.n_expert_used; ++k) {
++        float max_val = probs[0];
++        float max_sel = sel[0];
++        uint  max_exp = lane;
++
++        [[unroll]] for (uint i = 1u; i < 8u; ++i) {
++            if (sel[i] > max_sel) {
++                max_val = probs[i];
++                max_sel = sel[i];
++                max_exp = i * 64u + lane;
++            }
++        }
++
++        const float sg_max_s = subgroupMax(max_sel);
++        const uint  win_exp  = subgroupMin((max_sel == sg_max_s) ? max_exp : 0xFFFFFFFFu);
++        const uint  win_lane = win_exp & 63u;
++        const float win_val  = subgroupShuffle(max_val, win_lane);
++
++        if (lane == k) {
++            out_w = win_val;
++        }
++        if (lane == win_lane) {
++            const uint win_i = win_exp >> 6u;
++            [[unroll]] for (uint i = 0u; i < 8u; ++i) {
++                if (i == win_i) sel[i] = -INFINITY;
++            }
++            data_ids[ids_offset + k] = win_exp;
++            wt_sum += max_val;
++        }
++    }
++
++    if (p.with_norm != 0u) {
++        wt_sum = subgroupAdd(wt_sum);
++        wt_sum = clamp(wt_sum, p.clamp_min, p.clamp_max) + p.norm_bias;
++        out_w *= (1.0f / wt_sum);
++    }
++
++    if (lane < p.n_expert_used) {
++        data_weights[weights_offset + lane] = p.output_scale * out_w + p.output_bias;
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index eff5dc0aa..a172630aa 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -792,6 +792,7 @@ void process_shaders() {
+     string_to_spv("mul_mat_vec_id_iq2_xs_w32",  "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_XS", "1"}});
+     string_to_spv("mul_mat_vec_id_iq2_s_w32",   "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_S", "1"}});
+     string_to_spv("mul_mat_vec_id_iq2_s_w32_nolds", "mul_mat_vec_id_iq_w32.comp", {{"DATA_A_IQ2_S", "1"}, {"IQ_GRID_NO_LDS", "1"}});
++    string_to_spv("moe_router_topk_f32", "moe_router_topk_f32.comp", {});
+ #if defined(GGML_VULKAN_INTEGER_DOT_GLSLC_SUPPORT)
+     string_to_spv("matvec_midbatch_q8_0_q8_1",   "matvec_midbatch_q8_1.comp", {{"DATA_A_Q8_0", "1"}});
+     string_to_spv("matvec_midbatch_q6_k_q8_1",   "matvec_midbatch_q8_1.comp", {{"DATA_A_Q6_K", "1"}});
+-- 
+2.53.0
+

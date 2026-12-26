@@ -1,0 +1,185 @@
+{
+  "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/build-vk/bin",
+  "legs": {
+    "audit_m6": {
+      "name": "audit_m6",
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "4",
+        "--spec-ngram-mod-n-max",
+        "6",
+        "--spec-ngram-mod-n-match",
+        "16"
+      ],
+      "ok": true,
+      "ce_mean_tg_tps": 290.77,
+      "ce_drafts": 204.0,
+      "ce_draft_tokens": 1224.0,
+      "ce_accepted": 1224.0,
+      "ce_accept_rate": 1.0,
+      "ce_sha_matches": 3,
+      "ce_items": [
+        {
+          "prompt": "py_refactor",
+          "pred_n": 512,
+          "eval_ms": 2495.8,
+          "tg_tps": 204.74,
+          "draft_n": 408,
+          "draft_n_accepted": 408,
+          "sha_match": true
+        },
+        {
+          "prompt": "json_patch",
+          "pred_n": 512,
+          "eval_ms": 1514.2,
+          "tg_tps": 337.47,
+          "draft_n": 408,
+          "draft_n_accepted": 408,
+          "sha_match": true
+        },
+        {
+          "prompt": "hermes_tool_echo",
+          "pred_n": 512,
+          "eval_ms": 1548.1,
+          "tg_tps": 330.09,
+          "draft_n": 408,
+          "draft_n_accepted": 408,
+          "sha_match": true
+        }
+      ],
+      "c5_mean_tg_tps": 316.21,
+      "c5_draft_tokens": 979.0,
+      "c5_accepted": 979.0,
+      "c5_sha_matches": 5,
+      "c5_items": [
+        {
+          "prompt": "py_quicksort",
+          "pred_n": 256,
+          "tg_tps": 322.37,
+          "draft_n": 198,
+          "draft_n_accepted": 198,
+          "sha_match": true
+        },
+        {
+          "prompt": "json_schema",
+          "pred_n": 256,
+          "tg_tps": 296.04,
+          "draft_n": 186,
+          "draft_n_accepted": 186,
+          "sha_match": true
+        },
+        {
+          "prompt": "code_edit",
+          "pred_n": 256,
+          "tg_tps": 336.3,
+          "draft_n": 204,
+          "draft_n_accepted": 204,
+          "sha_match": true
+        },
+        {
+          "prompt": "cpp_explain",
+          "pred_n": 256,
+          "tg_tps": 305.29,
+          "draft_n": 192,
+          "draft_n_accepted": 192,
+          "sha_match": true
+        },
+        {
+          "prompt": "reasoning_math",
+          "pred_n": 256,
+          "tg_tps": 321.07,
+          "draft_n": 199,
+          "draft_n_accepted": 199,
+          "sha_match": true
+        }
+      ],
+      "telemetry": {
+        "peak_vram_mib": 32156.3,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      },
+      "mem_lines": [
+        "0.05.875.245 I llama_context: n_rs_seq              = 6",
+        "0.05.875.245 I llama_context: rs_replay             = true",
+        "0.05.893.663 I llama_memory_recurrent:    Vulkan1 RS buffer size =   113.12 MiB",
+        "0.05.922.502 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.05.922.504 I sched_reserve: Vulkan_Host compute buffer size =   188.10 MiB",
+        "0.07.365.192 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192",
+        "0.07.521.469 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.07.521.471 I sched_reserve: Vulkan_Host compute buffer size =   188.10 MiB",
+        "0.07.717.555 I slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 13, pos_max = 13, n_tokens = 14, size = 56.562 MiB)",
+        "0.07.721.063 I sched_graph_realloc: graph reallocation: nodes = 7328 (changed = 0), splits = 2, n_same = 1, n_diff = 0",
+        "0.08.185.091 I sched_graph_realloc: graph reallocation: nodes = 7296 (changed = 1), splits = 2, n_same = 1, n_diff = 1",
+        "0.08.805.849 I slot print_timing: id  0 | task 0 |   graph reallocs =          1    /     1        (same size) / (changed size)",
+        "0.08.820.864 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.08.820.866 I sched_reserve: Vulkan_Host compute buffer size =   188.10 MiB",
+        "0.09.470.187 I sched_graph_realloc: graph reallocation: nodes = 7296 (changed = 0), splits = 2, n_same = 2, n_diff = 1",
+        "0.09.936.599 I slot create_check: id  1 | task 11 | created context checkpoint 1 of 32 (pos_min = 1974, pos_max = 1974, n_tokens = 1975, size = 56.562 MiB)",
+        "0.09.940.249 I sched_graph_realloc: graph reallocation: nodes = 7328 (changed = 1), splits = 2, n_same = 2, n_diff = 2",
+        "0.09.961.613 I sched_graph_realloc: graph reallocation: nodes = 7296 (changed = 1), splits = 2, n_same = 2, n_diff = 3",
+        "0.10.263.439 I sched_graph_realloc: graph reallocation: nodes = 7328 (changed = 1), splits = 2, n_same = 2, n_diff = 4",
+        "0.11.850.463 I sched_graph_realloc: graph reallocation: nodes = 7448 (changed = 0), splits = 2, n_same = 3, n_diff = 4",
+        "0.12.376.546 I sched_graph_realloc: graph reallocation: nodes = 7416 (changed = 1), splits = 2, n_same = 3, n_diff = 5",
+        "0.12.454.283 I slot print_timing: id  1 | task 11 |   graph reallocs =          3    /     5        (same size) / (changed size)",
+        "0.12.457.724 I srv    operator(): checking checkpoint with [13, 13] against 14...",
+        "0.12.464.974 I slot   operator(): id  0 | task 118 | restored context checkpoint (pos_min = 13, pos_max = 13, n_tokens = 14, n_past = 14, size = 56.562 MiB)",
+        "0.12.477.023 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB"
+      ]
+    },
+    "audit_m8": {
+      "name": "audit_m8",
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "4",
+        "--spec-ngram-mod-n-max",
+        "8",
+        "--spec-ngram-mod-n-match",
+        "16"
+      ],
+      "ok": false,
+      "error": "HTTP Error 500: Internal Server Error",
+      "telemetry": {
+        "peak_vram_mib": 32170.1,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 85.6,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      },
+      "mem_lines": [
+        "0.17.397.385 I llama_context: n_rs_seq              = 8",
+        "0.17.397.385 I llama_context: rs_replay             = true",
+        "0.19.091.375 I llama_memory_recurrent:    Vulkan1 RS buffer size =   128.19 MiB",
+        "0.19.122.137 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.19.122.138 I sched_reserve: Vulkan_Host compute buffer size =   188.12 MiB",
+        "0.20.595.313 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192",
+        "0.20.849.345 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.20.849.346 I sched_reserve: Vulkan_Host compute buffer size =   188.12 MiB",
+        "0.21.053.191 I slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 13, pos_max = 13, n_tokens = 14, size = 64.097 MiB)",
+        "0.21.056.796 I sched_graph_realloc: graph reallocation: nodes = 7334 (changed = 0), splits = 2, n_same = 1, n_diff = 0",
+        "0.21.522.746 I sched_graph_realloc: graph reallocation: nodes = 7302 (changed = 1), splits = 2, n_same = 1, n_diff = 1",
+        "0.22.080.471 I slot print_timing: id  0 | task 0 |   graph reallocs =          1    /     1        (same size) / (changed size)",
+        "0.22.096.215 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.22.096.217 I sched_reserve: Vulkan_Host compute buffer size =   188.12 MiB",
+        "0.22.758.196 I sched_graph_realloc: graph reallocation: nodes = 7302 (changed = 0), splits = 2, n_same = 2, n_diff = 1",
+        "0.23.208.497 I slot create_check: id  1 | task 11 | created context checkpoint 1 of 32 (pos_min = 1974, pos_max = 1974, n_tokens = 1975, size = 64.097 MiB)",
+        "0.23.212.203 I sched_graph_realloc: graph reallocation: nodes = 7334 (changed = 1), splits = 2, n_same = 2, n_diff = 2",
+        "0.23.234.206 I sched_graph_realloc: graph reallocation: nodes = 7302 (changed = 1), splits = 2, n_same = 2, n_diff = 3",
+        "0.23.537.567 I sched_graph_realloc: graph reallocation: nodes = 7334 (changed = 1), splits = 2, n_same = 2, n_diff = 4",
+        "0.24.253.105 I sched_graph_realloc: graph reallocation: nodes = 7454 (changed = 0), splits = 2, n_same = 3, n_diff = 4",
+        "0.24.666.595 I slot print_timing: id  1 | task 11 |   graph reallocs =          3    /     4        (same size) / (changed size)",
+        "0.24.668.437 I srv    operator(): checking checkpoint with [13, 13] against 14...",
+        "0.24.676.577 I slot   operator(): id  0 | task 102 | restored context checkpoint (pos_min = 13, pos_max = 13, n_tokens = 14, n_past = 14, size = 64.097 MiB)",
+        "0.24.687.597 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.24.687.598 I sched_reserve: Vulkan_Host compute buffer size =   188.12 MiB"
+      ]
+    }
+  }
+}

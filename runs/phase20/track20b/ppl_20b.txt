@@ -1,0 +1,11 @@
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+0.17.715.438 I cmn          init: llama threadpool init, n_threads = 16
+0.19.046.754 I 
+0.19.046.808 I system_info: n_threads = 16 (n_threads_batch = 16) / 32 | Vulkan : NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.19.046.818 I perplexity: tokenizing the input ..
+0.19.206.081 I perplexity: tokenization took 159.257 ms
+0.19.206.156 I perplexity: calculating perplexity over 25 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.20.679.272 I perplexity: 1.47 seconds per pass - ETA 0.15 minutes
+[1]4.5936,[2]5.9033,[3]5.3442,[4]5.5810,[5]5.9096,[6]6.2565,[7]6.5249,[8]7.0216,[9]7.5350,[10]7.6991,[11]7.7430,[12]7.8013,[13]8.0653,[14]7.8500,[15]7.8112,[16]7.6104,[17]7.5692,[18]7.8082,[19]7.5812,[20]7.5105,[21]7.4682,[22]7.2950,[23]6.9892,[24]6.7298,[25]6.5941,
+0.26.384.274 I Final estimate: PPL = 6.5941 +/- 0.20812
+

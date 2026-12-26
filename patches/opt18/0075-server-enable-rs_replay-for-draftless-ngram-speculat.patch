@@ -1,0 +1,73 @@
+From c6272ce632254ce83db2b1b8a6eeedecd40168b7 Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Sat, 26 Dec 2026 14:31:21 -0500
+Subject: [PATCH 75/75] server: enable rs_replay for draftless ngram
+ speculation
+
+---
+ common/common.h | 41 +++++++++++++++++++++++++++++++++++------
+ 1 file changed, 35 insertions(+), 6 deletions(-)
+
+diff --git a/common/common.h b/common/common.h
+index 5d14796eb..aa9a3ddd2 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -17,6 +17,7 @@
+ #include <vector>
+ #include <map>
+ #include <algorithm>
++#include <cstdlib>
+ #include <filesystem>
+ #include <fstream>
+ #include <cstdio>
+@@ -440,13 +441,41 @@ struct common_params_speculative {
+                    t == COMMON_SPECULATIVE_TYPE_DRAFT_LILICORR;
+         });
+ 
+-        if (!needs_rs_seq) {
+-            return 0u;
++        uint32_t n_rs = 0u;
++        if (needs_rs_seq) {
++            n_rs = (uint32_t) std::max(0, draft.n_max);
++            if (draft.mtp_lookup_min > 0 && draft.mtp_lookup_max >= 3 &&
++                std::find(types.begin(), types.end(), COMMON_SPECULATIVE_TYPE_DRAFT_MTP) != types.end()) {
++                n_rs = std::max<uint32_t>(n_rs, (uint32_t) draft.mtp_lookup_max);
++            }
+         }
+-        uint32_t n_rs = (uint32_t) std::max(0, draft.n_max);
+-        if (draft.mtp_lookup_min > 0 && draft.mtp_lookup_max >= 3 &&
+-            std::find(types.begin(), types.end(), COMMON_SPECULATIVE_TYPE_DRAFT_MTP) != types.end()) {
+-            n_rs = std::max<uint32_t>(n_rs, (uint32_t) draft.mtp_lookup_max);
++
++        static const bool disable_draftless_spec = std::getenv("LLAMA_SERVER_DISABLE_DRAFTLESS_SPEC_OPT") != nullptr;
++        if (!disable_draftless_spec) {
++            uint32_t n_rs_dl = 0u;
++            for (auto t : types) {
++                switch (t) {
++                    case COMMON_SPECULATIVE_TYPE_NGRAM_MOD:
++                        n_rs_dl = std::max<uint32_t>(n_rs_dl, (uint32_t) std::max(0, ngram_mod.n_max));
++                        break;
++                    case COMMON_SPECULATIVE_TYPE_NGRAM_SIMPLE:
++                        n_rs_dl = std::max<uint32_t>(n_rs_dl, (uint32_t) std::max(0, (int) ngram_simple.size_m));
++                        break;
++                    case COMMON_SPECULATIVE_TYPE_NGRAM_MAP_K:
++                        n_rs_dl = std::max<uint32_t>(n_rs_dl, (uint32_t) std::max(0, (int) ngram_map_k.size_m));
++                        break;
++                    case COMMON_SPECULATIVE_TYPE_NGRAM_MAP_K4V:
++                        n_rs_dl = std::max<uint32_t>(n_rs_dl, (uint32_t) std::max(0, (int) ngram_map_k4v.size_m));
++                        break;
++                    case COMMON_SPECULATIVE_TYPE_NGRAM_CACHE:
++                        n_rs_dl = std::max<uint32_t>(n_rs_dl, (uint32_t) std::max(0, draft.n_max));
++                        break;
++                    default:
++                        break;
++                }
++            }
++            n_rs_dl = std::min<uint32_t>(n_rs_dl, 32u);
++            n_rs = std::max<uint32_t>(n_rs, n_rs_dl);
+         }
+         return n_rs;
+     }
+-- 
+2.53.0
+

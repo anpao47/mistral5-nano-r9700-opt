@@ -1,0 +1,102 @@
+[
+  {
+    "name": "dbg_no_inplace",
+    "env": {
+      "GGML_VK_DBG_NO_REPLAY_INPLACE": "1"
+    },
+    "ok": true,
+    "tg": 72.03,
+    "draft_n": null,
+    "draft_acc": null,
+    "sha": "ac443af60b953022",
+    "preview": "```python\nfrom typing import TypeVar, Sequence\n\nT = TypeVar(\"T\", bound=\"SupportsLessThan\")\n\nclass SupportsLessThan(T):\n    def __lt__(self, ",
+    "tel": {
+      "peak_vram_mib": 32072.3,
+      "peak_rss_gib": 0.88,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "dbg_no_state",
+    "env": {
+      "GGML_VK_DBG_NO_REPLAY_STATE": "1"
+    },
+    "ok": true,
+    "tg": 15.4,
+    "draft_n": null,
+    "draft_acc": null,
+    "sha": "d0a2c436000a01c9",
+    "preview": "[THINK][/THINK]```python: [[/THINK]",
+    "tel": {
+      "peak_vram_mib": 32072.1,
+      "peak_rss_gib": 0.88,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "dbg_no_store",
+    "env": {
+      "GGML_VK_DBG_NO_REPLAY_STORE": "1"
+    },
+    "ok": true,
+    "tg": 15.41,
+    "draft_n": null,
+    "draft_acc": null,
+    "sha": "d0a2c436000a01c9",
+    "preview": "[THINK][/THINK]```python: [[/THINK]",
+    "tel": {
+      "peak_vram_mib": 32070.7,
+      "peak_rss_gib": 0.88,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.0,
+      "idle_after_mib": 57.1,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "dbg_no_wab_hoist",
+    "env": {
+      "GGML_VK_DBG_NO_WAB_HOIST": "1"
+    },
+    "ok": true,
+    "tg": 15.32,
+    "draft_n": null,
+    "draft_acc": null,
+    "sha": "d0a2c436000a01c9",
+    "preview": "[THINK][/THINK]```python: [[/THINK]",
+    "tel": {
+      "peak_vram_mib": 32070.8,
+      "peak_rss_gib": 0.88,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.3,
+      "idle_after_mib": 57.1,
+      "aborted_reason": null
+    }
+  },
+  {
+    "name": "dbg_dump",
+    "env": {
+      "GGML_VK_DEBUG_GDN_REPLAY": "1"
+    },
+    "ok": true,
+    "tg": 15.43,
+    "draft_n": null,
+    "draft_acc": null,
+    "sha": "d0a2c436000a01c9",
+    "preview": "[THINK][/THINK]```python: [[/THINK]",
+    "tel": {
+      "peak_vram_mib": 32072.1,
+      "peak_rss_gib": 0.88,
+      "proc_vmswap_mib": 0.0,
+      "peak_swap_delta_mib": 0.7,
+      "idle_after_mib": 57.1,
+      "aborted_reason": null
+    }
+  }
+]

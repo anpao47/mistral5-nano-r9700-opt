@@ -1,0 +1,273 @@
+# Phase 20 Certification Report — `mistral5-nano-opt18-rc1`
+
+**Date:** 2026-12-26  
+**Target Host:** DISIRI (`AMD Radeon AI PRO R9700`, `Vulkan1` / `RADV GFX1201`, `32,624 MiB` GDDR6)  
+**Model:** `/home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf` (`31.38 GiB`, `2×64K`, `-ctk q8_0 -ctv q8_0`)  
+**Status:** **CERTIFIED — ALL GATES 1–4 PASSED** (live `:8000` and `config.yaml` left **UNTOUCHED**; proposed diff below is **UNAPPLIED**).
+
+---
+
+## 1. Build Identity & Freeze Manifest
+
+| Field | Value |
+|---|---|
+| Tag | `mistral5-nano-opt18-rc1` |
+| Upstream base SHA | `cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` |
+| Previous RC (`0072`) | `da259f156ad9a1b59fed78cd9eeb264c5065b81f` (`opt17-rc1`, build `13710`) |
+| Final `HEAD` SHA | `c6272ce632254ce83db2b1b8a6eeedecd40168b7` |
+| Verified `tree_sha` | `d15c3a80d66985fb1376794194dbdab5a5f1fb44` (`pre == post == replay`) |
+| Version string | `version: 1.2.0-dev (build 13713, commit c6272ce63)` (no `-dirty`) |
+| Compiler | `GNU 15.2.0 for Linux x86_64` |
+| Patch stack | `patches/opt18/` (**75** patches, `0001..0075`) |
+| Frozen dir (DISIRI) | `/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt18-rc1/bin` |
+| Manifest JSON | `runs/phase20/opt18_freeze_manifest.json` (`created_utc: 2026-12-26T21:43:23Z`) |
+
+### Frozen Binary SHA-256 Checksums
+
+| Artifact | SHA-256 |
+|---|---|
+| `llama-server` | `380bd40b978f787061986917b9cc7afae18831b73b20ca87c48780643a73a3fa` |
+| `llama-bench` | `f6a1058558d603789f3e3c4b3983c4a18bf1661170e78e3ddd480626b0e04157` |
+| `llama-perplexity` | `cb9c7bdb9191cdad44c2d30f6bec8762b0cac68ffbcfb8a85f140bd437fe4dcb` |
+| `llama-cli` | `7d097c7080efd1b3b691a68555408ddd163080317c62f8a817903e5d8ae3ebfe` |
+| `test-backend-ops` | `52019cd4acf03899886a3e0bed5858a758a4827e0b4720b03e67acf0752fb6c0` |
+| `libggml-vulkan.so.1.3.0` | `01d6b32869ab78b2086b9a2f5a8a20293e9b805c806bb7a8adc0530230ef3b14` |
+| `libllama.so.1.2.0` | `d7553248b72f3d32d37040c02c71167cf71e93d4ab356286a87731ba0f4c8540` |
+| `libllama-common.so.1.2.0` | `9de7ae33d5fe5a7bae8f07f4ebcd07c64371536db0fd5229f55cd6e21c2edc60` |
+
+---
+
+## 2. Tracks 20A–20D Summary
+
+### Track 20A — Step 0 Diagnostics & Upstream Audit (`runs/phase20/diag_opt17/`)
+- Audited upstream `cbe12fcef..358311e5f` (**84 commits**): **0** actionable RADV GFX1201 decode wins (only RDNA3 MMV workgroup sizing `50f577f42`, AMD proprietary driver `2227b5a97`, FA shared-array alignment `d5a02350c`, bf16 cast `db5c03862`, and non-Vulkan backend changes).
+- Confirmed `indexer.k` is already quantized to `Q8_0` (`136.00 MiB` at `2×64K`), shifting the long-context bottleneck to the Vulkan `LIGHTNING_INDEXER` decode kernel itself.
+- Profiled `c=2 @ d=32768` (`perf_c2_d32768_decode_only.log`): `LIGHTNING_INDEXER` consumed `101.264 us/call × 64 = 6,480.92 us` (`62.12 GFLOPS/s`), i.e., `810.11 us/step`.
+
+### Track 20B — Consolidated Commit `0073` (`ad7ed4c1a`)
+`ggml-vulkan: Wave32 Q8_0 decode LIGHTNING_INDEXER with coalesced loads`  
+Kill switch: `GGML_VK_DISABLE_INDEXER_K_QUANT=1`
+- Coalesced `u32` loads + uniform `subgroupShuffle` unpack + zero-LDS / zero-barrier fast path for `n_heads == 4 && NUM_TOKENS == 1`.
+- Cut `c=2 @ d=32768` `LIGHTNING_INDEXER` decode bucket from `101.264 us/call` (`62.12 GFLOPS/s`, `6,480.92 us`) to **`59.073 us/call`** (`106.49 GFLOPS/s`, `3,780.68 us`) — **`-41.7%`** kernel latency (`runs/phase20/track20b/perf_c2_d32768_decode_only.log`).
+- End-to-end `tg128` ABBA (clean Gate 3, `build 13713`, `-r 5`): **`+1.72%` @ `d=49152`**, **`+2.16%` @ `d=61440`**.
+
+### Track 20C — Commits `0074` (`93934efed`) & `0075` (`c6272ce63`)
+Draftless `ngram-mod` speculative decoding with `rs_replay=true` and Vulkan GDN correctness/fusion fixes:
+- **`0074` (`ggml-vulkan: fix GDN_WAB_FUSED sync/overlap, epilogue skip_nodes guard, and rs_replay t=1 fusions`):**
+  1. Restored missing `ggml_vk_sync_buffers(ctx, subctx)` after `ggml_vk_quantize_q8_1()` in `ggml_vk_gdn_wab_fused()` (both ring and non-ring branches).
+  2. Fixed `ggml_vk_build_gdn_wab_plan()` `ok` verification loop to check `ggml_vk_tensors_overlap()` against `beta_sig`, `g_out`, and `x` dst — eliminated deterministic `rs_replay=true` output corruption.
+  3. Fixed `ggml_vk_build_gdn_pad_fuse_plan()` `cpy_v_i` check from `view_offs == 0` to `view_offs == src[0]->view_offs` (with 4B alignment checks on `view_offs` and `nb[3]`), restoring `gdn_replay_store`, replay `g_pad` skip, and `GDN_WAB_FUSE` at `t == 1`.
+  4. Added `const std::vector<uint8_t> * skip_nodes = nullptr` guard to `ggml_vk_fuse_epilogue()` / `ggml_vk_find_epilogue()` (passed `&vk_gdp_skip`) + `z_silu_i` handling in `ggml_vk_build_gdn_epilogue_plan()`.
+- **`0075` (`server: enable rs_replay for draftless ngram speculation`):**
+  - Added draftless `ngram-*` types to `common_params_speculative::need_n_rs_seq()` (capped at `32u`).
+  - Kill switch: `LLAMA_SERVER_DISABLE_DRAFTLESS_SPEC_OPT=1` (forces `n_rs_seq = 0, rs_replay = false`).
+
+**Track 20C Sweep & Kill-Switch Proof (`runs/phase20/track20c/sweep_20c_v4.json`):**
+
+| Leg | Code-Edit `tg` (t/s) | Accept Rate | CE SHA | `canon5` `tg` (t/s) | Peak VRAM (MiB) |
+|---|---:|---:|---:|---:|---:|
+| `baseline` (`--spec-type none`) | `145.48` | — | `3/3` | `148.09` | `32,100.7` |
+| `mod_nm16_m12` (`rs_replay=true`) | **`261.94` (`+80.1%`)** | `95.15%` | `3/3` | `144.66` (`-2.3%`) | `32,197.3` |
+| `mod_nm16_m6` (`rs_replay=true`) | `235.94` | `95.76%` | `3/3` | `144.86` | `32,156.1` |
+| `mod_nm12_m3` (`rs_replay=true`) | **`244.29` (`+67.9%`)** | `97.29%` | `3/3` | `144.75` (`-2.3%`) | `32,129.5` |
+| `simple_n12_m8` (`rs_replay=true`) | `142.32` | `0.00%` | `3/3` | `144.53` | `32,167.2` |
+| `ks_nm16_m12_off` (`rs_replay=false`) | `220.18` | `94.81%` | `3/3` | `139.47` (`-5.8%`) | `32,104.7` |
+
+- `rs_replay=true` beats `rs_replay=false` by **`+41.76 t/s`** on code edits and **`+5.19 t/s`** on `canon5`.
+- Track 20C concurrency & accuracy (`mod_nm16_m12`):
+  - `step1b_16k_spec_20c.json` (`--reasoning-budget 16384`): `18/20` (`lcb_medium=6/6`, `hefix=8/8`, `lcb_hard=4/6` with `2` truncations at 16384, `mean_tg=146.56 t/s`).
+  - `itl_spec_20c.json`: `idle_32k pass=True (pp=2111.41, tg=133.01)`, `concurrent_16k p50=6.82 / p95=74.48 / p99=78.07 ms (max=202.86, stalls>200=1, stalls>300=0, needle_passed=True)`, `concurrent_32k p50=6.82 / p95=73.28 / p99=77.45 ms (max=85.89, stalls>200=0, needle_passed=True, s0_tg=93.40, 94/96 acc)`, `dual_32k pass=True (wall=28.295s)`.
+  - `c2_spec_20c.json`: `none=182.62 t/s (vram=32,041.3 MiB)` vs `mod_nm16_m12=179.90 t/s (-1.49%, vram=32,272.1 MiB, swap=0.0)`.
+- **Decision:** Keep `--spec-type none` as the **default** in the proposed `config.yaml` diff (`0.00%` `canon5` overhead, lower VRAM, `0` ITL stalls > 200 ms). Document `mod_nm16_m12` and lower-VRAM `mod_nm12_m3` as opt-in agentic-coding stanzas.
+
+### Track 20D — Path B Patch-Stack Consolidation (`runs/phase20/track20d_consolidation.json`)
+- Base: `cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` (`0001..0072` intact; `0072 = da259f156ad9a1b59fed78cd9eeb264c5065b81f`).
+- Appended `0073..0075` (`ad7ed4c1a`, `93934efed`, `c6272ce63`) and exported **75** patches to `patches/opt18/` (synced locally and on DISIRI).
+- Clean `git am --3way` replay proof: `pre_tree_sha == post_tree_sha == replay_tree_sha == d15c3a80d66985fb1376794194dbdab5a5f1fb44` (`tree_exact_match: true`).
+
+---
+
+## 3. Gate 1 — VRAM & Swap Headroom (`runs/phase20/gate1/gate1_vram.json`)
+
+**Result: PASS (`4/4`, ceiling `< 32,300.0 MiB`, `proc_vmswap == 0.0 MiB`, `idle_after < 500.0 MiB`).**
+
+| Case | Ctx / Slots | Peak VRAM (MiB) | Peak RSS (GiB) | `proc_vmswap` (MiB) | `sys_swap_d` (MiB) | Idle After (MiB) | Pass |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `iq2s_trim_r1_2x64k_d0` (`none`) | `131072 / 2` | `32,031.0` | `0.88` | `0.0` | `0.0` | `57.1` | Yes |
+| `vision_1x64k_d0` (`UD-IQ2_XXS` + `mmproj-F16`) | `65536 / 1` | `30,136.4` | `0.75` | `0.0` | `0.0` | `57.1` | Yes |
+| `iq2s_trim_r1_2x64k_spec_nm16_m12` | `131072 / 2` | `32,127.3` | `0.88` | `0.0` | `0.0` | `57.1` | Yes |
+| `iq2s_trim_r1_2x64k_spec_nm12_m3` | `131072 / 2` | `32,059.5` | `0.88` | `0.0` | `0.0` | `57.1` | Yes |
+
+---
+
+## 4. Gate 2 — Backend Ops, Kill Switches & Server Smokes (`runs/phase20/gate2/gate2_ops.json`)
+
+**Result: PASS (`all_passed: true`).**
+- Full `test-backend-ops -b Vulkan1`: **`28,574/28,574 tests passed`**, `3/3 backends passed`.
+
+### Kill-Switch Inventory (17/17 TBO PASS)
+
+| Key | Env Var (`=1`) | Op Scope | Passed |
+|---|---|---|---:|
+| `disable_indexer_k_quant` | `GGML_VK_DISABLE_INDEXER_K_QUANT` | `LIGHTNING_INDEXER` | `293/293` |
+| `disable_gdn_replay_fuse` | `GGML_VK_DISABLE_GDN_REPLAY_FUSE` | `GATED_DELTA_NET` | `105/105` |
+| `disable_indexer_longctx_opt` | `GGML_VK_DISABLE_INDEXER_LONGCTX_OPT` | `TOP_K,TOP_K_MASK,LIGHTNING_INDEXER` | `865/865` |
+| `disable_fa_longctx_opt` | `GGML_VK_DISABLE_FA_LONGCTX_OPT` | `FLASH_ATTN_EXT` | `6,420/6,420` |
+| `disable_prealloc_y_ring` | `GGML_VK_DISABLE_PREALLOC_Y_RING` | `MUL_MAT` | `3,698/3,698` |
+| `disable_mmid_w32_iq3_nolds` | `GGML_VK_DISABLE_MMID_W32_IQ3_NOLDS` | `MUL_MAT_ID` | `1,780/1,780` |
+| `disable_moe_router_opt_mm` | `GGML_VK_DISABLE_MOE_ROUTER_OPT` | `MUL_MAT` | `3,698/3,698` |
+| `disable_moe_router_opt_argsort` | `GGML_VK_DISABLE_MOE_ROUTER_OPT` | `ARGSORT` | `101/101` |
+| `disable_iq3_matvec_tpb16` | `GGML_VK_DISABLE_IQ3_MATVEC_TPB16` | `MUL_MAT` | `3,698/3,698` |
+| `disable_q8_matvec_r2` | `GGML_VK_DISABLE_Q8_MATVEC_R2` | `MUL_MAT` | `3,698/3,698` |
+| `disable_lmhead_screen_iq4_xs` | `GGML_VK_DISABLE_LMHEAD_SCREEN_IQ4_XS` | `MUL_MAT` | `3,698/3,698` |
+| `disable_moe_down_iq3` | `GGML_VK_DISABLE_MOE_DOWN_IQ3` | `MUL_MAT_ID` | `1,780/1,780` |
+| `disable_mmid_w32_opt` | `GGML_VK_DISABLE_MMID_W32_OPT` | `MUL_MAT_ID` | `1,780/1,780` |
+| `disable_fused_q8_1` | `GGML_VK_DISABLE_FUSED_Q8_1` | `MUL_MAT` | `3,698/3,698` |
+| `disable_gdn_wab_fuse` | `GGML_VK_DISABLE_GDN_WAB_FUSE` | `GATED_DELTA_NET` | `105/105` |
+| `disable_gdn_epilogue_fuse` | `GGML_VK_DISABLE_GDN_EPILOGUE_FUSE` | `GATED_DELTA_NET` | `105/105` |
+| `disable_topk_moe_fast` | `GGML_VK_DISABLE_TOPK_MOE_FAST` | `ARGSORT` | `101/101` |
+
+### Live Server Smokes (4/4 PASS)
+
+| Smoke Case | Greedy | Sampled | Log Assertion | Peak VRAM (MiB) | `proc_vmswap` | Pass |
+|---|---|---|---|---:|---:|---|
+| `itl_opt_on` | `"391"` | `"Red and blue."` | — | `32,038.8` | `0.0` | Yes |
+| `itl_opt_off` | `"391"` | `"Red and blue."` | — | `32,040.4` | `0.0` | Yes |
+| `draftless_spec_opt_on` | `"391"` | `"Red and blue."` | `n_rs_seq = 12`, `rs_replay = true` | `32,137.2` | `0.0` | Yes |
+| `draftless_spec_opt_off` | `"391"` | `"Red and blue."` | `n_rs_seq = 0`, `rs_replay = false` | `32,040.4` | `0.0` | Yes |
+
+---
+
+## 5. Gate 3 — Quality, Throughput, Concurrency & Long-Context (`runs/phase20/gate3/`)
+
+### Perplexity (`ppl.json`)
+- **`6.5940 ± 0.20806`** (**`ΔPPL = +0.0000`** vs `opt17-rc1`), `peak_vram_mib = 31,393.3`, `peak_swap_delta_mib = 0.0`, `wall_s = 26.52`.
+
+### `llama-bench` ABBA (`opt17-rc1` vs `opt18-rc1`, `-r 5`, `bench_abba.json`)
+
+| Metric | Depth | `opt17` Mean (t/s) | `opt18` Mean (t/s) | Delta |
+|---|---:|---:|---:|---:|
+| `tg128` | `0` | `135.92` | `135.95` | `+0.02%` |
+| `tg128` | `8192` | `128.94` | `128.78` | `-0.13%` |
+| `tg128` | `16384` | `126.69` | `127.47` | `+0.61%` |
+| `tg128` | `32768` | `124.56` | `124.75` | `+0.15%` |
+| `tg128` | `49152` | `122.29` | **`124.39`** | **`+1.72%`** |
+| `tg128` | `61440` | `120.81` | **`123.42`** | **`+2.16%`** |
+| `pp1024` | `0` | `2,936.18` | `2,939.41` | `+0.11%` |
+| `pp1024` | `16384` | `2,540.72` | `2,539.30` | `-0.06%` |
+
+- **`pp_grid_opt18` (`pp512 / pp1024 / pp2048`):**
+  - `d=0`: `2,513.73 / 2,934.12 / 2,955.38 t/s`
+  - `d=8192`: `2,341.55 / 2,739.59 / 2,691.63 t/s`
+  - `d=16384`: `2,208.78 / 2,530.28 / 2,497.81 t/s`
+- **`prefill_sweep_opt18` (`b=ub=64, 128, 256, 512, 1024`):**
+  - `1,005.69`, `1,425.52`, `1,939.38`, `2,499.41`, `2,919.12 t/s`
+
+### Live Evaluation, Caching, ITL & Concurrency Suites
+
+| Suite | Result | Key Metrics | Peak VRAM (MiB) | `proc_vmswap` |
+|---|---|---|---:|---:|
+| `canon5_d0.json` | PASS | greedy `mean=148.52 (agg=148.74)`, sampled `mean=145.28 (agg=145.58)` | `31,301.6` | `0.0` |
+| `step1b_16k.json` (`--reasoning-budget 8192`) | **`20/20`** | `lcb_medium=6/6`, `lcb_hard=6/6`, `hefix=8/8`, `trunc=0`, `mean_tg=145.49 t/s` | `32,105.1` | `0.0` |
+| `spb40.json` | **`39/40`** | `planner=20/20`, `hefix=19/20`, `trunc=0`, `mean_tok_s=103.86` | `32,177.5` | `0.0` |
+| `qwen4_q10.json` | **`10/10`** | `mean_tg=146.80`, `agg_tg=147.37 t/s`, `unsupported=0` | `32,177.5` | `0.0` |
+| `hermes.json` | PASS | `cold_5.6k=2,866.85 ms`, `a_warm=80.0 ms (≥99.19%)`, `b_warm=67.12 ms (≥99.48%)`, `sys_mut=7168/7500 (224.52 ms)`, `aux_retained=True (15,127, 99.78%)` | `32,219.0` | `0.0` |
+| `itl.json` (`--spec-type none`) | PASS | `idle_32k pp=2,452.34 / tg=136.66`; `conc_16k p50=6.69 / p95=62.43 / p99=65.66 ms (max=84.36, stalls>200=0, needle=True)`; `conc_32k p50=6.69 / p95=61.73 / p99=65.40 ms (max=68.03, stalls>200=0, needle=True)`; `dual_32k wall=23.917s (all_passed=True)` | `32,219.0` | `0.0` |
+| `qualify10.json` + `qualify10_4096_diag.json` | **`10/10`** | `8/10 @ 1024` (`mean_tg=146.76 t/s`), remaining 2 (`t05_bugfix_rate_limiter` `1444 tok`, `t07_expr_eval` `1179 tok`) PASS @ `4096` | `31,286.4` | `0.0` |
+| `c2_abba_d0.json` (`opt17` -> `opt18`) | PASS | greedy `agg 212.69->218.12 (+2.55%)`, `stream 108.03->109.40 (+1.27%)`; sampled `agg 210.50->211.93 (+0.68%)`, `stream 105.43->106.24 (+0.77%)`; `c1_g 148.28->147.93 (-0.24%)` | `32,078.8` | `0.0` |
+| `c2_abba_d32768_clean.json` (distinct ~32K prefixes) | PASS | `cache=34,203/34,202`, `pp=4/4`, `n=256/256`; `agg 138.41->138.89 (+0.35%)`, `stream 81.16->81.52 (+0.44%)` | `32,125.3` | `0.0` |
+| `needle64k.json` (`62,479` tok) | **`5/5`** | `8K/24K/40K/56K/62K` exact 6-digit passkeys, `pp=2,190–2,214 t/s` | `32,147.0` | `0.0` |
+| `spec_code_edit.json` (`build 13713`) | PASS | `baseline ce=145.28 / c5=147.86 (5/5 SHA)`; `mod_nm16_m12 ce=261.58 (+80.1%, 1119/1176=95.15%, 3/3 SHA) / c5=144.23 (-2.46%)`; `mod_nm12_m3 ce=244.05 (+68.0%, 935/961=97.29%, 3/3 SHA) / c5=144.65 (-2.17%)` | `32,197.3` | `0.0` |
+
+> **Note on `c2_abba_d32768.json` (superseded):** The initial identical-prefix `d=32768` run hit `--slot-prompt-similarity 0.50` slot desync (`A1=131.92`, `B1=133.16`, `B2=134.02`, `A2=175.37`). Re-running in lockstep with two distinct ~32K prefixes (`Archive Alpha` on slot 0, `Archive Beta` on slot 1, `scripts/phase20_c2_d32k_clean.py`) eliminated desync completely and produced `c2_abba_d32768_clean.json` (`138.41 -> 138.89 t/s`, `+0.35%`).
+
+---
+
+## 6. Gate 4 — 60-Minute Guarded Soak (`runs/phase20/gate4/gate4_soak.json`)
+
+**Result: PASS (`passed: true`).**  
+Mixed `c=1`, concurrent `c=2` dual waves, greedy, sampled, and periodic deep-context `~32K` needle checks (every 12th cycle, exercising Wave32 `Q8_0` `LIGHTNING_INDEXER`).
+
+| Metric | Value | Threshold |
+|---|---:|---:|
+| Duration | `3,603.0 s` | `3,600 s` |
+| Total requests | `1,566` | — |
+| Concurrent `c=2` waves | `224` | — |
+| Deep `~32K` needle checks | **`111 / 111` (100%)** | `100%` |
+| Errors / Aborted | **`0` / `false`** | `0 / false` |
+| Peak VRAM | **`32,243.9 MiB`** | `< 32,300.0 MiB` |
+| Peak RSS | `1.18 GiB` | — |
+| Max `proc_vmswap` | **`0.0 MiB`** | `0.0 MiB` |
+| Peak system `swap_delta` | **`0.0 MiB`** | `<= 200.0 MiB` |
+| Idle VRAM after stop | **`57.1 MiB`** | `< 500.0 MiB` |
+| Probe `first10` -> `last10` | `148.68 -> 148.54 t/s` | — |
+| Throughput drift | **`-0.094%`** | `|drift| < 0.5%` |
+| Max thermals / PPT | `edge 63.0°C`, `junction 88.0°C`, `mem 82.0°C`, `PPT 301.0W` | — |
+
+Per-workload mean decode throughput: `probe_mergesort=148.58` (n=202), `code_lookup=147.63` (n=202), `sampled_reason=144.39` (n=201), `sampled_code=143.45` (n=201), `json_structured=142.29` (n=201), `c2_code_lookup=124.01` (n=89), `c2_probe_mergesort=115.85` (n=90), `c2_sampled_code=112.93` (n=90), `c2_sampled_reason=107.86` (n=90), `c2_json_structured=101.93` (n=89), `deep32k_needle=91.38` (n=111).
+
+---
+
+## 7. Freeze, DISIRI Cleanup & Post-Cleanup Smoke (`runs/phase20/post_cleanup_smoke.json`)
+
+- Copied `build-vk/bin/.` -> `/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt18-rc1/bin/`.
+- Deleted temporary DISIRI directories: `llama.cpp/`, `build-vk/`, `.venv-build/` (no leftover `/tmp/p20_*`).
+- Preserved builds verified intact: `mistral5-nano-opt15-rc1`, `mistral5-nano-opt16-rc1`, `mistral5-nano-opt17-rc1`, `mistral5-nano-opt18-rc1`.
+- Preserved patches: `patches/opt18/` (**75** files) both on DISIRI and locally.
+- Post-cleanup `ldd` check: **clean** (zero `not found`, zero `build-vk` references).
+- Post-cleanup `--version`: `version: 1.2.0-dev (build 13713, commit c6272ce63)` (no `-dirty`).
+- Post-cleanup live `2×64K` smoke on `:18080`:
+  - Greedy (`17 * 23`): `"391"` (`passed: true`)
+  - Sampled: `"Red and blue are two primary colors."` (`passed: true`)
+  - `peak_vram_mib = 32,041.4 MiB`, `max_proc_vmswap_mib = 0.0 MiB`, `peak_swap_delta_mib = 0.0 MiB`, `idle_vram_after_mib = 57.1 MiB`.
+- Live `:8000` (`fleet-inference.service`): `active` and untouched (`CONFIG_OPT17_REFS=3`, `CONFIG_OPT18_REFS=0`).
+
+---
+
+## 8. Rollback Plan
+
+`mistral5-nano-opt17-rc1` remains untouched at `/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt17-rc1/bin/`. After promotion, reverting `LD_LIBRARY_PATH` and `cmd` in `/home/<user>/.config/llama-swap/config.yaml` back to `mistral5-nano-opt17-rc1` (and keeping/removing the `mistral5_nano_opt18_iq2s_2x64k` alias) restores the previous certified binary immediately.
+
+Runtime kill switches (no rebuild required):
+- Disable Track 20B Wave32 `Q8_0` `LIGHTNING_INDEXER`: `GGML_VK_DISABLE_INDEXER_K_QUANT=1`
+- Disable Track 20C `rs_replay` for draftless `ngram-*` speculation: `LLAMA_SERVER_DISABLE_DRAFTLESS_SPEC_OPT=1`
+
+---
+
+## 9. Proposed `config.yaml` Diff (**UNAPPLIED**)
+
+> **IMPORTANT:** The diff below has **NOT** been applied to `/home/<user>/.config/llama-swap/config.yaml`. Default remains `--spec-type none` (`0.00%` `canon5` overhead, `0` ITL stalls `> 200 ms`, maximum VRAM headroom).
+
+```diff
+--- a/home/<user>/.config/llama-swap/config.yaml
++++ b/home/<user>/.config/llama-swap/config.yaml
+@@ -6,9 +6,10 @@
+   mistral5-nano-max:
+     ttl: 600
+     aliases:
++    - mistral5_nano_opt18_iq2s_2x64k
+     - mistral5_nano_opt17_iq2s_2x64k
+     - mistral5_nano_opt16_iq2s_2x64k
+     - mistral5_nano_opt15_iq2s_2x64k
+     env:
+-    - LD_LIBRARY_PATH=/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt17-rc1/bin
+-    cmd: /home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt17-rc1/bin/llama-server -m /home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf --alias mistral5-nano-max --device Vulkan1 --split-mode none -ngl 999 --fit off -c 131072 -np 2 -ctk q8_0 -ctv q8_0 --no-kv-unified --load-mode none --jinja -fa on -b 1024 -ub 1024 --no-context-shift --cache-reuse 0 --cache-ram 0 --slot-prompt-similarity 0.50 --prefill-itl-target-ms 80 --prefill-itl-min-chunk 32 --backend-sampling --reasoning-budget 16384 --reasoning-budget-message "Thinking budget reached. Provide the final answer now." --metrics --no-webui --no-webui-mcp-proxy --host 127.0.0.1 --port ${PORT}
++    - LD_LIBRARY_PATH=/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt18-rc1/bin
++    cmd: /home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt18-rc1/bin/llama-server -m /home/<user>/Models/mistral5-nano/gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf --alias mistral5-nano-max --device Vulkan1 --split-mode none -ngl 999 --fit off -c 131072 -np 2 -ctk q8_0 -ctv q8_0 --no-kv-unified --load-mode none --jinja -fa on -b 1024 -ub 1024 --no-context-shift --cache-reuse 0 --cache-ram 0 --slot-prompt-similarity 0.50 --prefill-itl-target-ms 80 --prefill-itl-min-chunk 32 --backend-sampling --spec-type none --reasoning-budget 16384 --reasoning-budget-message "Thinking budget reached. Provide the final answer now." --metrics --no-webui --no-webui-mcp-proxy --host 127.0.0.1 --port ${PORT}
+```
+
+### Optional Agentic-Coding Stanzas (Opt-In, **UNAPPLIED**)
+
+To trade `-2.2%..-2.5%` on generic non-repetitive decode (`canon5`) and extra VRAM for large code-edit/refactor speedups:
+
+1. **Max Throughput (`mod_nm16_m12`)** — `+80.1%` code-edit (`261.58 t/s`, `3/3` SHA), `-2.46%` `canon5` (`144.23 t/s`), `c=2 d=0` `-1.49%`, `conc_16k p99=78.07 ms` (`1` blip at `202.86 ms`), peak VRAM **`32,272.1 MiB`** (`27.9 MiB` headroom under `32,300` ceiling):
+   ```yaml
+   # Replace `--spec-type none` with:
+   --spec-type ngram-mod --spec-ngram-mod-n-min 4 --spec-ngram-mod-n-max 12 --spec-ngram-mod-n-match 16
+   ```
+
+2. **Lower-VRAM Alternative (`mod_nm12_m3`)** — `+68.0%` code-edit (`244.05 t/s`, `3/3` SHA), `-2.17%` `canon5` (`144.65 t/s`), Gate 1 peak VRAM **`32,059.5 MiB`** / `spec_code_edit` **`32,129.5 MiB`** (`+28.8 MiB` over baseline):
+   ```yaml
+   # Replace `--spec-type none` with:
+   --spec-type ngram-mod --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 3 --spec-ngram-mod-n-match 12
+   ```

@@ -1,0 +1,77 @@
+{
+  "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/build-vk/bin",
+  "total_target_tokens": 62500,
+  "cases": [
+    {
+      "target_depth": 8192,
+      "actual_needle_pos": 8207,
+      "total_tokens": 62479,
+      "prompt_n": 62494,
+      "key": "482913",
+      "answer": "482913",
+      "passed": true,
+      "pp_tps": 2185.96,
+      "tg_tps": 38.1,
+      "wall_s": 28.73
+    },
+    {
+      "target_depth": 24576,
+      "actual_needle_pos": 24608,
+      "total_tokens": 62479,
+      "prompt_n": 62494,
+      "key": "739204",
+      "answer": "739204",
+      "passed": true,
+      "pp_tps": 2211.02,
+      "tg_tps": 88.72,
+      "wall_s": 28.34
+    },
+    {
+      "target_depth": 40960,
+      "actual_needle_pos": 40976,
+      "total_tokens": 62479,
+      "prompt_n": 62494,
+      "key": "195847",
+      "answer": "195847",
+      "passed": true,
+      "pp_tps": 2210.18,
+      "tg_tps": 89.46,
+      "wall_s": 28.36
+    },
+    {
+      "target_depth": 56320,
+      "actual_needle_pos": 56354,
+      "total_tokens": 62479,
+      "prompt_n": 62494,
+      "key": "624189",
+      "answer": "624189",
+      "passed": true,
+      "pp_tps": 2207.27,
+      "tg_tps": 90.41,
+      "wall_s": 28.39
+    },
+    {
+      "target_depth": 61952,
+      "actual_needle_pos": 61964,
+      "total_tokens": 62479,
+      "prompt_n": 62494,
+      "key": "907352",
+      "answer": "907352",
+      "passed": true,
+      "pp_tps": 2204.94,
+      "tg_tps": 89.67,
+      "wall_s": 28.42
+    }
+  ],
+  "telemetry": {
+    "peak_vram_mib": 32147.0,
+    "peak_rss_gib": 0.88,
+    "proc_vmswap_mib": 0.0,
+    "peak_swap_delta_mib": 6.2,
+    "idle_after_mib": 57.1,
+    "aborted_reason": null
+  },
+  "passed_count": 5,
+  "total_count": 5,
+  "all_passed": true
+}
