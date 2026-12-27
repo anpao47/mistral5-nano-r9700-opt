@@ -350,3 +350,57 @@ Per-workload mean decode throughput (with warm shared `ngram-mod` table): `probe
 - Preserved builds on DISIRI: `opt15-rc1`, `opt16-rc1`, `opt17-rc1`, `opt18-rc1`, `opt18-rc2`.
 - All **77** patches in `patches/opt18/` synced locally and on DISIRI.
 
+---
+
+## 11. Post-Promotion Bugfix (`0078` / `mistral5-nano-opt18-rc3`) — Upstream `soft_max_large2/3.comp` Reduction Fix
+
+Following live promotion of `opt18-rc2`, Hermes `coder` multi-turn tool-calling delegations (`disiri-coder` → `mistral5-nano-max`) exhibited Turn-1 katakana token injection (`・ベータ` / `・ベー` / `・ベ`). Diagnosis traced the bug to a pre-existing upstream `llama.cpp` Vulkan shader defect in `soft_max_large2.comp` and `soft_max_large3.comp` triggered under GGUF default sampling (`top_k=0, min_p=0.005, temp=1.0, top_p=1.0`). Fixed surgically in Patch `0078`, frozen as **`mistral5-nano-opt18-rc3`**, promoted live on DISIRI, and verified with 10/10 + 10-minute live LiteLLM multi-turn tool-calling soak (`0` errors, `0` corruptions).
+
+### Build Identity — `mistral5-nano-opt18-rc3`
+
+| Field | Value |
+|---|---|
+| Tag | `mistral5-nano-opt18-rc3` |
+| Upstream base SHA | `cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` |
+| Final `HEAD` SHA | `d8219bc2069544be4c2060a562d9d718cbe2b201` |
+| Verified `tree_sha` | `1e937cbcbb2d85c374ddebb588dcdfb8a406cddc` |
+| Version string | `version: 1.2.0-dev (build 13716, commit d8219bc20)` (no `-dirty`) |
+| Patch stack | `patches/opt18/` (**78** patches, `0001..0078`) |
+| Frozen dir (DISIRI) | `/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt18-rc3/bin` (`30` files, clean `ldd`) |
+| Manifest JSON | `runs/phase20/opt18_rc3_freeze_manifest.json` (`created_utc: 2026-12-27T02:07:24Z`) |
+
+| Artifact | SHA-256 (`opt18-rc3`) |
+|---|---|
+| `llama-server` | `d3aeef17c987c3225f50f0a23e2956474c19032cf216bfe9054ee87a6eabcb9c` |
+| `llama-bench` | `d1f5ba6b84ac8cd00958eb675fd9c6cb7be5270f7a33f6373547f09d63f8800a` |
+| `llama-perplexity` | `cb9c7bdb9191cdad44c2d30f6bec8762b0cac68ffbcfb8a85f140bd437fe4dcb` |
+| `llama-cli` | `7d097c7080efd1b3b691a68555408ddd163080317c62f8a817903e5d8ae3ebfe` |
+| `test-backend-ops` | `52019cd4acf03899886a3e0bed5858a758a4827e0b4720b03e67acf0752fb6c0` |
+| `libggml-vulkan.so.1.3.0` | `91bc79916fcd618e6e166d1ab6a9c363b8b23cec768cf41213552bdf84dff5cd` |
+| `libllama.so.1.2.0` | `d7553248b72f3d32d37040c02c71167cf71e93d4ab356286a87731ba0f4c8540` |
+| `libllama-common.so.1.2.0` | `62ba3012324fb9e7cf8f58bcfeafa3526ce4e2335eed736d46c0e98345689d1e` |
+
+### Root Cause & Fix (Patch `0078`, `d8219bc20`)
+
+- **Symptom:** Under Hermes `coder` default requests (no `top_k`/`top_p`/`min_p`/`temperature` overrides → GGUF defaults `top_k=0, min_p=0.005, temp=1.0, top_p=1.0`), token ID **`262143`** (`vocab_size - 1`, literally `'・ベ'`) was emitted on Turn 1 under **both** `mod_nm12_m3` and `--spec-type none`, across `opt15-rc1` through `opt18-rc2`. CPU sampling (no `--backend-sampling`), `min_p=0.0`, `top_p=0.95`, and `top_k <= 16384` were all clean.
+- **Root Cause:** `ggml_vk_soft_max()` switches from `soft_max.comp` to 3-pass `soft_max_large{1,2,3}.comp` when `ncols > 16384`. In `soft_max_large2.comp:39` and `soft_max_large3.comp:41`, the shared-memory tree reduction wrote `vals[tid] = max(max_val, vals[tid + s]);` using the per-thread scalar `max_val` instead of `vals[tid]`, overwriting prior reduction steps so only 8/128 workgroup partials (`tid ∈ {0,1,3,7,15,31,63,127}`) survived into `vals[0]`. When `min_p > 0` masked out most logits to `-inf` without `top_p < 1.0` sorting, missing all 8 buckets produced `vals[0] = -inf` → `NaN` softmax/cumsum → `clamp(0, 1, N)` → `cand[N-1]` (`262143` = `'・ベ'`).
+- **Audit:** Grep audit across all `ggml/src/ggml-vulkan/vulkan-shaders/*.comp` and `*.glsl` confirmed those two lines were the only occurrences of this reduction bug.
+- **Fix:** Patch `0078` (`patches/opt18/0078-ggml-vulkan-fix-workgroup-max-reduction-in-soft_max_.patch`) changes both lines to `vals[tid] = max(vals[tid], vals[tid + s]);`.
+
+### Verification Summary
+
+- **`test-backend-ops test -b Vulkan1 -o SOFT_MAX,MUL_MAT,ARGMAX,TOP_K`:** **`4,483 / 4,483` PASS**.
+- **Isolated reproducer matrix (`:18089`, `seed=42`):** `0` corruptions across `gguf_default`, `min_p=0.5`, `top_k ∈ {16384, 32768, 65536, 131072}` + `min_p=0.5`, `top_k=40, t=0.7`, and `greedy t=0.0` under CPU, `--backend-sampling --spec-type none`, and `--backend-sampling` + `mod_nm12_m3`; GPU output matches CPU character-for-character.
+- **Isolated 10/10 multi-turn tool-calling regression (`scripts/phase20_tool_calling_regression.py`):** **`10 / 10` PASS** on both `--spec-type none` and `mod_nm12_m3` (`0` errors, `0` corruptions).
+- **`spec_code_edit_rc3.json`:** `baseline ce=145.12 t/s (3/3 SHA), c5=147.50 t/s (5/5 SHA), vram=32,099.1 MiB`; `mod_nm12_m3 ce=243.94 t/s (935/961, 3/3 SHA), c5=144.72 t/s (5/6, 0/5 SHA — identical to rc2), vram=32,129.5 MiB`.
+
+### Live Promotion & Multi-Turn Tool-Calling Soak (`fleet-inference.service` + LiteLLM `disiri-coder`)
+
+- Active build: `/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt18-rc3/bin/llama-server`
+- Top alias: `mistral5_nano_opt18_rc3_iq2s_2x64k` (retaining `opt18_rc2`, `opt18`, `opt17`, `opt16`, `opt15`)
+- Unchanged flags: `GGML_VK_MAX_CACHED_GRAPHS=16`, `mod_nm12_m3`, `-c 131072 -np 2 -ctk q8_0 -ctv q8_0`, `--backend-sampling`, `--reasoning-budget 16384`.
+- Rollback backup: `/home/<user>/.config/llama-swap/config.yaml.bak-opt18-rc2-20261226` (permissions `600`).
+- **Live 10/10 (`runs/phase20/opt18_rc3_tool_calling_10x.json`, via `http://127.0.0.1:4000/v1` `model=disiri-coder`):** **`10 / 10` PASS** (`errors=0`, `corrupt_failures=0`, valid parallel `read_file`/`terminal`/`skills_list` calls).
+- **Live 10-min multi-turn soak (`runs/phase20/opt18_rc3_tool_calling_soak.json`, via LiteLLM `disiri-coder`):** `duration_s=601.8`, `waves=135` (`c=1` and `c=2`), `total_checks=225` (`ws3_control_plane=68`, `track2a_voice_worker=22`, `minp05_stress=45`, `greedy_json=45`, `gguf_default_stress=45`), **`errors=0`**, **`corrupt_failures=0`**, **`peak_vram_mib=32,188.4`** (`32,026.2 -> 32,145.8` flat), `peak_rss_mib=730.8`, **`max_proc_vmswap_mib=0.0`**, **`passed=True`**.
+- Temporary DISIRI build dirs (`llama.cpp/`, `build-vk/`, `.venv-build/`) deleted; `builds/mistral5-nano-opt15-rc1..opt18-rc3/` preserved.
+

@@ -1,0 +1,318 @@
+{
+  "base_url": "http://127.0.0.1:4000/v1",
+  "model": "disiri-coder",
+  "mode": "single",
+  "started_utc": "2026-12-27T02:08:00Z",
+  "results": [
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 21.68,
+      "turn2_s": 3.81,
+      "turn1_out_toks": 149,
+      "turn2_out_toks": 403,
+      "turn1_rc_head": "I need modify repo scoped. Should inspect docs and git status first. Should obey read before editing. I have tools. Shou",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need handle task carefully. Should inspect files, docs weird handoff same contracts, only 8 lines no Section 3 details",
+      "idx": 1
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.73,
+      "turn2_s": 2.77,
+      "turn1_out_toks": 161,
+      "turn2_out_toks": 292,
+      "turn1_rc_head": "I need act as software engineer. Do inspect docs contracts and handoff section 4 before editing, config. Should list per",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "The tool outputs are suspicious \u2014 they all return identical content to CONTRACTS.md, and the handoff and config reads re",
+      "idx": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.99,
+      "turn2_s": 2.06,
+      "turn1_out_toks": 206,
+      "turn2_out_toks": 248,
+      "turn1_rc_head": "I need modify repo. Should obey read docs first and status. Should understand task S-1 S-2 S-3 S-8 control-plane S-9/ruf",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect actual handoff says same contracts no Section 3. Should note discrepancy? User explicitly read Section 3 ",
+      "idx": 3
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.71,
+      "turn2_s": 1.46,
+      "turn1_out_toks": 175,
+      "turn2_out_toks": 129,
+      "turn1_rc_head": "I need implement task. Should inspect docs relevant source before edits. Should obey owned paths only. Should probably h",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting tool results show content repeated, suspicious environment mock perhaps files don't exist? Should inspect tr",
+      "idx": 4
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file"
+      ],
+      "turn1_s": 1.63,
+      "turn2_s": 1.22,
+      "turn1_out_toks": 147,
+      "turn2_out_toks": 122,
+      "turn1_rc_head": "I need modify repo. Should obey read docs and source before edits, inspect status. Should understand skills perhaps list",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need continue task. Should inspect handoff section 3. Also config already modified (perhaps sibling? owned path but pr",
+      "idx": 5
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal",
+        "skills_list"
+      ],
+      "turn1_s": 1.7,
+      "turn2_s": 1.72,
+      "turn1_out_toks": 175,
+      "turn2_out_toks": 169,
+      "turn1_rc_head": "I need modify repo according user. Should carefully inspect docs specified contracts and handoff section 4 and config an",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting: tools returned same content for all files, looks perhaps mock environment? Should inspect actual filesystem",
+      "idx": 6
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn1_s": 1.77,
+      "turn2_s": 1.91,
+      "turn1_out_toks": 166,
+      "turn2_out_toks": 242,
+      "turn1_rc_head": "I need act as senior engineer repo. Should inspect relevant docs source before editing. User specifically first inspect ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement fixes S1 S2 S3 S8 S9/ruff-S105 permanent negative regression tests apps/control-plane. Should read hand",
+      "idx": 7
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 2.11,
+      "turn2_s": 1.85,
+      "turn1_out_toks": 218,
+      "turn2_out_toks": 186,
+      "turn1_rc_head": "I need act as software engineer. Should inspect required docs and config before editing. Should stay owned paths. Should",
+      "turn1_ct_head": "I\u2019ll inspect the contracts, handoff requirements, and existing voice-worker configuration first, then implement the turn",
+      "turn2_rc_head": "Interesting tool results wrong? It returned CONTRACTS content for all paths? Perhaps environment tool weird. Should insp",
+      "idx": 8
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.49,
+      "turn2_s": 2.24,
+      "turn1_out_toks": 145,
+      "turn2_out_toks": 282,
+      "turn1_rc_head": "I need act coding. Should inspect docs and git status first. Must stay owned. Should understand sections. I can parallel",
+      "turn1_ct_head": "I\u2019ll first read the contracts and the requested handoff sections, then inspect the repository state and the owned contro",
+      "turn2_rc_head": "Interesting handoff file only 8 lines same contracts, no Section3? Should inspect relevant source/tests .env. config mod",
+      "idx": 9
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.9,
+      "turn2_s": 2.02,
+      "turn1_out_toks": 194,
+      "turn2_out_toks": 210,
+      "turn1_rc_head": "I need modify repo. Should carefully inspect required docs and config. Must use read_file absolute. I have user explicit",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act as senior software engineer local repo. Tools read_file returned bizarre content all three same CONTRACTS, li",
+      "idx": 10
+    }
+  ],
+  "mem_samples": [],
+  "errors": 0,
+  "corrupt_failures": 0,
+  "passed": true,
+  "finished_utc": "2026-12-27T02:08:59Z"
+}

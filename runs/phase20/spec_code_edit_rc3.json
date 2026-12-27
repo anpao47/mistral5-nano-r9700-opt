@@ -1,0 +1,259 @@
+{
+  "bin_dir": "/home/<user>/Projects/mistral5-nano-r9700-opt/build-vk/bin",
+  "legs": {
+    "baseline": {
+      "name": "rc3_baseline",
+      "spec_args": [
+        "--spec-type",
+        "none"
+      ],
+      "ok": true,
+      "ce_mean_tg_tps": 145.12,
+      "ce_drafts": 0.0,
+      "ce_draft_tokens": 0.0,
+      "ce_accepted": 0.0,
+      "ce_accept_rate": 0.0,
+      "ce_sha_matches": 3,
+      "ce_items": [
+        {
+          "prompt": "py_refactor",
+          "pred_n": 512,
+          "eval_ms": 3683.0,
+          "tg_tps": 138.75,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": true
+        },
+        {
+          "prompt": "json_patch",
+          "pred_n": 482,
+          "eval_ms": 3235.6,
+          "tg_tps": 148.66,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": true
+        },
+        {
+          "prompt": "hermes_tool_echo",
+          "pred_n": 424,
+          "eval_ms": 2859.0,
+          "tg_tps": 147.95,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": true
+        }
+      ],
+      "c5_mean_tg_tps": 147.5,
+      "c5_draft_tokens": 0.0,
+      "c5_accepted": 0.0,
+      "c5_sha_matches": 5,
+      "c5_items": [
+        {
+          "prompt": "py_quicksort",
+          "pred_n": 256,
+          "tg_tps": 147.48,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": true
+        },
+        {
+          "prompt": "json_schema",
+          "pred_n": 256,
+          "tg_tps": 147.57,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": true
+        },
+        {
+          "prompt": "code_edit",
+          "pred_n": 256,
+          "tg_tps": 147.5,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": true
+        },
+        {
+          "prompt": "cpp_explain",
+          "pred_n": 256,
+          "tg_tps": 147.43,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": true
+        },
+        {
+          "prompt": "reasoning_math",
+          "pred_n": 256,
+          "tg_tps": 147.53,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": true
+        }
+      ],
+      "telemetry": {
+        "peak_vram_mib": 32099.1,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      },
+      "mem_lines": [
+        "0.18.130.748 I llama_context: n_rs_seq              = 0",
+        "0.18.130.749 I llama_context: rs_replay             = false",
+        "0.19.815.771 I llama_memory_recurrent:    Vulkan1 RS buffer size =    60.38 MiB",
+        "0.19.838.004 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.19.838.006 I sched_reserve: Vulkan_Host compute buffer size =   188.05 MiB",
+        "0.21.296.649 I srv    load_model: speculative decoding will use checkpoints",
+        "0.21.296.677 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192",
+        "0.21.333.835 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.21.333.837 I sched_reserve: Vulkan_Host compute buffer size =   188.05 MiB",
+        "0.21.523.255 I slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 13, pos_max = 13, n_tokens = 14, size = 30.188 MiB)",
+        "0.21.526.077 I sched_graph_realloc: graph reallocation: nodes = 5578 (changed = 0), splits = 2, n_same = 1, n_diff = 0",
+        "0.21.991.520 I sched_graph_realloc: graph reallocation: nodes = 5546 (changed = 1), splits = 2, n_same = 1, n_diff = 1",
+        "0.22.522.045 I slot print_timing: id  0 | task 0 |   graph reallocs =          1    /     1        (same size) / (changed size)",
+        "0.22.534.563 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.22.534.565 I sched_reserve: Vulkan_Host compute buffer size =   188.05 MiB",
+        "0.23.113.189 I sched_graph_realloc: graph reallocation: nodes = 5578 (changed = 0), splits = 2, n_same = 2, n_diff = 1",
+        "0.23.492.290 I slot create_check: id  1 | task 8 | created context checkpoint 1 of 32 (pos_min = 1974, pos_max = 1974, n_tokens = 1975, size = 30.188 MiB)",
+        "0.23.495.230 I sched_graph_realloc: graph reallocation: nodes = 5578 (changed = 0), splits = 2, n_same = 3, n_diff = 1",
+        "0.23.512.387 I sched_graph_realloc: graph reallocation: nodes = 5546 (changed = 1), splits = 2, n_same = 3, n_diff = 2",
+        "0.25.906.975 I sched_graph_realloc: graph reallocation: nodes = 5666 (changed = 0), splits = 2, n_same = 4, n_diff = 2",
+        "0.27.192.999 I slot print_timing: id  1 | task 8 |   graph reallocs =          4    /     2        (same size) / (changed size)",
+        "0.27.194.977 I srv    operator(): checking checkpoint with [13, 13] against 14...",
+        "0.27.198.156 I slot   operator(): id  0 | task 523 | restored context checkpoint (pos_min = 13, pos_max = 13, n_tokens = 14, n_past = 14, size = 30.188 MiB)",
+        "0.27.206.658 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.27.206.660 I sched_reserve: Vulkan_Host compute buffer size =   188.05 MiB"
+      ]
+    },
+    "mod_nm12_m3": {
+      "name": "rc3_mod_nm12_m3",
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "2",
+        "--spec-ngram-mod-n-max",
+        "3",
+        "--spec-ngram-mod-n-match",
+        "12"
+      ],
+      "ok": true,
+      "ce_mean_tg_tps": 243.94,
+      "ce_drafts": 321.0,
+      "ce_draft_tokens": 961.0,
+      "ce_accepted": 935.0,
+      "ce_accept_rate": 0.9729,
+      "ce_sha_matches": 3,
+      "ce_items": [
+        {
+          "prompt": "py_refactor",
+          "pred_n": 512,
+          "eval_ms": 2130.7,
+          "tg_tps": 239.83,
+          "draft_n": 373,
+          "draft_n_accepted": 361,
+          "sha_match": true
+        },
+        {
+          "prompt": "json_patch",
+          "pred_n": 482,
+          "eval_ms": 1863.8,
+          "tg_tps": 258.08,
+          "draft_n": 327,
+          "draft_n_accepted": 321,
+          "sha_match": true
+        },
+        {
+          "prompt": "hermes_tool_echo",
+          "pred_n": 424,
+          "eval_ms": 1808.4,
+          "tg_tps": 233.91,
+          "draft_n": 261,
+          "draft_n_accepted": 253,
+          "sha_match": true
+        }
+      ],
+      "c5_mean_tg_tps": 144.72,
+      "c5_draft_tokens": 6.0,
+      "c5_accepted": 5.0,
+      "c5_sha_matches": 0,
+      "c5_items": [
+        {
+          "prompt": "py_quicksort",
+          "pred_n": 256,
+          "tg_tps": 145.09,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": false
+        },
+        {
+          "prompt": "json_schema",
+          "pred_n": 246,
+          "tg_tps": 144.33,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": false
+        },
+        {
+          "prompt": "code_edit",
+          "pred_n": 256,
+          "tg_tps": 144.78,
+          "draft_n": 6,
+          "draft_n_accepted": 5,
+          "sha_match": false
+        },
+        {
+          "prompt": "cpp_explain",
+          "pred_n": 256,
+          "tg_tps": 144.83,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": false
+        },
+        {
+          "prompt": "reasoning_math",
+          "pred_n": 256,
+          "tg_tps": 144.57,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "sha_match": false
+        }
+      ],
+      "telemetry": {
+        "peak_vram_mib": 32129.5,
+        "peak_rss_gib": 0.88,
+        "proc_vmswap_mib": 0.0,
+        "peak_swap_delta_mib": 0.0,
+        "idle_after_mib": 57.1,
+        "aborted_reason": null
+      },
+      "mem_lines": [
+        "0.17.232.084 I llama_context: n_rs_seq              = 3",
+        "0.17.232.084 I llama_context: rs_replay             = true",
+        "0.18.921.640 I llama_memory_recurrent:    Vulkan1 RS buffer size =    90.52 MiB",
+        "0.18.950.880 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.18.950.882 I sched_reserve: Vulkan_Host compute buffer size =   188.08 MiB",
+        "0.20.399.280 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192",
+        "0.20.754.582 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.20.754.583 I sched_reserve: Vulkan_Host compute buffer size =   188.08 MiB",
+        "0.20.947.949 I slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 13, pos_max = 13, n_tokens = 14, size = 45.259 MiB)",
+        "0.20.951.449 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1, n_diff = 0",
+        "0.21.416.849 I sched_graph_realloc: graph reallocation: nodes = 7287 (changed = 1), splits = 2, n_same = 1, n_diff = 1",
+        "0.21.930.106 I slot print_timing: id  0 | task 0 |   graph reallocs =          1    /     1        (same size) / (changed size)",
+        "0.21.946.547 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+        "0.21.946.549 I sched_reserve: Vulkan_Host compute buffer size =   188.08 MiB",
+        "0.22.607.496 I sched_graph_realloc: graph reallocation: nodes = 7287 (changed = 0), splits = 2, n_same = 2, n_diff = 1",
+        "0.23.066.158 I slot create_check: id  1 | task 8 | created context checkpoint 1 of 32 (pos_min = 1974, pos_max = 1974, n_tokens = 1975, size = 45.259 MiB)",
+        "0.23.069.951 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 1), splits = 2, n_same = 2, n_diff = 2",
+        "0.23.091.111 I sched_graph_realloc: graph reallocation: nodes = 7287 (changed = 1), splits = 2, n_same = 2, n_diff = 3",
+        "0.23.201.260 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 1), splits = 2, n_same = 2, n_diff = 4",
+        "0.24.406.428 I sched_graph_realloc: graph reallocation: nodes = 7439 (changed = 0), splits = 2, n_same = 3, n_diff = 4",
+        "0.24.896.661 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 1), splits = 2, n_same = 3, n_diff = 5",
+        "0.25.050.956 I sched_graph_realloc: graph reallocation: nodes = 7439 (changed = 1), splits = 2, n_same = 3, n_diff = 6",
+        "0.25.218.665 I slot print_timing: id  1 | task 8 |   graph reallocs =          3    /     6        (same size) / (changed size)",
+        "0.25.220.708 I srv    operator(): checking checkpoint with [13, 13] against 14...",
+        "0.25.226.570 I slot   operator(): id  0 | task 162 | restored context checkpoint (pos_min = 13, pos_max = 13, n_tokens = 14, n_past = 14, size = 45.259 MiB)"
+      ]
+    }
+  }
+}

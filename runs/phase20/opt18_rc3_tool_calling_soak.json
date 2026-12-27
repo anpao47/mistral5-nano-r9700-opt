@@ -1,0 +1,5360 @@
+{
+  "base_url": "http://127.0.0.1:4000/v1",
+  "model": "disiri-coder",
+  "mode": "soak",
+  "started_utc": "2026-12-27T02:09:01Z",
+  "results": [
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file"
+      ],
+      "turn1_s": 1.45,
+      "turn2_s": 0.92,
+      "turn1_out_toks": 130,
+      "turn2_out_toks": 87,
+      "turn1_rc_head": "I need modify repo according docs. Should obey inspect docs and git status. Should use tools. I have owned paths only sp",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Should read handoff Section 3. Also config already modified perhaps by user? Owned path but status M. Should inspect dif",
+      "wave": 1,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.86,
+      "turn2_s": 3.93,
+      "turn1_out_toks": 163,
+      "turn2_out_toks": 308,
+      "turn1_rc_head": "I need modify repo. Should obey inspect docs and status first. Should understand task thoroughly. I can call terminal gi",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need carefully inspect. User says Section 3 S1 S2 S3 S8 S9 but handoff file appears same contracts only 8 lines, perha",
+      "wave": 2,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.34,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file and list exact file paths and commands to run pytest ruff bandit. Should use",
+      "ct_head": "",
+      "wave": 2,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.11,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 3,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.41,
+      "out_toks": 192,
+      "rc_head": "I need respond after inspecting file /workspace/sample-project/docs/CONTRACTS.md list exact file paths and comm",
+      "ct_head": "",
+      "wave": 3,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.58,
+      "turn2_s": 1.17,
+      "turn1_out_toks": 148,
+      "turn2_out_toks": 116,
+      "turn1_rc_head": "I need modify repo. Should obey read docs CONTRACTS and handoff section 4 before editing. User says first inspect CONTRA",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting all files return same content. Could be environment fixture? Should inspect directory and files via terminal",
+      "wave": 4,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.33,
+      "turn2_s": 3.45,
+      "turn1_out_toks": 180,
+      "turn2_out_toks": 296,
+      "turn1_rc_head": "I need act as coding agent. Should inspect docs and git status first. Should obey owned paths only. Should read relevant",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need continue task. Should carefully inspect docs Section 3 S1 S2 S3 S8 S9. Read handoff returned same CONTRACTS weird",
+      "wave": 5,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.11,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 5,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.08,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 6,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.33,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 6,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.93,
+      "turn2_s": 3.34,
+      "turn1_out_toks": 200,
+      "turn2_out_toks": 414,
+      "turn1_rc_head": "I need act as coding agent. Should inspect docs CONTRACTS and handoff Section 3, git status. Must read before edits. Sho",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act on repo. Should carefully inspect docs. I read CONTRACTS and PRODUCTION_WIRING_HANDOFF but content identical ",
+      "wave": 7,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.59,
+      "turn2_s": 3.15,
+      "turn1_out_toks": 195,
+      "turn2_out_toks": 322,
+      "turn1_rc_head": "I need modify repo according docs. Should inspect files. Should obey always read before edit, only owned paths. Should u",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect docs handoff returned same as CONTRACTS perhaps file weird only 8 lines, but User says Section 3 S-1 etc.",
+      "wave": 8,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.04,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 8,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.76,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 9,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.12,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 9,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.7,
+      "turn2_s": 2.34,
+      "turn1_out_toks": 171,
+      "turn2_out_toks": 235,
+      "turn1_rc_head": "I need modify repo. Carefully read docs CONTRACTS and Section4 handoff before editing. Also config. Should inspect relev",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to user task. Should obey inspect docs and config but tools returned weird content identical CONTRACTS fo",
+      "wave": 10,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.19,
+      "turn2_s": 3.13,
+      "turn1_out_toks": 166,
+      "turn2_out_toks": 390,
+      "turn1_rc_head": "I need act on repo. Should follow inspect docs and git status first. Should understand skills available perhaps need lis",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need fulfill task. I read docs but handoff appears same as contracts only 8 lines no Section 3? Perhaps file weird? Sh",
+      "wave": 11,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.59,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path and list exact file paths and commands to run pytest ruff bandit. Shoul",
+      "ct_head": "",
+      "wave": 11,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.72,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 12,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.16,
+      "out_toks": 192,
+      "rc_head": "I need inspect file path. Should use tools? No tools listed! I have no shell or read tool in current environment. Should",
+      "ct_head": "",
+      "wave": 12,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.2,
+      "turn2_s": 2.31,
+      "turn1_out_toks": 215,
+      "turn2_out_toks": 318,
+      "turn1_rc_head": "I need act in repo. Now inspect docs CONTRACTS and handoff Section3 before editing. Also git status short branch. Should",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need continue task. Must inspect handoff Section 3 before editing. Also git status shows config.py already modified. S",
+      "wave": 13,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "terminal",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn1_s": 3.56,
+      "turn2_s": 3.05,
+      "turn1_out_toks": 243,
+      "turn2_out_toks": 358,
+      "turn1_rc_head": "I need modify repo per user. Should inspect docs first read_file absolute and git status. Should obey all. Should likely",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting: PRODUCTION_WIRING_HANDOFF.md content same as CONTRACTS.md? It returned only 8 lines, no Section 3. Perhaps ",
+      "wave": 14,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.04,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 14,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.47,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 15,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.82,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request to inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file ",
+      "ct_head": "",
+      "wave": 15,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.86,
+      "turn2_s": 2.18,
+      "turn1_out_toks": 189,
+      "turn2_out_toks": 242,
+      "turn1_rc_head": "I need modify repo. Should carefully inspect docs contracts, handoff section 4, config. Owned only three files within se",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need handle odd tool results? I requested 3 reads, all content identical contracts 8 lines, config file content weird.",
+      "wave": 16,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.71,
+      "turn2_s": 3.27,
+      "turn1_out_toks": 249,
+      "turn2_out_toks": 385,
+      "turn1_rc_head": "I need modify repo. Should inspect docs first and git status. Should obey exact tool call args JSON, absolute paths, wor",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need understand docs weird handoff same content only 8 lines no section3 detailed. Perhaps read source files docs othe",
+      "wave": 17,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.36,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path and list exact file paths and commands to run pytest ruff bandit. Shoul",
+      "ct_head": "",
+      "wave": 17,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.75,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 18,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.12,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path list exact file paths and commands to run pytest ruff bandit. Should in",
+      "ct_head": "",
+      "wave": 18,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.5,
+      "turn2_s": 1.65,
+      "turn1_out_toks": 135,
+      "turn2_out_toks": 224,
+      "turn1_rc_head": "I need modify repo. Should carefully inspect docs before editing. User explicitly first inspect CONTRACTS and git status",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Should read handoff Section 3 and owned files. Also config modified preexisting, must inspect diff to avoid overwrite si",
+      "wave": 19,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.14,
+      "turn2_s": 4.54,
+      "turn1_out_toks": 150,
+      "turn2_out_toks": 410,
+      "turn1_rc_head": "I need modify repo. Should inspect docs and status. Should adhere tools exact valid JSON. I have a lot tokens. Should un",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to task by implementing. Important complications: PRODUCTION_WIRING_HANDOFF content read appears same as ",
+      "wave": 20,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.21,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 20,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.88,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 21,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.2,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: Inspect /workspace/sample-project/docs/CONTRACTS.md and list exact file paths and comma",
+      "ct_head": "",
+      "wave": 21,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 2.34,
+      "turn2_s": 2.71,
+      "turn1_out_toks": 242,
+      "turn2_out_toks": 304,
+      "turn1_rc_head": "I need act software task. Should obey inspect docs relevant files before edits. Should understand repo. I have owned pat",
+      "turn1_ct_head": "I\u2019ll inspect the contracts, Track 2A handoff, and the existing voice-worker configuration before planning the implementa",
+      "turn2_rc_head": "Interesting tools returned wrong content? config.py read returned contracts content, handoff also contracts content. Cou",
+      "wave": 22,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.92,
+      "turn2_s": 2.44,
+      "turn1_out_toks": 188,
+      "turn2_out_toks": 296,
+      "turn1_rc_head": "I need act coding. Now inspect docs contracts and handoff section3, git status. Should use call the tool. Should obey on",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act senior engineer. User specifically read Section 3 S1 S2 S3 S8 S9 PRODUCTION... But file content same CONTRACT",
+      "wave": 23,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.16,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 23,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.98,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 24,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.38,
+      "out_toks": 192,
+      "rc_head": "I need inspect file path and list exact file paths and commands to run pytest, ruff, bandit. Should use tools? I have no",
+      "ct_head": "",
+      "wave": 24,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.54,
+      "turn2_s": 1.78,
+      "turn1_out_toks": 150,
+      "turn2_out_toks": 228,
+      "turn1_rc_head": "I need modify repo per instructions. Now inspect docs and git status first. Should obey owned paths only. Should underst",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need understand repo. Read files relevant. User explicitly says Section3 but doc only 8 lines weird perhaps file chang",
+      "wave": 25,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.29,
+      "turn2_s": 3.14,
+      "turn1_out_toks": 177,
+      "turn2_out_toks": 284,
+      "turn1_rc_head": "I need modify repo. Should inspect docs relevant. Should follow strict. Should identify skills? Perhaps not needed. Shou",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect. Interesting handoff returned identical contracts only 8 lines, no section 3. Perhaps file weird? Should ",
+      "wave": 26,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.08,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path and list exact file paths and commands to run pytest ruff bandit. Shoul",
+      "ct_head": "",
+      "wave": 26,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.98,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 27,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.41,
+      "out_toks": 192,
+      "rc_head": "I need inspect file at path and list exact file paths and commands to run pytest ruff bandit. Should use tools? No tools",
+      "ct_head": "",
+      "wave": 27,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.54,
+      "turn2_s": 1.96,
+      "turn1_out_toks": 152,
+      "turn2_out_toks": 206,
+      "turn1_rc_head": "I need act software engineer. Should inspect docs contracts handoff section 4 config relevant. Only owned paths edit. Sh",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting, all three returned the same content \"# CONTRACTS...\" That looks suspicious; tool results may be mocked/cann",
+      "wave": 28,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.11,
+      "turn2_s": 4.01,
+      "turn1_out_toks": 153,
+      "turn2_out_toks": 403,
+      "turn1_rc_head": "I need modify repo according user. Should inspect docs, git status. Must obey tools. Should understand workstream fixes ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to user. Should carefully inspect handoff Section 3 before editing. Also note git status shows config.py ",
+      "wave": 29,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.89,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file and list exact file paths and commands to run pytest ruff bandit. Should use",
+      "ct_head": "",
+      "wave": 29,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.85,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 30,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.25,
+      "out_toks": 192,
+      "rc_head": "I need respond to user asks inspect file path and list exact file paths and commands to run pytest, ruff, bandit. Should",
+      "ct_head": "",
+      "wave": 30,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.99,
+      "turn2_s": 2.99,
+      "turn1_out_toks": 206,
+      "turn2_out_toks": 365,
+      "turn1_rc_head": "I need modify repo. Should follow instructions: inspect relevant docs/source with read_file before edits, owned paths on",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting the handoff file content appears same as CONTRACTS, not Section 3 with S-8 S-9. Should inspect more, perhaps",
+      "wave": 31,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.97,
+      "turn2_s": 3.33,
+      "turn1_out_toks": 213,
+      "turn2_out_toks": 415,
+      "turn1_rc_head": "I need act on repo. Should inspect docs files and git status. Should obey read before edits, owned paths only. Should un",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement Workstream 3 fixes S-1 S-2 S-3 S-8 and control-plane S-9/ruff-S105 with permanent negative regression t",
+      "wave": 32,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.62,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 32,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.13,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 33,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.58,
+      "out_toks": 192,
+      "rc_head": "I'll respond to user: inspect file and list exact file paths and commands to run pytest, ruff, bandit. Should use tools?",
+      "ct_head": "",
+      "wave": 33,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.92,
+      "turn2_s": 2.31,
+      "turn1_out_toks": 193,
+      "turn2_out_toks": 257,
+      "turn1_rc_head": "I need modify repo. Should obey instructions inspect docs contracts and handoff section 4 before editing. Only owned pat",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement end-to-end live voice turn loop services/voice-worker comprehensive mocked integration tests. Should in",
+      "wave": 34,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.32,
+      "turn2_s": 2.62,
+      "turn1_out_toks": 182,
+      "turn2_out_toks": 296,
+      "turn1_rc_head": "I need modify repo. Should inspect docs contracts and handoff section 3, git status. Should adhere tools absolute paths.",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement. Should inspect docs handoff actual content weird only 8 lines, perhaps user says Section 3 but file sa",
+      "wave": 35,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.41,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 35,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.73,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 36,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.17,
+      "out_toks": 192,
+      "rc_head": "I need respond requires inspect file path. Should use tools? No tools listed explicitly. I have only channels no shell t",
+      "ct_head": "",
+      "wave": 36,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.9,
+      "turn2_s": 3.49,
+      "turn1_out_toks": 188,
+      "turn2_out_toks": 431,
+      "turn1_rc_head": "I need modify repo per instructions. Should inspect docs and status. Must call the tool. Should carefully understand. I ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need carefully inspect. User asks kickoff implement Workstream 3 fixes S1 S2 S3 S8 and control-plane S9/ruff-S105 perm",
+      "wave": 37,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.73,
+      "turn2_s": 4.03,
+      "turn1_out_toks": 200,
+      "turn2_out_toks": 435,
+      "turn1_rc_head": "I need modify repo. Should follow user precise. Should inspect docs CONTRACTS and handoff Section 3 S1 S2 S3 S8 S9 befor",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to user implementing Workstream 3 fixes S1 S2 S3 S8 and control plane S9/ruff S105 permanent negative reg",
+      "wave": 38,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.95,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 38,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.17,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 39,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.58,
+      "out_toks": 192,
+      "rc_head": "I need inspect file /workspace/sample-project/docs/CONTRACTS.md list exact file paths and commands to run pytes",
+      "ct_head": "",
+      "wave": 39,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.81,
+      "turn2_s": 1.77,
+      "turn1_out_toks": 181,
+      "turn2_out_toks": 176,
+      "turn1_rc_head": "I need act coding. Should inspect docs and files. Only owned edits. Should absolute reads. Perhaps handoff full relevant",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting: read_file returned same content for all three paths\u2014looks like a tool stub or mock returning identical cont",
+      "wave": 40,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.37,
+      "turn2_s": 3.55,
+      "turn1_out_toks": 133,
+      "turn2_out_toks": 326,
+      "turn1_rc_head": "I need act coding. Should inspect docs, git status. Should follow owned paths only. Should understand S items. Must read",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need continue. Should read handoff section 3 and owned files relevant docs/tests config etc. Git status shows config m",
+      "wave": 41,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.41,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 41,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.99,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 42,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.38,
+      "out_toks": 192,
+      "rc_head": "I need respond to user who asks inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pa",
+      "ct_head": "",
+      "wave": 42,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file"
+      ],
+      "turn1_s": 1.85,
+      "turn2_s": 1.09,
+      "turn1_out_toks": 172,
+      "turn2_out_toks": 106,
+      "turn1_rc_head": "I need modify repo specific paths. Should inspect docs first, git status. Must obey all tool args JSON. Should understan",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need modify workstream 3 S1 S2 S3 S8 control-plane S9/ruff-S105 permanent negative regression tests in owned files. Sh",
+      "wave": 43,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.18,
+      "turn2_s": 3.91,
+      "turn1_out_toks": 169,
+      "turn2_out_toks": 364,
+      "turn1_rc_head": "I need modify repo. Should carefully inspect docs, git status. Must use tools commentary. Should honor owned paths only.",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to user request implement workstream fixes S1 S2 S3 S8 control-plane S9/ruff-S105 permanent negative regr",
+      "wave": 44,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.14,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 44,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.15,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 45,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.44,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 45,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 2.13,
+      "turn2_s": 1.25,
+      "turn1_out_toks": 216,
+      "turn2_out_toks": 117,
+      "turn1_rc_head": "I need act as software engineer local repo. Should inspect docs CONTRACTS and handoff Section4, config. Should not edit ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting tool returned identical content for all? Perhaps files are placeholders? Do inspect actual repo via terminal",
+      "wave": 46,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.99,
+      "turn2_s": 2.64,
+      "turn1_out_toks": 191,
+      "turn2_out_toks": 353,
+      "turn1_rc_head": "I need modify repo. Now inspect docs and git status first. Should be careful owned paths. Should use tools. I have lots ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond by actually doing task. Should carefully inspect docs: both same content only Section? Handoff returned s",
+      "wave": 47,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.2,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 47,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.99,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 48,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.42,
+      "out_toks": 192,
+      "rc_head": "I need respond to user asking inspect file and list exact file paths and commands to run pytest, ruff, bandit. Should us",
+      "ct_head": "",
+      "wave": 48,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.13,
+      "turn2_s": 2.79,
+      "turn1_out_toks": 221,
+      "turn2_out_toks": 372,
+      "turn1_rc_head": "I need modify repo per task. Should inspect docs first and git status. Must obey paths. Should understand full context. ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act as senior engineer implement Workstream 3 fixes S1 S2 S3 S8 and control-plane S9/ruff-S105 permanent negative",
+      "wave": 49,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.85,
+      "turn2_s": 4.36,
+      "turn1_out_toks": 199,
+      "turn2_out_toks": 487,
+      "turn1_rc_head": "I need modify repo per instructions. Should inspect docs and source before edits, git status. Should understand workstre",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need proceed carefully. User asks implement Workstream3 fixes S-1 S-2 S-3 S-8 control-plane S-9/ruff-S105 permanent ne",
+      "wave": 50,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.74,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 50,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.1,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 51,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.53,
+      "out_toks": 192,
+      "rc_head": "I need respond to User asks inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file paths ",
+      "ct_head": "",
+      "wave": 51,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.87,
+      "turn2_s": 2.15,
+      "turn1_out_toks": 187,
+      "turn2_out_toks": 244,
+      "turn1_rc_head": "I need modify repo according user. Should inspect docs CONTRACTS and Section 4 PRODUCTION_WIRING_HANDOFF before editing,",
+      "turn1_ct_head": "I\u2019ll inspect the contracts, Track 2A handoff, and the voice worker configuration first, then implement the turn loop and",
+      "turn2_rc_head": "I need handle weird read_file outputs all same content? Tool returned same for three paths suspicious perhaps environmen",
+      "wave": 52,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.4,
+      "turn2_s": 2.73,
+      "turn1_out_toks": 222,
+      "turn2_out_toks": 295,
+      "turn1_rc_head": "I need act as senior software engineer. Should inspect docs and git status. Should read files before editing. Should imp",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need understand task, docs weird same content truncated? Handoff read only 8 lines, says Section 3 S1 etc absent. Shou",
+      "wave": 53,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.61,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file and list exact file paths and commands to run pytest ruff bandit. Should ins",
+      "ct_head": "",
+      "wave": 53,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.72,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 54,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.15,
+      "out_toks": 192,
+      "rc_head": "I need to respond by inspecting file. Should use tools? No explicit tools available in prompt? I have no shell tool list",
+      "ct_head": "",
+      "wave": 54,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.08,
+      "turn2_s": 2.47,
+      "turn1_out_toks": 211,
+      "turn2_out_toks": 300,
+      "turn1_rc_head": "I need respond by performing repository task. Should inspect docs CONTRACTS and handoff Section 3 before editing, git st",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need carefully follow user. Interesting docs file content same short contracts not section 3 S-8 S-9. Perhaps inspect ",
+      "wave": 55,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.06,
+      "turn2_s": 3.86,
+      "turn1_out_toks": 205,
+      "turn2_out_toks": 423,
+      "turn1_rc_head": "I need modify repo per instructions. Should inspect docs first, git status. Should obey owned paths only. Should read co",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement workstream fixes S-1 S-2 S-3 S-8 control plane S-9/ruff-S105 with permanent negative regression tests i",
+      "wave": 56,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.26,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path and list exact file paths and commands to run pytest ruff bandit. Shoul",
+      "ct_head": "",
+      "wave": 56,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.02,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 57,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.46,
+      "out_toks": 192,
+      "rc_head": "I need respond to user asks inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file paths ",
+      "ct_head": "",
+      "wave": 57,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.67,
+      "turn2_s": 1.73,
+      "turn1_out_toks": 166,
+      "turn2_out_toks": 190,
+      "turn1_rc_head": "I need act as coding agent. Should inspect docs and config before editing. Should respect only owned paths modifications",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting tool outputs show contracts same for all three reads? Possibly environment stub returns docs content for any",
+      "wave": 58,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn1_s": 4.14,
+      "turn2_s": 2.31,
+      "turn1_out_toks": 193,
+      "turn2_out_toks": 292,
+      "turn1_rc_head": "I need modify repo. Should obey inspect docs contracts and handoff section 3 before editing. Should check git status. Sh",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement specified fixes in owned paths only. Should read handoff section 3 S1 S2 S3 S8 S9. Also git status show",
+      "wave": 59,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.28,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 59,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.83,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 60,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.08,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path and list exact file paths and commands to run pytest ruff bandit. Shoul",
+      "ct_head": "",
+      "wave": 60,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.92,
+      "turn2_s": 2.79,
+      "turn1_out_toks": 189,
+      "turn2_out_toks": 344,
+      "turn1_rc_head": "I need act as senior software engineer local repo implement specified fixes/tests. Should inspect docs first and git sta",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect handoff actual perhaps content weird same contracts only 8 lines, no section 3? Should use read perhaps f",
+      "wave": 61,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.43,
+      "turn2_s": 3.21,
+      "turn1_out_toks": 151,
+      "turn2_out_toks": 276,
+      "turn1_rc_head": "I need modify repo. Should inspect docs source, status. Should obey owned paths. Should understand tasks S1 S2 S3 S8 S9 ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect relevant docs section 3 requested, but handoff file just 8 lines no Section 3. Should note discrepancy pe",
+      "wave": 62,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.4,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 62,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.02,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 63,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.39,
+      "out_toks": 192,
+      "rc_head": "I need respond to user. Should inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 63,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.9,
+      "turn2_s": 1.18,
+      "turn1_out_toks": 182,
+      "turn2_out_toks": 114,
+      "turn1_rc_head": "I need modify repo. Should obey read docs contracts and handoff section 4 before editing, first inspect contracts and co",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect handoff Section 4 and tree. Note config content looks same contracts odd. Must carefully read handoff bef",
+      "wave": 64,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.37,
+      "turn2_s": 3.49,
+      "turn1_out_toks": 146,
+      "turn2_out_toks": 309,
+      "turn1_rc_head": "I need modify repo. Should inspect docs first and git status. Should obey owned paths. I have tools. Should likely skill",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting handoff same content? It says only 8 lines no Section 3. Should inspect file listing perhaps handoff symlink",
+      "wave": 65,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.46,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 65,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.03,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 66,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.24,
+      "out_toks": 192,
+      "rc_head": "I need respond to user asks inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file paths ",
+      "ct_head": "",
+      "wave": 66,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.78,
+      "turn2_s": 2.7,
+      "turn1_out_toks": 171,
+      "turn2_out_toks": 329,
+      "turn1_rc_head": "I need act repo. Should obey inspect docs first contracts and handoff section3, git status. Should owned paths only. Sho",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement workstream 3 fixes S1 S2 S3 S8 control-plane S9/ruff-S105 permanent negative regression tests apps/cont",
+      "wave": 67,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.21,
+      "turn2_s": 3.39,
+      "turn1_out_toks": 269,
+      "turn2_out_toks": 414,
+      "turn1_rc_head": "I need act as senior software engineer local repo. Should inspect docs and git status first. Must use read_file absolute",
+      "turn1_ct_head": "I\u2019ll first read the contract and handoff requirements, then inspect the current Git state and the owned control-plane fi",
+      "turn2_rc_head": "Interesting handoff read returns contracts same? Perhaps file symlink? Should inspect actual via terminal? Instructions ",
+      "wave": 68,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.56,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 68,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.83,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 69,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.27,
+      "out_toks": 192,
+      "rc_head": "I need respond requires inspect file. Should have tools? No tools listed! I have no file read tool in this environment. ",
+      "ct_head": "I can\u2019t access `/workspace/sample-project/docs/CONTRACT",
+      "wave": 69,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.32,
+      "turn2_s": 1.83,
+      "turn1_out_toks": 130,
+      "turn2_out_toks": 215,
+      "turn1_rc_head": "I need modify repo. Should inspect docs relevant, config, handoff section 4. Only owned paths. Should use tools. I need ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting tool results all same content? It seems read_file returned contracts for all paths, possibly environment fix",
+      "wave": 70,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.35,
+      "turn2_s": 2.2,
+      "turn1_out_toks": 210,
+      "turn2_out_toks": 287,
+      "turn1_rc_head": "I need act as senior software engineer repo. Should obey inspect docs first contracts and handoff section3 before editin",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need follow instructions. Should inspect handoff Section3 and relevant files before editing. Note config.py modified p",
+      "wave": 71,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.05,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 71,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.2,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 72,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.71,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file and list exact file paths and commands to run pytest ruff bandit. Should act",
+      "ct_head": "",
+      "wave": 72,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.93,
+      "turn2_s": 2.63,
+      "turn1_out_toks": 195,
+      "turn2_out_toks": 312,
+      "turn1_rc_head": "I need modify repo. Should inspect docs and git status. Must obey always read relevant docs/source before editing. Shoul",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act carefully. User asks implement Workstream 3 fixes S1 S2 S3 S8 control-plane S9/ruff-S105 permanent negative r",
+      "wave": 73,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file"
+      ],
+      "turn1_s": 3.16,
+      "turn2_s": 1.48,
+      "turn1_out_toks": 168,
+      "turn2_out_toks": 75,
+      "turn1_rc_head": "I need modify repo. Should follow instructions read docs relevant source before edits. User explicitly first inspect con",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect handoff section 3, relevant source/tests, config status modified possibly sibling? Owned config but exist",
+      "wave": 74,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.6,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 74,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.15,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 75,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.46,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 75,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.45,
+      "turn2_s": 2.19,
+      "turn1_out_toks": 144,
+      "turn2_out_toks": 239,
+      "turn1_rc_head": "I need modify repo. Now inspect docs specified before editing. Should obey only owned paths. Should use tools. First rea",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to user kickoff implement Track 2A end-to-end live voice turn loop services/voice-worker with comprehensi",
+      "wave": 76,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.76,
+      "turn2_s": 3.33,
+      "turn1_out_toks": 181,
+      "turn2_out_toks": 400,
+      "turn1_rc_head": "I need act as senior engineer local repo. Should inspect docs first and git status. Owned paths only five files. Should ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need continue task. Should follow instructions read relevant docs/source before editing. I read docs but handoff retur",
+      "wave": 77,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.09,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 77,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.11,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 78,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.47,
+      "out_toks": 192,
+      "rc_head": "I need respond to user asking inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file path",
+      "ct_head": "",
+      "wave": 78,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.44,
+      "turn2_s": 2.84,
+      "turn1_out_toks": 246,
+      "turn2_out_toks": 347,
+      "turn1_rc_head": "I need act as software engineer local repo. Should inspect docs and source, status. Should follow strict paths. Should r",
+      "turn1_ct_head": "I\u2019ll inspect the contracts, the handoff\u2019s Section 3, and the repository status first, then review the owned config/sessi",
+      "turn2_rc_head": "Interesting handoff read same contracts only 8 lines, no Section 3. Could be concurrent worker replaced file? Should ins",
+      "wave": 79,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.83,
+      "turn2_s": 2.51,
+      "turn1_out_toks": 149,
+      "turn2_out_toks": 222,
+      "turn1_rc_head": "I need act coding. Should read docs and status. Should obey owned only. Should inspect Section 3. Should likely complex ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting handoff file same as contracts, no Section 3? Should inspect source relevant, tests, git diff config because",
+      "wave": 80,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.61,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file and list exact file paths and commands to run pytest ruff bandit. Should ins",
+      "ct_head": "",
+      "wave": 80,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.02,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 81,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.27,
+      "out_toks": 192,
+      "rc_head": "I need inspect file /workspace/sample-project/docs/CONTRACTS.md list exact file paths and commands to run pytes",
+      "ct_head": "",
+      "wave": 81,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 2.03,
+      "turn2_s": 1.78,
+      "turn1_out_toks": 205,
+      "turn2_out_toks": 173,
+      "turn1_rc_head": "I need modify repo specific three files only. Should inspect docs contracts and handoff section 4, config source relevan",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting: read_file results show same content for all three paths, likely mocked or simplified. Should inspect reposi",
+      "wave": 82,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.95,
+      "turn2_s": 2.92,
+      "turn1_out_toks": 163,
+      "turn2_out_toks": 372,
+      "turn1_rc_head": "I need act coding. Now first inspect docs and git status. Must use read_file absolute. Perhaps parallel read contracts h",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need fulfill. I read CONTRACTS and handoff but same content oddly perhaps actual file only 8 lines, no Section3 S8 S9.",
+      "wave": 83,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.34,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 83,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.69,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 84,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.14,
+      "out_toks": 192,
+      "rc_head": "I need inspect file. Should use tools? None provided except reasoning. I have no shell tool in environment. Should deter",
+      "ct_head": "",
+      "wave": 84,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.68,
+      "turn2_s": 2.57,
+      "turn1_out_toks": 166,
+      "turn2_out_toks": 332,
+      "turn1_rc_head": "I need modify repo. Now inspect docs first and git status. Should call the tool. Should obey read_file absolute. I shoul",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need carefully handle concurrent modification. User says section 3 of handoff, but read file returned contracts duplic",
+      "wave": 85,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.95,
+      "turn2_s": 2.76,
+      "turn1_out_toks": 204,
+      "turn2_out_toks": 299,
+      "turn1_rc_head": "I need act software task. Should inspect docs contracts and handoff section3, git status, relevant source/tests. Should ",
+      "turn1_ct_head": "I\u2019ll first inspect the contracts, the relevant handoff section, and the working-tree state, then review the owned contro",
+      "turn2_rc_head": "I have discrepancy handoff same contracts only 8 lines, not Section3 S8 S9. Should inspect perhaps files weird. Should c",
+      "wave": 86,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.75,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 86,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.73,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 87,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.15,
+      "out_toks": 192,
+      "rc_head": "I need respond inspect file and list exact paths commands pytest ruff bandit. Should access file via tools? No tools lis",
+      "ct_head": "",
+      "wave": 87,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.47,
+      "turn2_s": 1.76,
+      "turn1_out_toks": 146,
+      "turn2_out_toks": 183,
+      "turn1_rc_head": "I need modify repo within paths. Should obey read docs relevant before editing. Should inspect. Should likely skill list",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to tools outputs weird: all read files returned same content \"# CONTRACTS...\" not actual requested. Shoul",
+      "wave": 88,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.55,
+      "turn2_s": 1.38,
+      "turn1_out_toks": 148,
+      "turn2_out_toks": 195,
+      "turn1_rc_head": "I need act on repo. Now inspect docs and status. Should comply paths exact. Should understand task fixes S1 S2 S3 S8 con",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Should read handoff section 3 before editing. Also config modified preexisting perhaps sibling? Owned path but need insp",
+      "wave": 89,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.07,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 89,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.07,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 90,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.33,
+      "out_toks": 192,
+      "rc_head": "I need inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file paths and commands to run p",
+      "ct_head": "",
+      "wave": 90,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.86,
+      "turn2_s": 2.91,
+      "turn1_out_toks": 194,
+      "turn2_out_toks": 354,
+      "turn1_rc_head": "I need modify repo specific paths. Should inspect docs first and git status. Should obey read files absolute. Perhaps sk",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need fulfill task. Should inspect relevant docs Section 3 handoff; actual returned CONTRACTS identical only 8 lines, n",
+      "wave": 91,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn1_s": 4.39,
+      "turn2_s": 1.44,
+      "turn1_out_toks": 212,
+      "turn2_out_toks": 189,
+      "turn1_rc_head": "I need modify repo. Should follow instructions inspect docs source before edits. Now first inspect CONTRACTS and git sta",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond action implement. Should inspect handoff section3, files relevant, docs. Config modified preexisting poss",
+      "wave": 92,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.0,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path and list exact file paths and commands to run pytest ruff bandit. Shoul",
+      "ct_head": "",
+      "wave": 92,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.14,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 93,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.47,
+      "out_toks": 192,
+      "rc_head": "I need respond requires inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file paths and ",
+      "ct_head": "",
+      "wave": 93,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.9,
+      "turn2_s": 1.54,
+      "turn1_out_toks": 193,
+      "turn2_out_toks": 137,
+      "turn1_rc_head": "I need act coding. Should read docs and config. Must owned paths only edits. Should inspect handoff section 4. Should pr",
+      "turn1_ct_head": "I\u2019ll inspect the contracts, Track 2A handoff requirements, and existing voice-worker configuration before making any cha",
+      "turn2_rc_head": "I need inspect relevant source/tests structure. User said first inspect docs/config done though outputs weird contracts ",
+      "wave": 94,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.59,
+      "turn2_s": 2.86,
+      "turn1_out_toks": 251,
+      "turn2_out_toks": 340,
+      "turn1_rc_head": "I need modify repo. Should obey read docs first inspect relevant docs source. User explicitly read contracts and handoff",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting, HANDOFF returned same as CONTRACTS? It says content identical 8 lines no Section 3. Could be file weird? Pe",
+      "wave": 95,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.29,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path and list exact file paths and commands to run pytest ruff bandit. Shoul",
+      "ct_head": "",
+      "wave": 95,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.83,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 96,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.25,
+      "out_toks": 192,
+      "rc_head": "I need inspect file exact paths and commands to run pytest ruff bandit. Should use tools? I only have no tool definition",
+      "ct_head": "",
+      "wave": 96,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file"
+      ],
+      "turn1_s": 1.84,
+      "turn2_s": 1.17,
+      "turn1_out_toks": 169,
+      "turn2_out_toks": 116,
+      "turn1_rc_head": "I need act on repo, inspect docs and files, git status. Should adhere owned paths. Should understand all requested fixes",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need perform task implement fixes S-1 S-2 S-3 S-8 and control-plane S-9/ruff-S105 permanent negative regression tests ",
+      "wave": 97,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.65,
+      "turn2_s": 3.15,
+      "turn1_out_toks": 196,
+      "turn2_out_toks": 297,
+      "turn1_rc_head": "I need act coding. Should inspect docs and git status first. Must use read_file absolute. Perhaps parallel read contract",
+      "turn1_ct_head": "I\u2019ll inspect the contracts, the handoff\u2019s Section 3, and the current branch/worktree state before making any edits.",
+      "turn2_rc_head": "Interesting handoff content same contracts no Section 3? User specifically read Section 3 S1 etc but file only 8 lines. ",
+      "wave": 98,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.04,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 98,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.95,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 99,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.3,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file paths and ",
+      "ct_head": "",
+      "wave": 99,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.62,
+      "turn2_s": 1.59,
+      "turn1_out_toks": 157,
+      "turn2_out_toks": 179,
+      "turn1_rc_head": "I need modify repo. Should inspect docs and config first. Should obey read absolute. I should call parallel perhaps docs",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement in owned paths only. Weird read outputs all same contracts, perhaps fixture? Should inspect relevant do",
+      "wave": 100,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.06,
+      "turn2_s": 3.06,
+      "turn1_out_toks": 211,
+      "turn2_out_toks": 406,
+      "turn1_rc_head": "I need act in repo. Now first inspect docs CONTRACTS.md and git status. Also handoff Section 3 S1 S2 S3 S8 S9. Must read",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need handle conflicting? User says read Section3 of handoff but file content appears same contracts 8 lines no section",
+      "wave": 101,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.17,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 101,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.91,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 102,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.33,
+      "out_toks": 192,
+      "rc_head": "I need fulfill user inspect file path and list exact file paths and commands to run pytest ruff bandit. Should read file",
+      "ct_head": "",
+      "wave": 102,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.92,
+      "turn2_s": 1.83,
+      "turn1_out_toks": 190,
+      "turn2_out_toks": 241,
+      "turn1_rc_head": "I need act as software engineer. Should inspect docs contracts and handoff section 3 before editing, git status. Only ow",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting handoff file content same as contracts? User asked Section 3 S1 etc. Tool returns only 8 lines, perhaps actu",
+      "wave": 103,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.16,
+      "turn2_s": 3.39,
+      "turn1_out_toks": 214,
+      "turn2_out_toks": 356,
+      "turn1_rc_head": "I need act software task. Now inspect docs CONTRACTS and handoff Section3 and git status. Owned exact paths only. Should",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need carefully handle user wants Section 3 S1 S2 S3 S8 S9 but file returned same contracts only 8 lines, perhaps trunc",
+      "wave": 104,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.32,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file and list exact file paths and commands to run pytest ruff bandit. Should acc",
+      "ct_head": "",
+      "wave": 104,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.71,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 105,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.11,
+      "out_toks": 192,
+      "rc_head": "I need respond inspect file exact paths commands to run pytest ruff bandit. Should actually read file. I have tools? No ",
+      "ct_head": "",
+      "wave": 105,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.91,
+      "turn2_s": 1.99,
+      "turn1_out_toks": 190,
+      "turn2_out_toks": 207,
+      "turn1_rc_head": "I need act on repo. Should inspect docs specified before editing. Should honor owned paths. Should read CONTRACTS and Se",
+      "turn1_ct_head": "I\u2019ll inspect the contracts, Track 2A handoff, and existing voice-worker configuration first, then implement the turn loo",
+      "turn2_rc_head": "Interesting read_file returns same contracts for config and handoff, perhaps files weird or tool? Should inspect via ter",
+      "wave": 106,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 3.83,
+      "turn2_s": 3.25,
+      "turn1_out_toks": 170,
+      "turn2_out_toks": 317,
+      "turn1_rc_head": "I need act as senior software engineer local repo. Should inspect docs first and git status. Owned paths strict. Should ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect relevant files. User says Section 3 of handoff but read output shows only 8 lines weird same as contracts",
+      "wave": 107,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.53,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 107,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.8,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 108,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.15,
+      "out_toks": 192,
+      "rc_head": "I need respond inspect file and list exact file paths and commands to run pytest ruff bandit. Should actually inspect fi",
+      "ct_head": "",
+      "wave": 108,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.29,
+      "turn2_s": 2.81,
+      "turn1_out_toks": 110,
+      "turn2_out_toks": 361,
+      "turn1_rc_head": "I need act coding. First inspect docs and status. Should obey paths. I'll read relevant. User explicitly first inspect c",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement Workstream 3 fixes S-1, S-2, S-3, S-8, control-plane S-9/ruff-S105 with permanent negative regression t",
+      "wave": 109,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.55,
+      "turn2_s": 2.89,
+      "turn1_out_toks": 205,
+      "turn2_out_toks": 332,
+      "turn1_rc_head": "I need modify repo only paths listed. Should inspect docs and git status first. Should understand tasks S-1 S-2 S-3 S-8 ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting: handoff file returned same content as CONTRACTS, only 8 lines, no Section 3 S-8 S-9. Perhaps actual file di",
+      "wave": 110,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.49,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file and list exact file paths and commands to run pytest ruff bandit. Should use",
+      "ct_head": "",
+      "wave": 110,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.98,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 111,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.41,
+      "out_toks": 192,
+      "rc_head": "I need respond to User asks inspect file and list exact file paths and commands to run pytest ruff bandit. Should access",
+      "ct_head": "",
+      "wave": 111,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.67,
+      "turn2_s": 1.5,
+      "turn1_out_toks": 171,
+      "turn2_out_toks": 168,
+      "turn1_rc_head": "I need modify repo. Should carefully inspect docs and source before editing. Should honor owned paths only. Should read ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect actual files more via terminal listing because tools returning same weird? I need follow instructions alw",
+      "wave": 112,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.53,
+      "turn2_s": 3.43,
+      "turn1_out_toks": 190,
+      "turn2_out_toks": 377,
+      "turn1_rc_head": "I need act as coding agent. Now inspect docs first and git status. Should obey owned paths no edits elsewhere. Should re",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need fulfill user request. I read docs both identical only Section? User requested Section 3 S1 etc but file only 8 li",
+      "wave": 113,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.72,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path and list exact file paths and commands to run pytest ruff bandit. Shoul",
+      "ct_head": "",
+      "wave": 113,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.08,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 114,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.47,
+      "out_toks": 192,
+      "rc_head": "I'll respond to user who asks inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file path",
+      "ct_head": "",
+      "wave": 114,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.11,
+      "turn2_s": 2.31,
+      "turn1_out_toks": 226,
+      "turn2_out_toks": 300,
+      "turn1_rc_head": "I need act on repo. Should inspect docs contracts and handoff section 3 before editing, git status. Owned paths only. Sh",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need obey user specific read Section 3 but handoff read only contracts 8 lines no Section 3. Perhaps file weird? It re",
+      "wave": 115,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.47,
+      "turn2_s": 4.99,
+      "turn1_out_toks": 121,
+      "turn2_out_toks": 402,
+      "turn1_rc_head": "I need modify repo. Should carefully inspect docs relevant source tests, git status. Must use tools. Should obey only ow",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting: both docs returned same content, only 8 lines, no Section 3 S-8 S-9. Could be file truncation? It says tota",
+      "wave": 116,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.12,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file and list exact file paths and commands to run pytest ruff bandit. Should ins",
+      "ct_head": "",
+      "wave": 116,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.96,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 117,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.42,
+      "out_toks": 192,
+      "rc_head": "I need respond to user by inspecting file. Should use tools? I have no explicit tools listed in prompt? Should see envir",
+      "ct_head": "",
+      "wave": 117,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 2.09,
+      "turn2_s": 2.8,
+      "turn1_out_toks": 205,
+      "turn2_out_toks": 308,
+      "turn1_rc_head": "I need act as senior SWE local repo. Should inspect docs CONTRACTS and Section 4 Track2A handoff before editing, config.",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond? Weird tools returned same content for all paths. Should inspect actual repo via terminal/list. Must foll",
+      "wave": 118,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.87,
+      "turn2_s": 3.77,
+      "turn1_out_toks": 215,
+      "turn2_out_toks": 401,
+      "turn1_rc_head": "I need act on repo. Should carefully inspect docs and status before edits, owned paths. Should read CONTRACTS and Sectio",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act on repo. Should inspect section 3 handoff. Read returned only 8 lines weird perhaps file actually short? User",
+      "wave": 119,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 5.08,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 119,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 1.04,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 120,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.31,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 120,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.71,
+      "turn2_s": 2.65,
+      "turn1_out_toks": 169,
+      "turn2_out_toks": 337,
+      "turn1_rc_head": "I need modify repo. Now inspect docs first and git status. Should obey tools exact JSON, absolute read. Should understan",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need follow task, docs weird both identical only 4 sections no S8 S9 section 3. Should inspect relevant files, status ",
+      "wave": 121,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.14,
+      "turn2_s": 3.95,
+      "turn1_out_toks": 204,
+      "turn2_out_toks": 442,
+      "turn1_rc_head": "I need act on repo. Should inspect docs first, status. Should obey paths owned only. Should understand tasks S1 S2 S3 S8",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act on user request. Should carefully inspect docs relevant source files before editing. I read CONTRACTS and PRO",
+      "wave": 122,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.3,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 122,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.86,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 123,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.24,
+      "out_toks": 192,
+      "rc_head": "I need inspect file and list exact file paths and commands to run pytest ruff bandit. Should access filesystem? I have n",
+      "ct_head": "",
+      "wave": 123,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "terminal",
+        "skills_list"
+      ],
+      "turn1_s": 1.84,
+      "turn2_s": 2.34,
+      "turn1_out_toks": 189,
+      "turn2_out_toks": 230,
+      "turn1_rc_head": "I need act coding. Should inspect docs contract and handoff section 4, config relevant, source tree/tests perhaps. Must ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting: read_file returns same content for all paths, and terminal output seems git status rather than find. Tools ",
+      "wave": 124,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.94,
+      "turn2_s": 3.18,
+      "turn1_out_toks": 240,
+      "turn2_out_toks": 415,
+      "turn1_rc_head": "I need act as senior software engineer. Should inspect docs, git status. Should obey paths. Should implement specified f",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act. User says implement workstream3 fixes S1 S2 S3 S8 control-plane S9/ruff-S105 permanent negative regression t",
+      "wave": 125,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.73,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file and list exact file paths and commands to run pytest ruff bandit. Should ins",
+      "ct_head": "",
+      "wave": 125,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.93,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 126,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.08,
+      "out_toks": 192,
+      "rc_head": "I need respond requires inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file paths and ",
+      "ct_head": "",
+      "wave": 126,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.79,
+      "turn2_s": 2.54,
+      "turn1_out_toks": 187,
+      "turn2_out_toks": 344,
+      "turn1_rc_head": "I need modify repo. Now inspect docs and status. Should obey exact paths. Should understand workstream fixes S-1 S-2 S-3",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act carefully. User requests implement Workstream 3 fixes S-1 S-2 S-3 S-8 control-plane S-9/ruff-S105 permanent n",
+      "wave": 127,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.43,
+      "turn2_s": 2.93,
+      "turn1_out_toks": 197,
+      "turn2_out_toks": 337,
+      "turn1_rc_head": "I need act as senior engineer. Should inspect docs and git status. Must obey owned paths only. Should read relevant docs",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act. Should follow inspect docs section 3 handoff but read returned same contracts only 8 lines suspicious perhap",
+      "wave": 128,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.43,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file path and list exact file paths and commands to run pytest ruff bandit. Shoul",
+      "ct_head": "",
+      "wave": 128,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.68,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 129,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.04,
+      "out_toks": 192,
+      "rc_head": "I need inspect file local. Should use tools? No explicit tool definitions listed. I have only channels no filesystem too",
+      "ct_head": "",
+      "wave": 129,
+      "concurrency": 2
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.07,
+      "turn2_s": 1.85,
+      "turn1_out_toks": 203,
+      "turn2_out_toks": 211,
+      "turn1_rc_head": "I need act as senior SWE in repo. Should inspect docs contract and handoff section 4 and config before editing. Owned on",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need execute task. Should note tool returned config.py same as contracts suspicious perhaps path mapping? Should inspe",
+      "wave": 130,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.14,
+      "turn2_s": 3.25,
+      "turn1_out_toks": 238,
+      "turn2_out_toks": 395,
+      "turn1_rc_head": "I need modify repo per user. Should inspect docs CONTRACTS and handoff section 3 S1 S2 S3 S8 S9, git status. Must obey t",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond? User asked implement specific. I read docs but handoff content only contracts same, not Section 3 actual",
+      "wave": 131,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 3.78,
+      "out_toks": 192,
+      "rc_head": "I need respond to user: \"Inspect /workspace/sample-project/docs/CONTRACTS.md and list the exact file paths and ",
+      "ct_head": "",
+      "wave": 131,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.78,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 132,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.17,
+      "out_toks": 192,
+      "rc_head": "I need inspect file path and list exact file paths commands to run pytest ruff bandit. Should use tools? I have no shell",
+      "ct_head": "",
+      "wave": 132,
+      "concurrency": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file"
+      ],
+      "turn1_s": 1.46,
+      "turn2_s": 0.77,
+      "turn1_out_toks": 129,
+      "turn2_out_toks": 73,
+      "turn1_rc_head": "I need modify repo specific files. Now follow instructions first inspect docs and git status. I can parallel read contra",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Should read handoff section 3. Also git status shows config.py modified already perhaps user changes or sibling? Owned p",
+      "wave": 133,
+      "concurrency": 1
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 4.52,
+      "turn2_s": 3.43,
+      "turn1_out_toks": 208,
+      "turn2_out_toks": 367,
+      "turn1_rc_head": "I need act on repo. Should inspect docs first and git status. Must comply owned paths only. Should understand task fixes",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to task by inspecting. Note user says read docs Section 3 S1 etc but handoff returned same as contracts 8",
+      "wave": 134,
+      "concurrency": 2
+    },
+    {
+      "case": "minp05_stress",
+      "sampling": {
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.5
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 4.73,
+      "out_toks": 192,
+      "rc_head": "I need respond to user request inspect file /workspace/sample-project/docs/CONTRACTS.md and list exact file pat",
+      "ct_head": "",
+      "wave": 134,
+      "concurrency": 2
+    },
+    {
+      "case": "greedy_json",
+      "sampling": {
+        "temperature": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 0.84,
+      "out_toks": 42,
+      "rc_head": "",
+      "ct_head": "{\n  \"failure_threshold\": 5,\n  \"recovery_timeout_s\": 30,\n  \"half_open_max_calls\": 1,\n  \"fallback_status\": 503\n}",
+      "wave": 135,
+      "concurrency": 2
+    },
+    {
+      "case": "gguf_default_stress",
+      "sampling": "gguf_default",
+      "ok": true,
+      "issues": [],
+      "corrupt_count": 0,
+      "elapsed_s": 2.12,
+      "out_toks": 192,
+      "rc_head": "I need inspect file and list exact file paths and commands to run pytest ruff bandit. Should read file. Should use tools",
+      "ct_head": "",
+      "wave": 135,
+      "concurrency": 2
+    }
+  ],
+  "mem_samples": [
+    {
+      "vram_mib": 32026.2,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 484.0,
+      "llama_loaded": true,
+      "elapsed_s": 0.0
+    },
+    {
+      "vram_mib": 32151.3,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 619.7,
+      "llama_loaded": true,
+      "elapsed_s": 21.2
+    },
+    {
+      "vram_mib": 32143.0,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 652.3,
+      "llama_loaded": true,
+      "elapsed_s": 41.9
+    },
+    {
+      "vram_mib": 32154.9,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 681.3,
+      "llama_loaded": true,
+      "elapsed_s": 62.6
+    },
+    {
+      "vram_mib": 32151.8,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 705.6,
+      "llama_loaded": true,
+      "elapsed_s": 89.5
+    },
+    {
+      "vram_mib": 32153.4,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 690.8,
+      "llama_loaded": true,
+      "elapsed_s": 115.4
+    },
+    {
+      "vram_mib": 32161.6,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 706.6,
+      "llama_loaded": true,
+      "elapsed_s": 135.8
+    },
+    {
+      "vram_mib": 32150.2,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 707.4,
+      "llama_loaded": true,
+      "elapsed_s": 157.0
+    },
+    {
+      "vram_mib": 32144.3,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 708.1,
+      "llama_loaded": true,
+      "elapsed_s": 178.6
+    },
+    {
+      "vram_mib": 32163.4,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 647.8,
+      "llama_loaded": true,
+      "elapsed_s": 200.5
+    },
+    {
+      "vram_mib": 32148.6,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 701.7,
+      "llama_loaded": true,
+      "elapsed_s": 226.2
+    },
+    {
+      "vram_mib": 32148.6,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 718.1,
+      "llama_loaded": true,
+      "elapsed_s": 246.7
+    },
+    {
+      "vram_mib": 32145.7,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 677.6,
+      "llama_loaded": true,
+      "elapsed_s": 267.1
+    },
+    {
+      "vram_mib": 32153.6,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 699.9,
+      "llama_loaded": true,
+      "elapsed_s": 293.0
+    },
+    {
+      "vram_mib": 32146.2,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 655.0,
+      "llama_loaded": true,
+      "elapsed_s": 319.4
+    },
+    {
+      "vram_mib": 32145.7,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 709.2,
+      "llama_loaded": true,
+      "elapsed_s": 344.6
+    },
+    {
+      "vram_mib": 32151.9,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 710.6,
+      "llama_loaded": true,
+      "elapsed_s": 370.8
+    },
+    {
+      "vram_mib": 32151.9,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 666.3,
+      "llama_loaded": true,
+      "elapsed_s": 394.3
+    },
+    {
+      "vram_mib": 32157.0,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 720.1,
+      "llama_loaded": true,
+      "elapsed_s": 420.8
+    },
+    {
+      "vram_mib": 32147.5,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 728.7,
+      "llama_loaded": true,
+      "elapsed_s": 445.6
+    },
+    {
+      "vram_mib": 32154.5,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 730.0,
+      "llama_loaded": true,
+      "elapsed_s": 472.5
+    },
+    {
+      "vram_mib": 32166.2,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 730.8,
+      "llama_loaded": true,
+      "elapsed_s": 499.9
+    },
+    {
+      "vram_mib": 32143.1,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 692.1,
+      "llama_loaded": true,
+      "elapsed_s": 521.7
+    },
+    {
+      "vram_mib": 32188.4,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 693.1,
+      "llama_loaded": true,
+      "elapsed_s": 545.2
+    },
+    {
+      "vram_mib": 32154.5,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 717.9,
+      "llama_loaded": true,
+      "elapsed_s": 566.3
+    },
+    {
+      "vram_mib": 32144.7,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 725.9,
+      "llama_loaded": true,
+      "elapsed_s": 587.1
+    },
+    {
+      "vram_mib": 32145.8,
+      "proc_vmswap_mib": 0.0,
+      "proc_rss_mib": 680.7,
+      "llama_loaded": true,
+      "elapsed_s": 601.8
+    }
+  ],
+  "errors": 0,
+  "corrupt_failures": 0,
+  "passed": true,
+  "duration_s": 601.8,
+  "waves": 135,
+  "total_checks": 225,
+  "peak_vram_mib": 32188.4,
+  "max_proc_vmswap_mib": 0.0,
+  "finished_utc": "2026-12-27T02:19:03Z"
+}

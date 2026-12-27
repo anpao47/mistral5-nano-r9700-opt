@@ -1,0 +1,40 @@
+From d8219bc2069544be4c2060a562d9d718cbe2b201 Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Sat, 26 Dec 2026 20:59:06 -0500
+Subject: [PATCH] ggml-vulkan: fix workgroup max reduction in soft_max_large2/3
+
+Use vals[tid] instead of the per-thread scalar max_val in the shared-memory tree reduction in soft_max_large2.comp and soft_max_large3.comp. Previously every reduction step overwrote prior progress so only 8/128 workgroup partials (tid in {0,1,3,7,15,31,63,127}) contributed to vals[0], yielding -inf max -> NaN softmax/cumsum -> clamp(0,1,N) -> vocab_size-1 under sparse min_p + full-vocab (ncols > 16384) backend sampling.
+---
+ ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large2.comp | 2 +-
+ ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large3.comp | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large2.comp b/ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large2.comp
+index 69524f5f7..97d834760 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large2.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large2.comp
+@@ -36,7 +36,7 @@ void main() {
+     barrier();
+     [[unroll]] for (uint s = BLOCK_SIZE / 2; s > 0; s >>= 1) {
+         if (tid < s) {
+-            vals[tid] = max(max_val, vals[tid + s]);
++            vals[tid] = max(vals[tid], vals[tid + s]);
+         }
+         barrier();
+     }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large3.comp b/ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large3.comp
+index 06efd7d9f..824b38acb 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large3.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/soft_max_large3.comp
+@@ -38,7 +38,7 @@ void main() {
+     barrier();
+     [[unroll]] for (uint s = BLOCK_SIZE / 2; s > 0; s >>= 1) {
+         if (tid < s) {
+-            vals[tid] = max(max_val, vals[tid + s]);
++            vals[tid] = max(vals[tid], vals[tid + s]);
+             sumsh[tid] += sumsh[tid + s];
+         }
+         barrier();
+-- 
+2.53.0
+
