@@ -271,3 +271,82 @@ To trade `-2.2%..-2.5%` on generic non-repetitive decode (`canon5`) and extra VR
    # Replace `--spec-type none` with:
    --spec-type ngram-mod --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 3 --spec-ngram-mod-n-match 12
    ```
+
+---
+
+## 10. Post-Promotion Bugfixes (`0076` + `0077` / `mistral5-nano-opt18-rc2`) & Option B (`mod_nm12_m3`) 60-Minute Live Soak
+
+Following initial promotion of `opt18-rc1` (`--spec-type none`), enabling Option B (`mod_nm12_m3`) directly on `mistral5-nano-max` uncovered two Vulkan bugs under sustained mixed greedy + sampled `c=2` speculative traffic. Both were root-caused, fixed surgically in `0076` and `0077`, verified, frozen as **`mistral5-nano-opt18-rc2`**, promoted live with `mod_nm12_m3` + `GGML_VK_MAX_CACHED_GRAPHS=16`, and soaked for 60 full minutes with **0 errors** and **flat VRAM**.
+
+### Build Identity — `mistral5-nano-opt18-rc2`
+
+| Field | Value |
+|---|---|
+| Tag | `mistral5-nano-opt18-rc2` |
+| Upstream base SHA | `cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` |
+| Final `HEAD` SHA | `469cb9f474d84fa9935f2cc32e6a779f0964cbe8` |
+| Verified `tree_sha` | `d0cbd8fff52d1ae4fe84e354941516bace8d99f6` |
+| Version string | `version: 1.2.0-dev (build 13715, commit 469cb9f47)` (no `-dirty`) |
+| Patch stack | `patches/opt18/` (**77** patches, `0001..0077`) |
+| Frozen dir (DISIRI) | `/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt18-rc2/bin` |
+| Manifest JSON | `runs/phase20/opt18_rc2_freeze_manifest.json` (`created_utc: 2026-12-26T23:40:48Z`) |
+
+| Artifact | SHA-256 (`opt18-rc2`) |
+|---|---|
+| `llama-server` | `7233dbcff77f8a2fbbc680130b9d16bd05044fe1fc470941bc3896bc2e3a8fb0` |
+| `llama-bench` | `0422a5d20c9b291f4d708cd307efeb9154996f3241ef49220432956f328b1543` |
+| `llama-perplexity` | `cb9c7bdb9191cdad44c2d30f6bec8762b0cac68ffbcfb8a85f140bd437fe4dcb` |
+| `llama-cli` | `7d097c7080efd1b3b691a68555408ddd163080317c62f8a817903e5d8ae3ebfe` |
+| `test-backend-ops` | `52019cd4acf03899886a3e0bed5858a758a4827e0b4720b03e67acf0752fb6c0` |
+| `libggml-vulkan.so.1.3.0` | `586d48691eafc59c9c8e50fdc6d1effa80e4961fd7331af15bb6f12a6df8baf5` |
+| `libllama.so.1.2.0` | `d7553248b72f3d32d37040c02c71167cf71e93d4ab356286a87731ba0f4c8540` |
+| `libllama-common.so.1.2.0` | `365a3a689ac3f0d3fbb9a699fd00d7445aaf26ac94d8329c91e209a4b616bbbb` |
+
+### Root Causes & Fixes (`0076` & `0077`)
+
+1. **Patch `0076` (`b5ee2ed49`) — `ggml-vulkan: emit LMHEAD_SCREEN_ARGMAX at argmax node to prevent gallocr buffer aliasing`:**
+   - **Symptom (`opt18-rc1` + `mod_nm12_m3`):** First soak aborted at `782.4s` after 3 `HTTP 500` errors on `(json_structured [greedy], sampled_code [sampled])` `c=2` waves (`runs/phase20/gate4/gate4_soak_mod_nm12_m3.json`). Isolated `llama-swap` repro (`runs/phase20/repro_swap_500.json`) captured the exact exception at `609.5s`: `vector::_M_range_check: __n (which is 1108285056) >= this->size() (which is 262144)` (`1108285056 == 0x420F1680 ≈ 35.77f`).
+   - **Root Cause:** `ggml_vk_lmhead_screen_argmax()` dispatched `p_argmax` early at the `MUL_MAT` node instead of deferring to `entry.argmax_idx[a]` (unlike `p_topk`). Under mixed greedy + sampled `c=2` speculation, `gallocr` aliased slot 1's not-yet-live `argmax_out[a]` with slot 0's `F32` sampler intermediates, overwriting the greedy token ID with a float32 logit. `lmhead_screen_argmax.comp` also hard-coded `dst[0]` instead of respecting subbuffer offset.
+   - **Fix:** Added `dst_off` push constant to `lmhead_screen_argmax.comp`, deferred `p_argmax` dispatch into `vk_lmhead_argmax_emit[le.argmax_idx[a]]` via `ggml_vk_lmhead_screen_emit_argmax()` using `sub_with_off4()`, and removed `argmax_out[a]` from `g_out` at the `MUL_MAT` node.
+   - **Verification (`build 13714`):** `TBO MUL_MAT,ARGMAX,TOP_K` `4,242/4,242` PASS (`ON`, `GGML_VK_DISABLE_LMHEAD_SCREEN=1`, `GGML_VK_DISABLE_LMHEAD_SCREEN_IQ4_XS=1`); `PPL = 6.5940 ± 0.20806` (`Δ = +0.0000`); `spec_code_edit_rc2.json`: `baseline ce=145.70 / c5=148.27 (3/3 SHA)`, `mod_nm12_m3 ce=245.30 / c5=145.02 (935/961=97.29%, 3/3 SHA)`, `mod_nm16_m12 ce=261.85 / c5=144.38 (1119/1176=95.15%, 3/3 SHA)`; 15-min isolated `llama-swap` repro (`repro_swap_500_rc2.json`): `447` reqs, `64` `c=2`, `31/31` deep32k, **`0` HTTP 500 errors**.
+
+2. **Patch `0077` (`469cb9f47`) — `ggml-vulkan: reap stale captured graphs and make max cached graphs configurable`:**
+   - **Symptom:** During the 15-min `llama-swap` repro on `0076` (`repro_swap_500_rc2.json`), VRAM crept `+384.7 MiB` (`32,145.3 -> 32,530.0 MiB`) across `3,848` `graph realloc` events.
+   - **Root Cause:** Every `sched_reserve()` destroyed/reallocated the compute buffer (incrementing `buffer_destroy_count`), leaving invalidated Vulkan graph captures (`vk::CommandPool` + `vk::DescriptorPool`s) alive inside `ctx->vk_graphs` up to `VK_MAX_CACHED_GRAPHS = 256`.
+   - **Fix:** Reap stale captures (`destroy_count_at_capture != cur_destroy_count`) inside `ggml_vk_graph_cleanup()` before destroying `vk_graphs_retired` (kill switch `GGML_VK_DISABLE_GRAPH_RETIRE_STALE=1`), and expose `GGML_VK_MAX_CACHED_GRAPHS` (default `256`, clamped `1..256`).
+   - **Verification (`build 13715`):** `TBO MUL_MAT,ARGMAX,TOP_K` `4,242/4,242` PASS (`ON`, `GGML_VK_DISABLE_GRAPH_RETIRE_STALE=1`, `GGML_VK_MAX_CACHED_GRAPHS=16`). Reaping alone cut 15-min peak VRAM by **`-179.4 MiB`** (`32,530.0 -> 32,350.6 MiB`, `repro_swap_500_rc2_p77.json`); adding `GGML_VK_MAX_CACHED_GRAPHS=16` in production kept 60-min VRAM completely flat at **`32,175 MiB`** (`peak = 32,224.2 MiB`, **`-305.8 MiB`** vs `0076`).
+
+### Live Configuration (`fleet-inference.service`, `http://<DISIRI_HOST>:8000`)
+- Active build: `/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt18-rc2/bin/llama-server`
+- Top alias: `mistral5_nano_opt18_rc2_iq2s_2x64k` (previous aliases retained)
+- Added env: `GGML_VK_MAX_CACHED_GRAPHS=16`
+- Spec flags: `--spec-type ngram-mod --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 3 --spec-ngram-mod-n-match 12`
+- Backup for instant rollback: `/home/<user>/.config/llama-swap/config.yaml.bak-opt18-rc1-none-20261226` (and `config.yaml.bak-opt17-20261226`).
+- Post-promotion live smoke: greedy `'391'` (`19.48s` cold load), sampled OK, JSON-edit `142/147` (`96.6%`) @ `196.84 t/s`, `VmSwap = 0 kB`, `VRAM = 32,108.9 MiB`.
+
+### 60-Minute Live Guarded Soak (`runs/phase20/gate4/gate4_soak_opt18_rc2_mod_nm12_m3.json`)
+
+| Metric | Value | Threshold |
+|---|---:|---:|
+| Duration | `3,602.3 s` | `3,600 s` |
+| Total requests | `1,764` | — |
+| Concurrent `c=2` waves | `252` | — |
+| Deep `~32K` needle checks | **`126 / 126` (100%)** | `100%` |
+| `code_edit_json` spec acceptance | **`90,216 / 92,988` (`97.02%`)** | `> 80%` |
+| Errors / Aborted | **`0` / `false`** | `0 / false` |
+| Peak VRAM | **`32,224.2 MiB`** (`32,176.5 @ 60s -> 32,175.0 @ 3,548s`, flat!) | `< 32,400.0 MiB` |
+| Peak RSS | **`0.83 GiB`** | — |
+| Max `proc_vmswap` | **`0.0 MiB`** | `0.0 MiB` |
+| Peak system `swap_delta` | **`0.0 MiB`** | `<= 200.0 MiB` |
+| Probe `first10` -> `last10` | `294.07 -> 298.64 t/s` (`+1.554%` warmup speedup*) | `|drift| < 1.0%` |
+| Max thermals / PPT | `edge 62.0°C`, `junction 89.0°C`, `mem 78.0°C`, `PPT 352.0W` | — |
+
+\*Note: `gate4_soak_opt18_rc2_mod_nm12_m3.json` recorded `"passed": false` **solely** because the symmetric `abs(drift_pct) < 1.0` check tripped on the **positive** `+1.554%` speedup (`294.07 -> 298.64 t/s`) as the `ngram-mod` table warmed up. Every reliability, accuracy, memory, swap, error, and VRAM flatness check passed cleanly.
+
+Per-workload mean decode throughput (with warm shared `ngram-mod` table): `probe_mergesort=297.84` (n=252), `code_edit_json=295.16` (n=126), `code_lookup=288.72` (n=252), `sampled_reason=273.59` (n=126), `sampled_code=235.21` (n=252), `c2_code_edit_json=200.23` (n=126), `json_structured=174.23` (n=126), `c2_code_lookup=151.92` (n=126), `c2_sampled_code=97.54` (n=126), `deep32k_needle=79.63` (n=126), `c2_json_structured=38.46` (n=126).
+
+### Preserved Artifacts & Cleanup
+- Temporary DISIRI build dirs (`llama.cpp/`, `build-vk/`, `.venv-build/`) deleted; `ldd` clean with zero `build-vk` references.
+- Preserved builds on DISIRI: `opt15-rc1`, `opt16-rc1`, `opt17-rc1`, `opt18-rc1`, `opt18-rc2`.
+- All **77** patches in `patches/opt18/` synced locally and on DISIRI.
+

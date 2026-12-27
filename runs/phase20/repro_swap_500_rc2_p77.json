@@ -1,0 +1,576 @@
+{
+  "reproduced": false,
+  "cycle": null,
+  "pair": null,
+  "error_code": null,
+  "error_body": null,
+  "abort_reason": [],
+  "requests": 447,
+  "c2_waves": 64,
+  "deep32k_hits": 31,
+  "deep32k_runs": 31,
+  "peak_vram_mib": 32350.6,
+  "peak_swap_delta_mib": 0.0,
+  "max_proc_vmswap_mib": 0.0,
+  "idle_after_mib": 57.1,
+  "elapsed_s": 904.0,
+  "vram_samples": [
+    [
+      0.0,
+      57.1,
+      57.1
+    ],
+    [
+      15.1,
+      30657.0,
+      30657.0
+    ],
+    [
+      30.2,
+      32135.9,
+      32136.0
+    ],
+    [
+      45.3,
+      32149.8,
+      32150.1
+    ],
+    [
+      60.4,
+      32170.0,
+      32170.0
+    ],
+    [
+      75.5,
+      32172.5,
+      32174.1
+    ],
+    [
+      90.6,
+      32173.8,
+      32174.1
+    ],
+    [
+      105.7,
+      32177.8,
+      32179.5
+    ],
+    [
+      120.8,
+      32180.7,
+      32180.7
+    ],
+    [
+      135.9,
+      32182.0,
+      32183.6
+    ],
+    [
+      151.0,
+      32182.0,
+      32183.6
+    ],
+    [
+      166.1,
+      32184.6,
+      32185.8
+    ],
+    [
+      181.2,
+      32187.0,
+      32187.1
+    ],
+    [
+      196.3,
+      32188.3,
+      32188.7
+    ],
+    [
+      211.4,
+      32190.0,
+      32190.0
+    ],
+    [
+      226.5,
+      32184.6,
+      32190.0
+    ],
+    [
+      241.6,
+      32187.5,
+      32190.0
+    ],
+    [
+      256.7,
+      32184.9,
+      32190.0
+    ],
+    [
+      271.7,
+      32231.8,
+      32231.8
+    ],
+    [
+      286.8,
+      32233.1,
+      32233.1
+    ],
+    [
+      301.9,
+      32235.5,
+      32237.2
+    ],
+    [
+      317.0,
+      32235.6,
+      32237.2
+    ],
+    [
+      332.1,
+      32303.4,
+      32304.7
+    ],
+    [
+      347.2,
+      32306.4,
+      32306.4
+    ],
+    [
+      362.3,
+      32287.3,
+      32308.9
+    ],
+    [
+      377.4,
+      32289.8,
+      32308.9
+    ],
+    [
+      392.5,
+      32292.3,
+      32308.9
+    ],
+    [
+      407.6,
+      32293.6,
+      32308.9
+    ],
+    [
+      422.7,
+      32294.8,
+      32308.9
+    ],
+    [
+      437.8,
+      32296.4,
+      32308.9
+    ],
+    [
+      452.9,
+      32296.4,
+      32308.9
+    ],
+    [
+      468.0,
+      32296.8,
+      32308.9
+    ],
+    [
+      483.1,
+      32292.6,
+      32308.9
+    ],
+    [
+      498.2,
+      32316.3,
+      32316.7
+    ],
+    [
+      513.3,
+      32313.7,
+      32316.7
+    ],
+    [
+      528.4,
+      32337.9,
+      32339.5
+    ],
+    [
+      543.5,
+      32338.0,
+      32339.5
+    ],
+    [
+      558.6,
+      32313.9,
+      32339.5
+    ],
+    [
+      573.7,
+      32315.2,
+      32339.5
+    ],
+    [
+      588.8,
+      32315.1,
+      32339.5
+    ],
+    [
+      603.9,
+      32316.4,
+      32339.5
+    ],
+    [
+      619.0,
+      32317.7,
+      32339.5
+    ],
+    [
+      634.1,
+      32318.9,
+      32339.5
+    ],
+    [
+      649.2,
+      32297.4,
+      32339.5
+    ],
+    [
+      664.3,
+      32297.3,
+      32339.5
+    ],
+    [
+      679.4,
+      32298.6,
+      32339.5
+    ],
+    [
+      694.4,
+      32299.9,
+      32339.5
+    ],
+    [
+      709.5,
+      32297.3,
+      32339.5
+    ],
+    [
+      724.6,
+      32325.3,
+      32339.5
+    ],
+    [
+      739.7,
+      32322.4,
+      32339.5
+    ],
+    [
+      754.8,
+      32297.4,
+      32339.5
+    ],
+    [
+      769.9,
+      32296.1,
+      32339.5
+    ],
+    [
+      785.0,
+      32323.2,
+      32339.5
+    ],
+    [
+      800.1,
+      32319.4,
+      32339.5
+    ],
+    [
+      815.2,
+      32321.9,
+      32339.5
+    ],
+    [
+      830.3,
+      32323.1,
+      32339.5
+    ],
+    [
+      845.4,
+      32323.5,
+      32346.4
+    ],
+    [
+      860.5,
+      32324.8,
+      32346.4
+    ],
+    [
+      875.6,
+      32326.0,
+      32346.4
+    ],
+    [
+      890.7,
+      32326.0,
+      32346.4
+    ],
+    [
+      905.8,
+      32346.3,
+      32350.6
+    ],
+    [
+      920.9,
+      32348.9,
+      32350.6
+    ]
+  ],
+  "proxy_err_lines_tail": [],
+  "proxy_log_tail": [
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-naWF compressed and saved: 1877 bytes -> 1094 bytes (41.7% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-HaVd compressed and saved: 2221 bytes -> 1193 bytes (46.3% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-nQCA compressed and saved: 2919 bytes -> 1473 bytes (49.5% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-6brK compressed and saved: 2574 bytes -> 1293 bytes (49.8% compression)",
+    "[DEBUG] Capture 26122623-rdkm compressed and saved: 4442 bytes -> 1489 bytes (66.5% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-MoQB compressed and saved: 2576 bytes -> 1305 bytes (49.3% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-UQtu compressed and saved: 1418 bytes -> 852 bytes (39.9% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-mzD3 compressed and saved: 1876 bytes -> 1092 bytes (41.8% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-Zh5Z compressed and saved: 186151 bytes -> 939 bytes (99.5% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-49G1 compressed and saved: 2917 bytes -> 1472 bytes (49.5% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-rNR8 compressed and saved: 4446 bytes -> 1489 bytes (66.5% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-AYs7 compressed and saved: 2584 bytes -> 1308 bytes (49.4% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-85xj compressed and saved: 1415 bytes -> 853 bytes (39.7% compression)",
+    "[DEBUG] Capture 26122623-JGMT compressed and saved: 1763 bytes -> 1061 bytes (39.8% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-dwuj compressed and saved: 1917 bytes -> 1146 bytes (40.2% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-DSgw compressed and saved: 2223 bytes -> 1198 bytes (46.1% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-yHMP compressed and saved: 2918 bytes -> 1472 bytes (49.6% compression)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] auth.auth[0]:allow: allow POST /v1/chat/completions (credential: none, subject: \"\", grants: root)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] dispatch: using local process for model: mistral5-nano-max",
+    "[DEBUG] group: fast-path serving model mistral5-nano-max (already ready)",
+    "[DEBUG] Capture 26122623-V7xC compressed and saved: 2584 bytes -> 1307 bytes (49.4% compression)",
+    "[DEBUG] Capture 26122623-PrW2 compressed and saved: 4445 bytes -> 1491 bytes (66.5% compression)",
+    "[INFO] received signal terminated, shutting down",
+    "[DEBUG] [mistral5-nano-max] sending stop signal with timeout 29.99997666s",
+    "[DEBUG] <mistral5-nano-max> process exited cleanly",
+    "[INFO] shutdown complete"
+  ],
+  "server_err_lines_tail": [
+    "13.12.822.734 I slot print_timing: id  1 | task 25491 | prompt processing, n_tokens =  18432, progress = 0.58, t =   7.37 s / 2500.33 tokens per second",
+    "13.19.890.320 I slot print_timing: id  1 | task 25491 |   graph reallocs =       1357    /  1924        (same size) / (changed size)",
+    "13.21.290.617 I slot print_timing: id  0 | task 25529 |   graph reallocs =       1359    /  1926        (same size) / (changed size)",
+    "13.23.254.139 I slot print_timing: id  1 | task 25631 |   graph reallocs =       1362    /  1927        (same size) / (changed size)",
+    "13.24.313.052 I slot print_timing: id  0 | task 25757 |   graph reallocs =       1364    /  1929        (same size) / (changed size)",
+    "13.25.647.177 I slot print_timing: id  0 | task 25829 |   graph reallocs =       1365    /  1973        (same size) / (changed size)",
+    "13.25.907.798 I slot print_timing: id  1 | task 25828 |   graph reallocs =       1365    /  1974        (same size) / (changed size)",
+    "13.25.909.490 I slot       select: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.182",
+    "13.26.783.695 I slot print_timing: id  1 | task 25874 |   graph reallocs =       1366    /  1975        (same size) / (changed size)",
+    "13.27.800.343 I slot print_timing: id  0 | task 25920 |   graph reallocs =       1368    /  1977        (same size) / (changed size)",
+    "13.29.188.714 I slot print_timing: id  1 | task 25985 |   graph reallocs =       1370    /  1979        (same size) / (changed size)",
+    "13.31.340.641 I slot print_timing: id  0 | task 26087 |   graph reallocs =       1373    /  1993        (same size) / (changed size)",
+    "13.32.107.381 I slot print_timing: id  1 | task 26089 |   graph reallocs =       1374    /  1993        (same size) / (changed size)",
+    "13.32.109.265 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.301",
+    "13.33.014.023 I slot print_timing: id  0 | task 26215 |   graph reallocs =       1376    /  1994        (same size) / (changed size)",
+    "13.33.373.136 I slot print_timing: id  1 | task 26283 |   graph reallocs =       1377    /  1996        (same size) / (changed size)",
+    "13.34.061.269 I slot print_timing: id  0 | task 26312 |   graph reallocs =       1378    /  1998        (same size) / (changed size)",
+    "13.48.523.260 I slot print_timing: id  1 | task 26357 |    graphs reused =      22500",
+    "13.48.523.261 I slot print_timing: id  1 | task 26357 |   graph reallocs =       1407    /  2000        (same size) / (changed size)",
+    "13.49.916.304 I slot print_timing: id  0 | task 26395 |   graph reallocs =       1409    /  2002        (same size) / (changed size)",
+    "13.51.880.770 I slot print_timing: id  1 | task 26497 |   graph reallocs =       1412    /  2003        (same size) / (changed size)",
+    "13.52.959.052 I slot print_timing: id  0 | task 26623 |   graph reallocs =       1414    /  2005        (same size) / (changed size)",
+    "13.54.291.862 I slot print_timing: id  0 | task 26696 |   graph reallocs =       1415    /  2049        (same size) / (changed size)",
+    "13.54.559.014 I slot print_timing: id  1 | task 26694 |   graph reallocs =       1415    /  2050        (same size) / (changed size)",
+    "13.54.560.737 I slot       select: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.182",
+    "13.55.421.725 I slot print_timing: id  1 | task 26740 |   graph reallocs =       1416    /  2051        (same size) / (changed size)",
+    "13.56.439.732 I slot print_timing: id  0 | task 26786 |   graph reallocs =       1418    /  2053        (same size) / (changed size)",
+    "13.57.827.787 I slot print_timing: id  1 | task 26851 |   graph reallocs =       1420    /  2055        (same size) / (changed size)",
+    "13.59.959.389 I slot print_timing: id  0 | task 26953 |   graph reallocs =       1423    /  2069        (same size) / (changed size)",
+    "14.00.724.498 I slot print_timing: id  1 | task 26955 |   graph reallocs =       1424    /  2069        (same size) / (changed size)",
+    "14.00.726.478 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.301",
+    "14.00.726.500 I slot launch_slot_: id  0 | task 27081 | processing task, is_child = 0",
+    "14.01.628.380 I slot print_timing: id  0 | task 27081 |   graph reallocs =       1426    /  2070        (same size) / (changed size)",
+    "14.01.985.473 I slot print_timing: id  1 | task 27149 |   graph reallocs =       1427    /  2072        (same size) / (changed size)",
+    "14.02.671.764 I slot print_timing: id  0 | task 27178 |   graph reallocs =       1428    /  2074        (same size) / (changed size)",
+    "14.02.690.039 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 84, t_last = 246935555000",
+    "14.17.133.269 I slot print_timing: id  1 | task 27223 |   graph reallocs =       1457    /  2076        (same size) / (changed size)",
+    "14.18.527.394 I slot print_timing: id  0 | task 27261 |   graph reallocs =       1459    /  2078        (same size) / (changed size)",
+    "14.20.489.443 I slot print_timing: id  1 | task 27363 |   graph reallocs =       1462    /  2079        (same size) / (changed size)",
+    "14.21.546.339 I slot print_timing: id  0 | task 27489 |   graph reallocs =       1464    /  2081        (same size) / (changed size)",
+    "14.22.887.245 I slot print_timing: id  0 | task 27562 |   graph reallocs =       1465    /  2125        (same size) / (changed size)",
+    "14.23.146.545 I slot print_timing: id  1 | task 27560 |   graph reallocs =       1465    /  2126        (same size) / (changed size)",
+    "14.23.148.464 I slot       select: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.182",
+    "14.24.011.051 I slot print_timing: id  1 | task 27606 |   graph reallocs =       1466    /  2127        (same size) / (changed size)",
+    "14.25.021.238 I slot print_timing: id  0 | task 27652 |   graph reallocs =       1468    /  2129        (same size) / (changed size)",
+    "14.26.415.567 I slot print_timing: id  1 | task 27717 |   graph reallocs =       1470    /  2131        (same size) / (changed size)",
+    "14.28.554.779 I slot print_timing: id  0 | task 27819 |   graph reallocs =       1473    /  2145        (same size) / (changed size)",
+    "14.29.319.738 I slot print_timing: id  1 | task 27821 |   graph reallocs =       1474    /  2145        (same size) / (changed size)",
+    "14.29.321.601 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.301",
+    "14.30.224.335 I slot print_timing: id  0 | task 27947 |   graph reallocs =       1476    /  2146        (same size) / (changed size)",
+    "14.30.582.968 I slot print_timing: id  1 | task 28015 |   graph reallocs =       1477    /  2148        (same size) / (changed size)",
+    "14.31.272.720 I slot print_timing: id  0 | task 28044 |   graph reallocs =       1478    /  2150        (same size) / (changed size)",
+    "14.45.742.251 I slot print_timing: id  1 | task 28089 |   graph reallocs =       1507    /  2152        (same size) / (changed size)",
+    "14.47.139.865 I slot print_timing: id  0 | task 28127 |   graph reallocs =       1509    /  2154        (same size) / (changed size)",
+    "14.49.108.101 I slot print_timing: id  1 | task 28229 |   graph reallocs =       1512    /  2155        (same size) / (changed size)",
+    "14.50.166.402 I slot print_timing: id  0 | task 28355 |   graph reallocs =       1514    /  2157        (same size) / (changed size)",
+    "14.51.501.792 I slot print_timing: id  0 | task 28427 |   graph reallocs =       1515    /  2201        (same size) / (changed size)",
+    "14.51.764.451 I slot print_timing: id  1 | task 28426 |   graph reallocs =       1515    /  2202        (same size) / (changed size)",
+    "14.51.766.379 I slot       select: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.182",
+    "14.52.635.830 I slot print_timing: id  1 | task 28472 |   graph reallocs =       1516    /  2203        (same size) / (changed size)",
+    "14.53.650.758 I slot print_timing: id  0 | task 28518 |   graph reallocs =       1518    /  2205        (same size) / (changed size)",
+    "14.55.036.808 I slot print_timing: id  1 | task 28583 |   graph reallocs =       1520    /  2207        (same size) / (changed size)",
+    "14.57.169.957 I slot print_timing: id  0 | task 28685 |   graph reallocs =       1523    /  2221        (same size) / (changed size)",
+    "14.57.937.002 I slot print_timing: id  1 | task 28687 |   graph reallocs =       1524    /  2221        (same size) / (changed size)",
+    "14.57.938.834 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.301",
+    "14.58.839.576 I slot print_timing: id  0 | task 28813 |   graph reallocs =       1526    /  2222        (same size) / (changed size)",
+    "14.59.191.197 I slot print_timing: id  1 | task 28881 |   graph reallocs =       1527    /  2224        (same size) / (changed size)",
+    "14.59.879.498 I slot print_timing: id  0 | task 28910 |   graph reallocs =       1528    /  2226        (same size) / (changed size)",
+    "15.14.341.463 I slot print_timing: id  1 | task 28955 |   graph reallocs =       1557    /  2228        (same size) / (changed size)",
+    "15.15.735.630 I slot print_timing: id  0 | task 28993 |   graph reallocs =       1559    /  2230        (same size) / (changed size)",
+    "15.17.694.296 I slot print_timing: id  1 | task 29095 |   graph reallocs =       1562    /  2231        (same size) / (changed size)",
+    "15.18.755.430 I slot print_timing: id  0 | task 29221 |   graph reallocs =       1564    /  2233        (same size) / (changed size)",
+    "15.20.016.998 I slot print_timing: id  1 | task 29292 |   graph reallocs =       1565    /  2277        (same size) / (changed size)",
+    "15.20.260.074 I slot print_timing: id  0 | task 29293 |   graph reallocs =       1565    /  2278        (same size) / (changed size)",
+    "15.20.261.825 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.201",
+    "15.21.200.459 I slot print_timing: id  0 | task 29339 |   graph reallocs =       1566    /  2279        (same size) / (changed size)",
+    "15.22.206.031 I slot print_timing: id  1 | task 29392 |   graph reallocs =       1568    /  2281        (same size) / (changed size)",
+    "15.23.606.808 I slot print_timing: id  0 | task 29457 |   graph reallocs =       1570    /  2283        (same size) / (changed size)",
+    "15.25.751.339 I slot print_timing: id  1 | task 29559 |   graph reallocs =       1572    /  2298        (same size) / (changed size)",
+    "15.26.523.887 I slot print_timing: id  0 | task 29561 |   graph reallocs =       1573    /  2298        (same size) / (changed size)"
+  ],
+  "server_log_tail": [
+    "15.17.694.292 I slot print_timing: id  1 | task 29095 | prompt eval time =     328.56 ms /   568 tokens (    0.58 ms per token,  1728.73 tokens per second)",
+    "15.17.694.294 I slot print_timing: id  1 | task 29095 |        eval time =    1628.00 ms /   482 tokens (    3.38 ms per token,   295.45 tokens per second)",
+    "15.17.694.295 I slot print_timing: id  1 | task 29095 |       total time =    1956.57 ms /  1050 tokens",
+    "15.17.694.295 I slot print_timing: id  1 | task 29095 |    graphs reused =      24890",
+    "15.17.694.296 I slot print_timing: id  1 | task 29095 |   graph reallocs =       1562    /  2231        (same size) / (changed size)",
+    "15.17.694.298 I slot print_timing: id  1 | task 29095 | draft acceptance = 0.97019 (  358 accepted /   369 generated), mean len =  3.91",
+    "15.17.694.328 I slot      release: id  1 | task 29095 | stop processing: n_tokens = 1049, truncated = 0",
+    "15.17.696.227 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 418, t_last = 247009305156",
+    "15.17.696.249 I slot launch_slot_: id  0 | task 29221 | processing task, is_child = 0",
+    "15.18.755.427 I slot print_timing: id  0 | task 29221 | prompt eval time =     162.27 ms /   110 tokens (    1.48 ms per token,   677.88 tokens per second)",
+    "15.18.755.428 I slot print_timing: id  0 | task 29221 |        eval time =     896.90 ms /   256 tokens (    3.52 ms per token,   284.31 tokens per second)",
+    "15.18.755.429 I slot print_timing: id  0 | task 29221 |       total time =    1059.17 ms /   366 tokens",
+    "15.18.755.429 I slot print_timing: id  0 | task 29221 |    graphs reused =      24952",
+    "15.18.755.430 I slot print_timing: id  0 | task 29221 |   graph reallocs =       1564    /  2233        (same size) / (changed size)",
+    "15.18.755.432 I slot print_timing: id  0 | task 29221 | draft acceptance = 0.99468 (  187 accepted /   188 generated), mean len =  3.97",
+    "15.18.755.452 I slot      release: id  0 | task 29221 | stop processing: n_tokens = 365, truncated = 0",
+    "15.18.767.797 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 1049, t_last = 247011263833",
+    "15.18.767.820 I slot launch_slot_: id  1 | task 29292 | processing task, is_child = 0",
+    "15.18.767.822 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 365, t_last = 247012324957",
+    "15.18.767.845 I slot launch_slot_: id  0 | task 29293 | processing task, is_child = 0",
+    "15.20.016.995 I slot print_timing: id  1 | task 29292 | prompt eval time =     169.82 ms /    43 tokens (    3.95 ms per token,   253.21 tokens per second)",
+    "15.20.016.997 I slot print_timing: id  1 | task 29292 |        eval time =    1078.42 ms /    42 tokens (   26.30 ms per token,    38.02 tokens per second)",
+    "15.20.016.997 I slot print_timing: id  1 | task 29292 |       total time =    1248.24 ms /    85 tokens",
+    "15.20.016.998 I slot print_timing: id  1 | task 29292 |    graphs reused =      24955",
+    "15.20.016.998 I slot print_timing: id  1 | task 29292 |   graph reallocs =       1565    /  2277        (same size) / (changed size)",
+    "15.20.017.001 I slot print_timing: id  1 | task 29292 | draft acceptance = 1.00000 (   15 accepted /    15 generated), mean len =  4.00",
+    "15.20.017.024 I slot      release: id  1 | task 29292 | stop processing: n_tokens = 84, truncated = 0",
+    "15.20.260.070 I slot print_timing: id  0 | task 29293 | prompt eval time =     170.69 ms /    32 tokens (    5.33 ms per token,   187.47 tokens per second)",
+    "15.20.260.073 I slot print_timing: id  0 | task 29293 |        eval time =    1321.52 ms /   128 tokens (   10.41 ms per token,    96.10 tokens per second)",
+    "15.20.260.073 I slot print_timing: id  0 | task 29293 |       total time =    1492.22 ms /   160 tokens",
+    "15.20.260.074 I slot print_timing: id  0 | task 29293 |    graphs reused =      24970",
+    "15.20.260.074 I slot print_timing: id  0 | task 29293 |   graph reallocs =       1565    /  2278        (same size) / (changed size)",
+    "15.20.260.077 I slot print_timing: id  0 | task 29293 | draft acceptance = 0.93333 (   84 accepted /    90 generated), mean len =  3.80",
+    "15.20.260.094 I slot      release: id  0 | task 29293 | stop processing: n_tokens = 159, truncated = 0",
+    "15.20.261.825 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.201",
+    "15.20.261.863 I slot launch_slot_: id  0 | task 29339 | processing task, is_child = 0",
+    "15.21.200.455 I slot print_timing: id  0 | task 29339 | prompt eval time =      49.80 ms /     4 tokens (   12.45 ms per token,    80.33 tokens per second)",
+    "15.21.200.458 I slot print_timing: id  0 | task 29339 |        eval time =     888.78 ms /   171 tokens (    5.23 ms per token,   191.27 tokens per second)",
+    "15.21.200.458 I slot print_timing: id  0 | task 29339 |       total time =     938.58 ms /   175 tokens",
+    "15.21.200.459 I slot print_timing: id  0 | task 29339 |    graphs reused =      25018",
+    "15.21.200.459 I slot print_timing: id  0 | task 29339 |   graph reallocs =       1566    /  2279        (same size) / (changed size)",
+    "15.21.200.462 I slot print_timing: id  0 | task 29339 | draft acceptance = 0.92248 (  119 accepted /   129 generated), mean len =  3.77",
+    "15.21.200.480 I slot      release: id  0 | task 29339 | stop processing: n_tokens = 202, truncated = 0",
+    "15.21.202.224 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 84, t_last = 247013586529",
+    "15.21.202.263 I slot launch_slot_: id  1 | task 29392 | processing task, is_child = 0",
+    "15.22.206.028 I slot print_timing: id  1 | task 29392 | prompt eval time =     131.13 ms /    46 tokens (    2.85 ms per token,   350.78 tokens per second)",
+    "15.22.206.030 I slot print_timing: id  1 | task 29392 |        eval time =     872.62 ms /   237 tokens (    3.70 ms per token,   270.45 tokens per second)",
+    "15.22.206.030 I slot print_timing: id  1 | task 29392 |       total time =    1003.75 ms /   283 tokens",
+    "15.22.206.031 I slot print_timing: id  1 | task 29392 |    graphs reused =      25077",
+    "15.22.206.031 I slot print_timing: id  1 | task 29392 |   graph reallocs =       1568    /  2281        (same size) / (changed size)",
+    "15.22.206.034 I slot print_timing: id  1 | task 29392 | draft acceptance = 0.98305 (  174 accepted /   177 generated), mean len =  3.95",
+    "15.22.206.052 I slot      release: id  1 | task 29392 | stop processing: n_tokens = 282, truncated = 0",
+    "15.22.207.793 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 202, t_last = 247014769985",
+    "15.22.207.819 I slot launch_slot_: id  0 | task 29457 | processing task, is_child = 0",
+    "15.23.606.805 I slot print_timing: id  0 | task 29457 | prompt eval time =     113.67 ms /    35 tokens (    3.25 ms per token,   307.91 tokens per second)",
+    "15.23.606.807 I slot print_timing: id  0 | task 29457 |        eval time =    1285.31 ms /   384 tokens (    3.36 ms per token,   297.98 tokens per second)",
+    "15.23.606.807 I slot print_timing: id  0 | task 29457 |       total time =    1398.98 ms /   419 tokens",
+    "15.23.606.808 I slot print_timing: id  0 | task 29457 |    graphs reused =      25173",
+    "15.23.606.808 I slot print_timing: id  0 | task 29457 |   graph reallocs =       1570    /  2283        (same size) / (changed size)",
+    "15.23.606.811 I slot print_timing: id  0 | task 29457 | draft acceptance = 0.99649 (  284 accepted /   285 generated), mean len =  3.99",
+    "15.23.606.829 I slot      release: id  0 | task 29457 | stop processing: n_tokens = 418, truncated = 0",
+    "15.23.608.710 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 282, t_last = 247015775557",
+    "15.23.608.736 I slot launch_slot_: id  1 | task 29559 | processing task, is_child = 0",
+    "15.23.734.265 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 418, t_last = 247017176334",
+    "15.23.734.285 I slot launch_slot_: id  0 | task 29561 | processing task, is_child = 0",
+    "15.25.751.335 I slot print_timing: id  1 | task 29559 | prompt eval time =     461.38 ms /   110 tokens (    4.19 ms per token,   238.41 tokens per second)",
+    "15.25.751.338 I slot print_timing: id  1 | task 29559 |        eval time =    1681.20 ms /   256 tokens (    6.59 ms per token,   151.68 tokens per second)",
+    "15.25.751.338 I slot print_timing: id  1 | task 29559 |       total time =    2142.59 ms /   366 tokens",
+    "15.25.751.339 I slot print_timing: id  1 | task 29559 |    graphs reused =      25230",
+    "15.25.751.339 I slot print_timing: id  1 | task 29559 |   graph reallocs =       1572    /  2298        (same size) / (changed size)",
+    "15.25.751.342 I slot print_timing: id  1 | task 29559 | draft acceptance = 0.99468 (  187 accepted /   188 generated), mean len =  3.97",
+    "15.25.751.364 I slot      release: id  1 | task 29559 | stop processing: n_tokens = 365, truncated = 0",
+    "15.26.523.883 I slot print_timing: id  0 | task 29561 | prompt eval time =     385.65 ms /   568 tokens (    0.68 ms per token,  1472.83 tokens per second)",
+    "15.26.523.885 I slot print_timing: id  0 | task 29561 |        eval time =    2403.93 ms /   482 tokens (    5.00 ms per token,   200.09 tokens per second)",
+    "15.26.523.886 I slot print_timing: id  0 | task 29561 |       total time =    2789.59 ms /  1050 tokens",
+    "15.26.523.886 I slot print_timing: id  0 | task 29561 |    graphs reused =      25284",
+    "15.26.523.887 I slot print_timing: id  0 | task 29561 |   graph reallocs =       1573    /  2298        (same size) / (changed size)",
+    "15.26.523.889 I slot print_timing: id  0 | task 29561 | draft acceptance = 0.97019 (  358 accepted /   369 generated), mean len =  3.91",
+    "15.26.523.919 I slot      release: id  0 | task 29561 | stop processing: n_tokens = 1049, truncated = 0",
+    "15.26.525.109 I srv    operator(): operator(): cleaning up before exit..."
+  ]
+}

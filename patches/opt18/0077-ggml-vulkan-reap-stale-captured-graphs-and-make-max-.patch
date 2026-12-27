@@ -1,0 +1,64 @@
+From 469cb9f474d84fa9935f2cc32e6a779f0964cbe8 Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Sat, 26 Dec 2026 18:19:59 -0500
+Subject: [PATCH] ggml-vulkan: reap stale captured graphs and make max cached
+ graphs configurable
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 29 ++++++++++++++++++++++++----
+ 1 file changed, 25 insertions(+), 4 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index a72d7191e..0ac6e2aaa 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -22152,13 +22152,24 @@ void ggml_vk_graph_cleanup(ggml_backend_vk_context * ctx) {
+     ctx->tensor_ctxs.clear();
+ 
+     // all of this context's submissions have completed, so its dropped captures can be freed and none of its graphs is in flight
++    static const bool disable_retire_stale = getenv("GGML_VK_DISABLE_GRAPH_RETIRE_STALE") != nullptr;
++    const uint64_t cur_destroy_count = ctx->device->buffer_destroy_count.load(std::memory_order_acquire);
++    for (auto it = ctx->vk_graphs.begin(); it != ctx->vk_graphs.end(); ) {
++        vk_cached_graph * graph = it->second.get();
++        graph->in_flight = false;
++        if (!disable_retire_stale && graph != ctx->active_capture_graph &&
++            (graph->resources.cmd_pool.pool || !graph->resources.descriptor_pools.empty()) &&
++            graph->destroy_count_at_capture != cur_destroy_count) {
++            ggml_vk_graph_retire(ctx, graph);
++            it = ctx->vk_graphs.erase(it);
++        } else {
++            ++it;
++        }
++    }
+     for (auto & r : ctx->vk_graphs_retired) {
+         r.destroy(ctx->device->device);
+     }
+     ctx->vk_graphs_retired.clear();
+-    for (auto & [key, graph] : ctx->vk_graphs) {
+-        graph->in_flight = false;
+-    }
+     ctx->gc.contexts.clear();
+     ctx->pipeline_descriptor_set_requirements = 0;
+     ctx->descriptor_set_idx = 0;
+@@ -23696,7 +23707,17 @@ static constexpr size_t VK_MAX_CACHED_GRAPHS = 256;
+ static vk_cached_graph * ggml_vk_graph_get(ggml_backend_vk_context * ctx, const void * key) {
+     auto it = ctx->vk_graphs.find(key);
+     if (it == ctx->vk_graphs.end()) {
+-        if (ctx->vk_graphs.size() >= VK_MAX_CACHED_GRAPHS) {
++        static const size_t max_cached_graphs = []() -> size_t {
++            const char * env = getenv("GGML_VK_MAX_CACHED_GRAPHS");
++            if (!env || !*env) {
++                return VK_MAX_CACHED_GRAPHS;
++            }
++            long v = std::atol(env);
++            if (v < 1) v = 1;
++            if ((size_t) v > VK_MAX_CACHED_GRAPHS) v = (long) VK_MAX_CACHED_GRAPHS;
++            return (size_t) v;
++        }();
++        if (ctx->vk_graphs.size() >= max_cached_graphs) {
+             auto lru = std::min_element(ctx->vk_graphs.begin(), ctx->vk_graphs.end(), [](const auto & a, const auto & b) {
+                 return a.second->last_use < b.second->last_use;
+             });
+-- 
+2.53.0
+

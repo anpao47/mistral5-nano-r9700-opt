@@ -1,0 +1,580 @@
+{
+  "reproduced": false,
+  "cycle": null,
+  "pair": null,
+  "error_code": null,
+  "error_body": null,
+  "abort_reason": [],
+  "peak_vram_mib": 32308.1,
+  "peak_swap_delta_mib": 0.0,
+  "max_proc_vmswap_mib": 0.0,
+  "idle_after_mib": 57.1,
+  "elapsed_s": 902.1,
+  "vram_samples": [
+    [
+      0.0,
+      57.1,
+      57.1
+    ],
+    [
+      15.0,
+      57.1,
+      30657.0
+    ],
+    [
+      30.0,
+      32136.1,
+      32136.2
+    ],
+    [
+      45.0,
+      32147.9,
+      32148.3
+    ],
+    [
+      60.0,
+      32176.2,
+      32176.2
+    ],
+    [
+      75.0,
+      32185.6,
+      32186.1
+    ],
+    [
+      90.1,
+      32185.7,
+      32186.1
+    ],
+    [
+      105.1,
+      32191.1,
+      32191.5
+    ],
+    [
+      120.1,
+      32191.2,
+      32191.5
+    ],
+    [
+      135.1,
+      32194.0,
+      32195.2
+    ],
+    [
+      150.1,
+      32194.1,
+      32195.2
+    ],
+    [
+      165.1,
+      32195.3,
+      32196.9
+    ],
+    [
+      180.1,
+      32195.4,
+      32196.9
+    ],
+    [
+      195.1,
+      32195.4,
+      32197.0
+    ],
+    [
+      210.1,
+      32196.6,
+      32197.0
+    ],
+    [
+      225.1,
+      32191.8,
+      32197.3
+    ],
+    [
+      240.2,
+      32194.3,
+      32197.3
+    ],
+    [
+      255.2,
+      32193.1,
+      32197.3
+    ],
+    [
+      270.2,
+      32192.4,
+      32197.3
+    ],
+    [
+      285.2,
+      32211.0,
+      32213.5
+    ],
+    [
+      300.2,
+      32213.8,
+      32213.9
+    ],
+    [
+      315.2,
+      32215.1,
+      32215.5
+    ],
+    [
+      330.2,
+      32215.1,
+      32215.5
+    ],
+    [
+      345.2,
+      32209.6,
+      32215.5
+    ],
+    [
+      360.2,
+      32252.8,
+      32252.8
+    ],
+    [
+      375.2,
+      32249.9,
+      32252.8
+    ],
+    [
+      390.2,
+      32232.1,
+      32252.8
+    ],
+    [
+      405.3,
+      32233.3,
+      32252.8
+    ],
+    [
+      420.3,
+      32237.7,
+      32252.8
+    ],
+    [
+      435.3,
+      32236.5,
+      32252.8
+    ],
+    [
+      450.3,
+      32212.5,
+      32252.8
+    ],
+    [
+      465.3,
+      32213.8,
+      32252.8
+    ],
+    [
+      480.3,
+      32217.1,
+      32252.8
+    ],
+    [
+      495.3,
+      32218.4,
+      32252.8
+    ],
+    [
+      510.3,
+      32215.9,
+      32252.8
+    ],
+    [
+      525.3,
+      32215.9,
+      32252.8
+    ],
+    [
+      540.4,
+      32216.0,
+      32252.8
+    ],
+    [
+      555.4,
+      32218.5,
+      32252.8
+    ],
+    [
+      570.4,
+      32217.2,
+      32252.8
+    ],
+    [
+      585.4,
+      32217.3,
+      32252.8
+    ],
+    [
+      600.4,
+      32218.5,
+      32252.8
+    ],
+    [
+      615.4,
+      32220.2,
+      32252.8
+    ],
+    [
+      630.4,
+      32218.5,
+      32252.8
+    ],
+    [
+      645.4,
+      32242.7,
+      32252.8
+    ],
+    [
+      660.4,
+      32242.6,
+      32252.8
+    ],
+    [
+      675.4,
+      32265.4,
+      32267.1
+    ],
+    [
+      690.5,
+      32264.3,
+      32267.1
+    ],
+    [
+      705.5,
+      32264.2,
+      32267.2
+    ],
+    [
+      720.5,
+      32264.2,
+      32267.2
+    ],
+    [
+      735.5,
+      32262.4,
+      32285.4
+    ],
+    [
+      750.5,
+      32262.5,
+      32285.4
+    ],
+    [
+      765.5,
+      32262.5,
+      32285.4
+    ],
+    [
+      780.5,
+      32283.5,
+      32285.4
+    ],
+    [
+      795.5,
+      32286.6,
+      32308.1
+    ],
+    [
+      810.5,
+      32289.5,
+      32308.1
+    ],
+    [
+      825.5,
+      32290.8,
+      32308.1
+    ],
+    [
+      840.6,
+      32292.0,
+      32308.1
+    ],
+    [
+      855.6,
+      32269.2,
+      32308.1
+    ],
+    [
+      870.6,
+      32272.0,
+      32308.1
+    ],
+    [
+      885.6,
+      32272.1,
+      32308.1
+    ],
+    [
+      900.6,
+      32254.9,
+      32308.1
+    ],
+    [
+      915.6,
+      32254.8,
+      32308.1
+    ]
+  ],
+  "log_total_lines": 22202,
+  "log_error_lines_tail": [
+    "15.09.321.346 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1541, n_diff = 1979",
+    "15.09.789.283 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1542, n_diff = 1979",
+    "15.10.242.925 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1543, n_diff = 1979",
+    "15.10.701.193 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1544, n_diff = 1979",
+    "15.11.164.399 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1545, n_diff = 1979",
+    "15.11.631.975 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1546, n_diff = 1979",
+    "15.12.103.152 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1547, n_diff = 1979",
+    "15.12.577.525 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1548, n_diff = 1979",
+    "15.13.057.608 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1549, n_diff = 1979",
+    "15.13.541.461 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1550, n_diff = 1979",
+    "15.14.029.100 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1551, n_diff = 1979",
+    "15.14.521.577 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1552, n_diff = 1979",
+    "15.15.018.878 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1553, n_diff = 1979",
+    "15.15.517.805 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1554, n_diff = 1979",
+    "15.16.022.665 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 0), splits = 2, n_same = 1555, n_diff = 1979",
+    "15.17.235.098 I sched_graph_realloc: graph reallocation: nodes = 7439 (changed = 1), splits = 2, n_same = 1555, n_diff = 1980",
+    "15.17.257.677 I sched_graph_realloc: graph reallocation: nodes = 7407 (changed = 1), splits = 2, n_same = 1555, n_diff = 1981",
+    "15.17.304.695 I slot print_timing: id  0 | task 30020 |   graph reallocs =       1555    /  1981        (same size) / (changed size)",
+    "15.17.306.239 I slot       select: id  0 | task -1 |  - checking sim = 0.286 (10/35) > 0.500",
+    "15.17.306.240 I slot       select: id  1 | task -1 |  - checking sim = 0.286 (10/35) > 0.500",
+    "15.17.393.214 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 1), splits = 2, n_same = 1555, n_diff = 1982",
+    "15.17.415.284 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1556, n_diff = 1982",
+    "15.18.132.804 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1557, n_diff = 1982",
+    "15.18.658.779 I sched_graph_realloc: graph reallocation: nodes = 7287 (changed = 1), splits = 2, n_same = 1557, n_diff = 1983",
+    "15.18.694.170 I slot print_timing: id  1 | task 30058 |   graph reallocs =       1557    /  1983        (same size) / (changed size)",
+    "15.18.695.743 I slot       select: id  0 | task -1 |  - checking sim = 0.025 (14/568) > 0.500",
+    "15.18.695.745 I slot       select: id  1 | task -1 |  - checking sim = 0.018 (10/568) > 0.500",
+    "15.19.005.665 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 1), splits = 2, n_same = 1557, n_diff = 1984",
+    "15.19.027.785 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1558, n_diff = 1984",
+    "15.19.703.684 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1559, n_diff = 1984",
+    "15.20.555.021 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1560, n_diff = 1984",
+    "15.20.652.634 I slot print_timing: id  0 | task 30160 |   graph reallocs =       1560    /  1984        (same size) / (changed size)",
+    "15.20.653.822 I slot       select: id  0 | task -1 |  - checking sim = 0.127 (14/110) > 0.500",
+    "15.20.653.825 I slot       select: id  1 | task -1 |  - checking sim = 0.091 (10/110) > 0.500",
+    "15.20.796.758 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 1), splits = 2, n_same = 1560, n_diff = 1985",
+    "15.20.817.552 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1561, n_diff = 1985",
+    "15.21.324.430 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1562, n_diff = 1985",
+    "15.21.670.733 I sched_graph_realloc: graph reallocation: nodes = 7287 (changed = 1), splits = 2, n_same = 1562, n_diff = 1986",
+    "15.21.712.402 I slot print_timing: id  1 | task 30286 |   graph reallocs =       1562    /  1986        (same size) / (changed size)",
+    "15.21.713.745 I slot       select: id  0 | task -1 |  - checking sim = 0.326 (14/43) > 0.500",
+    "15.21.713.746 I slot       select: id  1 | task -1 |  - checking sim = 0.326 (14/43) > 0.500",
+    "15.21.713.777 I slot       select: id  1 | task -1 |  - checking sim = 0.438 (14/32) > 0.500",
+    "15.21.801.712 I sched_graph_realloc: graph reallocation: nodes = 7515 (changed = 1), splits = 2, n_same = 1562, n_diff = 1987",
+    "15.21.856.264 I sched_graph_realloc: graph reallocation: nodes = 7451 (changed = 1), splits = 2, n_same = 1562, n_diff = 1988",
+    "15.21.896.347 I sched_graph_realloc: graph reallocation: nodes = 7451 (changed = 0), splits = 2, n_same = 1563, n_diff = 1988",
+    "15.22.099.219 I sched_graph_realloc: graph reallocation: nodes = 7483 (changed = 1), splits = 2, n_same = 1563, n_diff = 1989",
+    "15.22.115.429 I sched_graph_realloc: graph reallocation: nodes = 7515 (changed = 1), splits = 2, n_same = 1563, n_diff = 1990",
+    "15.22.138.510 I sched_graph_realloc: graph reallocation: nodes = 7483 (changed = 1), splits = 2, n_same = 1563, n_diff = 1991",
+    "15.22.154.505 I sched_graph_realloc: graph reallocation: nodes = 7515 (changed = 1), splits = 2, n_same = 1563, n_diff = 1992",
+    "15.22.176.903 I sched_graph_realloc: graph reallocation: nodes = 7419 (changed = 1), splits = 2, n_same = 1563, n_diff = 1993",
+    "15.22.286.623 I slot print_timing: id  0 | task 30357 |   graph reallocs =       1563    /  1993        (same size) / (changed size)",
+    "15.22.286.626 I slot print_timing: id  0 | task 30357 | draft acceptance = 0.87500 (   21 accepted /    24 generated), mean len =  3.62",
+    "15.22.391.603 I sched_graph_realloc: graph reallocation: nodes = 7503 (changed = 1), splits = 2, n_same = 1563, n_diff = 1994",
+    "15.22.430.125 I sched_graph_realloc: graph reallocation: nodes = 7471 (changed = 1), splits = 2, n_same = 1563, n_diff = 1995",
+    "15.22.718.084 I sched_graph_realloc: graph reallocation: nodes = 7503 (changed = 1), splits = 2, n_same = 1563, n_diff = 1996",
+    "15.22.739.618 I sched_graph_realloc: graph reallocation: nodes = 7471 (changed = 1), splits = 2, n_same = 1563, n_diff = 1997",
+    "15.23.196.777 I slot print_timing: id  1 | task 30358 |   graph reallocs =       1563    /  1997        (same size) / (changed size)",
+    "15.23.198.081 I slot       select: id  0 | task -1 |  - checking sim = 0.438 (14/32) > 0.500",
+    "15.23.198.083 I slot       select: id  1 | task -1 |  - checking sim = 1.000 (32/32) > 0.500",
+    "15.23.198.083 I slot       select: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.500 thold), f_keep = 0.162",
+    "15.23.237.593 I sched_graph_realloc: graph reallocation: nodes = 7503 (changed = 0), splits = 2, n_same = 1564, n_diff = 1997",
+    "15.23.814.413 I sched_graph_realloc: graph reallocation: nodes = 7471 (changed = 1), splits = 2, n_same = 1564, n_diff = 1998",
+    "15.23.878.563 I slot print_timing: id  1 | task 30498 |   graph reallocs =       1564    /  1998        (same size) / (changed size)",
+    "15.23.879.810 I slot       select: id  0 | task -1 |  - checking sim = 0.217 (10/46) > 0.500",
+    "15.23.879.811 I slot       select: id  1 | task -1 |  - checking sim = 0.217 (10/46) > 0.500",
+    "15.23.977.426 I sched_graph_realloc: graph reallocation: nodes = 7503 (changed = 1), splits = 2, n_same = 1564, n_diff = 1999",
+    "15.24.002.040 I sched_graph_realloc: graph reallocation: nodes = 7503 (changed = 0), splits = 2, n_same = 1565, n_diff = 1999",
+    "15.24.717.686 I sched_graph_realloc: graph reallocation: nodes = 7503 (changed = 0), splits = 2, n_same = 1566, n_diff = 1999",
+    "15.24.807.500 I sched_graph_realloc: graph reallocation: nodes = 7471 (changed = 1), splits = 2, n_same = 1566, n_diff = 2000",
+    "15.24.836.956 I slot print_timing: id  0 | task 30550 |   graph reallocs =       1566    /  2000        (same size) / (changed size)",
+    "15.24.838.197 I slot       select: id  0 | task -1 |  - checking sim = 0.400 (14/35) > 0.500",
+    "15.24.838.198 I slot       select: id  1 | task -1 |  - checking sim = 0.286 (10/35) > 0.500",
+    "15.24.925.733 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 1), splits = 2, n_same = 1566, n_diff = 2001",
+    "15.24.946.827 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1567, n_diff = 2001",
+    "15.25.664.459 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1568, n_diff = 2001",
+    "15.26.191.100 I sched_graph_realloc: graph reallocation: nodes = 7287 (changed = 1), splits = 2, n_same = 1568, n_diff = 2002",
+    "15.26.226.837 I slot print_timing: id  1 | task 30615 |   graph reallocs =       1568    /  2002        (same size) / (changed size)",
+    "15.26.228.236 I slot       select: id  0 | task -1 |  - checking sim = 0.091 (10/110) > 0.500",
+    "15.26.228.237 I slot       select: id  1 | task -1 |  - checking sim = 0.091 (10/110) > 0.500",
+    "15.26.353.427 I slot       select: id  1 | task -1 |  - checking sim = 0.018 (10/568) > 0.500",
+    "15.26.416.137 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1568, n_diff = 2003",
+    "15.26.701.905 I sched_graph_realloc: graph reallocation: nodes = 7267 (changed = 1), splits = 2, n_same = 1568, n_diff = 2004",
+    "15.26.732.225 I sched_graph_realloc: graph reallocation: nodes = 7267 (changed = 0), splits = 2, n_same = 1569, n_diff = 2004",
+    "15.27.107.001 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1569, n_diff = 2005",
+    "15.27.127.162 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 0), splits = 2, n_same = 1570, n_diff = 2005",
+    "15.27.149.226 I sched_graph_realloc: graph reallocation: nodes = 7267 (changed = 1), splits = 2, n_same = 1570, n_diff = 2006",
+    "15.27.922.790 I sched_graph_realloc: graph reallocation: nodes = 7267 (changed = 0), splits = 2, n_same = 1571, n_diff = 2006",
+    "15.28.179.779 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2007",
+    "15.28.195.789 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2008",
+    "15.28.217.358 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2009",
+    "15.28.233.634 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2010",
+    "15.28.255.533 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2011",
+    "15.28.270.763 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2012",
+    "15.28.292.658 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2013",
+    "15.28.308.513 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2014",
+    "15.28.331.369 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2015",
+    "15.28.347.320 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2016",
+    "15.28.366.947 I slot print_timing: id  0 | task 30717 |   graph reallocs =       1571    /  2016        (same size) / (changed size)",
+    "15.29.040.299 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1572, n_diff = 2016",
+    "15.29.136.832 I slot print_timing: id  1 | task 30719 |   graph reallocs =       1572    /  2016        (same size) / (changed size)"
+  ],
+  "log_tail": [
+    "15.24.836.956 I slot print_timing: id  0 | task 30550 |       total time =     957.09 ms /   283 tokens",
+    "15.24.836.956 I slot print_timing: id  0 | task 30550 |    graphs reused =      26349",
+    "15.24.836.956 I slot print_timing: id  0 | task 30550 |   graph reallocs =       1566    /  2000        (same size) / (changed size)",
+    "15.24.836.959 I slot print_timing: id  0 | task 30550 | draft acceptance = 0.98305 (  174 accepted /   177 generated), mean len =  3.95",
+    "15.24.836.960 I slot print_timing: id  0 | task 30550 |      acc per pos = (0.983, 0.983, 0.983)",
+    "15.24.836.972 I spec common_specu: statistics        ngram-mod: #calls(b,g,a) =  444  28382  24939, #gen drafts =  24939, #acc drafts = 24673, #gen tokens =  74735, #acc tokens = 73204, #mean acc len = 3.94, #acc rate/pos = (0.989, 0.981, 0.965), dur(b,g,a) = 10.322, 19.085, 1.087 ms",
+    "15.24.836.981 I slot      release: id  0 | task 30550 | stop processing: n_tokens = 282, truncated = 0",
+    "15.24.836.987 I srv  update_slots: all slots are idle",
+    "15.24.838.032 I srv  server_strea: conv_id= (empty=1)",
+    "15.24.838.197 I slot       select: id  0 | task -1 |  - checking sim = 0.400 (14/35) > 0.500",
+    "15.24.838.198 I slot       select: id  1 | task -1 |  - checking sim = 0.286 (10/35) > 0.500",
+    "15.24.838.200 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 202, t_last = 243634645076",
+    "15.24.838.221 I slot launch_slot_: id  1 | task -1 | sampler chain: logits -> +greedy ",
+    "15.24.838.224 I slot launch_slot_: id  1 | task -1 | sampler params: ",
+    "\trepeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000",
+    "\tdry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64",
+    "\ttop_k = 0, top_p = 1.000, min_p = 0.005, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000",
+    "\tmirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900",
+    "15.24.838.225 I slot launch_slot_: id  1 | task 30615 | processing task, is_child = 0",
+    "15.24.838.227 I slot   operator(): id  1 | task 30615 | new prompt, n_ctx_slot = 65536, n_keep = 0, task.n_tokens = 35",
+    "15.24.838.229 I srv    operator(): checking checkpoint with [27, 27] against 10...",
+    "15.24.838.229 I slot   operator(): id  1 | task 30615 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)",
+    "15.24.838.230 I slot   operator(): id  1 | task 30615 | erased invalidated context checkpoint (pos_min = 27, pos_max = 27, n_tokens = 28, n_swa = 0, pos_next = 0, size = 45.259 MiB)",
+    "15.24.838.921 I slot   operator(): id  1 | task 30615 | cached n_tokens = 0, memory_seq_rm [0, end)",
+    "15.24.838.980 I sched_reserve: reserving ...",
+    "15.24.850.040 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+    "15.24.850.041 I sched_reserve: Vulkan_Host compute buffer size =   188.08 MiB",
+    "15.24.850.042 I sched_reserve: graph (pp bs=1024, tg bs=2): nodes = 6794 / 6762, splits = 2 / 2, input objects = 4 / 4, input tensors = 11 / 11",
+    "15.24.850.043 I sched_reserve: reserve took 11.05 ms, sched copies = 1",
+    "15.24.906.963 I slot   operator(): id  1 | task 30615 | cached n_tokens = 31, memory_seq_rm [31, end)",
+    "15.24.906.972 I slot init_sampler: id  1 | task 30615 | init sampler, took 0.00 ms, tokens: text = 35, total = 35",
+    "15.24.922.083 I slot create_check: id  1 | task 30615 | created context checkpoint 1 of 32 (pos_min = 30, pos_max = 30, n_tokens = 31, size = 45.259 MiB)",
+    "15.24.925.733 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 1), splits = 2, n_same = 1566, n_diff = 2001",
+    "15.24.943.609 I spec        begin: ngram_mod occupancy = 4438/4194304 (0.00)",
+    "15.24.943.625 I cmn  common_reaso: activated, budget=16384 tokens",
+    "15.24.946.827 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1567, n_diff = 2001",
+    "15.25.664.459 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1568, n_diff = 2001",
+    "15.26.191.100 I sched_graph_realloc: graph reallocation: nodes = 7287 (changed = 1), splits = 2, n_same = 1568, n_diff = 2002",
+    "15.26.226.834 I slot print_timing: id  1 | task 30615 | prompt eval time =     105.40 ms /    35 tokens (    3.01 ms per token,   332.07 tokens per second)",
+    "15.26.226.835 I slot print_timing: id  1 | task 30615 |        eval time =    1283.20 ms /   384 tokens (    3.35 ms per token,   298.47 tokens per second)",
+    "15.26.226.836 I slot print_timing: id  1 | task 30615 |       total time =    1388.60 ms /   419 tokens",
+    "15.26.226.836 I slot print_timing: id  1 | task 30615 |    graphs reused =      26445",
+    "15.26.226.837 I slot print_timing: id  1 | task 30615 |   graph reallocs =       1568    /  2002        (same size) / (changed size)",
+    "15.26.226.839 I slot print_timing: id  1 | task 30615 | draft acceptance = 0.99649 (  284 accepted /   285 generated), mean len =  3.99",
+    "15.26.226.839 I slot print_timing: id  1 | task 30615 |      acc per pos = (1.000, 1.000, 0.989)",
+    "15.26.226.851 I spec common_specu: statistics        ngram-mod: #calls(b,g,a) =  445  28480  25034, #gen drafts =  25034, #acc drafts = 24768, #gen tokens =  75020, #acc tokens = 73488, #mean acc len = 3.94, #acc rate/pos = (0.989, 0.981, 0.965), dur(b,g,a) = 10.330, 19.150, 1.090 ms",
+    "15.26.226.860 I slot      release: id  1 | task 30615 | stop processing: n_tokens = 418, truncated = 0",
+    "15.26.226.866 I srv  update_slots: all slots are idle",
+    "15.26.228.029 I srv  server_strea: conv_id= (empty=1)",
+    "15.26.228.031 I srv  server_strea: conv_id= (empty=1)",
+    "15.26.228.236 I slot       select: id  0 | task -1 |  - checking sim = 0.091 (10/110) > 0.500",
+    "15.26.228.237 I slot       select: id  1 | task -1 |  - checking sim = 0.091 (10/110) > 0.500",
+    "15.26.228.238 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 282, t_last = 243635603470",
+    "15.26.228.264 I slot launch_slot_: id  0 | task -1 | sampler chain: logits -> +greedy ",
+    "15.26.228.267 I slot launch_slot_: id  0 | task -1 | sampler params: ",
+    "\trepeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000",
+    "\tdry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64",
+    "\ttop_k = 0, top_p = 1.000, min_p = 0.005, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000",
+    "\tmirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900",
+    "15.26.228.268 I slot launch_slot_: id  0 | task 30717 | processing task, is_child = 0",
+    "15.26.228.271 I slot   operator(): id  0 | task 30717 | new prompt, n_ctx_slot = 65536, n_keep = 0, task.n_tokens = 110",
+    "15.26.228.273 I srv    operator(): checking checkpoint with [41, 41] against 10...",
+    "15.26.228.273 I slot   operator(): id  0 | task 30717 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)",
+    "15.26.228.274 I slot   operator(): id  0 | task 30717 | erased invalidated context checkpoint (pos_min = 41, pos_max = 41, n_tokens = 42, n_swa = 0, pos_next = 0, size = 45.259 MiB)",
+    "15.26.229.084 I slot   operator(): id  0 | task 30717 | cached n_tokens = 0, memory_seq_rm [0, end)",
+    "15.26.229.167 I sched_reserve: reserving ...",
+    "15.26.240.368 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+    "15.26.240.370 I sched_reserve: Vulkan_Host compute buffer size =   188.08 MiB",
+    "15.26.240.372 I sched_reserve: graph (pp bs=1024, tg bs=2): nodes = 6794 / 6762, splits = 2 / 2, input objects = 4 / 4, input tensors = 11 / 11",
+    "15.26.240.372 I sched_reserve: reserve took 11.20 ms, sched copies = 1",
+    "15.26.353.424 I slot       select: id  0 | task 30717 |  - skipping, is_processing = 1",
+    "15.26.353.427 I slot       select: id  1 | task -1 |  - checking sim = 0.018 (10/568) > 0.500",
+    "15.26.353.429 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 418, t_last = 243636993348",
+    "15.26.353.452 I slot launch_slot_: id  1 | task -1 | sampler chain: logits -> +greedy ",
+    "15.26.353.455 I slot launch_slot_: id  1 | task -1 | sampler params: ",
+    "\trepeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000",
+    "\tdry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64",
+    "\ttop_k = 0, top_p = 1.000, min_p = 0.005, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000",
+    "\tmirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900",
+    "15.26.353.456 I slot launch_slot_: id  1 | task 30719 | processing task, is_child = 0",
+    "15.26.353.461 I slot   operator(): id  0 | task 30717 | cached n_tokens = 106, memory_seq_rm [106, end)",
+    "15.26.353.474 I slot init_sampler: id  0 | task 30717 | init sampler, took 0.01 ms, tokens: text = 110, total = 110",
+    "15.26.369.712 I slot create_check: id  0 | task 30717 | created context checkpoint 1 of 32 (pos_min = 105, pos_max = 105, n_tokens = 106, size = 45.259 MiB)",
+    "15.26.369.715 I slot   operator(): id  1 | task 30719 | new prompt, n_ctx_slot = 65536, n_keep = 0, task.n_tokens = 568",
+    "15.26.369.719 I srv    operator(): checking checkpoint with [30, 30] against 10...",
+    "15.26.369.720 I slot   operator(): id  1 | task 30719 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)",
+    "15.26.369.720 I slot   operator(): id  1 | task 30719 | erased invalidated context checkpoint (pos_min = 30, pos_max = 30, n_tokens = 31, n_swa = 0, pos_next = 0, size = 45.259 MiB)",
+    "15.26.370.428 I slot   operator(): id  1 | task 30719 | cached n_tokens = 0, memory_seq_rm [0, end)",
+    "15.26.370.734 I sched_reserve: reserving ...",
+    "15.26.382.101 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+    "15.26.382.103 I sched_reserve: Vulkan_Host compute buffer size =   188.08 MiB",
+    "15.26.382.105 I sched_reserve: graph (pp bs=1024, tg bs=2): nodes = 6806 / 6774, splits = 2 / 2, input objects = 4 / 4, input tensors = 11 / 11",
+    "15.26.382.105 I sched_reserve: reserve took 11.33 ms, sched copies = 1",
+    "15.26.416.137 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1568, n_diff = 2003",
+    "15.26.690.959 I spec        begin: ngram_mod occupancy = 4438/4194304 (0.00)",
+    "15.26.690.978 I cmn  common_reaso: activated, budget=0 tokens",
+    "15.26.690.978 I cmn  common_reaso: budget=0, forcing immediately",
+    "15.26.691.022 I slot   operator(): id  1 | task 30719 | cached n_tokens = 564, memory_seq_rm [564, end)",
+    "15.26.691.067 I slot init_sampler: id  1 | task 30719 | init sampler, took 0.04 ms, tokens: text = 568, total = 568",
+    "15.26.698.210 I slot create_check: id  1 | task 30719 | created context checkpoint 1 of 32 (pos_min = 563, pos_max = 563, n_tokens = 564, size = 45.259 MiB)",
+    "15.26.701.905 I sched_graph_realloc: graph reallocation: nodes = 7267 (changed = 1), splits = 2, n_same = 1568, n_diff = 2004",
+    "15.26.728.535 I spec        begin: ngram_mod occupancy = 4438/4194304 (0.00)",
+    "15.26.728.552 I cmn  common_reaso: activated, budget=0 tokens",
+    "15.26.728.553 I cmn  common_reaso: budget=0, forcing immediately",
+    "15.26.728.974 I cmn  common_reaso: forced sequence complete, done",
+    "15.26.732.225 I sched_graph_realloc: graph reallocation: nodes = 7267 (changed = 0), splits = 2, n_same = 1569, n_diff = 2004",
+    "15.26.759.231 I cmn  common_reaso: forced sequence complete, done",
+    "15.27.107.001 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1569, n_diff = 2005",
+    "15.27.127.162 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 0), splits = 2, n_same = 1570, n_diff = 2005",
+    "15.27.149.226 I sched_graph_realloc: graph reallocation: nodes = 7267 (changed = 1), splits = 2, n_same = 1570, n_diff = 2006",
+    "15.27.922.790 I sched_graph_realloc: graph reallocation: nodes = 7267 (changed = 0), splits = 2, n_same = 1571, n_diff = 2006",
+    "15.28.179.779 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2007",
+    "15.28.195.789 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2008",
+    "15.28.217.358 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2009",
+    "15.28.233.634 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2010",
+    "15.28.255.533 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2011",
+    "15.28.270.763 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2012",
+    "15.28.292.658 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2013",
+    "15.28.308.513 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2014",
+    "15.28.331.369 I sched_graph_realloc: graph reallocation: nodes = 7299 (changed = 1), splits = 2, n_same = 1571, n_diff = 2015",
+    "15.28.347.320 I sched_graph_realloc: graph reallocation: nodes = 7331 (changed = 1), splits = 2, n_same = 1571, n_diff = 2016",
+    "15.28.366.944 I slot print_timing: id  0 | task 30717 | prompt eval time =     462.71 ms /   110 tokens (    4.21 ms per token,   237.73 tokens per second)",
+    "15.28.366.945 I slot print_timing: id  0 | task 30717 |        eval time =    1675.95 ms /   256 tokens (    6.57 ms per token,   152.15 tokens per second)",
+    "15.28.366.946 I slot print_timing: id  0 | task 30717 |       total time =    2138.66 ms /   366 tokens",
+    "15.28.366.946 I slot print_timing: id  0 | task 30717 |    graphs reused =      26502",
+    "15.28.366.947 I slot print_timing: id  0 | task 30717 |   graph reallocs =       1571    /  2016        (same size) / (changed size)",
+    "15.28.366.949 I slot print_timing: id  0 | task 30717 | draft acceptance = 0.99468 (  187 accepted /   188 generated), mean len =  3.97",
+    "15.28.366.949 I slot print_timing: id  0 | task 30717 |      acc per pos = (1.000, 0.984, 0.984)",
+    "15.28.366.962 I spec common_specu: statistics        ngram-mod: #calls(b,g,a) =  447  28548  25163, #gen drafts =  25164, #acc drafts = 24895, #gen tokens =  75409, #acc tokens = 73864, #mean acc len = 3.94, #acc rate/pos = (0.989, 0.981, 0.965), dur(b,g,a) = 10.377, 19.246, 1.097 ms",
+    "15.28.366.977 I slot      release: id  0 | task 30717 | stop processing: n_tokens = 365, truncated = 0",
+    "15.28.367.060 I sched_reserve: reserving ...",
+    "15.28.378.318 I sched_reserve:    Vulkan1 compute buffer size =   480.02 MiB",
+    "15.28.378.320 I sched_reserve: Vulkan_Host compute buffer size =   188.08 MiB",
+    "15.28.378.321 I sched_reserve: graph (pp bs=1024, tg bs=2): nodes = 6794 / 6762, splits = 2 / 2, input objects = 4 / 4, input tensors = 11 / 11",
+    "15.28.378.322 I sched_reserve: reserve took 11.26 ms, sched copies = 1",
+    "15.29.040.299 I sched_graph_realloc: graph reallocation: nodes = 7319 (changed = 0), splits = 2, n_same = 1572, n_diff = 2016",
+    "15.29.136.829 I slot print_timing: id  1 | task 30719 | prompt eval time =     358.84 ms /   568 tokens (    0.63 ms per token,  1582.89 tokens per second)",
+    "15.29.136.831 I slot print_timing: id  1 | task 30719 |        eval time =    2408.27 ms /   482 tokens (    5.01 ms per token,   199.73 tokens per second)",
+    "15.29.136.831 I slot print_timing: id  1 | task 30719 |       total time =    2767.11 ms /  1050 tokens",
+    "15.29.136.832 I slot print_timing: id  1 | task 30719 |    graphs reused =      26556",
+    "15.29.136.832 I slot print_timing: id  1 | task 30719 |   graph reallocs =       1572    /  2016        (same size) / (changed size)",
+    "15.29.136.834 I slot print_timing: id  1 | task 30719 | draft acceptance = 0.97019 (  358 accepted /   369 generated), mean len =  3.91",
+    "15.29.136.835 I slot print_timing: id  1 | task 30719 |      acc per pos = (0.984, 0.976, 0.951)",
+    "15.29.136.847 I spec common_specu: statistics        ngram-mod: #calls(b,g,a) =  447  28604  25220, #gen drafts =  25220, #acc drafts = 24952, #gen tokens =  75577, #acc tokens = 74033, #mean acc len = 3.94, #acc rate/pos = (0.989, 0.981, 0.965), dur(b,g,a) = 10.377, 19.292, 1.097 ms",
+    "15.29.136.869 I slot      release: id  1 | task 30719 | stop processing: n_tokens = 1049, truncated = 0",
+    "15.29.136.877 I srv  update_slots: all slots are idle",
+    "15.29.137.447 I srv    operator(): operator(): cleaning up before exit...",
+    "15.29.138.255 I common_memory_breakdown_print: | memory breakdown [MiB]                    | total   free     self   model   context   compute    unaccounted |",
+    "15.29.138.257 I common_memory_breakdown_print: |   - Vulkan1 (AI PRO R9700 (RADV GFX1201)) | 32624 =  367 + (31852 = 30599 +     773 +     480) +         403 |",
+    "15.29.138.257 I common_memory_breakdown_print: |   - Host                                  |                  1724 =  1536 +       0 +     188                |"
+  ]
+}

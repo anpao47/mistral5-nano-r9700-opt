@@ -1,0 +1,113 @@
+{
+  "duration_s": 782.4,
+  "endpoint": "http://<DISIRI_HOST>:8000",
+  "model_id": "mistral5-nano-max",
+  "spec_preset": "mod_nm12_m3",
+  "spec_args": [
+    "--spec-type",
+    "ngram-mod",
+    "--spec-ngram-mod-n-min",
+    "2",
+    "--spec-ngram-mod-n-max",
+    "3",
+    "--spec-ngram-mod-n-match",
+    "12"
+  ],
+  "pids_seen": [
+    318676
+  ],
+  "requests": 377,
+  "c2_waves": 52,
+  "deep32k_runs": 27,
+  "deep32k_hits": 27,
+  "spec_draft_tokens": 20295,
+  "spec_accepted": 19690,
+  "spec_accept_rate": 0.9702,
+  "errors": 3,
+  "aborted": true,
+  "abort_reason": [
+    "too_many_errors:3"
+  ],
+  "peak_vram_mib": 32271.7,
+  "peak_rss_gib": 1.22,
+  "max_proc_vmswap_mib": 0.0,
+  "peak_swap_delta_mib": 0.0,
+  "max_hwmon": {
+    "edge": 63.0,
+    "junction": 89.0,
+    "mem": 78.0,
+    "PPT": 325.0
+  },
+  "probe_first10_tps": 294.02,
+  "probe_last10_tps": 0.0,
+  "drift_pct": 0.0,
+  "by_workload": {
+    "probe_mergesort": {
+      "n": 55,
+      "mean_tg_tps": 295.1,
+      "draft_n": 15446,
+      "draft_acc": 15376
+    },
+    "code_edit_json": {
+      "n": 28,
+      "mean_tg_tps": 295.25,
+      "draft_n": 10332,
+      "draft_acc": 10024
+    },
+    "code_lookup": {
+      "n": 55,
+      "mean_tg_tps": 286.6,
+      "draft_n": 10179,
+      "draft_acc": 10152
+    },
+    "c2_json_structured": {
+      "n": 25,
+      "mean_tg_tps": 53.45,
+      "draft_n": 357,
+      "draft_acc": 303
+    },
+    "c2_sampled_code": {
+      "n": 25,
+      "mean_tg_tps": 109.91,
+      "draft_n": 1853,
+      "draft_acc": 1620
+    },
+    "sampled_code": {
+      "n": 54,
+      "mean_tg_tps": 238.1,
+      "draft_n": 5863,
+      "draft_acc": 5627
+    },
+    "sampled_reason": {
+      "n": 27,
+      "mean_tg_tps": 262.72,
+      "draft_n": 4506,
+      "draft_acc": 4403
+    },
+    "c2_code_edit_json": {
+      "n": 27,
+      "mean_tg_tps": 199.29,
+      "draft_n": 9963,
+      "draft_acc": 9666
+    },
+    "c2_code_lookup": {
+      "n": 27,
+      "mean_tg_tps": 150.74,
+      "draft_n": 5076,
+      "draft_acc": 5049
+    },
+    "json_structured": {
+      "n": 27,
+      "mean_tg_tps": 182.97,
+      "draft_n": 531,
+      "draft_acc": 482
+    },
+    "deep32k_needle": {
+      "n": 27,
+      "mean_tg_tps": 78.88,
+      "draft_n": 0,
+      "draft_acc": 0
+    }
+  },
+  "passed": false
+}
