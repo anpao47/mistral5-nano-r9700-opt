@@ -1,101 +1,155 @@
-# Mistral 5 Nano (`NemoChonk-Nano-95B-A7B`) Optimization on DISIRI
+# Mistral 5 Nano (`NemoChonk-Nano-95B-A7B`) Optimization on AMD Radeon AI PRO R9700
 
-Optimization, heterogeneous MoE serving, and certification campaign for running **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** on **DISIRI** (AMD Radeon AI PRO R9700, `Vulkan1`, `gfx1201`), combining lessons learned from [`qwen4-35b-a3b-r9700-opt`](https://github.com/anpao47/qwen4-35b-a3b-r9700-opt) and [`DISIRI_strata_qwen3.8-flash-next`](https://github.com/anpao47/DISIRI_strata_qwen3.8-flash-next).
+Optimization, Vulkan RDNA 4 kernel fusion, 4-gate certification, and **Hermes Agent** serving repository for running **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`GSQ-RCO-IQ2_S-TrimR1-WabQ8`, `31.38 GiB`) on a single **AMD Radeon AI PRO R9700** (`Navi 48 / RDNA 4 gfx1201`, `32 GiB` GDDR6, Mesa RADV `Vulkan1`) with `llama.cpp`.
 
-## Current Live Release — `mistral5-nano-opt15-rc1` (LIVE — Production)
+> Looking to deploy this model live with **Hermes Agent**? Start with [**`HERMES_GUIDELINES.md`**](HERMES_GUIDELINES.md) for the exact production `1×96K` `llama-swap`, LiteLLM, worker profile, and delegation rules.
 
-* **Status:** **LIVE** on DISIRI (`fleet-inference.service` @ `http://<DISIRI_HOST>:8000`, `config.yaml.bak-opt15-multi-20261225` archived) and wired into GYLF LiteLLM (`disiri-coder`, `disiri-reviewer-heavy`) and Hermes (`coder`, `reviewer-heavy`).
-* **`llama.cpp` branch / patches:** `mistral5-nano-opt15` @ `e7258b480e3a59ff51a9f3f305d2d97b4c04cf63` — **64 patches** off upstream `origin/master @ cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` (`patches/opt15/`, exact tree SHA: `4fbae0b5b8e97d2b591959ac7a9214cba3f27926`, **25 kill switches**, `28,574/28,574` `test-backend-ops -b Vulkan1` PASS across `3/3` backends).
-* **Live endpoint (`llama-swap`):**
-  * **`mistral5-nano-max`** (alias `mistral5_nano_opt15_iq2s_2x64k`): **`GSQ-RCO-IQ2_S-TrimR1-WabQ8`** `2×64K`, `d=0`, `-b 1024 -ub 1024`, `--load-mode none --cache-ram 0`, `--prefill-itl-target-ms 80 --prefill-itl-min-chunk 32`, `--backend-sampling`, `--reasoning-budget 8192` (live verified: **`32,032.4 MiB` VRAM**, **`0.0 MiB` swap**, `142.67 t/s` greedy / `138.46 t/s` sampled `canon5 d0`, `129.9 t/s` end-to-end through LiteLLM proxy).
-* **Reserve on DISIRI HDD (unserved):** `UD-IQ2_XXS` (`24.9 GiB`) + `mmproj-F16.gguf` (`3.1 GiB`) kept on disk for `mistral5-nano-vision` (`1×64K`, `30,135.6 MiB` Gate 1); exact stanza archived in `config.yaml.bak-opt15-multi-20261225`.
-* **Docs:** [PHASE17_REPORT.md](handoff/PHASE17_REPORT.md) · [PHASE16_REPORT.md](handoff/PHASE16_REPORT.md) · [PHASE18_MMVQ_MMID_REASONING_BUDGET_HANDOFF.md](handoff/PHASE18_MMVQ_MMID_REASONING_BUDGET_HANDOFF.md) · [PHASE15_REPORT.md](handoff/PHASE15_REPORT.md)
+---
 
-### Certified Phase 16 & Phase 17 Results (`mistral5-nano-max` on `opt15-rc1` vs Retired `mistral5-nano-coder`)
+## Current Live Release — `mistral5-nano-opt18-rc3` (Phases 0–20 Complete)
 
-| Benchmark | `mistral5-nano-coder` (`BF16NoIQ1S`, `2×64K d=2` MTP) | **`mistral5-nano-max` (`GSQ-RCO-IQ2_S-TrimR1-WabQ8`, `2×64K d=0`, LIVE)** | Delta / Verdict |
-| :--- | :---: | :---: | :---: |
-| **WikiText-2 PPL** (`-c 512 --chunks 25`) | `7.3552 ± 0.2383` | **`6.5940 ± 0.2081`** | **`-0.7612` (`-10.35%`)** |
-| **Paired AIME 2025 (`n=30`, `rb=12288`)** | `27/30` (`90.00%`) | **`27/30` (`90.00%`)** | Tie (`p = 1.0`), `-6.7%` think tok |
-| **Paired LiveCodeBench v6 (`n=60`, `rb=12288`)** | `53/60` (`88.33%`: `20/19/14`, `1` trunc) | **`53/60` (`88.33%`: `20/19/14`, `0` trunc)** | Tie (`p = 1.0`), **`-12.5%` think tok** |
-| **Combined Hard Eval (`n=90`, `c=2`) TTS** | `2,998.4 s` (`6,449` mean / `6,039` med think) | **`2,889.4 s` (`5,774` mean / `4,101` med think)** | **`-109.0 s` (`-3.64%` faster)**, **`0` trunc** |
-| `llama-bench` `d0` `pp1024 / tg128` (`d=0`) | `2,987.94 / 124.70 t/s` | **`2,941.47 / 133.29 t/s`** | **`+6.9%` `d0_tg128`** |
-| `llama-bench` `d8192` `pp1024 / tg128` (`d=0`) | `2,730.96 / 119.23 t/s` | **`2,732.70 / 127.29 t/s`** | **`+6.8%` `d8192_tg128`** |
-| `canon5` greedy / sampled (`c=1`) | `195.47` (`d=2`) / `137.09` (`d=0`) | **`142.67 g / 138.46 s`** (`d=0`, `opt15`) | **`+9.9%` g / `+5.8%` s vs `opt14`** |
-| `Step 1B 16K` / `spb40` (`c=2`) / `qwen4_q10` | `20/20` · `40/40` · `10/10` | **`19/20` · `39/40` · `10/10`** (`0` trunc) | PASS (`99.80 t/s` `c=2`) |
-| `Qualify10 @ 1024` / `@ 4096` | `8/10` (`t09 PASS @ 4096`) | **`8/10` / `10/10 @ 4096`** | PASS (`141.04 t/s`) |
-| `hermes` (`cold_5.6k` / `a_warm`) | `3,552.43 ms` (`opt13`) | **`2,868.79 ms` / `87.39 ms`** | PASS (`aux_retained=True`) |
-| `itl` `conc_32k` (`p50 / p99 / s0_tg`) | `11.63 / 82.20 ms` (`opt13`) | **`7.0 / 78.5 ms` / `91.16 t/s`** | PASS (`dual_32k 24.24 s`) |
-| `test-backend-ops -b Vulkan1` | `28,574/28,574` | **`28,574/28,574` (`3/3`, `0` fail)** | PASS (`25` kill switches) |
-| Gate 1 / Gate 3 Peak VRAM (`< 32,300`) | `31,274.8 / 31,446.4 MiB` | **`32,030.5 / 32,199.2 MiB`** | PASS (`0.0` swap, idle `57.1 MiB`) |
-| Gate 4 60-min guarded soak | `2,761 req, 0 err` (`opt14`) | **`2,286 req, 0 err, 32,084.1 MiB, -0.014%`** | PASS (`0.0` swap, idle `57.1 MiB`) |
+- **Status:** **LIVE** in production behind `llama-swap` + LiteLLM + Hermes (`coder` and `reviewer-heavy`), and verified by `10/10` + 10-minute live multi-turn tool-calling soak (`225` checks, `0` errors, `0` corruptions).
+- **`llama.cpp` build & patch stack:** `version: 1.2.0-dev (build 13716, commit d8219bc20)` — **78 patches** in [`patches/opt18/`](patches/opt18/) off upstream `origin/master @ cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` (exact `git am --3way` verified tree SHA: `1e937cbcbb2d85c374ddebb588dcdfb8a406cddc`, **`28,574/28,574`** `test-backend-ops -b Vulkan1` PASS across `3/3` backends, **`17/17`** kill-switch TBO PASS).
+- **Deployed profiles:**
+  - **Live Hermes Production (`1×96K` single slot):** `-c 98304 -np 1 -ctk q8_0 -ctv q8_0 --no-kv-unified --load-mode none --jinja -fa on -b 1024 -ub 1024 --cache-reuse 0 --cache-ram 0 --slot-prompt-similarity 0.50 --prefill-itl-target-ms 80 --prefill-itl-min-chunk 32 --backend-sampling --spec-type ngram-mod --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 3 --spec-ngram-mod-n-match 12 --reasoning-budget 4096` + `GGML_VK_MAX_CACHED_GRAPHS=16`. See [`HERMES_GUIDELINES.md`](HERMES_GUIDELINES.md).
+  - **Certified Dual-Slot & Hard-Eval (`2×64K`):** `-c 131072 -np 2`, `--reasoning-budget 16384`, `--spec-type none` or `mod_nm12_m3` (`32,031–32,243 MiB` peak VRAM, `0.0 MiB` `VmSwap`).
+  - **Reserve Vision (unserved):** `UD-IQ2_XXS` (`24.9 GiB`) + `mmproj-F16.gguf` (`3.1 GiB`), `1×64K`, `30,136.4 MiB` Gate 1 peak VRAM.
+- **Reports:** [`HERMES_GUIDELINES.md`](HERMES_GUIDELINES.md) · [`PHASE20_REPORT.md`](handoff/PHASE20_REPORT.md) · [`PHASE19_REPORT.md`](handoff/PHASE19_REPORT.md) · [`PHASE18_REPORT.md`](handoff/PHASE18_REPORT.md) · [`OPT18_RC2 Token Corruption Root Cause`](handoff/DIAGNOSTIC_HANDOFF_OPT18_RC2_TOKEN_CORRUPTION.md)
 
-## Target Hardware (`DISIRI`)
+---
+
+## Certified Headline Results (`opt15-rc1` → `opt18-rc3` on `GSQ-RCO-IQ2_S-TrimR1-WabQ8`)
+
+| Benchmark / Metric | `opt15-rc1` (Ph 16–17) | `opt16-rc1` (Ph 18) | `opt17-rc1` (Ph 19) | **`opt18-rc1..rc3` (Ph 20, LIVE)** |
+| :--- | :---: | :---: | :---: | :---: |
+| **WikiText-2 PPL** (`-c 512 --chunks 25`) | `6.5940 ± 0.2081` | `6.5940 ± 0.2081` | `6.5940 ± 0.2081` | **`6.5940 ± 0.2081`** *(`-10.35%` vs `BF16NoIQ1S` `7.3552`)* |
+| **Hard Eval (`rb=16384`, `n=90`, Track 18B)** | — | **`86/90` (`95.56%`)** | — | **`86/90` (`95.56%`)** *(AIME25 `28/30`, LCBv6 `58/60`, `18/20` Hard, `0` trunc, `p99=176.71 s`)* |
+| **`canon5 d0` greedy / sampled** (`--spec-type none`) | `142.67 / 138.46` | `148.34 / 143.99` *(`+4.02%` ABBA)* | `148.36 / 143.60` | **`148.52 / 145.28 t/s`** |
+| **Code-Edit `ngram-mod` (`rs_replay=true`)** | — | — | — | **`244.05 t/s` (`+68.0%`, `mod_nm12_m3`, `97.3%` acc)** · **`261.58 t/s` (`+80.1%`, `mod_nm16_m12`, `95.2%` acc)** *(`3/3` SHA)* |
+| **`llama-bench tg128` (`d=0` / `d=8192`)** | `133.29 / 127.29` | `138.73 / 130.24` | `138.84 / 130.65` | **`135.95 / 128.78 t/s`** *(clean `r=5` ABBA, parity w/ `opt17`)* |
+| **`llama-bench tg128` (`d=49152` / `d=61440`)** | — | `121.45 / 119.01` *(ABBA)* | `124.83 / 123.42` *(`+2.78% / +3.71%`)* | **`124.39 / 123.42 t/s`** *(`+1.72% / +2.16%` vs `opt17` ABBA)* |
+| **`LIGHTNING_INDEXER` (`c=2 @ d=32K`)** | — | — | `101.26 us/call` | **`59.07 us/call` (`-41.7%`, `106.5 GFLOPS/s`)** |
+| **Concurrent ITL `conc_16k` (`p99 / max`)** | — | `78.73 / 147.10 ms` | `65.74 / 84.87 ms` | **`65.66 / 84.36 ms`** *(`0` stalls `> 200 ms`)* |
+| **Concurrent ITL `conc_32k` (`p99 / max`)** | `78.5 / — ms` | `78.27 / 93.83 ms` | `65.53 / 68.47 ms` | **`65.40 / 68.03 ms`** *(`dual_32k = 23.92 s`, `0` stalls `> 200 ms`)* |
+| **64K Needle Retrieval (`62,479` tok)** | — | — | — | **`5/5` exact passkeys** *(`pp = 2,190–2,214 t/s`)* |
+| **Hermes Prefix Cache (`a_warm / b_warm / aux`)** | `87.4 / — ms` (`True`) | `83.5 / — ms` (`True`) | `83.8 / 66.6 ms` (`True`) | **`80.0 / 67.1 ms`, `aux_retained=True` (`99.78%`)** |
+| **Hermes Multi-Turn Tool Calling (`opt18-rc3`)** | *(upstream `soft_max` bug)* | *(bug)* | *(bug)* | **`10/10` + 10-min LiteLLM soak (`225` checks, `0` errors, `0` corruptions)** |
+| **`Step 1B 16K` / `spb40` / `qwen4_q10` / `Q10`** | `19/20 · 39/40 · 10/10 · 10/10` | `20/20 · 39/40 · 10/10 · 10/10` | `18/20 · 39/40 · 10/10 · 10/10` | **`20/20 · 39/40 · 10/10 · 10/10 @ 4096`** |
+| **Gate 2 `test-backend-ops -b Vulkan1`** | `28,574/28,574` | `28,574/28,574` | `28,574/28,574` | **`28,574/28,574`** *(`3/3` backends, `17/17` kill switches PASS)* |
+| **Gate 1 Peak VRAM (`2×64K` / `vision 1×64K`)** | `32,030.5 / 30,135.6` | `32,031.0 / 30,136.4` | `32,031.0 / 30,136.4` | **`32,031.0 / 30,136.4 MiB`** *(`mod_nm12_m3`: `32,059.5`, `0.0` swap)* |
+| **Gate 4 60-Min Guarded Soak** | `2,286 req, 0 err` | `2,191 req, 0 err` | `2,426 req, 0 err` | **`1,566 req, 111/111 32K, 0 err` (`opt18-rc1`)** · **`1,764 req, 126/126 32K, 97.02% spec, 0 err, flat 32,175 MiB` (`opt18-rc2`)** |
+
+*Track 18B reasoning-budget sweep highlights (on `opt16-rc1`, `n=90`): `rb=4096` `75/90` (`83.3%`) → `rb=8192` `80/90` (`88.9%`) → `rb=12288` `82/90` (`91.1%`) → **`rb=16384` `86/90` (`95.6%`, `LCB Hard 12/20 → 18/20`, `p = 0.0313`)** → `rb=20480` `86/90` (saturated).*
+
+---
+
+## Quick Start (Build from Patches & Run)
+
+### 1. Apply the `opt18-rc3` Patch Stack onto `llama.cpp`
+
+```bash
+git clone https://github.com/ggml-org/llama.cpp.git
+cd llama.cpp
+git checkout cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4
+git am --3way /path/to/mistral5-nano-r9700-opt/patches/opt18/*.patch
+```
+
+Expected tree SHA after applying all 78 patches: `1e937cbcbb2d85c374ddebb588dcdfb8a406cddc`.
+
+### 2. Build Vulkan Backend
+
+```bash
+cmake -B build-vk -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON
+cmake --build build-vk --config Release -j "$(nproc)"
+```
+
+### 3. Launch `llama-server` (Hermes `1×96K` Production Flags)
+
+```bash
+export LD_LIBRARY_PATH="$(pwd)/build-vk/bin"
+export GGML_VK_MAX_CACHED_GRAPHS=16
+
+./build-vk/bin/llama-server \
+  -m /path/to/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf \
+  --alias mistral5-nano-max \
+  --device Vulkan1 --split-mode none -ngl 999 --fit off \
+  -c 98304 -np 1 -ctk q8_0 -ctv q8_0 --no-kv-unified \
+  --load-mode none --jinja -fa on -b 1024 -ub 1024 \
+  --no-context-shift --cache-reuse 0 --cache-ram 0 \
+  --slot-prompt-similarity 0.50 \
+  --prefill-itl-target-ms 80 --prefill-itl-min-chunk 32 \
+  --backend-sampling \
+  --spec-type ngram-mod --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 3 --spec-ngram-mod-n-match 12 \
+  --reasoning-budget 4096 \
+  --reasoning-budget-message "Thinking budget reached. Provide the final answer now." \
+  --metrics --no-webui --no-webui-mcp-proxy \
+  --host 127.0.0.1 --port 8000
+```
+
+For full `llama-swap`, LiteLLM proxy, and Hermes `coder` / `reviewer-heavy` configuration templates and fleet orchestration rules, see [**`HERMES_GUIDELINES.md`**](HERMES_GUIDELINES.md).
+
+---
+
+## Target Hardware & Model Architecture
 
 | Component | Spec |
-|---|---|
+| :--- | :--- |
 | **GPU** | AMD Radeon AI PRO R9700 (`Navi 48 / RDNA 4 gfx1201`, `32,624 MiB` / `~31.45 GiB` usable GDDR6 @ `640 GB/s`, `64 MiB` Infinity Cache) |
 | **Interconnect** | PCIe 5.0 x16 (`32.0 GT/s`, `~55.3 GB/s` pinned H2D) |
 | **CPU** | AMD Ryzen 9 9950X (16c/32t Zen 5, AVX-512-VNNI/VBMI, dual-CCD 2×32 MiB L3) |
 | **System RAM** | `64 GiB` DDR5-6000 EXPO I (`59.2 GiB` usable, `74.7 GB/s` CPU read / `80.8 GB/s` dual-bus IMC) |
 
-## Target Model (`mistralai/NemoChonk-Nano-95B-A7B-Preview`)
-
-| Spec | Value |
-|---|---|
+| Model Spec (`mistralai/NemoChonk-Nano-95B-A7B-Preview`) | Value |
+| :--- | :--- |
 | **Parameters** | `95.2B` total trunk / `5.95B` active per token (`4.19B` dense+head + `1.76B` routed) |
 | **Layer Mix** | `32` Gated DeltaProduct (`r=3` Householder) + `8` MQA-1 (`n_kv_heads=1`) with DSA Lightning Indexer (`topk=2048`) |
 | **FFN / MoE** | `28` Latent Shortcut MoE (`768 -> 4096`, `512` exps, `top-10` + `1` shared, 2-matrix Squared-ReLU clamp `16.0`, native `MXFP4`), `4` dense FFN, `8` no-FFN |
 | **Vocabulary / Context** | `262,144` (`tekken-num3`) / `1,048,576` native |
 | **KV + Indexer (`Q8_0`)** | `~340 MiB` @ 64K, `~1.36 GiB` @ 256K, `~5.31 GiB` @ 1M |
 | **GDP State / slot** | `~54.2 MiB` (FP32 padded `128×128`) |
-| **Deployed Quant** | **`GSQ-RCO-IQ2_S-TrimR1-WabQ8`** (`2×64K d=0`, live `mistral5-nano-max`; `UD-IQ2_XXS` + `mmproj-F16.gguf` retained in reserve for vision) |
+| **Deployed Quant** | **`GSQ-RCO-IQ2_S-TrimR1-WabQ8`** (`31.38 GiB`, `1×96K` live / `2×64K` dual-slot; `UD-IQ2_XXS` + `mmproj-F16.gguf` reserve for vision) |
 
-## Key Optimizations & Kill Switches (`25/25`)
+---
 
-All kept Vulkan fusions and runtime optimizations live in the 64-patch `mistral5-nano-opt15` series (`patches/opt15/`), each guarded by a runtime kill switch:
-* **Phase 16 (`opt15-rc1`):** Skip Vulkan async `upload_backend` under `--load-mode none` (`GGML_VK_ENABLE_ASYNC_UPLOAD=1`, eliminates `+1.3 GiB` transient load VRAM spike), extend `LMHEAD_SCREEN_ARGMAX` & `TOPK` to `IQ4_XS` (`GGML_VK_DISABLE_LMHEAD_SCREEN_IQ4_XS=1`, `+6.44%` greedy / `+5.08%` sampled), and Wave64 `ROWS=4` zero-LDS `IQ3_S`/`IQ3_XXS` `MOE_DOWN_SUM` (`GGML_VK_DISABLE_MOE_DOWN_IQ3=1`, `-29.4%` / `-33.4%`).
-* **Phase 15 (`opt14-rc1`):** Token-first `MOE_DOWN_SUM` dispatch for `n>1` L2 reuse.
-* **Phase 14 (`opt13-rc1`):** Unrolled/branch-hoisted Wave64 `GDN_WAB_FUSED` with `NO_SHMEM` & early anchor (`GGML_VK_DISABLE_GDN_WAB_FUSE=1`), non-in-place scratch-buffered batched `n>1` `LMHEAD_SCREEN_TOPK_SEL` (`GGML_VK_DISABLE_TOPK_SEL_BATCH=1`), and 512-expert Wave64 `subgroupMax/Min` 1-row/WG `TOPK_MOE` (`GGML_VK_DISABLE_TOPK_MOE_OPT=1`).
-* **Phase 13 (`opt12-rc1`):** Wave64 bit-exact `GDN_WAB_FUSED` (`q8_0` `w_a`+`w_b`, FP32 for `n=1` & `Q8_1_x4` `dp4a` for `n>1`) and Wave64 `GDN_POST_EPILOGUE` (`CONT+MUL+RMS_NORM+MUL`) with O(1) planner use-counts (`GGML_VK_DISABLE_GDN_EPILOGUE_FUSE=1`), rebased onto `origin/master @ cbe12fcef`.
-* **Phases 2–12 (`opt2`–`opt11-rc1`):** 1-bit coarse-to-fine `Q5_K` `lm_head` argmax & sampled top-k screening, Infinity-Cache 2-bit proxy draft head, `GDN_PAD_FUSED`, `GDN_REPLAY_STORE`, Wave32 `mmid_iq_w32` + `MOE_DOWN_SUM`, triple QKV & dual Q5_K decode matvecs, fused `HC_WRITE_MIX_READ_RMS_NORM` + `Q8_1_x4`, chunked BF16 coopmat1 GDN prefill, prefill `GDP_PREFILL_CONV_SILU` no-copy, `SCALE+TANH+SCALE+RELU+SQR` epilogue, fine-grained hazard tracking, DVM3, busy-aware ITL chunking, Hermes prefix anchor, GPU lossless grammar sampling, and `--load-mode none` fadvise.
+## Key Optimizations & Kill Switches (`patches/opt18/`, 78 Patches)
+
+- **Phase 20 (`opt18-rc1` → `opt18-rc3`, patches `0073`–`0078`):**
+  - `0073`: Wave32 `Q8_0` decode `LIGHTNING_INDEXER` with coalesced `u32` loads + uniform `subgroupShuffle` (`-41.7%` kernel latency @ `c=2 d=32K`; `GGML_VK_DISABLE_INDEXER_K_QUANT=1`).
+  - `0074`–`0075`: `GDN_WAB_FUSED` sync/overlap fixes, epilogue `skip_nodes` guard, `rs_replay` `t=1` fusions, and draftless `ngram-*` `rs_replay=true` (`+68.0%`..`+80.1%` code-edit speedup; `GGML_VK_DISABLE_GDN_REPLAY_FUSE=1`, `LLAMA_SERVER_DISABLE_DRAFTLESS_SPEC_OPT=1`).
+  - `0076`: Emit `LMHEAD_SCREEN_ARGMAX` at the argmax node with `dst_off` push constant — prevents `gallocr` buffer aliasing under mixed greedy+sampled `c=2` speculation (`GGML_VK_DISABLE_LMHEAD_SCREEN=1`).
+  - `0077`: Reap stale captured Vulkan graphs after `sched_reserve()` and expose `GGML_VK_MAX_CACHED_GRAPHS` (live: `16`; `GGML_VK_DISABLE_GRAPH_RETIRE_STALE=1`).
+  - `0078`: Fix upstream `llama.cpp` `soft_max_large2.comp:39` & `soft_max_large3.comp:41` workgroup max-reduction (`max(max_val, ...)` → `max(vals[tid], ...)`), eliminating full-vocab `min_p` NaN tool-calling corruption.
+- **Phase 19 (`opt17-rc1`, patches `0069`–`0072`):**
+  - `0069`: Busy-only prefill ITL EWMA scheduler (`conc_16k` max ITL `147.1 → 84.9 ms`, `p99 = 65.7 ms`; `LLAMA_SERVER_DISABLE_ITL_OPT=1`).
+  - `0070`–`0072`: Multi-WG `TOP_K` (4-stage) / `TOP_K_MASK` / sparse FA compaction + 3-barrier `8 KiB` LDS bitset bypass (`-33.0%` @ `d=32K`, `-42.6%` @ `d=49K`; `GGML_VK_DISABLE_INDEXER_LONGCTX_OPT=1`, `GGML_VK_DISABLE_FA_LONGCTX_OPT=1`).
+- **Phase 18 (`opt16-rc1`, patches `0065`–`0068`, `+4.02%` warm ABBA):**
+  - 4-slot `prealloc_y_ring` (`GGML_VK_DISABLE_PREALLOC_Y_RING=1`), zero-LDS Wave32 `IQ2_S` `MMID_IQ_W32_RELU_SQR` (`GGML_VK_DISABLE_MMID_W32_IQ3_NOLDS=1`), fused exact-F32 512-expert `moe_router_topk_f32.comp` (`GGML_VK_DISABLE_MOE_ROUTER_OPT=1`), and exact-F32 `IQ3_S TPB=16 ROWS=2` + `Q8_0 ROWS=2` (`GGML_VK_DISABLE_IQ3_MATVEC_TPB16=1`, `GGML_VK_DISABLE_Q8_MATVEC_R2=1`).
+- **Phases 2–17 (`opt2`–`opt15-rc1`, patches `0001`–`0064`):**
+  - Async upload skip under `--load-mode none` (`-1.3 GiB` transient VRAM), `IQ4_XS` 1-bit coarse-to-fine `lm_head` screening, Wave64 `MOE_DOWN_SUM` (`IQ3_S`/`IQ3_XXS`, token-first for `n>1`), Wave64 `GDN_WAB_FUSED` + `GDN_POST_EPILOGUE`, 512-expert Wave64 `TOPK_MOE`, `GDN_PAD_FUSED` + `GDN_REPLAY_STORE`, Wave32 `mmid_iq_w32`, triple QKV / dual Q5_K decode matvecs, fused `HC_WRITE_MIX_READ_RMS_NORM` + `Q8_1_x4`, chunked BF16 coopmat1 GDN prefill, `GDP_PREFILL_CONV_SILU`, `SCALE+TANH+SCALE+RELU+SQR` epilogue, fine-grained hazard tracking, DVM3, Hermes 4K prefix anchor (`0017`), GPU lossless grammar sampling, and `POSIX_FADV_DONTNEED`.
+
+---
 
 ## Upstream `llama.cpp` Status
 
-* **Rebased base:** `origin/master @ cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4`
-* **Merged upstream (included in base):**
-  * [`#35028`](https://github.com/ggml-org/llama.cpp/pull/35028) — `model : add Mistral NemoChonk Nano and Flash support`
-  * [`#35052`](https://github.com/ggml-org/llama.cpp/pull/35052) — `model : support built-in MTP for NemoChonk`
-  * [`#35206`](https://github.com/ggml-org/llama.cpp/pull/35206) — `models : enable NemoChonk recurrent rollback`
-  * [`#35025`](https://github.com/ggml-org/llama.cpp/pull/35025) — GDP recurrent replay for fast MTP
-  * [`#35102`](https://github.com/ggml-org/llama.cpp/pull/35102) — Vulkan `mul_mat` path for very small `K` (3-stream HC mixes; local cherry-pick deduplicated during Phase 13 rebase)
-  * [`#27332`](https://github.com/ggml-org/llama.cpp/pull/27332) — Vulkan density gate for `MUL_MAT_VEC_ID` on non-coopmat2 devices
-  * [`#35377`](https://github.com/ggml-org/llama.cpp/pull/35377) — Vulkan FP8 KV Flash Attention
-  * [`#35448`](https://github.com/ggml-org/llama.cpp/pull/35448) / [`#35202`](https://github.com/ggml-org/llama.cpp/pull/35202) / [`#34419`](https://github.com/ggml-org/llama.cpp/pull/34419) / [`#35044`](https://github.com/ggml-org/llama.cpp/pull/35044) / [`#35486`](https://github.com/ggml-org/llama.cpp/pull/35486) — Vulkan view placement, copy sync, short-row `get_rows`, flip FA partial KV tiles, and ggml meta compute views
-* **Tracked open:**
-  * [`#35129`](https://github.com/ggml-org/llama.cpp/issues/35129) — R9700 ROCm HIP Flash Attention tile bug after `ubatch 64` (campaign runs on Mesa RADV `Vulkan1`)
-  * [`#35176`](https://github.com/ggml-org/llama.cpp/pull/35176) — Pass `indexer_top_k` as `n_kv_max` for NemoChonk (carried as patch `0001`)
+- **Rebased base:** `origin/master @ cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4`
+- **Included upstream:** [`#35028`](https://github.com/ggml-org/llama.cpp/pull/35028) (NemoChonk Nano/Flash), [`#35052`](https://github.com/ggml-org/llama.cpp/pull/35052) (built-in MTP), [`#35206`](https://github.com/ggml-org/llama.cpp/pull/35206) (recurrent rollback), [`#35025`](https://github.com/ggml-org/llama.cpp/pull/35025) (GDP replay), [`#35102`](https://github.com/ggml-org/llama.cpp/pull/35102) (Vulkan small-`K` `mul_mat`), [`#27332`](https://github.com/ggml-org/llama.cpp/pull/27332) (`MUL_MAT_VEC_ID` density gate), [`#35377`](https://github.com/ggml-org/llama.cpp/pull/35377) (FP8 KV FA), [`#35448`](https://github.com/ggml-org/llama.cpp/pull/35448), [`#35202`](https://github.com/ggml-org/llama.cpp/pull/35202), [`#34419`](https://github.com/ggml-org/llama.cpp/pull/34419), [`#35044`](https://github.com/ggml-org/llama.cpp/pull/35044), [`#35486`](https://github.com/ggml-org/llama.cpp/pull/35486).
+- **Tracked open / carried locally:** [`#35129`](https://github.com/ggml-org/llama.cpp/issues/35129) (ROCm HIP FA tile bug on R9700 — campaign runs on Mesa RADV `Vulkan1`), [`#35176`](https://github.com/ggml-org/llama.cpp/pull/35176) (`indexer_top_k` as `n_kv_max`, patch `0001`), plus upstream `soft_max_large2/3.comp` max-reduction fix (patch `0078`).
+
+---
 
 ## Release Tags
 
-`mistral5-nano-opt2-rc1` · `opt4-rc1` · `opt5-rc1` · `opt6-rc1` · `opt7-rc1` · `opt8-rc1` · `opt9-rc1` · `opt10-rc1` · `opt11-rc1` · `opt12-rc1` · `opt13-rc1` · `opt14-rc1` · **`opt15-rc1` (LIVE)**
+`mistral5-nano-opt1-rc1` · `opt2-rc1` · `opt4-rc1` · `opt5-rc1` · `opt6-rc1` · `opt7-rc1` · `opt8-rc1` · `opt9-rc1` · `opt10-rc1` · `opt11-rc1` · `opt12-rc1` · `opt13-rc1` · `opt14-rc1` · `opt15-rc1` · `opt16-rc1` · `opt17-rc1` · `opt18-rc1` · `opt18-rc2` · **`opt18-rc3` (LIVE)**
 
-## Next Up — Phase 18 (`mistral5-nano-opt16` & Reasoning-Budget Quality Track)
-
-See [PHASE18_MMVQ_MMID_REASONING_BUDGET_HANDOFF.md](handoff/PHASE18_MMVQ_MMID_REASONING_BUDGET_HANDOFF.md):
-* **Track 18A (Kernel track, `0` extra VRAM, `>= +2.0%` warm ABBA keep bar):**
-  * **18A-1:** Unlock GPU concurrency across dense `Q8_1` MMVQ (`2,324.4 us`, `23.0%` serialized) via bit-exact multi-slot `ctx->prealloc_y` ring + optional selective `n==1` F32 policy (`IQ4_XS`/`Q8_0`), building on Phase 17's `+2.01 t/s` (`+1.41%`) `GGML_VK_DISABLE_MMVQ=1` finding.
-  * **18A-2:** Zero-LDS Wave32 `MMID_IQ_W32_RELU_SQR` for `24/28` MoE UP layers (`1,324.7 us`, `13.1%`): remove the 8 KiB `iq2s_grid[1024]` LDS copy on `10` `IQ2_S` layers (`K=768, nb=3`) and add zero-LDS Wave32 `IQ3_XXS` (`12` layers) + `IQ3_S` (`2` layers).
-  * **18A-3:** Tune exact `F32` MoE router (`m=512, k=3072`) and/or fuse router + `TOPK_MOE_SIGMOID_NORM_BIAS` (`613.9 us` critical path).
-* **Track 18B *(Optional Quality Track)*:** Sweep production `--reasoning-budget` (`8192` live vs `12288` vs `16384`, optional `4096` / conditional `20480`) on AIME 2025 (`n=30`) + LiveCodeBench v6 (`n=60`) + `Step 1B 16K` / `spb40` / `Qualify10 @ 4096`, enforcing `0` truncations and `p99 < 240 s` (safe margin under LiteLLM `timeout: 300 s`).
-* **Track 18C (Conditional certification):** Gates 1–4 on retained `mistral5-nano-max` + reserve `vision` profiles, `opt16-rc1` freeze/tag/cleanup if 18A wins, and `handoff/PHASE18_REPORT.md` with unapplied `llama-swap` / LiteLLM diffs.
+---
 
 ## Directory Layout
 
-* `patches/` — Rebased `llama.cpp` patch series (`patches/opt15/` = 64 patches off `cbe12fcef`)
-* `profiles/` — `EPF1` expert routing profiles and `262K` DVM draft vocab shortlists
-* `scripts/` — Build, launcher, verification, and Gate 1–4 certification scripts
-* `tools/` — Profiling, packing, and verification utilities
-* `harness/` — Reproducible evaluation, parity, and soak harnesses
-* `runs/` — Recorded JSON benchmark outputs, steady-state profiles, gate summaries, and `MANIFEST.json`
-* `handoff/` — Phase handoff packages and final certification reports
+- `HERMES_GUIDELINES.md` — Live Hermes Agent deployment configs (`1×96K`, LiteLLM, `coder` / `reviewer-heavy`), slot rules, and delegation playbook
+- `patches/` — Rebased `llama.cpp` patch series (`patches/opt18/` = 78 patches off `cbe12fcef`)
+- `scripts/` — Build, launcher, verification, multi-turn tool-calling regression, and Gate 1–4 certification scripts
+- `tools/` — Profiling, packing, and verification utilities
+- `harness/` — Reproducible evaluation, parity, and soak harnesses
+- `runs/` — Recorded JSON benchmark outputs, steady-state profiles, and Gate 1–4 manifests
+- `handoff/` — Phase handoff packages, certification reports (`PHASE0_REPORT.md`–`PHASE20_REPORT.md`), and root-cause diagnostics
+- `upstream-prep/` — Isolated patch bundles staged for upstream submission
