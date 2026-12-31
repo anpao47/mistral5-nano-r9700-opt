@@ -1,0 +1,284 @@
+From e12e52ce3c20e28195ae1e5d011a12f6006229c8 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Thu, 31 Dec 2026 09:42:20 -0500
+Subject: [PATCH 80/80] server: add canonical assistant tool-call arguments
+ replay cache (21D)
+
+---
+ tools/server/server-common.cpp | 202 +++++++++++++++++++++++++++++++++
+ tools/server/server-common.h   |   6 +
+ tools/server/server-task.cpp   |   6 +
+ 3 files changed, 214 insertions(+)
+
+diff --git a/tools/server/server-common.cpp b/tools/server/server-common.cpp
+index 8016cfa44..20508aaf4 100644
+--- a/tools/server/server-common.cpp
++++ b/tools/server/server-common.cpp
+@@ -27,7 +27,11 @@
+ #include <atomic>
+ #include <chrono>
+ #include <iostream>
++#include <deque>
++#include <map>
++#include <mutex>
+ #include <thread>
++#include <unordered_map>
+ 
+ #ifdef _WIN32
+ // windows.h defines min and max as macros, which breaks std::min and std::max
+@@ -1536,6 +1540,202 @@ server_tokens tokenize_oai_content_array(const llama_vocab * vocab, mtmd_context
+     return process_mtmd_prompt(mctx, prompt, files, init_opt);
+ }
+ 
++
++//
++// Phase 21 Track 21D: canonical assistant tool-call argument string replay cache
++//
++namespace {
++
++bool server_canonical_msg_cache_disabled() {
++    static const bool disabled = []() -> bool {
++        const char * env = std::getenv("LLAMA_SERVER_DISABLE_CANONICAL_MSG_CACHE");
++        return env != nullptr && env[0] != '\0' && std::strcmp(env, "0") != 0;
++    }();
++    return disabled;
++}
++
++void server_canonicalize_json_value(const json & v, std::string & out) {
++    if (v.is_object()) {
++        // common_json preserves insertion order on dump(); sort keys explicitly with std::map.
++        std::map<std::string, const json *> sorted;
++        for (const auto & item : v.items()) {
++            sorted.emplace(item.k, &item.v);
++        }
++        out.push_back('{');
++        bool first = true;
++        for (const auto & [k, pv] : sorted) {
++            if (!first) {
++                out.push_back(',');
++            }
++            first = false;
++            out += json::make(k).dump();
++            out.push_back(':');
++            server_canonicalize_json_value(*pv, out);
++        }
++        out.push_back('}');
++    } else if (v.is_array()) {
++        out.push_back('[');
++        bool first = true;
++        for (const auto & el : v) {
++            if (!first) {
++                out.push_back(',');
++            }
++            first = false;
++            server_canonicalize_json_value(el, out);
++        }
++        out.push_back(']');
++    } else {
++        out += v.dump();
++    }
++}
++
++std::string server_canonicalize_json_args(const std::string & raw) {
++    try {
++        const json parsed = json::parse(raw);
++        std::string out;
++        out.reserve(raw.size());
++        server_canonicalize_json_value(parsed, out);
++        return out;
++    } catch (...) {
++        return raw;
++    }
++}
++
++struct canonical_tc_entry {
++    std::vector<std::string> names;
++    std::vector<std::string> raw_args;
++};
++
++struct canonical_msg_cache {
++    static constexpr size_t MAX_ENTRIES = 256;
++    std::mutex mtx;
++    std::unordered_map<std::string, canonical_tc_entry> exact_map;
++    std::deque<std::string> order;
++    // Secondary key (without reasoning_content) for clients that omit reasoning on follow-up turns.
++    std::unordered_map<std::string, canonical_tc_entry> no_reason_map;
++    std::unordered_map<std::string, bool> no_reason_ambiguous;
++    std::deque<std::string> no_reason_order;
++};
++
++canonical_msg_cache & get_canonical_msg_cache() {
++    static canonical_msg_cache cache;
++    return cache;
++}
++
++std::string build_canonical_calls_key(const std::vector<common_chat_tool_call> & tcs) {
++    std::string key;
++    key.reserve(128 * tcs.size());
++    for (const auto & tc : tcs) {
++        key += tc.name;
++        key.push_back('\x1e');
++        key += server_canonicalize_json_args(tc.arguments);
++        key.push_back('\x1d');
++    }
++    return key;
++}
++
++} // namespace
++
++void server_canonical_msg_record(const common_chat_msg & msg) {
++    if (server_canonical_msg_cache_disabled() || msg.tool_calls.empty()) {
++        return;
++    }
++
++    canonical_tc_entry entry;
++    entry.names.reserve(msg.tool_calls.size());
++    entry.raw_args.reserve(msg.tool_calls.size());
++    for (const auto & tc : msg.tool_calls) {
++        entry.names.push_back(tc.name);
++        entry.raw_args.push_back(tc.arguments);
++    }
++
++    const std::string calls_key = build_canonical_calls_key(msg.tool_calls);
++    const std::string exact_key = msg.content + "\x1f" + msg.reasoning_content + "\x1f" + calls_key;
++    const std::string noreason_key = msg.content + "\x1f" + calls_key;
++
++    auto & c = get_canonical_msg_cache();
++    std::lock_guard<std::mutex> lock(c.mtx);
++
++    if (c.exact_map.find(exact_key) == c.exact_map.end()) {
++        if (c.order.size() >= canonical_msg_cache::MAX_ENTRIES) {
++            c.exact_map.erase(c.order.front());
++            c.order.pop_front();
++        }
++        c.order.push_back(exact_key);
++    }
++    c.exact_map[exact_key] = entry;
++    LOG_DBG("canonical_msg_cache: RECORD n_tc=%zu args0=%s key_calls=%s\n", entry.raw_args.size(), entry.raw_args[0].c_str(), calls_key.c_str());
++
++    auto it = c.no_reason_map.find(noreason_key);
++    if (it == c.no_reason_map.end()) {
++        if (c.no_reason_order.size() >= canonical_msg_cache::MAX_ENTRIES) {
++            const std::string & oldest = c.no_reason_order.front();
++            c.no_reason_map.erase(oldest);
++            c.no_reason_ambiguous.erase(oldest);
++            c.no_reason_order.pop_front();
++        }
++        c.no_reason_order.push_back(noreason_key);
++        c.no_reason_map[noreason_key] = std::move(entry);
++        c.no_reason_ambiguous[noreason_key] = false;
++    } else if (it->second.raw_args != entry.raw_args || it->second.names != entry.names) {
++        c.no_reason_ambiguous[noreason_key] = true;
++    }
++}
++
++void server_canonical_msg_restore(std::vector<common_chat_msg> & messages, bool skip_last_assistant) {
++    if (server_canonical_msg_cache_disabled() || messages.empty()) {
++        return;
++    }
++
++    const size_t limit = (skip_last_assistant && messages.back().role == "assistant")
++        ? messages.size() - 1
++        : messages.size();
++
++    auto & c = get_canonical_msg_cache();
++    std::lock_guard<std::mutex> lock(c.mtx);
++
++    for (size_t i = 0; i < limit; ++i) {
++        auto & msg = messages[i];
++        if (msg.role != "assistant" || msg.tool_calls.empty()) {
++            continue;
++        }
++        const std::string calls_key = build_canonical_calls_key(msg.tool_calls);
++        const std::string exact_key = msg.content + "\x1f" + msg.reasoning_content + "\x1f" + calls_key;
++
++        const canonical_tc_entry * hit = nullptr;
++        auto it = c.exact_map.find(exact_key);
++        if (it != c.exact_map.end()) {
++            hit = &it->second;
++        } else if (msg.reasoning_content.empty()) {
++            const std::string noreason_key = msg.content + "\x1f" + calls_key;
++            auto nit = c.no_reason_map.find(noreason_key);
++            if (nit != c.no_reason_map.end() && !c.no_reason_ambiguous[noreason_key]) {
++                hit = &nit->second;
++            }
++        }
++        if (!hit || hit->names.size() != msg.tool_calls.size()) {
++            LOG_DBG("canonical_msg_cache: MISS msg[%zu] n_tc=%zu rc_len=%zu content_len=%zu key_calls=%s (cache_sz=%zu)\n",
++                    i, msg.tool_calls.size(), msg.reasoning_content.size(), msg.content.size(), calls_key.c_str(), c.exact_map.size());
++            continue;
++        }
++        bool names_match = true;
++        for (size_t j = 0; j < hit->names.size(); ++j) {
++            if (hit->names[j] != msg.tool_calls[j].name) {
++                names_match = false;
++                break;
++            }
++        }
++        if (!names_match) {
++            continue;
++        }
++        LOG_DBG("canonical_msg_cache: HIT msg[%zu] restored %zu tc(s) (%s -> %s)\n",
++                i, msg.tool_calls.size(), msg.tool_calls[0].arguments.c_str(), hit->raw_args[0].c_str());
++        for (size_t j = 0; j < msg.tool_calls.size(); ++j) {
++            msg.tool_calls[j].arguments = hit->raw_args[j];
++        }
++    }
++}
++
+ // used by /chat/completions endpoint
+ json oaicompat_chat_params_parse(
+     const llama_vocab * vocab,
+@@ -1663,6 +1863,8 @@ json oaicompat_chat_params_parse(
+         inputs.continue_final_message = COMMON_CHAT_CONTINUATION_AUTO;
+         inputs.add_generation_prompt  = false;
+     }
++
++    server_canonical_msg_restore(inputs.messages, inputs.continue_final_message != COMMON_CHAT_CONTINUATION_NONE);
+     if (inputs.continue_final_message != COMMON_CHAT_CONTINUATION_NONE && inputs.add_generation_prompt) {
+         throw std::invalid_argument("Cannot set both add_generation_prompt and continue_final_message to true.");
+     }
+diff --git a/tools/server/server-common.h b/tools/server/server-common.h
+index 791889cbf..f19c13326 100644
+--- a/tools/server/server-common.h
++++ b/tools/server/server-common.h
+@@ -400,6 +400,12 @@ struct server_chat_params {
+     bool prompt_hints = true;
+ };
+ 
++// Phase 21 Track 21D: canonical assistant tool-call argument string replay cache
++// Restores exact server-emitted function.arguments strings when clients re-send
++// reordered or reformatted JSON, preserving KV/GDN prefix cache across multi-turn chats.
++void server_canonical_msg_record(const common_chat_msg & msg);
++void server_canonical_msg_restore(std::vector<common_chat_msg> & messages, bool skip_last_assistant);
++
+ // used by /completions endpoint
+ json oaicompat_completion_params_parse(const json & body);
+ 
+diff --git a/tools/server/server-task.cpp b/tools/server/server-task.cpp
+index eb668d84f..d15885119 100644
+--- a/tools/server/server-task.cpp
++++ b/tools/server/server-task.cpp
+@@ -422,6 +422,9 @@ json server_task_result_cmpl_final::to_json_oaicompat_chat() {
+         msg.role = "assistant";
+         msg.content = content.text;
+     }
++    if (!msg.tool_calls.empty()) {
++        server_canonical_msg_record(msg);
++    }
+     if (stop == STOP_TYPE_WORD || stop == STOP_TYPE_EOS) {
+         finish_reason = msg.tool_calls.empty() ? "stop" : "tool_calls";
+     }
+@@ -464,6 +467,9 @@ json server_task_result_cmpl_final::to_json_oaicompat_chat() {
+ json server_task_result_cmpl_final::to_json_oaicompat_chat_stream() {
+     std::time_t t = std::time(0);
+     std::string finish_reason = "length";
++    if (!oaicompat_msg.tool_calls.empty()) {
++        server_canonical_msg_record(oaicompat_msg);
++    }
+     if (stop == STOP_TYPE_WORD || stop == STOP_TYPE_EOS) {
+         finish_reason = oaicompat_msg.tool_calls.empty() ? "stop" : "tool_calls";
+     }
+-- 
+2.53.0
+

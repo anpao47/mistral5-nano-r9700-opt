@@ -1,0 +1,352 @@
+From c152bbcc0b901c8b5e60ef703d20710664391acb Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Thu, 31 Dec 2026 09:37:16 -0500
+Subject: [PATCH 79/80] server: add line-number-stripped shadow indexing for
+ ngram-mod (21C)
+
+---
+ common/speculative.cpp          |  27 ++++
+ common/speculative.h            |   3 +
+ tools/server/server-context.cpp | 246 ++++++++++++++++++++++++++++++++
+ 3 files changed, 276 insertions(+)
+
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index b808947e6..af3b903a7 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -207,6 +207,8 @@ struct common_speculative_impl {
+ 
+     virtual void begin(llama_seq_id seq_id, const llama_tokens & prompt) = 0;
+ 
++    virtual void feed_shadow(const llama_tokens & /*tokens*/) {}
++
+     virtual bool process(const common_batch & batch) = 0;
+ 
+     virtual void draft(common_speculative_draft_params_vec & dparams) = 0;
+@@ -2862,6 +2864,21 @@ struct common_speculative_impl_ngram_mod : public common_speculative_impl {
+         }
+     }
+ 
++    void feed_shadow(const llama_tokens & tokens) override {
++        const size_t n = mod.get_n();
++        if (tokens.size() <= n) {
++            return;
++        }
++        // Cap strictly below the 0.25 reset threshold so shadow entries never trigger a table wipe.
++        const size_t max_used = mod.size() / 5;
++        for (size_t i = 0; i < tokens.size() - n; ++i) {
++            if (mod.get_used() >= max_used) {
++                break;
++            }
++            mod.add(tokens.data() + i);
++        }
++    }
++
+     void draft_one(
+             llama_seq_id seq_id,
+             common_speculative_draft_params & dparams) {
+@@ -3794,6 +3811,16 @@ void common_speculative_begin(common_speculative * spec, llama_seq_id seq_id, co
+     }
+ }
+ 
++void common_speculative_feed_shadow(common_speculative * spec, const llama_tokens & shadow_tokens) {
++    if (spec == nullptr || shadow_tokens.empty()) {
++        return;
++    }
++
++    for (auto & impl : spec->impls) {
++        impl->feed_shadow(shadow_tokens);
++    }
++}
++
+ bool common_speculative_process(common_speculative * spec, const common_batch & batch) {
+     bool result = true;
+ 
+diff --git a/common/speculative.h b/common/speculative.h
+index 949114f35..b1db851e8 100644
+--- a/common/speculative.h
++++ b/common/speculative.h
+@@ -86,6 +86,9 @@ common_speculative_draft_params & common_speculative_get_draft_params(common_spe
+ // optionally call once at the beginning of a new generation
+ void common_speculative_begin(common_speculative * spec, llama_seq_id seq_id, const llama_tokens & prompt);
+ 
++// feed auxiliary shadow tokens (e.g. line-number-stripped code blocks) into n-gram proposers without touching prompt/KV
++void common_speculative_feed_shadow(common_speculative * spec, const llama_tokens & shadow_tokens);
++
+ // process the batch and update the internal state of the speculative context
+ bool common_speculative_process(common_speculative * spec, const common_batch & batch);
+ 
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index e3ab6fc00..c84cec9ec 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1176,6 +1176,250 @@ static bool add_mtmd_chunk(const server_slot & slot, const mtmd_input_chunk * ch
+ // server_context_impl (private implementation)
+ //
+ 
++
++// Phase 21 Track 21C: line-number-stripped shadow indexing for ngram-mod.
++// Detects >= 3 consecutive numbered lines (e.g. Hermes read_file "1|code\n2|code" or "12: code")
++// inside recent prompt/tool-result text and indexes both JSON-escaped and raw clean views into
++// speculative n-gram tables without modifying prompt tokens, KV cache, or recurrent state.
++static bool server_shadow_ngram_disabled() {
++    static const bool disabled = []() -> bool {
++        const char * env = std::getenv("LLAMA_SERVER_DISABLE_SHADOW_NGRAM");
++        return env != nullptr && env[0] != '\0' && std::strcmp(env, "0") != 0;
++    }();
++    return disabled;
++}
++
++static bool server_strip_line_num_prefix(const std::string & line, std::string & out) {
++    size_t i = 0;
++    while (i < line.size() && (line[i] == ' ' || line[i] == '\t')) {
++        ++i;
++    }
++    const size_t num_start = i;
++    while (i < line.size() && line[i] >= '0' && line[i] <= '9') {
++        ++i;
++    }
++    const size_t num_len = i - num_start;
++    if (num_len == 0 || num_len > 7 || i >= line.size()) {
++        return false;
++    }
++    if (line[i] == '|') {
++        // Hermes read_file format: "12|code" (allow empty line "12|")
++        out = line.substr(i + 1);
++        return true;
++    }
++    if (line[i] == '\t') {
++        // cat -n / nl format: "12\tcode"
++        out = line.substr(i + 1);
++        return true;
++    }
++    if (line[i] == ':' && i + 1 < line.size() && line[i + 1] == ' ') {
++        // opencode / grep format: "12: code"
++        out = line.substr(i + 2);
++        return true;
++    }
++    if (line[i] == ' ' && i + 2 < line.size() && line[i + 1] == '|' && line[i + 2] == ' ') {
++        // "12 | code"
++        out = line.substr(i + 3);
++        return true;
++    }
++    return false;
++}
++
++static bool server_try_parse_json_start_numbered(const std::string & seg, std::string & out) {
++    // Handle first line of a JSON string field, e.g. `{"content": "1|class Foo`
++    const size_t q = seg.rfind('"');
++    if (q != std::string::npos && q + 1 < seg.size()) {
++        if (server_strip_line_num_prefix(seg.substr(q + 1), out)) {
++            return true;
++        }
++    }
++    return server_strip_line_num_prefix(seg, out);
++}
++
++static std::string server_json_unescape_basic(const std::string & s) {
++    std::string out;
++    out.reserve(s.size());
++    for (size_t i = 0; i < s.size(); ++i) {
++        if (s[i] == '\\' && i + 1 < s.size()) {
++            const char nxt = s[i + 1];
++            if (nxt == 'n') { out.push_back('\n'); ++i; continue; }
++            if (nxt == 't') { out.push_back('\t'); ++i; continue; }
++            if (nxt == 'r') { out.push_back('\r'); ++i; continue; }
++            if (nxt == '"') { out.push_back('"'); ++i; continue; }
++            if (nxt == '\\') { out.push_back('\\'); ++i; continue; }
++            if (nxt == '/') { out.push_back('/'); ++i; continue; }
++        }
++        out.push_back(s[i]);
++    }
++    return out;
++}
++
++static std::string server_json_escape_basic(const std::string & s) {
++    std::string out;
++    out.reserve(s.size() + 32);
++    for (unsigned char c : s) {
++        if (c == '\\') { out += "\\\\"; }
++        else if (c == '"') { out += "\\\""; }
++        else if (c == '\n') { out += "\\n"; }
++        else if (c == '\r') { out += "\\r"; }
++        else if (c == '\t') { out += "\\t"; }
++        else { out.push_back((char) c); }
++    }
++    return out;
++}
++
++static size_t server_find_unescaped_quote(const std::string & s) {
++    for (size_t i = 0; i < s.size(); ++i) {
++        if (s[i] == '\\' && i + 1 < s.size()) {
++            ++i;
++            continue;
++        }
++        if (s[i] == '"') {
++            return i;
++        }
++    }
++    return std::string::npos;
++}
++
++static void server_feed_shadow_ngram(
++        common_speculative * spec,
++        const llama_vocab * vocab,
++        const llama_tokens & prompt_tokens) {
++    if (spec == nullptr || vocab == nullptr || server_shadow_ngram_disabled() || prompt_tokens.size() < 16) {
++        return;
++    }
++
++    constexpr size_t MAX_PROMPT_WINDOW = 32768;
++    constexpr size_t MAX_SHADOW_TOKENS = 16384;
++    constexpr size_t MIN_RUN_LINES = 3;
++
++    const size_t start = prompt_tokens.size() > MAX_PROMPT_WINDOW ? prompt_tokens.size() - MAX_PROMPT_WINDOW : 0;
++    llama_tokens win(prompt_tokens.begin() + start, prompt_tokens.end());
++    const std::string text = common_detokenize(vocab, win, /*special=*/false);
++    if (text.size() < 32) {
++        return;
++    }
++
++    std::vector<std::string> blocks;
++
++    // Pass A: JSON-escaped multi-line strings (literal "\\n", matching Hermes read_file JSON tool responses)
++    if (text.find("\\n") != std::string::npos) {
++        std::vector<std::string> run;
++        size_t pos = 0;
++        while (pos <= text.size()) {
++            const size_t sep = text.find("\\n", pos);
++            const size_t end = (sep == std::string::npos) ? text.size() : sep;
++            const std::string seg = text.substr(pos, end - pos);
++            std::string stripped;
++            const bool matched = run.empty()
++                ? server_try_parse_json_start_numbered(seg, stripped)
++                : server_strip_line_num_prefix(seg, stripped);
++            if (matched) {
++                const size_t qend = server_find_unescaped_quote(stripped);
++                if (qend != std::string::npos && !run.empty()) {
++                    // Closing quote of the JSON string reached (e.g. `last_line", "total_lines": 120}`)
++                    run.push_back(stripped.substr(0, qend));
++                    if (run.size() >= MIN_RUN_LINES) {
++                        std::string esc_block;
++                        for (size_t k = 0; k < run.size(); ++k) {
++                            if (k > 0) esc_block += "\\n";
++                            esc_block += run[k];
++                        }
++                        blocks.push_back(esc_block);
++                        blocks.push_back(server_json_unescape_basic(esc_block));
++                    }
++                    run.clear();
++                } else {
++                    run.push_back(std::move(stripped));
++                }
++            } else {
++                if (run.size() >= MIN_RUN_LINES) {
++                    std::string esc_block;
++                    for (size_t k = 0; k < run.size(); ++k) {
++                        if (k > 0) esc_block += "\\n";
++                        esc_block += run[k];
++                    }
++                    blocks.push_back(esc_block);
++                    blocks.push_back(server_json_unescape_basic(esc_block));
++                }
++                run.clear();
++            }
++            if (sep == std::string::npos) {
++                break;
++            }
++            pos = sep + 2;
++        }
++        if (run.size() >= MIN_RUN_LINES) {
++            std::string esc_block;
++            for (size_t k = 0; k < run.size(); ++k) {
++                if (k > 0) esc_block += "\\n";
++                esc_block += run[k];
++            }
++            blocks.push_back(esc_block);
++            blocks.push_back(server_json_unescape_basic(esc_block));
++        }
++    }
++
++    // Pass B: Raw unescaped multi-line blocks (real '\n', matching cat -n / nl / opencode)
++    {
++        std::vector<std::string> run;
++        size_t pos = 0;
++        while (pos <= text.size()) {
++            const size_t sep = text.find('\n', pos);
++            const size_t end = (sep == std::string::npos) ? text.size() : sep;
++            const std::string line = text.substr(pos, end - pos);
++            std::string stripped;
++            if (server_strip_line_num_prefix(line, stripped)) {
++                run.push_back(std::move(stripped));
++            } else {
++                if (run.size() >= MIN_RUN_LINES) {
++                    std::string raw_block;
++                    for (size_t k = 0; k < run.size(); ++k) {
++                        if (k > 0) raw_block.push_back('\n');
++                        raw_block += run[k];
++                    }
++                    blocks.push_back(raw_block);
++                    blocks.push_back(server_json_escape_basic(raw_block));
++                }
++                run.clear();
++            }
++            if (sep == std::string::npos) {
++                break;
++            }
++            pos = sep + 1;
++        }
++        if (run.size() >= MIN_RUN_LINES) {
++            std::string raw_block;
++            for (size_t k = 0; k < run.size(); ++k) {
++                if (k > 0) raw_block.push_back('\n');
++                raw_block += run[k];
++            }
++            blocks.push_back(raw_block);
++            blocks.push_back(server_json_escape_basic(raw_block));
++        }
++    }
++
++    size_t total_fed = 0;
++    for (const auto & blk : blocks) {
++        if (total_fed >= MAX_SHADOW_TOKENS) {
++            break;
++        }
++        if (blk.size() < 24) {
++            continue;
++        }
++        llama_tokens toks = common_tokenize(vocab, blk, /*add_special=*/false, /*parse_special=*/false);
++        if (toks.size() < 8) {
++            continue;
++        }
++        const size_t rem = MAX_SHADOW_TOKENS - total_fed;
++        if (toks.size() > rem) {
++            toks.resize(rem);
++        }
++        common_speculative_feed_shadow(spec, toks);
++        total_fed += toks.size();
++    }
++}
++
+ struct server_context_impl {
+     friend struct server_context;
+ 
+@@ -4158,6 +4402,7 @@ private:
+ 
+                 if (slot.state == SLOT_STATE_GENERATING && slot.can_speculate()) {
+                     common_speculative_begin(spec.get(), slot.id, slot.prompt.tokens.get_text_tokens());
++                    server_feed_shadow_ngram(spec.get(), vocab, slot.prompt.tokens.get_text_tokens());
+                 }
+ 
+                 // to prevent starvation, requests that waited while a request was paused can start again
+@@ -5544,6 +5789,7 @@ private:
+ 
+                 if (slot.can_speculate()) {
+                     common_speculative_begin(spec.get(), slot.id, slot.prompt.tokens.get_text_tokens());
++                    server_feed_shadow_ngram(spec.get(), vocab, slot.prompt.tokens.get_text_tokens());
+                 }
+             } else if (slot.state != SLOT_STATE_GENERATING) {
+                 return;
+-- 
+2.53.0
+

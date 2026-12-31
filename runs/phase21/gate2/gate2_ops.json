@@ -1,0 +1,262 @@
+{
+  "kill_switches": {
+    "disable_indexer_k_quant": {
+      "op": "LIGHTNING_INDEXER",
+      "env": {
+        "GGML_VK_DISABLE_INDEXER_K_QUANT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "293/293 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_gdn_replay_fuse": {
+      "op": "GATED_DELTA_NET",
+      "env": {
+        "GGML_VK_DISABLE_GDN_REPLAY_FUSE": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "105/105 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_indexer_longctx_opt": {
+      "op": "TOP_K,TOP_K_MASK,LIGHTNING_INDEXER",
+      "env": {
+        "GGML_VK_DISABLE_INDEXER_LONGCTX_OPT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "865/865 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_fa_longctx_opt": {
+      "op": "FLASH_ATTN_EXT",
+      "env": {
+        "GGML_VK_DISABLE_FA_LONGCTX_OPT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "6420/6420 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_prealloc_y_ring": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_PREALLOC_Y_RING": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_lmhead_screen_iq4_xs": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_LMHEAD_SCREEN_IQ4_XS": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_moe_router_opt_mm": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_MOE_ROUTER_OPT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_mmid_w32_opt": {
+      "op": "MUL_MAT_ID",
+      "env": {
+        "GGML_VK_DISABLE_MMID_W32_OPT": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "1780/1780 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    },
+    "disable_graph_retire_stale": {
+      "op": "MUL_MAT",
+      "env": {
+        "GGML_VK_DISABLE_GRAPH_RETIRE_STALE": "1"
+      },
+      "rc": 0,
+      "summary": [
+        "3698/3698 tests passed",
+        "3/3 backends passed"
+      ],
+      "fails": [],
+      "passed": true
+    }
+  },
+  "server_smokes": {
+    "shadow_ngram_on": {
+      "enabled": true,
+      "passed": true,
+      "task": "write_file_py_numbered",
+      "draft_n": 1194,
+      "draft_n_accepted": 1096,
+      "acc_pct": 91.79,
+      "tg_tps": 228.72,
+      "log_matched": true,
+      "peak_vram_mib": 32010.7,
+      "proc_vmswap_mib": 0.0
+    },
+    "shadow_ngram_off": {
+      "enabled": false,
+      "passed": true,
+      "task": "write_file_py_numbered",
+      "draft_n": 366,
+      "draft_n_accepted": 202,
+      "acc_pct": 55.19,
+      "tg_tps": 118.04,
+      "log_matched": true,
+      "peak_vram_mib": 32010.7,
+      "proc_vmswap_mib": 0.0
+    },
+    "draftless_spec_opt_off": {
+      "passed": true,
+      "greedy": "391",
+      "sampled": "Red and blue.",
+      "expect_log": "n_rs_seq\\s*=\\s*0",
+      "log_matched": true,
+      "peak_vram_mib": 32027.6,
+      "proc_vmswap_mib": 0.0
+    },
+    "itl_opt_on": {
+      "passed": true,
+      "greedy": "391",
+      "sampled": "Red and blue.",
+      "expect_log": null,
+      "log_matched": true,
+      "peak_vram_mib": 32028.2,
+      "proc_vmswap_mib": 0.0
+    },
+    "itl_opt_off": {
+      "passed": true,
+      "greedy": "391",
+      "sampled": "Red and blue.",
+      "expect_log": null,
+      "log_matched": true,
+      "peak_vram_mib": 32029.4,
+      "proc_vmswap_mib": 0.0
+    },
+    "canonical_cache_on": {
+      "enabled": true,
+      "passed": true,
+      "exact_cache_pct": 99.23,
+      "reverse_pretty_cache_pct": 99.23,
+      "semantic_change_cache_pct": 71.96,
+      "reverse_pretty_prompt_ms": 116.88,
+      "peak_vram_mib": 31983.6,
+      "proc_vmswap_mib": 0.0
+    },
+    "canonical_cache_off": {
+      "enabled": false,
+      "passed": true,
+      "exact_cache_pct": 99.23,
+      "reverse_pretty_cache_pct": 71.96,
+      "semantic_change_cache_pct": 71.96,
+      "reverse_pretty_prompt_ms": 1082.68,
+      "peak_vram_mib": 31983.6,
+      "proc_vmswap_mib": 0.0
+    }
+  },
+  "tool_regression": {
+    "mod_nm12_m6": {
+      "passed": true,
+      "rc": 0,
+      "summary": [
+        "[01/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'terminal'] t2_tools=['read_file', 'read_file', 'read_file', 'read_file', 'terminal'] (3.66s/2.63s) issues=[]",
+        "[02/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file'] t2_tools=['terminal'] (1.94s/1.82s) issues=[]",
+        "[03/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'terminal'] t2_tools=['read_file', 'read_file', 'read_file', 'read_file', 'terminal'] (1.74s/2.06s) issues=[]",
+        "[04/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file', 'terminal'] t2_tools=['terminal'] (1.79s/2.15s) issues=[]",
+        "[05/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'terminal'] t2_tools=['read_file', 'read_file', 'read_file', 'read_file', 'terminal'] (2.14s/2.97s) issues=[]",
+        "[06/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file'] t2_tools=['terminal'] (1.43s/1.95s) issues=[]",
+        "[07/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'terminal'] t2_tools=['read_file', 'read_file', 'read_file', 'read_file', 'terminal'] (1.97s/2.43s) issues=[]",
+        "[08/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file'] t2_tools=['terminal'] (2.47s/2.28s) issues=[]",
+        "[09/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'terminal'] t2_tools=['read_file'] (1.68s/1.01s) issues=[]",
+        "[10/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file'] t2_tools=['terminal'] (1.54s/1.98s) issues=[]",
+        "Wrote report to /home/<user>/Projects/mistral5-nano-r9700-opt/runs/phase21/gate2/tool_reg_mod_nm12_m6.json",
+        "SUMMARY: passed=True checks=10 errors=0 corrupt_failures=0"
+      ],
+      "data_summary": {
+        "passed": true,
+        "errors": 0,
+        "corrupt_failures": 0,
+        "total_runs": 10
+      },
+      "peak_vram_mib": 32019.0,
+      "proc_vmswap_mib": 0.0,
+      "out_json": "runs/phase21/gate2/tool_reg_mod_nm12_m6.json"
+    },
+    "none": {
+      "passed": true,
+      "rc": 0,
+      "summary": [
+        "[01/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'terminal'] t2_tools=['read_file', 'read_file', 'read_file', 'read_file', 'terminal'] (2.76s/2.4s) issues=[]",
+        "[02/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file'] t2_tools=['terminal'] (1.61s/1.13s) issues=[]",
+        "[03/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'terminal'] t2_tools=['read_file', 'read_file', 'read_file', 'read_file'] (1.65s/2.22s) issues=[]",
+        "[04/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file'] t2_tools=['terminal'] (1.43s/3.04s) issues=[]",
+        "[05/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'terminal'] t2_tools=['terminal', 'read_file', 'read_file', 'read_file', 'read_file'] (1.39s/2.94s) issues=[]",
+        "[06/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file'] t2_tools=['terminal'] (1.9s/2.17s) issues=[]",
+        "[07/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'terminal'] t2_tools=['read_file', 'read_file', 'read_file', 'read_file', 'terminal'] (1.88s/3.03s) issues=[]",
+        "[08/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file'] t2_tools=['terminal'] (1.85s/1.73s) issues=[]",
+        "[09/10] ws3_control_plane ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'terminal'] t2_tools=['read_file', 'read_file', 'read_file', 'read_file', 'terminal'] (1.73s/3.0s) issues=[]",
+        "[10/10] track2a_voice_worker ok=True t1_ok=True t2_ok=True t1_tools=['read_file', 'read_file', 'read_file'] t2_tools=['terminal'] (1.67s/2.42s) issues=[]",
+        "Wrote report to /home/<user>/Projects/mistral5-nano-r9700-opt/runs/phase21/gate2/tool_reg_none.json",
+        "SUMMARY: passed=True checks=10 errors=0 corrupt_failures=0"
+      ],
+      "data_summary": {
+        "passed": true,
+        "errors": 0,
+        "corrupt_failures": 0,
+        "total_runs": 10
+      },
+      "peak_vram_mib": 31988.2,
+      "proc_vmswap_mib": 0.0,
+      "out_json": "runs/phase21/gate2/tool_reg_none.json"
+    }
+  },
+  "bin_dir": "build-vk/bin",
+  "vram_sysfs": "/sys/class/drm/card0/device/mem_info_vram_used",
+  "full_tbo": {
+    "rc": 0,
+    "summary": [
+      "28574/28574 tests passed",
+      "3/3 backends passed"
+    ],
+    "fails": [],
+    "passed": true
+  },
+  "all_passed": true
+}

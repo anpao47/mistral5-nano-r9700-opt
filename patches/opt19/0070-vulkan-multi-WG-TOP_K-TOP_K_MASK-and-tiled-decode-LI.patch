@@ -1,0 +1,761 @@
+From 6ac393b86807596bef2b9c4292a569ca038b63d7 Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Sat, 26 Dec 2026 09:05:38 -0500
+Subject: [PATCH 70/80] vulkan: multi-WG TOP_K/TOP_K_MASK and tiled decode
+ LIGHTNING_INDEXER
+
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |   9 +
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   6 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          |  99 ++++++-
+ .../lightning_indexer_decode_tiled.comp       | 111 ++++++++
+ .../vulkan-shaders/top_k_mask_multiwg.comp    |  96 +++++++
+ .../vulkan-shaders/topk_multiwg.comp          | 261 ++++++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   4 +
+ 7 files changed, 578 insertions(+), 8 deletions(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_decode_tiled.comp
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/top_k_mask_multiwg.comp
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/topk_multiwg.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index e30e81b7b..f5749a79b 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -787,6 +787,15 @@ struct vk_op_topk_radix_push_constants {
+     uint32_t n_stream; // QSA only
+ };
+ 
++struct vk_op_topk_multiwg_push_constants {
++    uint32_t ncols;
++    uint32_t k;
++    uint32_t nrows;
++    uint32_t hist_off;
++    uint32_t meta_off;
++    uint32_t cand_off;
++};
++
+ struct vk_op_im2col_push_constants {
+     uint64_t dst_addr;
+     uint32_t batch_offset; uint32_t offset_delta;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 7b878ee61..52a4280fb 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1158,6 +1158,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_topk_f32[num_topk_pipelines];
+     vk_pipeline pipeline_topk_radix_f32;
+     vk_pipeline pipeline_topk_radix_qsa; // qwen4 QSA indexer fusion (f16 mask)
++    vk_pipeline pipeline_topk_multiwg[5]; // 0=zero, 1=hist, 2=find, 3=filter, 4=finish
+     vk_pipeline pipeline_sum_rows_f32;
+     vk_pipeline pipeline_sum_rows_short_f32;
+     vk_pipeline pipeline_cross_entropy_loss_f32, pipeline_cross_entropy_loss_f32_wg512;
+@@ -1181,6 +1182,10 @@ struct vk_device_struct {
+     vk_pipeline pipeline_dsv4_hc_post_nocomb_f32;
+     vk_pipeline pipeline_top_k_mask_f16;
+     vk_pipeline pipeline_top_k_mask_f32;
++    vk_pipeline pipeline_top_k_mask_fill_f16;
++    vk_pipeline pipeline_top_k_mask_fill_f32;
++    vk_pipeline pipeline_top_k_mask_scatter_f16;
++    vk_pipeline pipeline_top_k_mask_scatter_f32;
+     vk_pipeline pipeline_top_k_rows[3]; // I32 list, F16 mask, F32 mask
+     std::map<vk_solve_tri_pipeline_state, vk_pipeline> pipeline_solve_tri_f32;
+     vk_pipeline pipeline_im2col_f32, pipeline_im2col_f32_f16;
+@@ -1203,6 +1208,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_gated_linear_attn_f32;
+     vk_pipeline pipeline_lightning_indexer_f32[GGML_TYPE_COUNT];
+     vk_pipeline pipeline_lightning_indexer_decode_f32[4][2]; // [n_tokens-1][0=f32, 1=f16]
++    vk_pipeline pipeline_lightning_indexer_decode_tiled_f32[4][2]; // [n_tokens-1][0=f32, 1=f16]
+     // [size_idx][kda][replay] where size_idx: 0=d16, 1=d32, 2=d64, 3=d128
+     vk_pipeline pipeline_gated_delta_net[4][2][2];
+     vk_pipeline pipeline_gated_delta_net_cm[2];
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 7446317ae..150c1a116 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5171,6 +5171,12 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             if (device->subgroup_arithmetic && device->subgroup_require_full_support) {
+                 ggml_vk_create_pipeline2(device, device->pipeline_topk_radix_f32, "topk_radix_f32", topk_radix_select_f32_subgroup_len, topk_radix_select_f32_subgroup_data, "main", 5, sizeof(vk_op_topk_radix_push_constants), {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, 0, device->subgroup_size}, 1, true, true, device->subgroup_size);
+                 ggml_vk_create_pipeline2(device, device->pipeline_topk_radix_qsa, "topk_radix_qsa", topk_radix_select_f32_subgroup_len, topk_radix_select_f32_subgroup_data, "main", 5, sizeof(vk_op_topk_radix_push_constants), {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, 1, device->subgroup_size}, 1, true, true, device->subgroup_size);
++                if (device->subgroup_size == 32u || device->subgroup_size == 64u) {
++                    for (uint32_t st = 0; st < 5u; ++st) {
++                        const std::string name = "topk_multiwg_s" + std::to_string(st);
++                        ggml_vk_create_pipeline2(device, device->pipeline_topk_multiwg[st], name.c_str(), topk_multiwg_f32_len, topk_multiwg_f32_data, "main", 3, sizeof(vk_op_topk_multiwg_push_constants), {256, 1, 1}, {st, device->subgroup_size}, 1, true, true, device->subgroup_size);
++                    }
++                }
+             } else {
+                 ggml_vk_create_pipeline2(device, device->pipeline_topk_radix_f32, "topk_radix_f32", topk_radix_select_f32_len, topk_radix_select_f32_data, "main", 5, sizeof(vk_op_topk_radix_push_constants), {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, 0}, 1, true);
+                 ggml_vk_create_pipeline2(device, device->pipeline_topk_radix_qsa, "topk_radix_qsa", topk_radix_select_f32_len, topk_radix_select_f32_data, "main", 5, sizeof(vk_op_topk_radix_push_constants), {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, 1}, 1, true);
+@@ -5253,6 +5259,10 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     const uint32_t top_k_mask_wg = std::min({256u, device->properties.limits.maxComputeWorkGroupInvocations, device->properties.limits.maxComputeWorkGroupSize[0]});
+     ggml_vk_create_pipeline(device, device->pipeline_top_k_mask_f16, "top_k_mask_f16", top_k_mask_f16_len, top_k_mask_f16_data, "main", 6, sizeof(vk_op_top_k_mask_push_constants), {1, 1, 1}, {top_k_mask_wg}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_top_k_mask_f32, "top_k_mask_f32", top_k_mask_f32_len, top_k_mask_f32_data, "main", 6, sizeof(vk_op_top_k_mask_push_constants), {1, 1, 1}, {top_k_mask_wg}, 1);
++    ggml_vk_create_pipeline(device, device->pipeline_top_k_mask_fill_f16, "top_k_mask_fill_f16", top_k_mask_multiwg_f16_len, top_k_mask_multiwg_f16_data, "main", 6, sizeof(vk_op_top_k_mask_push_constants), {1, 1, 1}, {top_k_mask_wg, 0u}, 1);
++    ggml_vk_create_pipeline(device, device->pipeline_top_k_mask_fill_f32, "top_k_mask_fill_f32", top_k_mask_multiwg_f32_len, top_k_mask_multiwg_f32_data, "main", 6, sizeof(vk_op_top_k_mask_push_constants), {1, 1, 1}, {top_k_mask_wg, 0u}, 1);
++    ggml_vk_create_pipeline(device, device->pipeline_top_k_mask_scatter_f16, "top_k_mask_scatter_f16", top_k_mask_multiwg_f16_len, top_k_mask_multiwg_f16_data, "main", 6, sizeof(vk_op_top_k_mask_push_constants), {1, 1, 1}, {top_k_mask_wg, 1u}, 1);
++    ggml_vk_create_pipeline(device, device->pipeline_top_k_mask_scatter_f32, "top_k_mask_scatter_f32", top_k_mask_multiwg_f32_len, top_k_mask_multiwg_f32_data, "main", 6, sizeof(vk_op_top_k_mask_push_constants), {1, 1, 1}, {top_k_mask_wg, 1u}, 1);
+ 
+     // The grouped path compacts the picks with subgroup ballots over full subgroups. supports_op keeps every access
+     // in bounds, so robustness is not needed.
+@@ -5330,6 +5340,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+                     name.c_str(), lightning_indexer_decode_f32_len, lightning_indexer_decode_f32_data,
+                     "main", 5, sizeof(vk_op_lightning_indexer_decode_push_constants),
+                     {1, 1, 1}, {nt + 1, kf}, 1, true, true, 32u);
++                const std::string tname = "lightning_indexer_decode_tiled_t" + std::to_string(nt + 1) + (kf == 0 ? "_f32" : "_f16");
++                ggml_vk_create_pipeline(device, device->pipeline_lightning_indexer_decode_tiled_f32[nt][kf],
++                    tname.c_str(), lightning_indexer_decode_tiled_f32_len, lightning_indexer_decode_tiled_f32_data,
++                    "main", 5, sizeof(vk_op_lightning_indexer_decode_push_constants),
++                    {1, 1, 1}, {nt + 1, kf}, 1, true, true, 32u);
+             }
+         }
+     }
+@@ -13031,10 +13046,13 @@ void ggml_vk_top_k_mask(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_
+     const ggml_tensor * extra  = dst->src[4];
+     VK_LOG_DEBUG("ggml_vk_top_k_mask(" << mask << ", " << top_k << ", " << score << ", " << blocks << ", " << extra << ", " << dst << ")");
+ 
+-    vk_pipeline pipeline = dst->type == GGML_TYPE_F16 ? ctx->device->pipeline_top_k_mask_f16 : ctx->device->pipeline_top_k_mask_f32;
+-    GGML_ASSERT(pipeline != nullptr);
+-
+-    ggml_pipeline_request_descriptor_sets(ctx, pipeline, 1);
++    static const bool disable_indexer_longctx = std::getenv("GGML_VK_DISABLE_INDEXER_LONGCTX_OPT") != nullptr;
++    const uint32_t n_kv_val = (uint32_t)mask->ne[0];
++    const uint64_t total_rows = (uint64_t)dst->ne[1] * (uint64_t)dst->ne[2] * (uint64_t)dst->ne[3];
++    vk_pipeline fill_pipe = dst->type == GGML_TYPE_F16 ? ctx->device->pipeline_top_k_mask_fill_f16 : ctx->device->pipeline_top_k_mask_fill_f32;
++    vk_pipeline scat_pipe = dst->type == GGML_TYPE_F16 ? ctx->device->pipeline_top_k_mask_scatter_f16 : ctx->device->pipeline_top_k_mask_scatter_f32;
++    const bool use_multiwg = !disable_indexer_longctx && fill_pipe && scat_pipe && n_kv_val >= 4096u && total_rows <= 16u &&
++                             (uint64_t)dst->ne[2] * (uint64_t)dst->ne[3] <= ctx->device->properties.limits.maxComputeWorkGroupCount[2];
+ 
+     const vk_subbuffer m_buf = ggml_vk_tensor_subbuffer(ctx, mask,  true);
+     const vk_subbuffer k_buf = ggml_vk_tensor_subbuffer(ctx, top_k, true);
+@@ -13044,7 +13062,7 @@ void ggml_vk_top_k_mask(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_
+     const vk_subbuffer d_buf = ggml_vk_tensor_subbuffer(ctx, dst,   true);
+ 
+     vk_op_top_k_mask_push_constants pc = {
+-        (uint32_t)mask->ne[0],
++        n_kv_val,
+         (uint32_t)top_k->ne[0],
+         (uint32_t)(blocks ? blocks->ne[1] : score ? score->ne[0] : mask->ne[0]),
+         blocks ? (uint32_t)blocks->ne[0] : 0,
+@@ -13059,6 +13077,24 @@ void ggml_vk_top_k_mask(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_
+     };
+     init_pushconst_tensor_offsets(ctx, pc, mask, top_k, score, blocks, dst);
+ 
++    if (use_multiwg) {
++        ggml_pipeline_request_descriptor_sets(ctx, fill_pipe, 1);
++        ggml_pipeline_request_descriptor_sets(ctx, scat_pipe, 1);
++        const uint32_t gz = (uint32_t)dst->ne[2] * (uint32_t)dst->ne[3];
++        ggml_vk_dispatch_pipeline(ctx, subctx, fill_pipe, { m_buf, k_buf, s_buf, b_buf, e_buf, d_buf }, pc,
++            { CEIL_DIV(n_kv_val, 1024u), (uint32_t)dst->ne[1], gz });
++        const uint32_t n_scat = pc.n_top + pc.n_extra;
++        if (n_scat > 0u) {
++            ggml_vk_sync_buffers(ctx, subctx);
++            ggml_vk_dispatch_pipeline(ctx, subctx, scat_pipe, { m_buf, k_buf, s_buf, b_buf, e_buf, d_buf }, pc,
++                { CEIL_DIV(n_scat, 256u), (uint32_t)dst->ne[1], gz });
++        }
++        return;
++    }
++
++    vk_pipeline pipeline = dst->type == GGML_TYPE_F16 ? ctx->device->pipeline_top_k_mask_f16 : ctx->device->pipeline_top_k_mask_f32;
++    GGML_ASSERT(pipeline != nullptr);
++    ggml_pipeline_request_descriptor_sets(ctx, pipeline, 1);
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { m_buf, k_buf, s_buf, b_buf, e_buf, d_buf }, pc,
+         { (uint32_t)dst->ne[1], (uint32_t)dst->ne[2], (uint32_t)dst->ne[3] });
+ }
+@@ -17744,11 +17780,14 @@ void ggml_vk_lightning_indexer(ggml_backend_vk_context * ctx, vk_context& subctx
+         get_misalign_bytes(ctx, q) == 0 && get_misalign_bytes(ctx, k) == 0 &&
+         get_misalign_bytes(ctx, w) == 0 && get_misalign_bytes(ctx, m) == 0 &&
+         get_misalign_bytes(ctx, dst) == 0) {
++        static const bool disable_indexer_longctx = std::getenv("GGML_VK_DISABLE_INDEXER_LONGCTX_OPT") != nullptr;
+         const uint32_t kf = is_k_f32 ? 0u : 1u;
+-        vk_pipeline dpipe = ctx->device->pipeline_lightning_indexer_decode_f32[n_tokens - 1u][kf];
++        const uint32_t n_kv = (uint32_t) k->ne[2];
++        const bool use_tiled = !disable_indexer_longctx && n_kv >= 512u && ctx->device->pipeline_lightning_indexer_decode_tiled_f32[n_tokens - 1u][kf] != nullptr;
++        vk_pipeline dpipe = use_tiled ? ctx->device->pipeline_lightning_indexer_decode_tiled_f32[n_tokens - 1u][kf]
++                                      : ctx->device->pipeline_lightning_indexer_decode_f32[n_tokens - 1u][kf];
+         if (dpipe) {
+             ggml_pipeline_request_descriptor_sets(ctx, dpipe, 1);
+-            const uint32_t n_kv      = (uint32_t) k->ne[2];
+             const uint32_t n_heads   = (uint32_t) q->ne[1];
+             const uint32_t n_streams = (uint32_t) q->ne[3];
+             const uint32_t n_masks   = (uint32_t) m->ne[3];
+@@ -17761,11 +17800,12 @@ void ggml_vk_lightning_indexer(ggml_backend_vk_context * ctx, vk_context& subctx
+                 (uint32_t) (m->nb[1] / sizeof(ggml_fp16_t)), (uint32_t) (m->nb[3] / sizeof(ggml_fp16_t)),
+                 (uint32_t) (dst->nb[1] / sizeof(float)), (uint32_t) (dst->nb[3] / sizeof(float)),
+             };
++            const uint32_t keys_per_wg = use_tiled ? 16u : 4u;
+             ggml_vk_dispatch_pipeline(ctx, subctx, dpipe,
+                 { ggml_vk_tensor_subbuffer(ctx, q), ggml_vk_tensor_subbuffer(ctx, k),
+                   ggml_vk_tensor_subbuffer(ctx, w), ggml_vk_tensor_subbuffer(ctx, m),
+                   ggml_vk_tensor_subbuffer(ctx, dst) },
+-                dpc, { CEIL_DIV(n_kv, 4u), 1u, n_streams });
++                dpc, { CEIL_DIV(n_kv, keys_per_wg), 1u, n_streams });
+             return;
+         }
+     }
+@@ -20036,6 +20076,49 @@ void ggml_vk_topk(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_
+     // tournament path is faster where it fits; use radix-select only past its k limit
+     const uint32_t k_min_pipeline = std::max((uint32_t) log2f(float(k)) + 1, ctx->device->subgroup_size_log2);
+     if (k_min_pipeline >= num_topk_pipelines || ctx->device->pipeline_topk_f32[k_min_pipeline] == nullptr) {
++        static const bool disable_indexer_longctx = std::getenv("GGML_VK_DISABLE_INDEXER_LONGCTX_OPT") != nullptr;
++        if (!disable_indexer_longctx && ctx->device->pipeline_topk_multiwg[0] != nullptr &&
++            ncols >= 4096u && nrows >= 1u && nrows <= 8u && k > 0u && k <= 4096u && k < ncols) {
++            const uint32_t hist_off = 0u;
++            const uint32_t meta_off = nrows * 4096u;
++            const uint32_t cand_off = meta_off + nrows * 8u;
++            const size_t scratch_bytes = (size_t)(cand_off + (uint64_t)nrows * ncols) * sizeof(uint32_t);
++            if (ctx->prealloc_size_split_k < scratch_bytes) {
++                ctx->prealloc_size_split_k = scratch_bytes;
++                ggml_vk_preallocate_buffers(ctx, subctx);
++            }
++            if (ctx->prealloc_x_need_sync || ctx->prealloc_split_k_need_sync) {
++                ggml_vk_sync_buffers(ctx, subctx);
++            }
++            for (uint32_t st = 0; st < 5u; ++st) {
++                ggml_pipeline_request_descriptor_sets(ctx, ctx->device->pipeline_topk_multiwg[st], 1);
++            }
++            vk_subbuffer src0_buf = ggml_vk_tensor_subbuffer(ctx, src0);
++            vk_subbuffer dst_buf  = ggml_vk_tensor_subbuffer(ctx, dst);
++            vk_subbuffer scr_buf  = { ctx->prealloc_split_k, 0, scratch_bytes };
++            vk_op_topk_multiwg_push_constants mpc { ncols, k, nrows, hist_off, meta_off, cand_off };
++            // Stage 0: zero hist + meta
++            ggml_vk_dispatch_pipeline(ctx, subctx, ctx->device->pipeline_topk_multiwg[0],
++                { src0_buf, dst_buf, scr_buf }, mpc, { CEIL_DIV(meta_off + nrows * 8u, 256u) * 256u, 1u, 1u });
++            ggml_vk_sync_buffers(ctx, subctx);
++            // Stage 1: 12-bit hist (32 WGs/row)
++            ggml_vk_dispatch_pipeline(ctx, subctx, ctx->device->pipeline_topk_multiwg[1],
++                { src0_buf, dst_buf, scr_buf }, mpc, { 32u * 256u, nrows, 1u });
++            ggml_vk_sync_buffers(ctx, subctx);
++            // Stage 2: find threshold bucket B
++            ggml_vk_dispatch_pipeline(ctx, subctx, ctx->device->pipeline_topk_multiwg[2],
++                { src0_buf, dst_buf, scr_buf }, mpc, { 256u, nrows, 1u });
++            ggml_vk_sync_buffers(ctx, subctx);
++            // Stage 3: filter >B to D, ==B to cand (32 WGs/row)
++            ggml_vk_dispatch_pipeline(ctx, subctx, ctx->device->pipeline_topk_multiwg[3],
++                { src0_buf, dst_buf, scr_buf }, mpc, { 32u * 256u, nrows, 1u });
++            ggml_vk_sync_buffers(ctx, subctx);
++            // Stage 4: finish remaining 20 bits over cand[]
++            ggml_vk_dispatch_pipeline(ctx, subctx, ctx->device->pipeline_topk_multiwg[4],
++                { src0_buf, dst_buf, scr_buf }, mpc, { 256u, nrows, 1u });
++            ctx->prealloc_split_k_need_sync = true;
++            return;
++        }
+         vk_pipeline pipeline = ctx->device->pipeline_topk_radix_f32;
+         GGML_ASSERT(pipeline != nullptr);
+ 
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_decode_tiled.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_decode_tiled.comp
+new file mode 100644
+index 000000000..5c58fee9b
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lightning_indexer_decode_tiled.comp
+@@ -0,0 +1,111 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : require
++#extension GL_EXT_shader_16bit_storage : require
++#extension GL_EXT_shader_explicit_arithmetic_types : require
++#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++// Wave32 tiled decode Lightning Indexer for HEAD_SIZE=128, n_tokens in 1..4, K in {F32, F16}.
++// 4 Wave32 subgroups per WG (128 threads); each subgroup scores KPT=4 keys (16 keys/WG).
++// q and weights are cooperatively cached in LDS in tiles of H_TILE=16 heads (8 KiB + 64 B),
++// reducing global q/w traffic 16x and WG launch count 4x for any n_heads.
++layout(constant_id = 0) const uint NUM_TOKENS = 1;
++layout(constant_id = 1) const uint K_FMT = 0; // 0 = F32 (vec4), 1 = F16 (uvec2)
++
++layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
++
++layout(binding = 0, std430) readonly  buffer QBuf    { vec4      q[];       };
++layout(binding = 1, std430) readonly  buffer KBufF32 { vec4      k_f32[];   };
++layout(binding = 1, std430) readonly  buffer KBufF16 { uvec2     k_f16[];   };
++layout(binding = 2, std430) readonly  buffer WBuf    { float     weights[]; };
++layout(binding = 3, std430) readonly  buffer MBuf    { float16_t mask[];    };
++layout(binding = 4, std430) writeonly buffer DstBuf  { float     dst[];     };
++
++layout(push_constant) uniform PushConstants {
++    uint n_kv;
++    uint n_heads;
++    uint n_masks;
++    uint q_nb1_v4;
++    uint q_nb2_v4;
++    uint q_nb3_v4;
++    uint k_nb2;    // vec4 stride for K_FMT=0; uvec2 stride for K_FMT=1
++    uint k_nb3;
++    uint w_nb1;
++    uint w_nb3;
++    uint m_nb1;
++    uint m_nb3;
++    uint d_nb1;
++    uint d_nb3;
++} p;
++
++const uint H_TILE = 16u;
++shared vec4  sh_q[H_TILE][32];
++shared float sh_w[H_TILE];
++
++vec4 load_k(uint ik, uint s, uint lane) {
++    if (ik >= p.n_kv) {
++        return vec4(0.0);
++    }
++    if (K_FMT == 1u) {
++        const uvec2 raw = k_f16[ik * p.k_nb2 + s * p.k_nb3 + lane];
++        return vec4(unpackHalf2x16(raw.x), unpackHalf2x16(raw.y));
++    }
++    return k_f32[ik * p.k_nb2 + s * p.k_nb3 + lane];
++}
++
++void main() {
++    const uint tid     = gl_LocalInvocationID.x;
++    const uint sg      = gl_SubgroupID;
++    const uint lane    = gl_SubgroupInvocationID;
++    const uint ik_base = (gl_WorkGroupID.x * 4u + sg) * 4u;
++    const uint s       = gl_WorkGroupID.z;
++
++    const vec4 kv0 = load_k(ik_base + 0u, s, lane);
++    const vec4 kv1 = load_k(ik_base + 1u, s, lane);
++    const vec4 kv2 = load_k(ik_base + 2u, s, lane);
++    const vec4 kv3 = load_k(ik_base + 3u, s, lane);
++
++    const uint q_s = s * p.q_nb3_v4 + lane;
++    const uint w_s = s * p.w_nb3;
++    const uint m_s = (s % p.n_masks) * p.m_nb3;
++    const uint d_s = s * p.d_nb3;
++
++    [[unroll]] for (uint t = 0u; t < NUM_TOKENS; ++t) {
++        float sc0 = 0.0;
++        float sc1 = 0.0;
++        float sc2 = 0.0;
++        float sc3 = 0.0;
++
++        for (uint h0 = 0u; h0 < p.n_heads; h0 += H_TILE) {
++            const uint h_cnt = min(H_TILE, p.n_heads - h0);
++            for (uint hh = sg; hh < h_cnt; hh += 4u) {
++                sh_q[hh][lane] = q[q_s + (h0 + hh) * p.q_nb1_v4 + t * p.q_nb2_v4];
++            }
++            if (tid < h_cnt) {
++                sh_w[tid] = weights[w_s + h0 + tid + t * p.w_nb1];
++            }
++            barrier();
++
++            for (uint hh = 0u; hh < h_cnt; ++hh) {
++                const vec4 qv = sh_q[hh][lane];
++                const float wv = sh_w[hh];
++                sc0 += max(subgroupAdd(dot(qv, kv0)), 0.0) * wv;
++                sc1 += max(subgroupAdd(dot(qv, kv1)), 0.0) * wv;
++                sc2 += max(subgroupAdd(dot(qv, kv2)), 0.0) * wv;
++                sc3 += max(subgroupAdd(dot(qv, kv3)), 0.0) * wv;
++            }
++            barrier();
++        }
++
++        if (lane == 0u) {
++            const uint m_t = m_s + t * p.m_nb1;
++            const uint d_t = d_s + t * p.d_nb1;
++            if (ik_base + 0u < p.n_kv) { dst[d_t + ik_base + 0u] = sc0 + float(mask[m_t + ik_base + 0u]); }
++            if (ik_base + 1u < p.n_kv) { dst[d_t + ik_base + 1u] = sc1 + float(mask[m_t + ik_base + 1u]); }
++            if (ik_base + 2u < p.n_kv) { dst[d_t + ik_base + 2u] = sc2 + float(mask[m_t + ik_base + 2u]); }
++            if (ik_base + 3u < p.n_kv) { dst[d_t + ik_base + 3u] = sc3 + float(mask[m_t + ik_base + 3u]); }
++        }
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/top_k_mask_multiwg.comp b/ggml/src/ggml-vulkan/vulkan-shaders/top_k_mask_multiwg.comp
+new file mode 100644
+index 000000000..52ad03e63
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/top_k_mask_multiwg.comp
+@@ -0,0 +1,96 @@
++#version 450
++
++#extension GL_EXT_shader_16bit_storage : require
++
++// Two-pass multi-WG top_k_mask for long-context decode (n_kv >= 4096, few rows).
++// MODE=0: fill row with -inf (1024 elems/WG, 4 coalesced elems/thread).
++// MODE=1: scatter kept picks and extra cells (256 picks/WG).
++layout(constant_id = 0) const uint BLOCK_SIZE = 256;
++layout(constant_id = 1) const uint MODE = 0;
++
++layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
++
++layout(push_constant) uniform parameter {
++    uint n_kv;
++    uint n_top;
++    uint n_pick;
++    uint n_blk;
++    uint n_extra;
++    uint has_score;
++    uint ninf;
++
++    uint ne1; uint ne2;
++
++    uint m1; uint m2; uint m3;
++    uint nbm1; uint nbm2; uint nbm3;
++    uint nbd1; uint nbd2; uint nbd3;
++
++    uint m_offset;
++    uint k_offset;
++    uint s_offset;
++    uint b_offset;
++    uint e_offset;
++    uint d_offset;
++};
++
++layout(binding = 0, std430) readonly  buffer M { MASK_TYPE data_m[]; };
++layout(binding = 1, std430) readonly  buffer K { int       data_k[]; };
++layout(binding = 2, std430) readonly  buffer S { uint      data_s[]; };
++layout(binding = 3, std430) readonly  buffer B { int       data_b[]; };
++layout(binding = 4, std430) readonly  buffer E { int       data_e[]; };
++layout(binding = 5, std430) writeonly buffer D { MASK_TYPE data_d[]; };
++
++void keep(const int c, const uint m_row, const uint d_row) {
++    if (c >= 0 && uint(c) < n_kv) {
++        data_d[d_row + uint(c)] = data_m[m_row + uint(c)];
++    }
++}
++
++bool is_live(const uint s) {
++    return s != 0xFF800000u && (s & 0x7FFFFFFFu) <= 0x7F800000u;
++}
++
++void main() {
++    const uint tid = gl_LocalInvocationIndex;
++    const uint i1  = gl_WorkGroupID.y;
++    const uint i2  = gl_WorkGroupID.z % ne2;
++    const uint i3  = gl_WorkGroupID.z / ne2;
++
++    const uint row   = i1 + ne1 * (i2 + ne2 * i3);
++    const uint m_row = m_offset + (i1 % m1) * nbm1 + (i2 % m2) * nbm2 + (i3 % m3) * nbm3;
++    const uint d_row = d_offset + i1 * nbd1 + i2 * nbd2 + i3 * nbd3;
++
++    if (MODE == 0u) {
++        const uint base = gl_WorkGroupID.x * (BLOCK_SIZE * 4u) + tid;
++        for (uint u = 0u; u < 4u; ++u) {
++            const uint idx = base + u * BLOCK_SIZE;
++            if (idx < n_kv) {
++                data_d[d_row + idx] = MASK_TYPE(ninf);
++            }
++        }
++        return;
++    }
++
++    const uint i = gl_WorkGroupID.x * BLOCK_SIZE + tid;
++    if (i >= n_top + n_extra) {
++        return;
++    }
++    if (i >= n_top) {
++        keep(data_e[e_offset + row * n_extra + (i - n_top)], m_row, d_row);
++        return;
++    }
++    const int p = data_k[k_offset + row * n_top + i];
++    if (p < 0 || uint(p) >= n_pick) {
++        return;
++    }
++    if (has_score != 0u && !is_live(data_s[s_offset + row * n_pick + uint(p)])) {
++        return;
++    }
++    if (n_blk == 0u) {
++        keep(p, m_row, d_row);
++        return;
++    }
++    for (uint k = 0u; k < n_blk; ++k) {
++        keep(data_b[b_offset + uint(p) * n_blk + k], m_row, d_row);
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/topk_multiwg.comp b/ggml/src/ggml-vulkan/vulkan-shaders/topk_multiwg.comp
+new file mode 100644
+index 000000000..474b20d50
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/topk_multiwg.comp
+@@ -0,0 +1,261 @@
++#version 450
++
++#extension GL_EXT_control_flow_attributes : enable
++#extension GL_KHR_shader_subgroup_basic : require
++#extension GL_KHR_shader_subgroup_arithmetic : require
++
++// Multi-WG radix-select TOP_K for large rows (QSA=0, ncols >= 4096, nrows <= 8, k <= 4096).
++// P=32 workgroups per row across Stage 1 (12-bit hist) and Stage 3 (filter >B / ==B).
++// Stage 0: zero hist + meta.
++// Stage 1: 12-bit top-bits histogram (4096 bins in 16 KiB LDS -> atomicAdd global hist).
++// Stage 2: find threshold bucket B, n_above, n_in_B.
++// Stage 3: emit >B directly to D, collect ==B indices into cand[].
++// Stage 4: finish remaining 20 bits (8+8+4 radix) over cand[] only with deterministic ties.
++layout(constant_id = 0) const uint STAGE = 0;
++layout(constant_id = 1) const uint SUBGROUP_SIZE = 32;
++
++const uint BLOCK_SIZE = 256u;
++const uint NUM_PARTS  = 32u;
++const uint TOP_BINS   = 4096u;
++const uint RADIX_SIZE = 256u;
++const uint MAX_SG     = 8u; // >= 256 / 32 (works for Wave32=8 and Wave64=4)
++
++layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
++
++layout(binding = 0, std430) readonly  buffer A { float data_a[];  };
++layout(binding = 1, std430) writeonly buffer D { int   data_d[];  };
++layout(binding = 2, std430)           buffer S { uint  scratch[]; };
++
++layout(push_constant) uniform parameter {
++    uint ncols;
++    uint k;
++    uint nrows;
++    uint hist_off;
++    uint meta_off;
++    uint cand_off;
++} p;
++
++shared uint lhist[TOP_BINS]; // STAGE=1 uses 4096 (16 KiB); STAGE=4 uses [0..255]
++shared uint sg_buf[MAX_SG];
++shared uint sh_bucket;
++shared uint sh_above;
++shared uint sh_tied;
++shared uint out_count;
++
++uint f2ui(float x) {
++    uint y = floatBitsToUint(x);
++    if ((y & 0x80000000u) != 0u) {
++        y ^= 0xFFFFFFFFu;
++    } else {
++        y |= 0x80000000u;
++    }
++    return y;
++}
++
++void main() {
++    const uint tid = gl_LocalInvocationID.x;
++    const uint row = gl_WorkGroupID.y;
++
++    if (STAGE == 0u) {
++        const uint total = p.nrows * (TOP_BINS + 8u);
++        const uint idx = gl_WorkGroupID.x * BLOCK_SIZE + tid;
++        if (idx < total) {
++            scratch[idx] = 0u;
++        }
++        return;
++    }
++
++    const uint a_base = row * p.ncols;
++    const uint h_base = p.hist_off + row * TOP_BINS;
++    const uint m_base = p.meta_off + row * 8u;
++    const uint c_base = p.cand_off + row * p.ncols;
++
++    if (STAGE == 1u) {
++        for (uint b = tid; b < TOP_BINS; b += BLOCK_SIZE) {
++            lhist[b] = 0u;
++        }
++        barrier();
++
++        const uint chunk = (p.ncols + NUM_PARTS - 1u) / NUM_PARTS;
++        const uint begin = min(gl_WorkGroupID.x * chunk, p.ncols);
++        const uint end   = min(begin + chunk, p.ncols);
++        for (uint i = begin + tid; i < end; i += BLOCK_SIZE) {
++            const uint b = f2ui(data_a[a_base + i]) >> 20u;
++            atomicAdd(lhist[b], 1u);
++        }
++        barrier();
++
++        for (uint b = tid; b < TOP_BINS; b += BLOCK_SIZE) {
++            const uint c = lhist[b];
++            if (c != 0u) {
++                atomicAdd(scratch[h_base + b], c);
++            }
++        }
++        return;
++    }
++
++    if (STAGE == 2u) {
++        // Descending 16-bucket blocks: tid=0 covers [4095..4080], tid=255 covers [15..0]
++        const uint b_hi = (TOP_BINS - 1u) - tid * 16u;
++        uint sum = 0u;
++        for (uint j = 0u; j < 16u; ++j) {
++            sum += scratch[h_base + (b_hi - j)];
++        }
++        const uint sg = gl_SubgroupID;
++        const uint sg_tot = subgroupAdd(sum);
++        if (subgroupElect()) {
++            sg_buf[sg] = sg_tot;
++        }
++        barrier();
++
++        uint before_sg = 0u;
++        for (uint s = 0u; s < sg; ++s) {
++            before_sg += sg_buf[s];
++        }
++        const uint incl = before_sg + subgroupInclusiveAdd(sum);
++        const uint excl = incl - sum;
++        if (excl < p.k && incl >= p.k) {
++            uint acc = excl;
++            for (uint j = 0u; j < 16u; ++j) {
++                const uint b = b_hi - j;
++                const uint c = scratch[h_base + b];
++                if (acc < p.k && acc + c >= p.k) {
++                    scratch[m_base + 0u] = b;
++                    scratch[m_base + 1u] = acc;
++                    scratch[m_base + 2u] = c;
++                    scratch[m_base + 3u] = 0u;
++                    scratch[m_base + 4u] = 0u;
++                    break;
++                }
++                acc += c;
++            }
++        }
++        return;
++    }
++
++    if (STAGE == 3u) {
++        const uint B = scratch[m_base + 0u];
++        const uint row_out = row * p.k;
++        const uint chunk = (p.ncols + NUM_PARTS - 1u) / NUM_PARTS;
++        const uint begin = min(gl_WorkGroupID.x * chunk, p.ncols);
++        const uint end   = min(begin + chunk, p.ncols);
++        for (uint i = begin + tid; i < end; i += BLOCK_SIZE) {
++            const uint b = f2ui(data_a[a_base + i]) >> 20u;
++            if (b > B) {
++                const uint pos = atomicAdd(scratch[m_base + 3u], 1u);
++                data_d[row_out + pos] = int(i);
++            } else if (b == B) {
++                const uint cpos = atomicAdd(scratch[m_base + 4u], 1u);
++                scratch[c_base + cpos] = i;
++            }
++        }
++        return;
++    }
++
++    // STAGE == 4u: finish remaining 20 bits (8 + 8 + 4) over cand[0..n_cand)
++    const uint B       = scratch[m_base + 0u];
++    const uint n_above = scratch[m_base + 1u];
++    const uint n_cand  = scratch[m_base + 4u];
++    const uint row_out = row * p.k + n_above;
++    uint desired = p.k - n_above;
++    if (desired == 0u || n_cand == 0u) {
++        return;
++    }
++
++    uint prefix = B << 20u;
++    const uint sg = gl_SubgroupID;
++    const uint lane = gl_SubgroupInvocationID;
++
++    for (int pass = 0; pass < 3; ++pass) {
++        const uint shift = (pass == 0) ? 12u : ((pass == 1) ? 4u : 0u);
++        const uint bits  = (pass == 2) ? 4u : 8u;
++        const uint hi_mask = 0xFFFFFFFFu << (shift + bits);
++        const uint b_mask  = (1u << bits) - 1u;
++        const uint prefix_hi = prefix & hi_mask;
++
++        lhist[tid] = 0u;
++        barrier();
++
++        for (uint j = tid; j < n_cand; j += BLOCK_SIZE) {
++            const uint idx = scratch[c_base + j];
++            const uint key = f2ui(data_a[a_base + idx]);
++            if ((key & hi_mask) == prefix_hi) {
++                atomicAdd(lhist[(key >> shift) & b_mask], 1u);
++            }
++        }
++        barrier();
++
++        const uint c = lhist[RADIX_SIZE - 1u - tid];
++        const uint sg_tot = subgroupAdd(c);
++        if (subgroupElect()) {
++            sg_buf[sg] = sg_tot;
++        }
++        barrier();
++
++        uint before_sg = 0u;
++        for (uint s = 0u; s < sg; ++s) {
++            before_sg += sg_buf[s];
++        }
++        const uint incl = before_sg + subgroupInclusiveAdd(c);
++        if (incl - c < desired && incl >= desired) {
++            sh_bucket = RADIX_SIZE - 1u - tid;
++            sh_above  = incl - c;
++            sh_tied   = c;
++        }
++        barrier();
++
++        prefix  |= sh_bucket << shift;
++        desired -= sh_above;
++        barrier();
++    }
++
++    const uint threshold = prefix;
++    const bool all_ties = (sh_tied == desired);
++    if (tid == 0u) {
++        out_count = 0u;
++    }
++    barrier();
++
++    if (all_ties) {
++        for (uint j = tid; j < n_cand; j += BLOCK_SIZE) {
++            const uint idx = scratch[c_base + j];
++            if (f2ui(data_a[a_base + idx]) >= threshold) {
++                data_d[row_out + atomicAdd(out_count, 1u)] = int(idx);
++            }
++        }
++        return;
++    }
++
++    // Deterministic tie-breaking: scan ncols in invocation order so the selected
++    // tie subset never depends on Stage 3 cross-WG atomic append order.
++    uint ct = 0u;
++    const uint b_thresh = threshold >> 20u;
++    for (uint i = tid; i < p.ncols; i += BLOCK_SIZE) {
++        const uint key = f2ui(data_a[a_base + i]);
++        if ((key >> 20u) == b_thresh) {
++            if (key > threshold) {
++                data_d[row_out + atomicAdd(out_count, 1u)] = int(i);
++            } else if (key == threshold) {
++                ct++;
++            }
++        }
++    }
++    const uint st = subgroupAdd(ct);
++    if (subgroupElect()) {
++        sg_buf[sg] = st;
++    }
++    barrier();
++
++    uint before_sg = 0u;
++    for (uint s = 0u; s < sg; ++s) {
++        before_sg += sg_buf[s];
++    }
++    uint pos = (p.k - n_above) - desired + before_sg + subgroupExclusiveAdd(ct);
++    const uint limit = p.k - n_above;
++    for (uint i = tid; i < p.ncols && pos < limit; i += BLOCK_SIZE) {
++        if (f2ui(data_a[a_base + i]) == threshold) {
++            data_d[row_out + pos] = int(i);
++            pos++;
++        }
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index a172630aa..ed90b9d8d 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -950,6 +950,7 @@ void process_shaders() {
+     string_to_spv("topk_nary_search_f32", "topk_nary_search.comp", {{"A_TYPE", "float"}});
+     string_to_spv("topk_radix_select_f32", "topk_radix_select.comp", {{"A_TYPE", "float"}});
+     string_to_spv("topk_radix_select_f32_subgroup", "topk_radix_select.comp", {{"A_TYPE", "float"}, {"USE_SUBGROUPS", "1"}});
++    string_to_spv("topk_multiwg_f32", "topk_multiwg.comp", {});
+ 
+     string_to_spv("argmax_f32", "argmax.comp", merge_maps(base_dict, {{"A_TYPE", "float"}, {"D_TYPE", "int"}}));
+     string_to_spv("argmax_p1", "argmax_p1.comp", {});
+@@ -971,6 +972,8 @@ void process_shaders() {
+     string_to_spv("dsv4_hc_post_f32", "dsv4_hc_post.comp", {});
+     string_to_spv("top_k_mask_f16", "top_k_mask.comp", {{"MASK_TYPE", "uint16_t"}});
+     string_to_spv("top_k_mask_f32", "top_k_mask.comp", {{"MASK_TYPE", "uint"}});
++    string_to_spv("top_k_mask_multiwg_f16", "top_k_mask_multiwg.comp", {{"MASK_TYPE", "uint16_t"}});
++    string_to_spv("top_k_mask_multiwg_f32", "top_k_mask_multiwg.comp", {{"MASK_TYPE", "uint"}});
+     string_to_spv("top_k_rows_i32", "top_k_rows.comp", {{"OUT_TYPE", "int"}, {"IS_LIST", "1"}});
+     string_to_spv("top_k_rows_f16", "top_k_rows.comp", {{"OUT_TYPE", "uint16_t"}, {"IS_LIST", "0"}});
+     string_to_spv("top_k_rows_f32", "top_k_rows.comp", {{"OUT_TYPE", "uint"}, {"IS_LIST", "0"}});
+@@ -1026,6 +1029,7 @@ void process_shaders() {
+         string_to_spv("lightning_indexer_f32", "lightning_indexer.comp", li_dict, fp16);
+     }
+     string_to_spv("lightning_indexer_decode_f32", "lightning_indexer_decode.comp", {});
++    string_to_spv("lightning_indexer_decode_tiled_f32", "lightning_indexer_decode_tiled.comp", {});
+     string_to_spv("fused_prob_sampler_f32", "fused_prob_sampler.comp", {});
+ 
+     string_to_spv("rwkv_wkv7_f32", "wkv7.comp", merge_maps(base_dict, {{"A_TYPE", "float"}}));
+-- 
+2.53.0
+

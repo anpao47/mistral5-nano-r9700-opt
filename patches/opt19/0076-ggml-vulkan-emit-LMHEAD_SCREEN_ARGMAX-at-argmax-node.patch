@@ -1,0 +1,185 @@
+From 4079fafaf20c35b52377a31364caacf5439b5566 Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Sat, 26 Dec 2026 17:56:52 -0500
+Subject: [PATCH 76/80] ggml-vulkan: emit LMHEAD_SCREEN_ARGMAX at argmax node
+ to prevent gallocr buffer aliasing
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 102 ++++++++++++++++--
+ .../vulkan-shaders/lmhead_screen_argmax.comp  |   3 +-
+ 2 files changed, 94 insertions(+), 11 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 35e312ca2..a72d7191e 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4603,7 +4603,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         ggml_vk_create_pipeline(device, device->pipeline_lmhead_screen_argmax,
+             "lmhead_screen_argmax",
+             lmhead_screen_argmax_len, lmhead_screen_argmax_data,
+-            "main", 2, 2 * sizeof(uint32_t),
++            "main", 2, 3 * sizeof(uint32_t),
+             {1, 1, 1}, {}, 1, true, true);
+         ggml_vk_create_pipeline(device, device->pipeline_lmhead_screen_topk,
+             "lmhead_screen_topk",
+@@ -12651,14 +12651,7 @@ static void ggml_vk_lmhead_screen_argmax(ggml_backend_vk_context * ctx, vk_conte
+         ctx->prealloc_y_need_sync = true;
+         ggml_vk_sync_buffers(ctx, subctx);
+ 
+-        vk_pipeline p_argmax = ctx->device->pipeline_lmhead_screen_argmax;
+-        ggml_pipeline_request_descriptor_sets(ctx, p_argmax, info.n_argmax);
+-        for (uint32_t a = 0; a < info.n_argmax; ++a) {
+-            const std::array<uint32_t, 2> pc_argmax = { info.argmax_row[a] * n_partials_per_tok, n_partials_per_tok };
+-            vk_subbuffer b_out = ggml_vk_tensor_subbuffer(ctx, info.argmax_out[a], true);
+-            ggml_vk_dispatch_pipeline(ctx, subctx, p_argmax,
+-                { b_partials, b_out }, pc_argmax, { 1u, 1u, 1u });
+-        }
++        // p_argmax is dispatched at each entry.argmax_idx[a] to respect gallocr buffer aliasing reuse.
+     }
+     if (info.n_topk > 0u) {
+         if (need_zero_hist) {
+@@ -12730,6 +12723,43 @@ static void ggml_vk_lmhead_screen_argmax(ggml_backend_vk_context * ctx, vk_conte
+     }
+ }
+ 
++static void ggml_vk_lmhead_screen_emit_argmax(ggml_backend_vk_context * ctx, vk_context & subctx,
++                                              const vk_lmhead_screen_entry & info, uint32_t a) {
++    const uint32_t n_blocks = info.m / 128u;
++    const uint32_t k_top = std::min(ggml_vk_lmhead_screen_topb(), n_blocks);
++    const uint32_t n_partials_per_tok = k_top * 4u;
++    const size_t off_block_max = 0;
++    const size_t sz_block_max  = 8u * 4096u * sizeof(float);
++    const size_t off_topb      = off_block_max + sz_block_max;
++    const size_t sz_topb       = 8u * 256u * sizeof(uint32_t);
++    const size_t off_partials  = off_topb + sz_topb;
++    const size_t sz_partials   = 8u * 1024u * 2u * sizeof(float);
++    vk_subbuffer b_partials { ctx->prealloc_lmhead_screen, off_partials, sz_partials };
++
++    auto sub_with_off4 = [&](const ggml_tensor * ten, uint32_t & off4) -> vk_subbuffer {
++        vk_subbuffer sb = ggml_vk_tensor_subbuffer(ctx, ten, true);
++        vk_buffer buf = nullptr;
++        size_t abs_off = 0;
++        if (ctx->device->uma) {
++            ggml_vk_host_get(ctx->device, ten->data, buf, abs_off);
++        }
++        if (!buf) {
++            abs_off = vk_tensor_offset(ten) + ten->view_offs;
++        }
++        GGML_ASSERT(abs_off >= sb.offset && ((abs_off - sb.offset) % 4u) == 0u);
++        off4 = (uint32_t)((abs_off - sb.offset) / 4u);
++        return sb;
++    };
++
++    uint32_t dst_off = 0u;
++    vk_subbuffer b_out = sub_with_off4(info.argmax_out[a], dst_off);
++    vk_pipeline p_argmax = ctx->device->pipeline_lmhead_screen_argmax;
++    ggml_pipeline_request_descriptor_sets(ctx, p_argmax, 1);
++    const std::array<uint32_t, 3> pc_argmax = { info.argmax_row[a] * n_partials_per_tok, n_partials_per_tok, dst_off };
++    ggml_vk_dispatch_pipeline(ctx, subctx, p_argmax,
++        { b_partials, b_out }, pc_argmax, { 1u, 1u, 1u });
++}
++
+ static void ggml_vk_lmhead_screen_emit_topk(ggml_backend_vk_context * ctx, vk_context & subctx,
+                                             const vk_lmhead_screen_entry & info, uint32_t a) {
+     uint32_t m_cap = 16384u;
+@@ -24208,9 +24238,14 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+     std::vector<int> vk_tkm_fa_bypass_idx(cgraph->n_nodes, -1);
+     std::vector<vk_tkm_fa_bypass_entry> vk_tkm_fa_bypass_entries;
+     ggml_vk_build_tkm_fa_bypass_plan(ctx, cgraph, vk_gdp_skip, vk_tkm_fa_bypass_idx, vk_tkm_fa_bypass_entries);
++    std::vector<std::pair<int, int>> vk_lmhead_argmax_emit(cgraph->n_nodes, {-1, -1});
+     std::vector<std::pair<int, int>> vk_lmhead_topk_emit(cgraph->n_nodes, {-1, -1});
+     for (int ei = 0; ei < (int) vk_lmhead_screen_entries.size(); ++ei) {
+         const auto & le = vk_lmhead_screen_entries[ei];
++        for (uint32_t a = 0; a < le.n_argmax; ++a) {
++            vk_lmhead_argmax_emit[le.argmax_idx[a]] = { ei, (int) a };
++            vk_gdp_skip[le.argmax_idx[a]] = 0; // handled in-place right when buffer slot is live
++        }
+         for (uint32_t a = 0; a < le.n_topk; ++a) {
+             vk_lmhead_topk_emit[le.topk_ids_idx[a]] = { ei, (int) a };
+             vk_gdp_skip[le.topk_ids_idx[a]] = 0; // handled in-place right when buffer slot is live
+@@ -24510,6 +24545,54 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             first_node_in_batch = false;
+             continue;
+         }
++        if (vk_lmhead_argmax_emit[i].first >= 0) {
++            const auto & le = vk_lmhead_screen_entries[vk_lmhead_argmax_emit[i].first];
++            const uint32_t a = (uint32_t) vk_lmhead_argmax_emit[i].second;
++            vk_context cc = ggml_vk_get_compute_ctx(ctx);
++            if (first_node_in_batch) {
++                submit_node_idx = i;
++                ctx->tensor_ctxs[i] = cc;
++            }
++            const ggml_tensor * g_out[1] = { le.argmax_out[a] };
++            flush_deferred_for_io(nullptr, 0, g_out, 1);
++            bool need_sync = false;
++            for (const ggml_tensor * r : ctx->unsynced_nodes_read) {
++                if (ggml_vk_tensors_overlap(g_out[0], r, false)) { need_sync = true; break; }
++            }
++            if (!need_sync) {
++                for (const ggml_tensor * w : ctx->unsynced_nodes_written) {
++                    if (ggml_vk_tensors_overlap(g_out[0], w, false)) { need_sync = true; break; }
++                }
++            }
++            if (need_sync) {
++                ctx->unsynced_nodes_written.clear();
++                ctx->unsynced_nodes_written_expensive.clear();
++                ctx->unsynced_nodes_read.clear();
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            ctx->unsynced_nodes_written.push_back(const_cast<ggml_tensor *>(g_out[0]));
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                ctx->query_nodes[ctx->query_idx] = cgraph->nodes[i];
++                ctx->query_fusion_names[ctx->query_idx] = "LMHEAD_SCREEN_ARGMAX_SEL";
++            }
++            ggml_vk_lmhead_screen_emit_argmax(ctx, cc, le, a);
++            if (vk_perf_logger_enabled && !vk_perf_logger_concurrent) {
++                cc->s->buffer->buf.writeTimestamp(vk::PipelineStageFlagBits::eAllCommands, ctx->query_pool, ctx->query_idx++);
++                ggml_vk_sync_buffers(ctx, cc);
++            }
++            ++submitted_nodes;
++            first_node_in_batch = false;
++            if (i >= last_node && !vk_perf_logger_enabled) {
++                flush_deferred_singles(true, -1, 0);
++                vk_context flush_ctx = ggml_vk_get_compute_ctx(ctx);
++                ggml_vk_ctx_end(flush_ctx);
++                flush_ctx->exit_tensor_idx = submit_node_idx;
++                ctx->compute_ctx.reset();
++                ggml_vk_compute_forward(ctx, cgraph, cgraph->nodes[submit_node_idx], submit_node_idx, false);
++                submit_after(submit_node_idx, i);
++            }
++            continue;
++        }
+         if (vk_lmhead_topk_emit[i].first >= 0) {
+             const auto & le = vk_lmhead_screen_entries[vk_lmhead_topk_emit[i].first];
+             const uint32_t a = (uint32_t) vk_lmhead_topk_emit[i].second;
+@@ -24619,7 +24702,6 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+             const ggml_tensor * g_in[2] = { le.src0, le.src1 };
+             const ggml_tensor * g_out[24] = {};
+             uint32_t n_gout = 0;
+-            for (uint32_t a = 0; a < le.n_argmax; ++a) g_out[n_gout++] = le.argmax_out[a];
+             flush_deferred_for_io(g_in, 2, g_out, n_gout);
+             bool need_sync = false;
+             for (const ggml_tensor * inp : g_in) {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_argmax.comp b/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_argmax.comp
+index dfca2561e..debf095dc 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_argmax.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/lmhead_screen_argmax.comp
+@@ -11,6 +11,7 @@ layout(binding = 1) writeonly buffer D { int dst[]; };
+ layout(push_constant) uniform parameter {
+     uint partials_offset;
+     uint count;
++    uint dst_off;
+ } p;
+ 
+ shared float s_v[8];
+@@ -47,6 +48,6 @@ void main() {
+                 wr = s_r[s];
+             }
+         }
+-        dst[0] = int(wr);
++        dst[p.dst_off] = int(wr);
+     }
+ }
+-- 
+2.53.0
+

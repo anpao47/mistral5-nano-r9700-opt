@@ -1,0 +1,26 @@
+{
+  "greedy": {
+    "mean_tg_tps": 148.34,
+    "agg_tg_tps": 148.56,
+    "per_prompt_tps": [
+      143.8,
+      149.85,
+      149.38,
+      149.36,
+      149.32
+    ]
+  },
+  "sampled": {
+    "mean_tg_tps": 145.16,
+    "agg_tg_tps": 145.43,
+    "per_prompt_tps": [
+      144.93,
+      145.78,
+      144.92,
+      145.21,
+      144.94
+    ]
+  },
+  "peak_vram_mib": 31298.8,
+  "peak_swap_delta_mib": 0.0
+}

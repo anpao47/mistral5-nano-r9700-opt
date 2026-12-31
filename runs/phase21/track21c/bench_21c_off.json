@@ -1,0 +1,276 @@
+{
+  "label": "21c_off",
+  "bin_dir": "build-vk/bin",
+  "ctx": 98304,
+  "np": 1,
+  "reasoning_budget": 4096,
+  "env_extra": {
+    "LLAMA_SERVER_DISABLE_SHADOW_NGRAM": "1"
+  },
+  "presets": {
+    "mod_nm12_m3": {
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "2",
+        "--spec-ngram-mod-n-max",
+        "3",
+        "--spec-ngram-mod-n-match",
+        "12"
+      ],
+      "hermes_numbered_edit": {
+        "mean_tg_tps": 144.92,
+        "agg_tg_tps": 135.35,
+        "draft_n": 441,
+        "draft_n_accepted": 356,
+        "acc_pct": 80.73,
+        "corrupt_hits": 0,
+        "shas": {
+          "write_file_py_numbered": "11eb80ad60dfb910",
+          "patch_gd_numbered": "29f3ac99978fcc0e",
+          "markdown_py_numbered": "3004c32b89894d48"
+        },
+        "rows": [
+          {
+            "wall_s": 15.04,
+            "prompt_n": 8454,
+            "cache_n": 0,
+            "prompt_ms": 4130.2,
+            "predicted_n": 1412,
+            "predicted_ms": 10902.32,
+            "tg_tps": 129.42,
+            "draft_n": 243,
+            "draft_n_accepted": 182,
+            "acc_pct": 74.9,
+            "finish_reason": "tool_calls",
+            "sha256": "11eb80ad60dfb910",
+            "corrupt_hits": 0,
+            "tool_calls_count": 1,
+            "content_head": "",
+            "name": "write_file_py_numbered"
+          },
+          {
+            "wall_s": 5.293,
+            "prompt_n": 7678,
+            "cache_n": 0,
+            "prompt_ms": 3358.09,
+            "predicted_n": 315,
+            "predicted_ms": 1928.7,
+            "tg_tps": 162.8,
+            "draft_n": 132,
+            "draft_n_accepted": 118,
+            "acc_pct": 89.39,
+            "finish_reason": "tool_calls",
+            "sha256": "29f3ac99978fcc0e",
+            "corrupt_hits": 0,
+            "tool_calls_count": 1,
+            "content_head": "",
+            "name": "patch_gd_numbered"
+          },
+          {
+            "wall_s": 4.917,
+            "prompt_n": 8439,
+            "cache_n": 0,
+            "prompt_ms": 3703.52,
+            "predicted_n": 173,
+            "predicted_ms": 1206.73,
+            "tg_tps": 142.53,
+            "draft_n": 66,
+            "draft_n_accepted": 56,
+            "acc_pct": 84.85,
+            "finish_reason": "tool_calls",
+            "sha256": "3004c32b89894d48",
+            "corrupt_hits": 0,
+            "tool_calls_count": 2,
+            "content_head": "",
+            "name": "markdown_py_numbered"
+          }
+        ],
+        "sha_match_vs_base": "3/3"
+      },
+      "telemetry": {
+        "peak_vram_mib": 32109.6,
+        "peak_rss_gib": 0.449,
+        "max_proc_vmswap_mib": 0.0,
+        "idle_vram_after_mib": 57.1
+      }
+    },
+    "mod_nm12_m6": {
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "2",
+        "--spec-ngram-mod-n-max",
+        "6",
+        "--spec-ngram-mod-n-match",
+        "12"
+      ],
+      "hermes_numbered_edit": {
+        "mean_tg_tps": 140.13,
+        "agg_tg_tps": 128.81,
+        "draft_n": 720,
+        "draft_n_accepted": 425,
+        "acc_pct": 59.03,
+        "corrupt_hits": 0,
+        "shas": {
+          "write_file_py_numbered": "b213a5c419cca2e6",
+          "patch_gd_numbered": "3de7dbaecb4eadfe",
+          "markdown_py_numbered": "6ce0461d4c0be92e"
+        },
+        "rows": [
+          {
+            "wall_s": 15.605,
+            "prompt_n": 8454,
+            "cache_n": 0,
+            "prompt_ms": 4138.31,
+            "predicted_n": 1412,
+            "predicted_ms": 11460.06,
+            "tg_tps": 123.12,
+            "draft_n": 366,
+            "draft_n_accepted": 202,
+            "acc_pct": 55.19,
+            "finish_reason": "tool_calls",
+            "sha256": "b213a5c419cca2e6",
+            "corrupt_hits": 0,
+            "tool_calls_count": 1,
+            "content_head": "",
+            "name": "write_file_py_numbered"
+          },
+          {
+            "wall_s": 5.216,
+            "prompt_n": 7678,
+            "cache_n": 0,
+            "prompt_ms": 3360.84,
+            "predicted_n": 315,
+            "predicted_ms": 1848.25,
+            "tg_tps": 169.89,
+            "draft_n": 162,
+            "draft_n_accepted": 135,
+            "acc_pct": 83.33,
+            "finish_reason": "tool_calls",
+            "sha256": "3de7dbaecb4eadfe",
+            "corrupt_hits": 0,
+            "tool_calls_count": 1,
+            "content_head": "",
+            "name": "patch_gd_numbered"
+          },
+          {
+            "wall_s": 13.32,
+            "prompt_n": 8439,
+            "cache_n": 0,
+            "prompt_ms": 3703.92,
+            "predicted_n": 1225,
+            "predicted_ms": 9609.61,
+            "tg_tps": 127.37,
+            "draft_n": 192,
+            "draft_n_accepted": 88,
+            "acc_pct": 45.83,
+            "finish_reason": "stop",
+            "sha256": "6ce0461d4c0be92e",
+            "corrupt_hits": 0,
+            "tool_calls_count": 0,
+            "content_head": "```python\nfrom __future__ import annotations\n\nimport hashlib\nimport json\nimport logging\nimport time\nfrom dataclasses imp",
+            "name": "markdown_py_numbered"
+          }
+        ],
+        "sha_match_vs_base": "0/3"
+      },
+      "telemetry": {
+        "peak_vram_mib": 32124.9,
+        "peak_rss_gib": 0.472,
+        "max_proc_vmswap_mib": 0.0,
+        "idle_vram_after_mib": 57.1
+      }
+    },
+    "mod_nm12_m12": {
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod",
+        "--spec-ngram-mod-n-min",
+        "2",
+        "--spec-ngram-mod-n-max",
+        "12",
+        "--spec-ngram-mod-n-match",
+        "12"
+      ],
+      "hermes_numbered_edit": {
+        "mean_tg_tps": 138.75,
+        "agg_tg_tps": 128.78,
+        "draft_n": 924,
+        "draft_n_accepted": 426,
+        "acc_pct": 46.1,
+        "corrupt_hits": 0,
+        "shas": {
+          "write_file_py_numbered": "34e887831cf4f5de",
+          "patch_gd_numbered": "d8b492de9380f320",
+          "markdown_py_numbered": "12170379ab91892c"
+        },
+        "rows": [
+          {
+            "wall_s": 15.636,
+            "prompt_n": 8454,
+            "cache_n": 0,
+            "prompt_ms": 4144.64,
+            "predicted_n": 1412,
+            "predicted_ms": 11484.89,
+            "tg_tps": 122.86,
+            "draft_n": 576,
+            "draft_n_accepted": 215,
+            "acc_pct": 37.33,
+            "finish_reason": "tool_calls",
+            "sha256": "34e887831cf4f5de",
+            "corrupt_hits": 0,
+            "tool_calls_count": 1,
+            "content_head": "",
+            "name": "write_file_py_numbered"
+          },
+          {
+            "wall_s": 5.401,
+            "prompt_n": 7678,
+            "cache_n": 0,
+            "prompt_ms": 3368.54,
+            "predicted_n": 315,
+            "predicted_ms": 2025.58,
+            "tg_tps": 155.02,
+            "draft_n": 228,
+            "draft_n_accepted": 143,
+            "acc_pct": 62.72,
+            "finish_reason": "tool_calls",
+            "sha256": "d8b492de9380f320",
+            "corrupt_hits": 0,
+            "tool_calls_count": 1,
+            "content_head": "",
+            "name": "patch_gd_numbered"
+          },
+          {
+            "wall_s": 4.96,
+            "prompt_n": 8439,
+            "cache_n": 0,
+            "prompt_ms": 3709.3,
+            "predicted_n": 173,
+            "predicted_ms": 1243.12,
+            "tg_tps": 138.36,
+            "draft_n": 120,
+            "draft_n_accepted": 68,
+            "acc_pct": 56.67,
+            "finish_reason": "tool_calls",
+            "sha256": "12170379ab91892c",
+            "corrupt_hits": 0,
+            "tool_calls_count": 2,
+            "content_head": "",
+            "name": "markdown_py_numbered"
+          }
+        ],
+        "sha_match_vs_base": "0/3"
+      },
+      "telemetry": {
+        "peak_vram_mib": 32143.9,
+        "peak_rss_gib": 0.516,
+        "max_proc_vmswap_mib": 0.0,
+        "idle_vram_after_mib": 57.1
+      }
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "release": "mistral5-nano-opt19-rc1",
+  "version": "version: 1.2.0-dev (build 13718, commit e12e52ce3)",
+  "upstream_base": "cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4",
+  "opt19_head": "e12e52ce3c20e28195ae1e5d011a12f6006229c8",
+  "tree_sha": "e8fd911600185a839bf6c4baf51f9816b1d03760",
+  "patch_dir": "patches/opt19",
+  "patch_count": 80,
+  "replay_verified": true,
+  "ldd_clean": true,
+  "frozen_dir": "builds/mistral5-nano-opt19-rc1/bin",
+  "artifacts": {
+    "libggml-base.so": {
+      "symlink_to": "libggml-base.so.1"
+    },
+    "libggml-base.so.1": {
+      "symlink_to": "libggml-base.so.1.3.0"
+    },
+    "libggml-base.so.1.3.0": {
+      "size_bytes": 1030488,
+      "sha256": "bcee62c6bef377d13e0546bab6d580b6076e001346904a9051081c94e4597817"
+    },
+    "libggml-cpu.so": {
+      "symlink_to": "libggml-cpu.so.1"
+    },
+    "libggml-cpu.so.1": {
+      "symlink_to": "libggml-cpu.so.1.3.0"
+    },
+    "libggml-cpu.so.1.3.0": {
+      "size_bytes": 1762376,
+      "sha256": "87527ed1684521fd335605724cb81e5016b8ea1328dd3dc2a1e120a78edb6043"
+    },
+    "libggml-vulkan.so": {
+      "symlink_to": "libggml-vulkan.so.1"
+    },
+    "libggml-vulkan.so.1": {
+      "symlink_to": "libggml-vulkan.so.1.3.0"
+    },
+    "libggml-vulkan.so.1.3.0": {
+      "size_bytes": 15917896,
+      "sha256": "91bc79916fcd618e6e166d1ab6a9c363b8b23cec768cf41213552bdf84dff5cd"
+    },
+    "libggml.so": {
+      "symlink_to": "libggml.so.1"
+    },
+    "libggml.so.1": {
+      "symlink_to": "libggml.so.1.3.0"
+    },
+    "libggml.so.1.3.0": {
+      "size_bytes": 59552,
+      "sha256": "78691c4e62fc209cec46a3decf60a917d2a112a8518db5477fb5547438f95236"
+    },
+    "libllama-bench-impl.so": {
+      "size_bytes": 480952,
+      "sha256": "e9b88b0f465e038c0031124e8752520198efb1ee7a70aff55d6b0e757a9dc6c8"
+    },
+    "libllama-cli-impl.so": {
+      "size_bytes": 266704,
+      "sha256": "3294c988fda61d10ce8f0a4649d5916e27b3df9b8dc4cfbd6b3076cea411472d"
+    },
+    "libllama-common.so": {
+      "symlink_to": "libllama-common.so.1"
+    },
+    "libllama-common.so.1": {
+      "symlink_to": "libllama-common.so.1.2.0"
+    },
+    "libllama-common.so.1.2.0": {
+      "size_bytes": 7608688,
+      "sha256": "a9a8eb71993b16478053d0e5bcdf0fbd8e942f3b4dd98e57f8189f3a8ac18c8b"
+    },
+    "libllama-perplexity-impl.so": {
+      "size_bytes": 167992,
+      "sha256": "cd434d7256996430dcdfaddede0f2c810a172ff81fd13d421af15f05c35642d1"
+    },
+    "libllama-server-impl.so": {
+      "size_bytes": 8711544,
+      "sha256": "9fc1c86c25fe0b4951d1c821ac4e9f36cd27c00147e371b0ff9ec54dcf79913a"
+    },
+    "libllama.so": {
+      "symlink_to": "libllama.so.1"
+    },
+    "libllama.so.1": {
+      "symlink_to": "libllama.so.1.2.0"
+    },
+    "libllama.so.1.2.0": {
+      "size_bytes": 6622936,
+      "sha256": "d7553248b72f3d32d37040c02c71167cf71e93d4ab356286a87731ba0f4c8540"
+    },
+    "libmtmd.so": {
+      "symlink_to": "libmtmd.so.1"
+    },
+    "libmtmd.so.1": {
+      "symlink_to": "libmtmd.so.1.2.0"
+    },
+    "libmtmd.so.1.2.0": {
+      "size_bytes": 3744640,
+      "sha256": "3e647a0efaa447b29a4a572c2a0e5582f450717f34e8959f6cdbeb761812d2fc"
+    },
+    "llama-bench": {
+      "size_bytes": 17872,
+      "sha256": "791d1b377132beea060eb0b0eba709ba3239289ad600a5d4e10400399d80b65f"
+    },
+    "llama-cli": {
+      "size_bytes": 1417800,
+      "sha256": "7d097c7080efd1b3b691a68555408ddd163080317c62f8a817903e5d8ae3ebfe"
+    },
+    "llama-perplexity": {
+      "size_bytes": 15960,
+      "sha256": "cb9c7bdb9191cdad44c2d30f6bec8762b0cac68ffbcfb8a85f140bd437fe4dcb"
+    },
+    "llama-server": {
+      "size_bytes": 30752,
+      "sha256": "53224464c6283ad6c3342a6cf338c253c4c1702d321d6f88ecd5755a26ab8ab7"
+    },
+    "test-backend-ops": {
+      "size_bytes": 2651968,
+      "sha256": "52019cd4acf03899886a3e0bed5858a758a4827e0b4720b03e67acf0752fb6c0"
+    }
+  }
+}

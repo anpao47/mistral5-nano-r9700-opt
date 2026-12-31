@@ -1,0 +1,26 @@
+{
+  "unwarmed": {
+    "prompt_n": 6708,
+    "cache_n": 0,
+    "prompt_ms": 3656.16,
+    "wall_s": 4.381
+  },
+  "prewarm_call": {
+    "base_url": "http://127.0.0.1:18080/v1",
+    "model": "mistral5-nano-max",
+    "health_wait_ms": 3.57,
+    "warmup_ms": 3634.99,
+    "warmup_prompt_n": 6696,
+    "warmup_cache_n": 0,
+    "warmup_prompt_ms": 3628.94,
+    "warmup_pred_n": 1
+  },
+  "prewarmed": {
+    "prompt_n": 16,
+    "cache_n": 6692,
+    "cache_hit_pct": 99.76,
+    "prompt_ms": 68.79,
+    "wall_s": 0.78
+  },
+  "ttft_speedup_x": 53.15
+}

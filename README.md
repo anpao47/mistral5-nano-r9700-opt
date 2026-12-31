@@ -6,15 +6,24 @@ Optimization, Vulkan RDNA 4 kernel fusion, 4-gate certification, and **Hermes Ag
 
 ---
 
-## Current Live Release — `mistral5-nano-opt18-rc3` (Phases 0–20 Complete)
+## Current Releases — `mistral5-nano-opt19-rc1` (Certified Ready) & `opt18-rc3` (Live)
 
-- **Status:** **LIVE** in production behind `llama-swap` + LiteLLM + Hermes (`coder` and `reviewer-heavy`), and verified by `10/10` + 10-minute live multi-turn tool-calling soak (`225` checks, `0` errors, `0` corruptions).
-- **`llama.cpp` build & patch stack:** `version: 1.2.0-dev (build 13716, commit d8219bc20)` — **78 patches** in [`patches/opt18/`](patches/opt18/) off upstream `origin/master @ cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` (exact `git am --3way` verified tree SHA: `1e937cbcbb2d85c374ddebb588dcdfb8a406cddc`, **`28,574/28,574`** `test-backend-ops -b Vulkan1` PASS across `3/3` backends, **`17/17`** kill-switch TBO PASS).
+- **`mistral5-nano-opt19-rc1` (Phases 0–21 — CERTIFIED, ready for promotion):**
+  - `version: 1.2.0-dev (build 13718, commit e12e52ce3)` — **80 patches** in [`patches/opt19/`](patches/opt19/) off `origin/master @ cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4` (exact `git am --3way` verified tree SHA: `e8fd911600185a839bf6c4baf51f9816b1d03760`, **`28,574/28,574`** `test-backend-ops -b Vulkan1` PASS, `10/10` tool-calling regression on both `mod_nm12_m6` and `none`, `60-min` soak `1,168` req / `0` err / `0` corrupt).
+  - **Phase 21 Hermes `1×96K` highlights** (see [`handoff/PHASE21_REPORT.md`](handoff/PHASE21_REPORT.md)):
+    - **Track 21C (`0079`, shadow `ngram-mod`):** Strips `"1|...\n2|..."` / `cat -n` line numbers into a shadow index — Hermes numbered-edit agg **`128.81 → 277.28 t/s` (`+115.3%` / `2.15×`)** on `mod_nm12_m6` (`93.56%` acc, `+16.9 MiB` VRAM).
+    - **Track 21B (`mod_nm12_m6`):** Sweet-spot `n=7` verify batch inside `<= 8`-token Vulkan fast paths (`code_edit_clean=283.40 t/s` @ `95.88%` acc).
+    - **Track 21D (`0080`, canonical tool-call replay cache):** Reordered/compact assistant `tool_calls[].function.arguments` retain Turn-2 KV checkpoint — **`1,275.56 → 131.53 ms` (`9.70×` faster)** with clean negative-test MISS (`71.98%`).
+    - **Track 21E (`scripts/phase21_prewarm_hermes.py`):** Post-load static system-prompt pre-warming cuts cold Turn-1 TTFT **`3,656.16 → 68.79 ms` (`53.15×` faster, `99.76%` hit)**.
+    - **Track 21A (Vulkan fence spin):** Measured `+0.10%`–`+0.23%` (`< +0.5%` bar) — reverted cleanly.
+- **`mistral5-nano-opt18-rc3` (Phases 0–20 — CURRENTLY LIVE):**
+  - Remains **LIVE** in production behind `llama-swap` + LiteLLM + Hermes (`coder` and `reviewer-heavy`) until the operator applies the proposed `opt19-rc1` `llama-swap` diff in [`handoff/PHASE21_REPORT.md`](handoff/PHASE21_REPORT.md).
+  - `version: 1.2.0-dev (build 13716, commit d8219bc20)` — **78 patches** in [`patches/opt18/`](patches/opt18/) (exact tree SHA `1e937cbcbb2d85c374ddebb588dcdfb8a406cddc`).
 - **Deployed profiles:**
-  - **Live Hermes Production (`1×96K` single slot):** `-c 98304 -np 1 -ctk q8_0 -ctv q8_0 --no-kv-unified --load-mode none --jinja -fa on -b 1024 -ub 1024 --cache-reuse 0 --cache-ram 0 --slot-prompt-similarity 0.50 --prefill-itl-target-ms 80 --prefill-itl-min-chunk 32 --backend-sampling --spec-type ngram-mod --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 3 --spec-ngram-mod-n-match 12 --reasoning-budget 4096` + `GGML_VK_MAX_CACHED_GRAPHS=16`. See [`HERMES_GUIDELINES.md`](HERMES_GUIDELINES.md).
+  - **Live Hermes Production (`1×96K` single slot):** `-c 98304 -np 1 -ctk q8_0 -ctv q8_0 --no-kv-unified --load-mode none --jinja -fa on -b 1024 -ub 1024 --cache-reuse 0 --cache-ram 0 --slot-prompt-similarity 0.50 --prefill-itl-target-ms 80 --prefill-itl-min-chunk 32 --backend-sampling --spec-type ngram-mod --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 3 --spec-ngram-mod-n-match 12 --reasoning-budget 4096` + `GGML_VK_MAX_CACHED_GRAPHS=16` *(proposed `opt19-rc1` promotion bumps `--spec-ngram-mod-n-max` to `6`)*. See [`HERMES_GUIDELINES.md`](HERMES_GUIDELINES.md).
   - **Certified Dual-Slot & Hard-Eval (`2×64K`):** `-c 131072 -np 2`, `--reasoning-budget 16384`, `--spec-type none` or `mod_nm12_m3` (`32,031–32,243 MiB` peak VRAM, `0.0 MiB` `VmSwap`).
-  - **Reserve Vision (unserved):** `UD-IQ2_XXS` (`24.9 GiB`) + `mmproj-F16.gguf` (`3.1 GiB`), `1×64K`, `30,136.4 MiB` Gate 1 peak VRAM.
-- **Reports:** [`HERMES_GUIDELINES.md`](HERMES_GUIDELINES.md) · [`PHASE20_REPORT.md`](handoff/PHASE20_REPORT.md) · [`PHASE19_REPORT.md`](handoff/PHASE19_REPORT.md) · [`PHASE18_REPORT.md`](handoff/PHASE18_REPORT.md) · [`OPT18_RC2 Token Corruption Root Cause`](handoff/DIAGNOSTIC_HANDOFF_OPT18_RC2_TOKEN_CORRUPTION.md)
+  - **Reserve Vision (unserved):** `UD-IQ2_XXS` (`24.9 GiB`) + `mmproj-F16.gguf` (`3.1 GiB`), `1×64K`, `30,142.4 MiB` Gate 1 peak VRAM.
+- **Reports:** [`HERMES_GUIDELINES.md`](HERMES_GUIDELINES.md) · [`PHASE21_REPORT.md`](handoff/PHASE21_REPORT.md) · [`PHASE20_REPORT.md`](handoff/PHASE20_REPORT.md) · [`PHASE19_REPORT.md`](handoff/PHASE19_REPORT.md) · [`PHASE18_REPORT.md`](handoff/PHASE18_REPORT.md) · [`OPT18_RC2 Token Corruption Root Cause`](handoff/DIAGNOSTIC_HANDOFF_OPT18_RC2_TOKEN_CORRUPTION.md)
 
 ---
 
@@ -111,7 +120,12 @@ For full `llama-swap`, LiteLLM proxy, and Hermes `coder` / `reviewer-heavy` conf
 
 ---
 
-## Key Optimizations & Kill Switches (`patches/opt18/`, 78 Patches)
+## Key Optimizations & Kill Switches (`patches/opt19/`, 80 Patches)
+
+- **Phase 21 (`opt19-rc1`, patches `0079`–`0080`):**
+  - `0079`: Line-number-stripped shadow indexing for `ngram-mod` (Hermes `"1|...\n2|..."` / `cat -n` numbered outputs; `+115.3%` / `2.15×` agg on `mod_nm12_m6`, `20%` table occupancy cap; `LLAMA_SERVER_DISABLE_SHADOW_NGRAM=1`).
+  - `0080`: Canonical assistant `tool_calls[].function.arguments` replay cache (`256`-entry mutex-protected cache with recursive sorted-key JSON canonicalization; `9.70×` Turn-3 replay speedup on reordered/compact JSON; `LLAMA_SERVER_DISABLE_CANONICAL_MSG_CACHE=1`).
+  - Helper: [`scripts/phase21_prewarm_hermes.py`](scripts/phase21_prewarm_hermes.py) post-load static system-prompt pre-warming (`53.15×` cold Turn-1 TTFT speedup).
 
 - **Phase 20 (`opt18-rc1` → `opt18-rc3`, patches `0073`–`0078`):**
   - `0073`: Wave32 `Q8_0` decode `LIGHTNING_INDEXER` with coalesced `u32` loads + uniform `subgroupShuffle` (`-41.7%` kernel latency @ `c=2 d=32K`; `GGML_VK_DISABLE_INDEXER_K_QUANT=1`).
@@ -139,14 +153,14 @@ For full `llama-swap`, LiteLLM proxy, and Hermes `coder` / `reviewer-heavy` conf
 
 ## Release Tags
 
-`mistral5-nano-opt1-rc1` · `opt2-rc1` · `opt4-rc1` · `opt5-rc1` · `opt6-rc1` · `opt7-rc1` · `opt8-rc1` · `opt9-rc1` · `opt10-rc1` · `opt11-rc1` · `opt12-rc1` · `opt13-rc1` · `opt14-rc1` · `opt15-rc1` · `opt16-rc1` · `opt17-rc1` · `opt18-rc1` · `opt18-rc2` · **`opt18-rc3` (LIVE)**
+`mistral5-nano-opt1-rc1` · `opt2-rc1` · `opt4-rc1` · `opt5-rc1` · `opt6-rc1` · `opt7-rc1` · `opt8-rc1` · `opt9-rc1` · `opt10-rc1` · `opt11-rc1` · `opt12-rc1` · `opt13-rc1` · `opt14-rc1` · `opt15-rc1` · `opt16-rc1` · `opt17-rc1` · `opt18-rc1` · `opt18-rc2` · `opt18-rc3` *(LIVE)* · **`opt19-rc1` *(CERTIFIED READY)***
 
 ---
 
 ## Directory Layout
 
 - `HERMES_GUIDELINES.md` — Live Hermes Agent deployment configs (`1×96K`, LiteLLM, `coder` / `reviewer-heavy`), slot rules, and delegation playbook
-- `patches/` — Rebased `llama.cpp` patch series (`patches/opt18/` = 78 patches off `cbe12fcef`)
+- `patches/` — Rebased `llama.cpp` patch series (`patches/opt19/` = 80 patches, `patches/opt18/` = 78 patches off `cbe12fcef`)
 - `scripts/` — Build, launcher, verification, multi-turn tool-calling regression, and Gate 1–4 certification scripts
 - `tools/` — Profiling, packing, and verification utilities
 - `harness/` — Reproducible evaluation, parity, and soak harnesses

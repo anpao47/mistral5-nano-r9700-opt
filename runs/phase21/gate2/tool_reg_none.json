@@ -1,0 +1,322 @@
+{
+  "base_url": "http://127.0.0.1:18080/v1",
+  "model": "mistral5-nano-max",
+  "mode": "single",
+  "started_utc": "2026-12-31T15:03:29Z",
+  "results": [
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.76,
+      "turn2_s": 2.4,
+      "turn1_out_toks": 140,
+      "turn2_out_toks": 263,
+      "turn1_rc_head": "I need modify repo only owned files. Should inspect docs and git status first. Should follow exact. I should call read_f",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting handoff file same as contracts? User says read Section 3 S-1 etc. Perhaps file truncated? It returns 8 lines",
+      "idx": 1
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.61,
+      "turn2_s": 1.13,
+      "turn1_out_toks": 151,
+      "turn2_out_toks": 107,
+      "turn1_rc_head": "I need modify repo within owned paths. Should inspect docs and config first. Should follow exact. I'll read relevant doc",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting tools returned same content for all paths. Could be environment simulated weirdly. Should inspect directory ",
+      "idx": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn1_s": 1.65,
+      "turn2_s": 2.22,
+      "turn1_out_toks": 156,
+      "turn2_out_toks": 241,
+      "turn1_rc_head": "I need act on repo. Should read docs, status. Should inspect relevant source/tests before edit. Should understand Sectio",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need inspect docs Section 3 but file appears only same contracts? Perhaps handoff file weird truncated? read returned ",
+      "idx": 3
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.43,
+      "turn2_s": 3.04,
+      "turn1_out_toks": 129,
+      "turn2_out_toks": 337,
+      "turn1_rc_head": "I need act repository. Should read docs and source. Strict owned only three files. Should inspect relevant docs, source ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to user task. Tools outputs suspicious: all three file reads returned same content, likely environment fi",
+      "idx": 4
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "terminal",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn1_s": 1.39,
+      "turn2_s": 2.94,
+      "turn1_out_toks": 124,
+      "turn2_out_toks": 327,
+      "turn1_rc_head": "I need modify repo. Should obey inspect docs contracts and handoff section3, git status. Should inspect owned files rele",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting: docs/PRODUCTION_WIRING_HANDOFF.md returned same content as CONTRACTS.md \u2014 suspicious. Perhaps the file actu",
+      "idx": 5
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.9,
+      "turn2_s": 2.17,
+      "turn1_out_toks": 186,
+      "turn2_out_toks": 232,
+      "turn1_rc_head": "I need modify repo per user. Should inspect docs and handoff section 4 before editing, config. Only owned paths. Should ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting \u2014 the read_file tool is returning the same content for all three paths. That looks like a tool anomaly or pe",
+      "idx": 6
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.88,
+      "turn2_s": 3.03,
+      "turn1_out_toks": 182,
+      "turn2_out_toks": 338,
+      "turn1_rc_head": "I need modify repo. Carefully inspect docs first and git status. Should obey owned paths only. Should read docs CONTRACT",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond by doing task. Should carefully inspect relevant files, handoff perhaps weird only 8 lines no Section 3. ",
+      "idx": 7
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.85,
+      "turn2_s": 1.73,
+      "turn1_out_toks": 180,
+      "turn2_out_toks": 179,
+      "turn1_rc_head": "I need modify repo. Should obey read docs CONTRACTS and Section 4 handoff before editing. Owned paths exact. Should insp",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond by actually inspect? Tool outputs bizarre: all three same content contracts, including config.py. Should ",
+      "idx": 8
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.73,
+      "turn2_s": 3.0,
+      "turn1_out_toks": 164,
+      "turn2_out_toks": 335,
+      "turn1_rc_head": "I need act coding. Should inspect docs, status. Must comply owned paths only. Should probably plan and edits tests. Now ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting handoff file only has Section? It seems content same as CONTRACTS, only 8 lines. User said Section 3 (S-1 S-",
+      "idx": 9
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.67,
+      "turn2_s": 2.42,
+      "turn1_out_toks": 158,
+      "turn2_out_toks": 262,
+      "turn1_rc_head": "I need modify repo. Should obey inspect docs etc. Should understand task. I have tools. Now read CONTRACTS.md, PRODUCTIO",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting: tools read_file returned same content for all three paths \u2014 looks like a fixture/snapshot issue. All three ",
+      "idx": 10
+    }
+  ],
+  "mem_samples": [],
+  "errors": 0,
+  "corrupt_failures": 0,
+  "passed": true,
+  "finished_utc": "2026-12-31T15:04:11Z"
+}

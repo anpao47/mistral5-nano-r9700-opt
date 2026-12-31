@@ -1,0 +1,31 @@
+From e0aabf72275443d3be05bd0af850fa120b6f9c65 Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Fri, 25 Dec 2026 10:43:18 -0500
+Subject: [PATCH 62/80] llama-model-loader: skip Vulkan async upload_backend
+ under --load-mode none to eliminate transient VRAM spike (16D-1)
+
+---
+ src/llama-model-loader.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+index ecb9ace90..08350dc88 100644
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -1814,6 +1814,13 @@ bool llama_model_loader::load_all_data(
+             return nullptr;
+         }
+ 
++        if (strncmp(ggml_backend_dev_name(dev), "Vulkan", 6) == 0 &&
++            std::getenv("GGML_VK_ENABLE_ASYNC_UPLOAD") == nullptr) {
++            LLAMA_LOG_DEBUG("%s: skipping async upload_backend for Vulkan device %s (avoids transient VRAM spike; set GGML_VK_ENABLE_ASYNC_UPLOAD=1 to re-enable)\n",
++                func, ggml_backend_dev_name(dev));
++            return nullptr;
++        }
++
+         ggml_backend_dev_props props;
+         ggml_backend_dev_get_props(dev, &props);
+         if (!props.caps.async || !props.caps.host_buffer || !props.caps.events) {
+-- 
+2.53.0
+

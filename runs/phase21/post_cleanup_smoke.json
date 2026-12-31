@@ -1,0 +1,13 @@
+{
+  "frozen_bin": "builds/mistral5-nano-opt19-rc1/bin/llama-server",
+  "version": "version: 1.2.0-dev (build 13718, commit e12e52ce3)",
+  "ctx": 98304,
+  "np": 1,
+  "spec_preset": "mod_nm12_m6",
+  "vram_sysfs": "/sys/class/drm/card0/device/mem_info_vram_used",
+  "greedy_ans": "391",
+  "peak_vram_mib": 32033.8,
+  "proc_vmswap_mib": 0.0,
+  "idle_vram_after_mib": 57.1,
+  "passed": true
+}

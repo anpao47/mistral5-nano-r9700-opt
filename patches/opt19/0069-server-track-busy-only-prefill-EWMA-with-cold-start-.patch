@@ -1,0 +1,75 @@
+From 682cce7aa5094c1da4595429428a85f2e9241c33 Mon Sep 17 00:00:00 2001
+From: anpao47 <opt@disiri.local>
+Date: Sat, 26 Dec 2026 08:58:30 -0500
+Subject: [PATCH 69/80] server: track busy-only prefill EWMA with cold-start
+ cap and 16-tok align
+
+---
+ tools/server/server-context.cpp | 35 +++++++++++++++++++++++++++------
+ 1 file changed, 29 insertions(+), 6 deletions(-)
+
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index cbdcc97c0..e3ab6fc00 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1193,6 +1193,8 @@ public:
+ 
+     int32_t decode_prio_steps = 0;
+     double  ewma_prefill_tok_s = 3500.0;
++    double  ewma_busy_prefill_tok_s = 1100.0;
++    bool    has_busy_prefill_ewma = false;
+ 
+     // prompt of the "asr" chat template, for live ASR
+     llama_tokens asr_prompt;
+@@ -4403,14 +4405,28 @@ private:
+ 
+         const bool has_decoding_slots = batch.size() > 0;
+         int32_t n_batch_prompt_limit = n_batch;
++        static const bool disable_itl_opt = getenv("LLAMA_SERVER_DISABLE_ITL_OPT") != nullptr;
+         if (has_decoding_slots && params_base.prefill_itl_target_ms > 0) {
+             const int32_t min_chunk = std::min(params_base.prefill_itl_min_chunk, n_batch);
+-            const int32_t align_chunk = min_chunk < 64 ? 16 : 64;
+-            int32_t cap = (int32_t) (ewma_prefill_tok_s * (params_base.prefill_itl_target_ms / 1000.0));
+-            cap = (cap / align_chunk) * align_chunk;
+-            cap = std::clamp(cap, min_chunk, n_batch);
+-            // Keep total batch aligned to cap (avoiding a stray 2nd ubatch) while guaranteeing forward progress
+-            n_batch_prompt_limit = std::min(n_batch, std::max<int32_t>(cap, (int32_t) batch.size() + min_chunk));
++            if (!disable_itl_opt) {
++                const int32_t align_chunk = 16;
++                const double target_eff_ms = std::max(10.0, (double) params_base.prefill_itl_target_ms - 6.0);
++                int32_t cap = (int32_t) (ewma_busy_prefill_tok_s * (target_eff_ms / 1000.0));
++                if (!has_busy_prefill_ewma) {
++                    cap = std::min(cap, 80);
++                }
++                cap = (cap / align_chunk) * align_chunk;
++                cap = std::clamp(cap, min_chunk, n_batch);
++                // Keep total batch aligned to cap (avoiding a stray 2nd ubatch) while guaranteeing forward progress
++                n_batch_prompt_limit = std::min(n_batch, std::max<int32_t>(cap, (int32_t) batch.size() + min_chunk));
++            } else {
++                const int32_t align_chunk = min_chunk < 64 ? 16 : 64;
++                int32_t cap = (int32_t) (ewma_prefill_tok_s * (params_base.prefill_itl_target_ms / 1000.0));
++                cap = (cap / align_chunk) * align_chunk;
++                cap = std::clamp(cap, min_chunk, n_batch);
++                // Keep total batch aligned to cap (avoiding a stray 2nd ubatch) while guaranteeing forward progress
++                n_batch_prompt_limit = std::min(n_batch, std::max<int32_t>(cap, (int32_t) batch.size() + min_chunk));
++            }
+         }
+ 
+         bool allow_prompt_batching = params_base.cont_batching || !has_decoding_slots;
+@@ -5426,6 +5442,13 @@ private:
+             if (dt_us > 1000) {
+                 const double tok_s = std::clamp((double) n_prompt_in_view * 1e6 / (double) dt_us, 100.0, 50000.0);
+                 ewma_prefill_tok_s = 0.7 * ewma_prefill_tok_s + 0.3 * tok_s;
++                if (!has_busy_prefill_ewma) {
++                    ewma_busy_prefill_tok_s = tok_s;
++                    has_busy_prefill_ewma = true;
++                } else {
++                    const double alpha = (params_base.prefill_itl_target_ms > 0 && dt_us > params_base.prefill_itl_target_ms * 1000LL) ? 0.5 : 0.3;
++                    ewma_busy_prefill_tok_s = (1.0 - alpha) * ewma_busy_prefill_tok_s + alpha * tok_s;
++                }
+             }
+         }
+ 
+-- 
+2.53.0
+

@@ -1,0 +1,41 @@
+From 560d03276ae0b7cb39e3cad54f0e77eafe0cba0e Mon Sep 17 00:00:00 2001
+From: DISIRI Optimizer <opt@disiri.local>
+Date: Sun, 20 Dec 2026 18:10:38 -0500
+Subject: [PATCH 34/80] ggml-vulkan: lower FUSED_QKV_CONCAT min_tok gate from
+ 128 to 64 for mc=64 prefill (7A-1)
+
+- Gate behind GGML_VK_DISABLE_QKV_CONCAT_64=1.
+- Eliminates 64 CONCAT dispatches at n=64 (perf-logger: 84.88 -> 82.53 ms, -2.76%; QKV+CONCAT 10.02 -> 7.13 ms, -28.9%).
+- Steady-state pp64 ABBA (-r 15 after warmup, stock UD-IQ2_XXS): +1.10% avg / +1.20% med / +1.09% last10_med (1023.6 -> 1034.8 t/s).
+- test-backend-ops (MUL_MAT, SSM_CONV, CONCAT): all PASS on Vulkan1.
+- Numerical check vs -b 512 (PPL 5.6091 / 5.7588 4-chunk): KLD RMS dp ON 1.535% vs OFF 1.646% (closer to -b 512); 10-chunk -b 64 PPL ON 5.6161 vs OFF 5.6243.
+- 2x64K mc=64 ITL p99: stock 100.8/100.4 -> 100.2/100.2 ms, dual_32k 26.701 -> 26.643 s, VRAM 28,894.9 MiB.
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 5232b4fdc..a58bd9471 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -10903,6 +10903,8 @@ static void ggml_vk_hc_write_mix_read_rms_norm(ggml_backend_vk_context * ctx, vk
+ 
+ static bool ggml_vk_can_fuse_qkv_concat(const ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int i, bool require_alloc = true) {
+     static const bool disabled = std::getenv("GGML_VK_DISABLE_FUSED_QKV") != nullptr;
++    static const bool disable_64 = std::getenv("GGML_VK_DISABLE_QKV_CONCAT_64") != nullptr;
++    const int64_t min_tok = disable_64 ? 128 : 64;
+     if (disabled || i + 4 >= cgraph->n_nodes) {
+         return false;
+     }
+@@ -10927,7 +10929,7 @@ static bool ggml_vk_can_fuse_qkv_concat(const ggml_backend_vk_context * ctx, con
+     const ggml_tensor * m1 = order_01 ? n1 : n0;
+     const ggml_tensor * m2 = n2;
+     const ggml_tensor * x  = m0->src[1];
+-    if (!x || m1->src[1] != x || m2->src[1] != x || x->ne[1] < 128) {
++    if (!x || m1->src[1] != x || m2->src[1] != x || x->ne[1] < min_tok) {
+         return false;
+     }
+     if (m0->src[2] != nullptr || m1->src[2] != nullptr || m2->src[2] != nullptr) {
+-- 
+2.53.0
+

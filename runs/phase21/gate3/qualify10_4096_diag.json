@@ -1,0 +1,17 @@
+{
+  "max_tokens": 4096,
+  "tasks": {
+    "t05_bugfix_rate_limiter": {
+      "passed": true,
+      "error": null,
+      "pred_n": 1444,
+      "tg_tps": 140.51
+    },
+    "t07_expr_eval": {
+      "passed": true,
+      "error": null,
+      "pred_n": 1179,
+      "tg_tps": 149.46
+    }
+  }
+}

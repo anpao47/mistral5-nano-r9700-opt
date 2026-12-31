@@ -1,0 +1,228 @@
+{
+  "21d_on": {
+    "nonstream": {
+      "stream_t1": false,
+      "turn1_raw_args": "{\"path\": \"/workspace/sample-project/src/fleet_router.py\", \"offset\": 1, \"limit\": 200}",
+      "turn1_prompt_n": 6726,
+      "turn1_cache_n": 0,
+      "turn2_prompt_n": 2551,
+      "turn2_cache_n": 6722,
+      "turn2_pred_n": 66,
+      "turn2_total_ctx": 9339,
+      "turn2_prompt_ms": 1305.5,
+      "perturbations": {
+        "exact": {
+          "args_differ": false,
+          "cache_n": 9269,
+          "prompt_n": 84,
+          "prompt_ms": 137.5,
+          "wall_s": 0.387,
+          "turn2_retention_pct": 99.25
+        },
+        "reverse_pretty": {
+          "args_differ": true,
+          "cache_n": 9269,
+          "prompt_n": 84,
+          "prompt_ms": 131.53,
+          "wall_s": 0.308,
+          "turn2_retention_pct": 99.25
+        },
+        "reverse_spaced": {
+          "args_differ": true,
+          "cache_n": 9269,
+          "prompt_n": 84,
+          "prompt_ms": 131.4,
+          "wall_s": 0.307,
+          "turn2_retention_pct": 99.25
+        },
+        "compact": {
+          "args_differ": true,
+          "cache_n": 9269,
+          "prompt_n": 84,
+          "prompt_ms": 131.61,
+          "wall_s": 0.306,
+          "turn2_retention_pct": 99.25
+        },
+        "semantic_change": {
+          "args_differ": true,
+          "cache_n": 6722,
+          "prompt_n": 2631,
+          "prompt_ms": 1277.72,
+          "wall_s": 1.454,
+          "turn2_retention_pct": 71.98
+        }
+      }
+    },
+    "stream": {
+      "stream_t1": true,
+      "turn1_raw_args": "{\"path\": \"/workspace/sample-project/src/fleet_router.py\", \"offset\": 1, \"limit\": 200}",
+      "turn1_prompt_n": 4,
+      "turn1_cache_n": 6722,
+      "turn2_prompt_n": 2551,
+      "turn2_cache_n": 6722,
+      "turn2_pred_n": 68,
+      "turn2_total_ctx": 9341,
+      "turn2_prompt_ms": 1226.15,
+      "perturbations": {
+        "exact": {
+          "args_differ": false,
+          "cache_n": 9269,
+          "prompt_n": 86,
+          "prompt_ms": 137.6,
+          "wall_s": 0.313,
+          "turn2_retention_pct": 99.23
+        },
+        "reverse_pretty": {
+          "args_differ": true,
+          "cache_n": 9269,
+          "prompt_n": 86,
+          "prompt_ms": 131.33,
+          "wall_s": 0.307,
+          "turn2_retention_pct": 99.23
+        },
+        "reverse_spaced": {
+          "args_differ": true,
+          "cache_n": 9269,
+          "prompt_n": 86,
+          "prompt_ms": 131.49,
+          "wall_s": 0.308,
+          "turn2_retention_pct": 99.23
+        },
+        "compact": {
+          "args_differ": true,
+          "cache_n": 9269,
+          "prompt_n": 86,
+          "prompt_ms": 131.22,
+          "wall_s": 0.306,
+          "turn2_retention_pct": 99.23
+        },
+        "semantic_change": {
+          "args_differ": true,
+          "cache_n": 6722,
+          "prompt_n": 2633,
+          "prompt_ms": 1276.25,
+          "wall_s": 1.452,
+          "turn2_retention_pct": 71.96
+        }
+      }
+    },
+    "telemetry": {
+      "peak_vram_mib": 31998.7,
+      "peak_rss_gib": 0.5,
+      "max_proc_vmswap_mib": 0.0
+    }
+  },
+  "21d_off": {
+    "nonstream": {
+      "stream_t1": false,
+      "turn1_raw_args": "{\"path\": \"/workspace/sample-project/src/fleet_router.py\", \"offset\": 1, \"limit\": 200}",
+      "turn1_prompt_n": 6726,
+      "turn1_cache_n": 0,
+      "turn2_prompt_n": 2551,
+      "turn2_cache_n": 6722,
+      "turn2_pred_n": 66,
+      "turn2_total_ctx": 9339,
+      "turn2_prompt_ms": 1367.18,
+      "perturbations": {
+        "exact": {
+          "args_differ": false,
+          "cache_n": 9269,
+          "prompt_n": 84,
+          "prompt_ms": 137.75,
+          "wall_s": 0.389,
+          "turn2_retention_pct": 99.25
+        },
+        "reverse_pretty": {
+          "args_differ": true,
+          "cache_n": 6722,
+          "prompt_n": 2631,
+          "prompt_ms": 1275.56,
+          "wall_s": 1.453,
+          "turn2_retention_pct": 71.98
+        },
+        "reverse_spaced": {
+          "args_differ": true,
+          "cache_n": 9349,
+          "prompt_n": 4,
+          "prompt_ms": 38.98,
+          "wall_s": 0.215,
+          "turn2_retention_pct": 100.11
+        },
+        "compact": {
+          "args_differ": true,
+          "cache_n": 6722,
+          "prompt_n": 2631,
+          "prompt_ms": 1268.65,
+          "wall_s": 1.415,
+          "turn2_retention_pct": 71.98
+        },
+        "semantic_change": {
+          "args_differ": true,
+          "cache_n": 6722,
+          "prompt_n": 2631,
+          "prompt_ms": 1275.13,
+          "wall_s": 1.452,
+          "turn2_retention_pct": 71.98
+        }
+      }
+    },
+    "stream": {
+      "stream_t1": true,
+      "turn1_raw_args": "{\"path\": \"/workspace/sample-project/src/fleet_router.py\", \"offset\": 1, \"limit\": 200}",
+      "turn1_prompt_n": 4,
+      "turn1_cache_n": 6722,
+      "turn2_prompt_n": 2551,
+      "turn2_cache_n": 6722,
+      "turn2_pred_n": 68,
+      "turn2_total_ctx": 9341,
+      "turn2_prompt_ms": 1231.78,
+      "perturbations": {
+        "exact": {
+          "args_differ": false,
+          "cache_n": 9269,
+          "prompt_n": 86,
+          "prompt_ms": 138.06,
+          "wall_s": 0.313,
+          "turn2_retention_pct": 99.23
+        },
+        "reverse_pretty": {
+          "args_differ": true,
+          "cache_n": 6722,
+          "prompt_n": 2633,
+          "prompt_ms": 1278.48,
+          "wall_s": 1.454,
+          "turn2_retention_pct": 71.96
+        },
+        "reverse_spaced": {
+          "args_differ": true,
+          "cache_n": 9351,
+          "prompt_n": 4,
+          "prompt_ms": 38.7,
+          "wall_s": 0.215,
+          "turn2_retention_pct": 100.11
+        },
+        "compact": {
+          "args_differ": true,
+          "cache_n": 6722,
+          "prompt_n": 2633,
+          "prompt_ms": 1276.17,
+          "wall_s": 1.452,
+          "turn2_retention_pct": 71.96
+        },
+        "semantic_change": {
+          "args_differ": true,
+          "cache_n": 6722,
+          "prompt_n": 2633,
+          "prompt_ms": 1276.48,
+          "wall_s": 1.452,
+          "turn2_retention_pct": 71.96
+        }
+      }
+    },
+    "telemetry": {
+      "peak_vram_mib": 31998.7,
+      "peak_rss_gib": 0.5,
+      "max_proc_vmswap_mib": 0.0
+    }
+  }
+}

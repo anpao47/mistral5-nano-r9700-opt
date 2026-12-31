@@ -1,6 +1,9 @@
 # Hermes Agent Live Deployment & Orchestration Guidelines
 
-Production guidelines for serving **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf`, `31.38 GiB`) on an **AMD Radeon AI PRO R9700 (`32 GiB` GDDR6, Mesa RADV `Vulkan1`)** using **`mistral5-nano-opt18-rc3`** (`llama.cpp` build `13716`, `78` patches in [`patches/opt18/`](patches/opt18/)) behind `llama-swap`, LiteLLM, and **Hermes Agent**.
+Production guidelines for serving **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`GSQ-RCO-IQ2_S-TrimR1-WabQ8.gguf`, `31.38 GiB`) on an **AMD Radeon AI PRO R9700 (`32 GiB` GDDR6, Mesa RADV `Vulkan1`)** behind `llama-swap`, LiteLLM, and **Hermes Agent**.
+
+- **Currently LIVE:** **`mistral5-nano-opt18-rc3`** (`llama.cpp` build `13716`, `78` patches in [`patches/opt18/`](patches/opt18/), `--spec-ngram-mod-n-max 3`).
+- **Certified Ready for Promotion:** **`mistral5-nano-opt19-rc1`** (`llama.cpp` build `13718`, `80` patches in [`patches/opt19/`](patches/opt19/), recommended `--spec-ngram-mod-n-max 6` — see [`handoff/PHASE21_REPORT.md`](handoff/PHASE21_REPORT.md) for the unapplied promotion diff and full Gate 1–4 certification).
 
 All hostnames, API keys, and local paths below use placeholders.
 
@@ -267,8 +270,16 @@ auxiliary:
 
 ### Diagnostic & Rollback Hygiene
 - **During inference-anomaly triage:** preserve live backend state read-only (collect transcripts and redacted configs without restarting the server or sending extra completions) so shared ngram tables, graphs, and caches remain intact for root-cause analysis.
-- **Keep prior frozen builds** (`opt17-rc1`, `opt18-rc1`, `opt18-rc2`) on disk for instant rollback by reverting `LD_LIBRARY_PATH` and `cmd` in `llama-swap`.
+- **Keep prior frozen builds** (`opt17-rc1`, `opt18-rc1`, `opt18-rc2`, `opt18-rc3`, `opt19-rc1`) on disk for instant rollback by reverting `LD_LIBRARY_PATH` and `cmd` in `llama-swap`.
+- **Phase 21 `opt19-rc1` promotion recommendation (`1×96K`):**
+  - Switch `LD_LIBRARY_PATH` / binary path from `opt18-rc3` to `opt19-rc1` and bump `--spec-ngram-mod-n-max` from `3` to `6` (`n=7` verify batch stays inside `<= 8`-token Vulkan fast paths; `+115.3%` / `2.15×` agg on Hermes numbered edits, `283.40 t/s` clean code edits, `9.70×` Turn-3 canonical replay speedup).
+  - Run post-load pre-warming after server load/restart to cut cold Turn-1 TTFT from `~3.66 s` to `~69 ms` (`99.76%` hit):
+    ```bash
+    python3 scripts/phase21_prewarm_hermes.py --base-url http://<DISIRI_HOST>:8000/v1 --model mistral5-nano-max --api-key-env LLAMA_SWAP_API_KEY
+    ```
 - **Zero-rebuild runtime kill switches** for instant isolation:
+  - `LLAMA_SERVER_DISABLE_SHADOW_NGRAM=1` — disables line-number-stripped shadow indexing for `ngram-mod` (`opt19-rc1` patch `0079`)
+  - `LLAMA_SERVER_DISABLE_CANONICAL_MSG_CACHE=1` — disables canonical assistant `tool_calls[].function.arguments` replay cache (`opt19-rc1` patch `0080`)
   - `LLAMA_SERVER_DISABLE_DRAFTLESS_SPEC_OPT=1` — disables draftless `ngram-*` `rs_replay`
   - `GGML_VK_DISABLE_GRAPH_RETIRE_STALE=1` — disables stale captured-graph reaping (patch `0077`)
   - `GGML_VK_DISABLE_LMHEAD_SCREEN=1` — disables coarse-to-fine `lm_head` screening
