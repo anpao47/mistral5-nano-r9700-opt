@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-31
 **Release:** `mistral5-nano-opt19-rc1` (`version: 1.2.0-dev (build 13718, commit e12e52ce3)`)
-**Status:** **CERTIFIED READY FOR PROMOTION** — live `:8000` production (`fleet-inference.service`) remains untouched on **`mistral5-nano-opt18-rc3`** until operator approval.
+**Status:** **LIVE IN PRODUCTION** on `:8000` (`fleet-inference.service`, `1×96K`, `mod_nm12_m6`). Previous `mistral5-nano-opt18-rc3` and `config.yaml.bak.opt18-rc3` are preserved for instant rollback.
 **Upstream Base:** `origin/master @ cbe12fcefd4a7380bc3fafce8b91f6309e0f79f4`
 **Patch Stack:** [`patches/opt19/`](../patches/opt19/) (`80` patches: `0001`–`0078` inherited from `opt18-rc3` + `0079` Track 21C + `0080` Track 21D)
 **Verified Clean Replay Tree SHA:** `e8fd911600185a839bf6c4baf51f9816b1d03760` (`git am --3way` bit-for-bit exact)
@@ -247,10 +247,26 @@ Ran on isolated `:18080` in `1×96K` (`mod_nm12_m6`, `GGML_VK_MAX_CACHED_GRAPHS=
 
 ---
 
-## 6. UNAPPLIED Proposed `llama-swap` Promotion Diff
+## 6. Applied `llama-swap` Promotion Diff & Live Verification
 
-> [!IMPORTANT]
-> **This diff has NOT been applied.** Live production on `:8000` remains on `mistral5-nano-opt18-rc3` (`--spec-ngram-mod-n-max 3`) until approved.
+> [!NOTE]
+> **Applied on 2026-12-31.** `fleet-inference.service` passed `llama-swap -validate` (`1 model(s), 0 peer(s)`), restarted cleanly (`active`), and was verified end-to-end through both local LiteLLM `:4000` (`disiri-coder`) and direct `:8000`. Backup saved at `~/.config/llama-swap/config.yaml.bak.opt18-rc3`.
+
+### Live Promotion Verification (`runs/phase21/live_promotion_verify.json`)
+
+| Check | Endpoint | Result | Status |
+| :--- | :--- | :--- | :---: |
+| Live binary & flags | DISIRI `fleet-inference.service` | `builds/mistral5-nano-opt19-rc1/bin/llama-server`, `-c 98304 -np 1 --spec-ngram-mod-n-max 6` | PASS |
+| Cold-load greedy smoke | LiteLLM `:4000` (`disiri-coder`) | `'391'`, `19.50 s`, `has_timings=True` | PASS |
+| Track 21C (`write_file_py_numbered`) | LiteLLM `:4000` (`disiri-coder`) | `pred_n=1,412`, `draft=1,096/1,194`, `corrupt=0`, `9.75 s` | PASS |
+| Track 21C (`write_file_py_numbered`) | Live `:8000` direct | **`293.79 t/s`**, **`1,194/1,280` (`93.28%` acc)**, `corrupt=0` | PASS |
+| Track 21D (`exact` / `reverse_pretty` / `compact`) | Live `:8000` direct | **`9,269/84` (`99.25%`)**, `137.91 / 132.81 / 132.11 ms` | PASS |
+| Track 21D negative test (`semantic_change`) | Live `:8000` direct | **`6,722/2,631` (`71.98%`)**, `1,275.28 ms` (clean MISS) | PASS |
+| Track 21E (`phase21_prewarm_hermes.py`) | Live `:8000` direct | `warmup_ms=353.92`, `cache_n=6,144`, `prompt_n=552`, `pred_n=1` | PASS |
+| `phase20_tool_calling_regression.py` | LiteLLM `:4000` (`disiri-coder`) | **`10/10` PASS**, `0` errors, `0` corruptions | PASS |
+| Final live VRAM / `VmSwap` / RSS | DISIRI `card0` / `/proc/<pid>` | **`32,131.5 MiB`**, **`0.0 MiB`**, `0.49 GiB` (`active`) | PASS |
+
+### Applied Diff
 
 ```diff
 --- a/home/<user>/.config/llama-swap/config.yaml

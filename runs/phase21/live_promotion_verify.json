@@ -1,0 +1,101 @@
+{
+  "release": "mistral5-nano-opt19-rc1",
+  "live_service": "fleet-inference.service (active)",
+  "config_backup": "~/.config/llama-swap/config.yaml.bak.opt18-rc3",
+  "live_flags": {
+    "ctx": 98304,
+    "np": 1,
+    "spec_preset": "mod_nm12_m6",
+    "spec_ngram_mod_n_max": 6,
+    "max_cached_graphs": 16,
+    "reasoning_budget": 4096
+  },
+  "litellm_smoke": {
+    "model": "disiri-coder",
+    "greedy_ans": "391",
+    "wall_s": 19.5,
+    "has_timings": true
+  },
+  "litellm_21c_smoke": {
+    "task": "write_file_py_numbered",
+    "wall_s": 9.75,
+    "pred_n": 1412,
+    "draft_n": 1194,
+    "draft_n_accepted": 1096,
+    "corrupt_hits": 0
+  },
+  "direct_live_8000": {
+    "live_exe_is_opt19_rc1": true,
+    "live_exe": "/home/<user>/Projects/mistral5-nano-r9700-opt/builds/mistral5-nano-opt19-rc1/bin/llama-server",
+    "has_nmax_6": true,
+    "has_1x96k": true,
+    "mem_before_toolreg": {
+      "vram_sysfs": "/sys/class/drm/card0/device/mem_info_vram_used",
+      "vram_mib": 32124.6,
+      "vmswap_mib": 0.0,
+      "rss_gib": 0.48
+    },
+    "track21c": {
+      "task": "write_file_py_numbered",
+      "tg_tps": 293.79,
+      "draft_n": 1280,
+      "draft_n_accepted": 1194,
+      "acc_pct": 93.28,
+      "corrupt_hits": 0
+    },
+    "track21d": {
+      "turn2_total_ctx": 9339,
+      "perturbations": {
+        "exact": {
+          "cache_n": 9269,
+          "prompt_n": 84,
+          "retention_pct": 99.25,
+          "prompt_ms": 137.91
+        },
+        "reverse_pretty": {
+          "cache_n": 9269,
+          "prompt_n": 84,
+          "retention_pct": 99.25,
+          "prompt_ms": 132.81
+        },
+        "compact": {
+          "cache_n": 9269,
+          "prompt_n": 84,
+          "retention_pct": 99.25,
+          "prompt_ms": 132.11
+        },
+        "semantic_change": {
+          "cache_n": 6722,
+          "prompt_n": 2631,
+          "retention_pct": 71.98,
+          "prompt_ms": 1275.28
+        }
+      }
+    },
+    "track21e": {
+      "base_url": "http://<DISIRI_HOST>:8000/v1",
+      "model": "mistral5-nano-max",
+      "health_wait_ms": 3.41,
+      "warmup_ms": 353.92,
+      "warmup_prompt_n": 552,
+      "warmup_cache_n": 6144,
+      "warmup_prompt_ms": 347.72,
+      "warmup_pred_n": 1
+    }
+  },
+  "tool_regression_litellm": {
+    "model": "disiri-coder",
+    "passed": true,
+    "total_runs": 10,
+    "errors": 0,
+    "corrupt_failures": 0
+  },
+  "final_mem": {
+    "service_status": "active",
+    "vram_sysfs": "/sys/class/drm/card0/device/mem_info_vram_used",
+    "vram_mib": 32131.5,
+    "vmswap_mib": 0.0,
+    "rss_gib": 0.49
+  },
+  "all_passed": true
+}

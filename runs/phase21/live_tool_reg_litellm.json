@@ -1,0 +1,325 @@
+{
+  "base_url": "http://127.0.0.1:4000/v1",
+  "model": "disiri-coder",
+  "mode": "single",
+  "started_utc": "2026-12-31T16:46:25Z",
+  "results": [
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 2.08,
+      "turn2_s": 3.45,
+      "turn1_out_toks": 182,
+      "turn2_out_toks": 361,
+      "turn1_rc_head": "I need act as senior software engineer local repo. Should inspect docs contracts and handoff section 3 before editing. S",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting docs handoff same content as contracts? Read said same exact content, perhaps symlink? Should inspect direct",
+      "idx": 1
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.92,
+      "turn2_s": 2.08,
+      "turn1_out_toks": 174,
+      "turn2_out_toks": 206,
+      "turn1_rc_head": "I need act software engineer inspect docs relevant before editing. Should read contracts and handoff section 4, config. ",
+      "turn1_ct_head": "I\u2019ll inspect the contracts, Track 2A requirements, and existing voice-worker configuration before designing the turn loo",
+      "turn2_rc_head": "Interesting tool returned same content for all paths? It appears perhaps environment mock? All three read returned CONTR",
+      "idx": 2
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.48,
+      "turn2_s": 2.96,
+      "turn1_out_toks": 137,
+      "turn2_out_toks": 343,
+      "turn1_rc_head": "I need modify repo. Should inspect docs and status first. Should obey owned only. Should read contracts and handoff sect",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need fulfill task. Should inspect Section 3 of PRODUCTION... But read shows same contracts only 8 lines, no Section 3?",
+      "idx": 3
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.91,
+      "turn2_s": 2.02,
+      "turn1_out_toks": 183,
+      "turn2_out_toks": 203,
+      "turn1_rc_head": "I need act coding. Should inspect docs both section 4 and config, relevant module/tests perhaps structure. Must obey own",
+      "turn1_ct_head": "I\u2019ll inspect the contracts, Track 2A handoff, and existing voice-worker configuration before planning the implementation",
+      "turn2_rc_head": "Tool outputs weird: second and third are contracts content identical, not requested files. Likely tool issue/misconfigur",
+      "idx": 4
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.67,
+      "turn2_s": 3.49,
+      "turn1_out_toks": 160,
+      "turn2_out_toks": 399,
+      "turn1_rc_head": "I need modify repo per request. Should inspect docs relevant and git status. Should adhere. I have tools. Should underst",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need implement Workstream 3 fixes S-1, S-2, S-3, S-8, control-plane S-9/ruff-S105 permanent negative regression tests ",
+      "idx": 5
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.99,
+      "turn2_s": 1.73,
+      "turn1_out_toks": 194,
+      "turn2_out_toks": 161,
+      "turn1_rc_head": "I need modify repo. Should inspect docs first, config. Should honor owned paths, new turn_loop/tests. Should comprehensi",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "Interesting tool returns same content for all three files, suspicious. Perhaps environment mock tool returns contract on",
+      "idx": 6
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.95,
+      "turn2_s": 3.43,
+      "turn1_out_toks": 192,
+      "turn2_out_toks": 418,
+      "turn1_rc_head": "I need act repo. Should follow first inspect docs CONTRACTS and git status short branch. User says also read handoff Sec",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need respond to user request implement workstream fixes in files. Should carefully inspect docs says PRODUCTION_WIRING",
+      "idx": 7
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal"
+      ],
+      "turn1_s": 1.77,
+      "turn2_s": 1.9,
+      "turn1_out_toks": 175,
+      "turn2_out_toks": 188,
+      "turn1_rc_head": "I need act coding task. Should inspect docs relevant and config. Should obey owned paths only. Should read CONTRACTS and",
+      "turn1_ct_head": "I\u2019ll inspect the required contracts, the Track 2A handoff section, and the existing voice-worker configuration before pl",
+      "turn2_rc_head": "Interesting tool outputs identical contracts content for all paths? Suspicious tool perhaps reads wrong? Should inspect ",
+      "idx": 8
+    },
+    {
+      "case": "ws3_control_plane",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "terminal"
+      ],
+      "turn2_tools": [
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "read_file",
+        "terminal"
+      ],
+      "turn1_s": 1.83,
+      "turn2_s": 1.85,
+      "turn1_out_toks": 167,
+      "turn2_out_toks": 191,
+      "turn1_rc_head": "I need act as senior engineer local repo. Should inspect docs and git status first. Should use tools. Should obey owned ",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need read handoff Section 3 S1 S2 S3 S8 S9 before editing. Should inspect files relevant config sessions tests .env. A",
+      "idx": 9
+    },
+    {
+      "case": "track2a_voice_worker",
+      "sampling": "gguf_default",
+      "ok": true,
+      "turn1_ok": true,
+      "turn2_ok": true,
+      "turn1_finish": "tool_calls",
+      "turn2_finish": "tool_calls",
+      "turn1_issues": [],
+      "turn2_issues": [],
+      "turn1_corrupt": 0,
+      "turn2_corrupt": 0,
+      "turn1_tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "turn2_tools": [
+        "terminal",
+        "terminal",
+        "skills_list"
+      ],
+      "turn1_s": 1.39,
+      "turn2_s": 2.39,
+      "turn1_out_toks": 112,
+      "turn2_out_toks": 247,
+      "turn1_rc_head": "I need modify repo. Should obey. Now inspect docs and source before editing. Should know paths. I'll read contracts, han",
+      "turn1_ct_head": "",
+      "turn2_rc_head": "I need act as coding agent. Tool outputs weird: all same contracts, even requested different paths. Should inspect actua",
+      "idx": 10
+    }
+  ],
+  "mem_samples": [],
+  "errors": 0,
+  "corrupt_failures": 0,
+  "passed": true,
+  "finished_utc": "2026-12-31T16:47:08Z"
+}
