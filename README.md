@@ -20,7 +20,7 @@ Optimization, Vulkan RDNA 4 kernel fusion, 4-gate certification, and **Hermes Ag
   - **Live Hermes Production (`1×96K` single slot):** `-c 98304 -np 1 -ctk q8_0 -ctv q8_0 --no-kv-unified --load-mode none --jinja -fa on -b 1024 -ub 1024 --cache-reuse 0 --cache-ram 0 --slot-prompt-similarity 0.50 --prefill-itl-target-ms 80 --prefill-itl-min-chunk 32 --backend-sampling --spec-type ngram-mod --spec-ngram-mod-n-min 2 --spec-ngram-mod-n-max 6 --spec-ngram-mod-n-match 12 --reasoning-budget 4096` + `GGML_VK_MAX_CACHED_GRAPHS=16`. See [`HERMES_GUIDELINES.md`](HERMES_GUIDELINES.md).
   - **Certified Dual-Slot & Hard-Eval (`2×64K`):** `-c 131072 -np 2`, `--reasoning-budget 16384`, `--spec-type none` or `mod_nm12_m3` (`32,037–32,172 MiB` peak VRAM, `0.0 MiB` `VmSwap`).
   - **Reserve Vision (unserved):** `UD-IQ2_XXS` (`24.9 GiB`) + `mmproj-F16.gguf` (`3.1 GiB`), `1×64K`, `30,142.4 MiB` Gate 1 peak VRAM.
-- **Reports:** [`HERMES_GUIDELINES.md`](HERMES_GUIDELINES.md) · [`PHASE21_REPORT.md`](handoff/PHASE21_REPORT.md) · [`PHASE20_REPORT.md`](handoff/PHASE20_REPORT.md) · [`PHASE19_REPORT.md`](handoff/PHASE19_REPORT.md) · [`PHASE18_REPORT.md`](handoff/PHASE18_REPORT.md) · [`OPT18_RC2 Token Corruption Root Cause`](handoff/DIAGNOSTIC_HANDOFF_OPT18_RC2_TOKEN_CORRUPTION.md)
+- **Reports:** [`HERMES_GUIDELINES.md`](HERMES_GUIDELINES.md) · [`PHASE22_REPORT.md`](handoff/PHASE22_REPORT.md) *(NO-RELEASE `NemoChonk-Engine` audit)* · [`PHASE21_REPORT.md`](handoff/PHASE21_REPORT.md) · [`PHASE20_REPORT.md`](handoff/PHASE20_REPORT.md) · [`PHASE19_REPORT.md`](handoff/PHASE19_REPORT.md) · [`PHASE18_REPORT.md`](handoff/PHASE18_REPORT.md) · [`OPT18_RC2 Token Corruption Root Cause`](handoff/DIAGNOSTIC_HANDOFF_OPT18_RC2_TOKEN_CORRUPTION.md)
 
 ---
 

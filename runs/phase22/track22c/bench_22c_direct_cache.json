@@ -1,0 +1,46 @@
+{
+  "22c1_off": {
+    "case1_short_direct": {
+      "t1_prompt_n": 6299,
+      "t2_cache_n": 6144,
+      "t2_prompt_n": 298,
+      "t2_prompt_ms": 260.12,
+      "ans_prefix": "I can explain the TCP 3-way handshake in"
+    },
+    "case2_long_direct": {
+      "t1_prompt_n": 8614,
+      "t2_cache_n": 8610,
+      "t2_prompt_n": 101,
+      "t2_prompt_ms": 150.62
+    },
+    "case3_thinking_ctrl": {
+      "t1_prompt_n": 6297,
+      "t2_cache_n": 6144,
+      "t2_prompt_n": 162,
+      "t2_prompt_ms": 173.87,
+      "ans_ok": true
+    }
+  },
+  "22c1_on": {
+    "case1_short_direct": {
+      "t1_prompt_n": 6299,
+      "t2_cache_n": 6144,
+      "t2_prompt_n": 298,
+      "t2_prompt_ms": 257.19,
+      "ans_prefix": "I can explain the TCP 3-way handshake in"
+    },
+    "case2_long_direct": {
+      "t1_prompt_n": 8614,
+      "t2_cache_n": 8610,
+      "t2_prompt_n": 101,
+      "t2_prompt_ms": 147.92
+    },
+    "case3_thinking_ctrl": {
+      "t1_prompt_n": 6297,
+      "t2_cache_n": 6144,
+      "t2_prompt_n": 162,
+      "t2_prompt_ms": 171.41,
+      "ans_ok": true
+    }
+  }
+}
